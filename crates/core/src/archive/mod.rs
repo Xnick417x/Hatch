@@ -747,6 +747,7 @@ pub fn open(
     password: Option<&str>,
     names: Option<names::NameEncoding>,
 ) -> Result<Opened> {
+    let fresh = resume.is_none();
     let (name, tail, point) = match resume {
         Some((name, tail, point)) => (name.to_string(), Some(tail), point),
         None => (sniff(storage)?.to_string(), None, None),
@@ -775,11 +776,31 @@ pub fn open(
         targz::RAW => targz::open_raw(storage, point),
         tarbz2::RAW => tarbz2::open_raw(storage, point),
         tarbz2::NAME => tarbz2::open(storage, point),
-        tarxz::NAME => tarxz::open(storage, point),
-        tarzst::NAME => tarzst::open(storage, point),
+        tarxz::NAME => tarxz::open(storage, point)
+            .map_err(|e| maybe_one_file(e, storage, fresh, &[".tar.xz", ".txz"])),
+        tarzst::NAME => tarzst::open(storage, point)
+            .map_err(|e| maybe_one_file(e, storage, fresh, &[".tar.zst", ".tzst"])),
         tarxz::RAW => tarxz::open_raw(storage, point),
         tarzst::RAW => tarzst::open_raw(storage, point),
         other => bail!("unknown archive format '{other}' in the journal"),
+    }
+}
+
+/// An `.xz` or `.zst` whose start could not be decoded opens as a tar, to
+/// say what is wrong with it, though nothing showed it is one. Unless its
+/// name says so, the advice must work for one file, as it also does for a
+/// tar: the tool's output to a file.
+fn maybe_one_file(
+    e: anyhow::Error,
+    storage: &Storage,
+    fresh: bool,
+    tar_names: &[&str],
+) -> anyhow::Error {
+    let name = storage.primary().file_name().unwrap_or_default();
+    if fresh && !named_with(&name.to_string_lossy(), tar_names) {
+        raw::for_one_file(e)
+    } else {
+        e
     }
 }
 
@@ -851,17 +872,27 @@ fn walk_scan(solid: &dyn SolidStream, from: Option<&Resume>) -> Result<(Vec<Item
     let mut w = solid.walk(from)?;
     let mut items = Vec::new();
     let mut p = Profile::default();
-    let (mut out, mut last, mut size) = (0u64, 0u64, 0u64);
+    let (mut out, mut last) = (0u64, 0u64);
+    // The open file's bytes so far, an earlier run's included. A tar walker
+    // ends a file at exactly its size; a raw file still being counted ends
+    // where the stream does, which is how its listed size is set.
+    let mut seen = 0u64;
     loop {
         match w.next(usize::MAX)? {
-            Event::Entry { item, .. } => {
-                if item.kind == Kind::File {
-                    size = item.size;
-                }
+            Event::Entry { item, done, .. } => {
+                seen = done;
                 items.push(item);
             }
-            Event::Data(d) => out += d.len() as u64,
-            Event::FileEnd => out += size.next_multiple_of(4096) - size,
+            Event::Data(d) => {
+                out += d.len() as u64;
+                seen += d.len() as u64;
+            }
+            Event::FileEnd => {
+                if let Some(file) = items.last_mut() {
+                    file.size = seen;
+                }
+                out += seen.next_multiple_of(4096) - seen;
+            }
             Event::Point => {
                 let consumed = w
                     .point_byte()
@@ -1037,7 +1068,8 @@ fn sniff(storage: &Arc<Storage>) -> Result<&'static str> {
 
 /// A gzip or bzip2 head that could not be read, as the error the run stops
 /// with: damage in the stream, or a volume that can't be read, which is
-/// not damage.
+/// not damage. Its name does not say it is a tar, so the advice is for one
+/// file, which also gets a tar's bytes back.
 fn surfaced(head: Result<Vec<u8>>, name: &str) -> Result<Vec<u8>> {
     head.map_err(|e| {
         if e.downcast_ref::<std::io::Error>().is_some() {
@@ -1049,6 +1081,7 @@ fn surfaced(head: Result<Vec<u8>>, name: &str) -> Result<Vec<u8>> {
     .with_context(|| {
         format!("checking {name} (nothing was changed); if it is damaged, download it again")
     })
+    .map_err(raw::for_one_file)
 }
 
 /// How much of a compressed stream [`compressed_tar`] looks at: the first

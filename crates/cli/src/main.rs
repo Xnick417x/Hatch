@@ -81,12 +81,16 @@ fn name_state_dir() {
 
 /// Prints an error and returns the exit status it calls for.
 fn fail(e: &anyhow::Error) -> u8 {
-    eprintln!("{ERROR}error:{ERROR:#} {e:#}");
     if e.is::<WrongPassword>() {
         // Saying how to pass one would repeat what the person just did.
-        eprintln!("The password given does not open this archive. Check it and run again.");
-        EXIT_PASSWORD
-    } else if e.is::<PasswordNeeded>() {
+        eprintln!(
+            "{ERROR}error:{ERROR:#} {e:#}. The password given does not open this archive. \
+             Check it and run again."
+        );
+        return EXIT_PASSWORD;
+    }
+    eprintln!("{ERROR}error:{ERROR:#} {e:#}");
+    if e.is::<PasswordNeeded>() {
         if !io::stdin().is_terminal() {
             eprintln!(
                 "Pass --password, --password-file or --password-stdin, or set HATCHZIP_PASSWORD \
@@ -199,7 +203,9 @@ fn open(
             if trying_earlier {
                 trying_earlier = false;
                 eprintln!("The password typed for an earlier archive does not open this one.");
-            } else if wrong {
+            } else if wrong && can_prompt && tries < 3 {
+                // Only before asking again: otherwise the error that ends
+                // the run says it.
                 eprintln!("{ERROR}Incorrect password.{ERROR:#}");
             }
             if let Some(p) = earlier.take() {
@@ -1083,6 +1089,7 @@ fn check(
         State::Resume(job, journal) => {
             let keep = session::keeps_archive(&journal, keep)?;
             let fits = report(&job, &journal.output, Some(&journal), space.keep_free, keep)?;
+            say!("  {DIM}{}{DIM:#}", finish_or_stop(&journal));
             say_restarts(&job, keep);
             say_damaged_so_far(&journal);
             fits
@@ -1094,6 +1101,18 @@ fn check(
         }
     };
     Ok(if fits { 0 } else { EXIT_NO_SPACE })
+}
+
+/// What to run on a partly extracted archive. `restore` is offered only
+/// when it would work: past the point where part of the archive's data is
+/// released, it refuses, so finishing is the only way.
+fn finish_or_stop(journal: &Journal) -> &'static str {
+    if hatchzip_core::restore::can_restore(journal) {
+        "Run `hatchzip extract` to finish, or `hatchzip restore` to stop."
+    } else {
+        "Run `hatchzip extract` to finish. It can no longer be restored, since part of the \
+         archive's data is already released."
+    }
 }
 
 /// The archive's size and `what` it is, for a summary line. Once extraction
@@ -1185,9 +1204,9 @@ fn list(archive: &Path, secret: Secret) -> Result<u8> {
     );
     if let Some(j) = &journal {
         say!(
-            "{DIM}partly extracted: the other entries are already in {}. Run `hatchzip extract` \
-             to finish, or `hatchzip restore` to stop.{DIM:#}",
-            shown_path(&j.output)
+            "{DIM}partly extracted: the other entries are already in {}. {}{DIM:#}",
+            shown_path(&j.output),
+            finish_or_stop(j)
         );
     }
     if let Some(names) = job.name_encoding().filter(|&n| n != NameEncoding::Cp437) {
@@ -2307,7 +2326,21 @@ fn report_damaged(done: &engine::Finished, keep: bool) {
     list_damaged(damaged);
     let saved = damaged.iter().filter(|d| d.saved > 0).count();
     if keep {
-        eprintln!("The archive was kept and still holds them as they are.");
+        eprintln!(
+            "The archive was kept and still holds {} as {} {}.",
+            if damaged.len() == 1 { "it" } else { "them" },
+            if damaged.len() == 1 { "it" } else { "they" },
+            if damaged.len() == 1 { "is" } else { "are" }
+        );
+    } else if damaged.len() == 1 && saved == 0 {
+        eprintln!(
+            "Its data was removed from the archive with the rest, and nothing of it was saved."
+        );
+    } else if damaged.len() == 1 {
+        eprintln!(
+            "Its data was removed from the archive with the rest, so the .damaged file is all \
+             that is left of it."
+        );
     } else if saved == 0 {
         eprintln!(
             "Their data was removed from the archive with the rest, and nothing of them was saved."

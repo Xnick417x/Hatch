@@ -37,4 +37,18 @@
     <string name="engine_prompt_replace">%1$s の一部のファイルはすでにフォルダ内にあります。処理方法を選んでください。</string>
     <string name="engine_system_paused">Android により展開が一時停止されました</string>
     <string name="engine_system_paused_text">Android では、アプリが 1 日にバックグラウンドで動作できる時間が制限されています。進行状況は保存されています。Hatch を開いて続行してください。</string>
+    <string name="engine_speed_left">%1$s、残り %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="other">%1$d 件の展開が一時停止中です</item>
+    </plurals>
+    <string name="engine_error_no_space">空き容量が足りません。%1$s を空けてから続行してください。</string>
+    <string name="engine_error_no_space_unknown">空き容量が足りません。容量を空けてから続行してください。</string>
+    <string name="engine_error_password_needed">このアーカイブにはパスワードが必要です。</string>
+    <string name="engine_error_wrong_password">パスワードが違います。</string>
+    <string name="engine_error_damaged">このアーカイブは壊れているか、アーカイブではありません。</string>
+    <string name="engine_error_refused_name">このアーカイブには、このストレージで使えないファイル名が含まれています。</string>
+    <string name="engine_error_unsupported">Hatch はこの種類のアーカイブを展開できません。</string>
+    <string name="engine_error_missing_part">このアーカイブの一部が見つかりません: %1$s。すべてのパートを同じフォルダーに置いてから、もう一度お試しください。</string>
+    <string name="engine_waiting_space">空き容量があと %1$s 必要です。空けば自動で続行します。</string>
+    <string name="engine_error_held_gone">Hatch はこのファイルを読めなくなりました。元のアプリからもう一度 Hatch で共有するか開いてください。</string>
 </resources>

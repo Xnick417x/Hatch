@@ -155,4 +155,7 @@
     <plurals name="archive_names_ok">
         <item quantity="other">Có thể ghi cả %d tên vào đây</item>
     </plurals>
+    <string name="archive_recover">Khôi phục tệp</string>
+    <string name="archive_recover_help">Hatch vẫn có thể lấy lại mọi tệp còn nguyên vẹn trong đó vào một thư mục mới. Bản thân tệp nén không bị thay đổi.</string>
+    <string name="archive_names">Tên: %1$s</string>
 </resources>

@@ -42,4 +42,5 @@
         <item quantity="one">%1$d आइटम रिस्टोर हो रहा है</item>
         <item quantity="other">%1$d आइटम रिस्टोर हो रहे हैं</item>
     </plurals>
+    <string name="files_op_recovering">%1$s से फ़ाइलें वापस लाई जा रही हैं</string>
 </resources>

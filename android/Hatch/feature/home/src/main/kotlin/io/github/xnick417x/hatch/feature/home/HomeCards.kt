@@ -542,14 +542,7 @@ private fun NetworkServerVolumeItem(
 }
 
 // "0.4%" for small shares so an app using a little doesn't read as 0%.
-private fun sharePercent(fraction: Float): String {
-    val percent = fraction * 100f
-    return when {
-        percent <= 0f -> "0%"
-        percent < 1f -> String.format(java.util.Locale.getDefault(), "%.1f%%", percent)
-        else -> String.format(java.util.Locale.getDefault(), "%.0f%%", percent)
-    }
-}
+private fun sharePercent(fraction: Float): String = io.github.xnick417x.hatch.engine.percentText(fraction)
 
 // Storage bar row for a granted app SAF folder inside the main Storage card.
 @Composable

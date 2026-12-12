@@ -412,3 +412,312 @@ fn bad_requests_and_stale_ids_are_errors_not_crashes() {
     );
     assert!(bridge::replace_answer("not json").is_none());
 }
+
+#[test]
+fn errors_carry_a_code_the_app_can_say_in_its_language() {
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, _) = make_zip(dir.path(), "cut.zip", None);
+    let bytes = std::fs::read(&archive).unwrap();
+    std::fs::write(&archive, &bytes[..bytes.len() / 2]).unwrap();
+    let reply = parse(&bridge::reply(bridge::open(archive.to_str().unwrap(), None, 0)));
+    assert_eq!(reply["error"]["detail"]["code"], "damaged", "{reply}");
+    let (locked, _) = make_zip(dir.path(), "locked.zip", Some("pw"));
+    let reply = parse(&bridge::reply(bridge::open(locked.to_str().unwrap(), None, 0)));
+    assert_eq!(reply["error"]["detail"]["code"], "passwordNeeded", "{reply}");
+    use hatch_android::bridge::detail_json;
+    use hatchzip_driver::Detail;
+    assert_eq!(
+        detail_json(Some(&Detail::MissingPart("game.7z.003".into()))),
+        serde_json::json!({ "code": "missingPart", "name": "game.7z.003" })
+    );
+    assert_eq!(
+        detail_json(Some(&Detail::NoSpace(Some(5)))),
+        serde_json::json!({ "code": "noSpace", "more": 5 })
+    );
+    assert_eq!(detail_json(None), Value::Null);
+}
+
+#[test]
+fn a_split_set_without_its_middle_part_names_the_part() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("game");
+    std::fs::create_dir(&src).unwrap();
+    for i in 0..4u8 {
+        let data: Vec<u8> = (0..300_000usize).map(|n| ((n * 31) as u8) ^ i).collect();
+        std::fs::write(src.join(format!("f{i}.bin")), data).unwrap();
+    }
+    let out = dir.path().join("game.7z");
+    let req = serde_json::json!({
+        "sources": [src.to_str().unwrap()],
+        "output": out.to_str().unwrap(),
+        "format": "7z",
+        "level": 0,
+        "split": 200_000,
+    });
+    let id = hatch_android::compress::op_new();
+    hatch_android::compress::compress_run(&req.to_string(), id).unwrap();
+    hatch_android::compress::op_free(id);
+    let first = dir.path().join("game.7z.001");
+    assert!(dir.path().join("game.7z.004").exists(), "the set is too short to test");
+    std::fs::remove_file(dir.path().join("game.7z.002")).unwrap();
+    let reply = parse(&bridge::reply(bridge::open(first.to_str().unwrap(), None, 0)));
+    assert_eq!(reply["error"]["detail"]["code"], "missingPart", "{reply}");
+    assert_eq!(reply["error"]["detail"]["name"], "game.7z.002", "{reply}");
+}
+
+#[test]
+fn a_cut_off_zip_gives_back_its_complete_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, files) = make_zip(dir.path(), "cut.zip", None);
+    let bytes = std::fs::read(&archive).unwrap();
+    std::fs::write(&archive, &bytes[..bytes.len() * 2 / 3]).unwrap();
+    let before = std::fs::read(&archive).unwrap();
+    // Opening it says damaged, which is what offers recovery in the app.
+    let failed: serde_json::Value =
+        serde_json::from_str(&bridge::reply(bridge::open(archive.to_str().unwrap(), None, 0)))
+            .unwrap();
+    assert_eq!(failed["error"]["detail"]["code"], "damaged", "{failed}");
+    let out = dir.path().join("rescued");
+    let got = ok(bridge::reply(bridge::salvage_zip(
+        archive.to_str().unwrap(),
+        out.to_str().unwrap(),
+    )));
+    assert_eq!(got["indexReached"], false);
+    let n = got["files"].as_u64().unwrap() as usize;
+    assert!(n > 0 && n < files.len(), "{got}");
+    assert!(!got["lost"].as_array().unwrap().is_empty(), "{got}");
+    // Every file that came out is whole; the archive is untouched.
+    for (name, data) in &files {
+        if let Ok(read) = std::fs::read(out.join(name)) {
+            assert_eq!(&read, data, "{name}");
+        }
+    }
+    assert_eq!(std::fs::read(&archive).unwrap(), before);
+}
+
+fn crc32(data: &[u8]) -> u32 {
+    let mut c = !0u32;
+    for b in data {
+        c ^= *b as u32;
+        for _ in 0..8 {
+            c = if c & 1 == 1 { (c >> 1) ^ 0xEDB8_8320 } else { c >> 1 };
+        }
+    }
+    !c
+}
+
+// One stored entry whose name is raw bytes, without the UTF-8 flag.
+fn legacy_zip(path: &Path, name: &[u8], data: &[u8]) {
+    let crc = crc32(data);
+    let mut fixed = Vec::new();
+    for v in [20u16, 0, 0, 0, 0x21] {
+        fixed.extend_from_slice(&v.to_le_bytes());
+    }
+    fixed.extend_from_slice(&crc.to_le_bytes());
+    fixed.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    fixed.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    fixed.extend_from_slice(&(name.len() as u16).to_le_bytes());
+    fixed.extend_from_slice(&0u16.to_le_bytes());
+    let mut out = b"PK\x03\x04".to_vec();
+    out.extend_from_slice(&fixed);
+    out.extend_from_slice(name);
+    out.extend_from_slice(data);
+    let central_at = out.len() as u32;
+    out.extend_from_slice(b"PK\x01\x02");
+    out.extend_from_slice(&20u16.to_le_bytes());
+    out.extend_from_slice(&fixed);
+    for v in [0u16, 0, 0] {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    out.extend_from_slice(&0u32.to_le_bytes());
+    out.extend_from_slice(&0u32.to_le_bytes());
+    out.extend_from_slice(name);
+    let central_len = out.len() as u32 - central_at;
+    out.extend_from_slice(b"PK\x05\x06");
+    for v in [0u16, 0, 1, 1] {
+        out.extend_from_slice(&v.to_le_bytes());
+    }
+    out.extend_from_slice(&central_len.to_le_bytes());
+    out.extend_from_slice(&central_at.to_le_bytes());
+    out.extend_from_slice(&0u16.to_le_bytes());
+    std::fs::write(path, out).unwrap();
+}
+
+#[test]
+fn names_can_be_read_in_the_encoding_picked() {
+    let dir = tempfile::tempdir().unwrap();
+    let archive = dir.path().join("a.zip");
+    // "あ" in Shift-JIS; read as CP437 by default.
+    legacy_zip(&archive, b"\x82\xa0.txt", b"short");
+    let path = archive.to_str().unwrap();
+
+    let guessed = ok(bridge::reply(bridge::open(path, None, 0)));
+    assert!(guessed["nameEncoding"].is_string(), "{guessed}");
+    let picked = ok(bridge::reply(bridge::open_named(path, None, Some("cp932"), 0)));
+    assert_eq!(picked["nameEncoding"], "cp932");
+    let listed = ok(bridge::reply(bridge::list(picked["handle"].as_i64().unwrap(), "")));
+    assert_eq!(listed[0]["name"], "あ.txt", "{listed}");
+    assert!(bridge::reply(bridge::open_named(path, None, Some("nope"), 0)).contains("error"));
+
+    let out = dir.path().join("out");
+    let mut request: Value = parse(&extract_request(&archive, &out, true, None));
+    request["nameEncoding"] = "cp932".into();
+    let mut r = Recorder::default();
+    run(&request.to_string(), &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("extracted"), "{:?}", r.updates);
+    assert_eq!(std::fs::read(out.join("あ.txt")).unwrap(), b"short");
+}
+
+fn held_request(kind: &str, link: &str, file: &Path, out: &Path, password: Option<&str>) -> String {
+    held_request_as(kind, link, file, out, password, false)
+}
+
+fn held_request_as(kind: &str, link: &str, file: &Path, out: &Path, password: Option<&str>, rw: bool) -> String {
+    use std::os::fd::IntoRawFd;
+    let fd = std::fs::OpenOptions::new().read(true).write(rw).open(file).unwrap().into_raw_fd();
+    serde_json::json!({
+        "type": kind,
+        "archive": link,
+        "output": out,
+        "keepFree": 0,
+        "keepArchive": !rw,
+        "password": password,
+        "heldFd": fd,
+        "heldName": "game.zip",
+    })
+    .to_string()
+}
+
+fn run_held(request: &str, stop: bool, listener: &mut Recorder) {
+    bridge::init(&std::env::temp_dir().join("hatch-bridge-test-state").to_string_lossy());
+    let request = bridge::parse_request(request).unwrap();
+    let (_, state) = bridge::task_new();
+    state.counters.stop.store(stop, std::sync::atomic::Ordering::Relaxed);
+    bridge::task_run(&request, &state, listener);
+}
+
+#[test]
+fn an_archive_handed_over_open_pauses_resumes_and_restores() {
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, files) = make_zip(dir.path(), "game.zip", Some("hunter2"));
+    let before = std::fs::read(&archive).unwrap();
+    let link = format!("content://test/{}", dir.path().display());
+    let out = dir.path().join("out");
+
+    // Paused before the first batch: progress kept in the app's own folder.
+    let mut r = Recorder::default();
+    r.passwords.push("hunter2".into());
+    run_held(&held_request("extract", &link, &archive, &out, None), true, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("paused"), "{:?}", r.updates);
+    let saved = ok(bridge::reply(bridge::progress_of(&link)));
+    assert_eq!(saved["keep"], true, "{saved}");
+
+    // Another file under the same link is refused, and nothing changes.
+    let other = dir.path().join("other.zip");
+    std::fs::write(&other, b"PK\x05\x06not the same archive at all").unwrap();
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &link, &other, &out, Some("hunter2")), false, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("failed"), "{:?}", r.updates);
+    assert!(bridge::progress_of(&link).unwrap().is_object());
+
+    // The same file, opened again, continues and finishes.
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &link, &archive, &out, Some("hunter2")), false, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("extracted"), "{:?}", r.updates);
+    assert_extracted(&out, &files);
+    assert!(bridge::progress_of(&link).unwrap().is_null());
+    assert_eq!(std::fs::read(&archive).unwrap(), before);
+
+    // A paused run can be given up: its progress goes, the files stay.
+    let out2 = dir.path().join("out2");
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &link, &archive, &out2, Some("hunter2")), true, &mut r);
+    assert!(bridge::progress_of(&link).unwrap().is_object());
+    let mut r = Recorder::default();
+    run_held(&held_request("restore", &link, &archive, &out2, None), false, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("restored"), "{:?}", r.updates);
+    assert!(bridge::progress_of(&link).unwrap().is_null());
+    assert_eq!(std::fs::read(&archive).unwrap(), before);
+}
+
+fn one_file_stream(dir: &Path, format: &str, name: &str) -> (PathBuf, Vec<u8>) {
+    let src = dir.join("game.img");
+    let data: Vec<u8> = (0..3_000_000usize).map(|n| (n * 7 % 251) as u8).collect();
+    std::fs::write(&src, &data).unwrap();
+    let made = dir.join(format!("game.img.{format}"));
+    let req = serde_json::json!({
+        "sources": [src.to_str().unwrap()],
+        "output": made.to_str().unwrap(),
+        "format": format,
+        "level": 1,
+    });
+    let id = hatch_android::compress::op_new();
+    hatch_android::compress::compress_run(&req.to_string(), id).unwrap();
+    hatch_android::compress::op_free(id);
+    std::fs::remove_file(&src).unwrap();
+    let archive = dir.join(name);
+    std::fs::rename(&made, &archive).unwrap();
+    (archive, data)
+}
+
+#[test]
+fn one_compressed_file_extracts_in_place_and_resumes() {
+    for format in ["xz", "zst", "gz", "bz2"] {
+        let dir = tempfile::tempdir().unwrap();
+        let (archive, data) = one_file_stream(dir.path(), format, &format!("game.img.{format}"));
+        let before = std::fs::read(&archive).unwrap();
+        let mut request = parse(&extract_request(&archive, dir.path(), false, None));
+        request["keepFree"] = 0.into();
+        // Paused before the first batch, then continued.
+        bridge::init(&std::env::temp_dir().join("hatch-bridge-test-state").to_string_lossy());
+        let parsed = bridge::parse_request(&request.to_string()).unwrap();
+        let (_, state) = bridge::task_new();
+        state.counters.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        let mut r = Recorder::default();
+        bridge::task_run(&parsed, &state, &mut r);
+        assert_eq!(r.types().last().map(String::as_str), Some("paused"), "{format}: {:?}", r.updates);
+        let mut r = Recorder::default();
+        run(&request.to_string(), &mut r);
+        assert_eq!(r.types().last().map(String::as_str), Some("extracted"), "{format}: {:?}", r.updates);
+        assert!(std::fs::read(dir.path().join("game.img")).unwrap() == data, "{format}");
+        // Used up in place, or kept whole when its one block can't shrink.
+        assert!(std::fs::read(&archive).map_or(true, |now| now == before), "{format}");
+    }
+}
+
+#[test]
+fn a_compressed_file_with_an_odd_name_extracts_too() {
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, data) = one_file_stream(dir.path(), "xz", "pack.wcp");
+    let opened = ok(bridge::reply(bridge::open(archive.to_str().unwrap(), None, 0)));
+    assert_eq!(opened["format"], "xz");
+    let out = dir.path().join("out");
+    let mut r = Recorder::default();
+    run(&extract_request(&archive, &out, true, None), &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("extracted"), "{:?}", r.updates);
+    let files: Vec<_> = std::fs::read_dir(&out).unwrap().map(|e| e.unwrap().path()).collect();
+    assert_eq!(files.len(), 1, "{files:?}");
+    println!("odd name came out as {:?}", files[0].file_name().unwrap());
+    assert!(std::fs::read(&files[0]).unwrap() == data);
+}
+
+#[test]
+fn a_writable_handed_over_archive_shrinks_and_is_emptied() {
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, files) = make_zip(dir.path(), "game.zip", None);
+    let link = format!("content://test/rw{}", dir.path().display());
+    let out = dir.path().join("out");
+    // Paused, continued through a new handle, finished: the file is left empty.
+    let mut r = Recorder::default();
+    run_held(&held_request_as("extract", &link, &archive, &out, None, true), true, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("paused"), "{:?}", r.updates);
+    let mut r = Recorder::default();
+    run_held(&held_request_as("extract", &link, &archive, &out, None, true), false, &mut r);
+    let last = r.updates.last().unwrap().clone();
+    assert_eq!(last["type"], "extracted", "{:?}", r.updates);
+    assert_extracted(&out, &files);
+    // Termux's own storage keeps file numbers, so here it ran in place.
+    assert_eq!(last["keep"], false, "{last}");
+    assert_eq!(std::fs::metadata(&archive).unwrap().len(), 0);
+    assert!(bridge::progress_of(&link).unwrap().is_null());
+}

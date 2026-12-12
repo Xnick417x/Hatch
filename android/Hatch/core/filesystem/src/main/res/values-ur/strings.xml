@@ -42,4 +42,5 @@
         <item quantity="one">%1$d آئٹم بحال ہو رہا ہے</item>
         <item quantity="other">%1$d آئٹمز بحال ہو رہے ہیں</item>
     </plurals>
+    <string name="files_op_recovering">%1$s سے فائلیں بحال کی جا رہی ہیں</string>
 </resources>

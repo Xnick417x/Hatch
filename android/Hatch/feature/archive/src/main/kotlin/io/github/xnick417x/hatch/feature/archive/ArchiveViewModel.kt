@@ -72,6 +72,9 @@ class ArchiveViewModel(
 
     // A password never goes into saved state.
     private var password: String? = null
+
+    // Picked when the guessed encoding shows the names garbled.
+    private var names: String? = null
     private var located: String? = null
     private var currentSettings: Settings? = null
 
@@ -137,7 +140,7 @@ class ArchiveViewModel(
                 return@launch
             }
             if (shown != null) _state.update { it.copy(layerBack = true) }
-            val result = archives.open(path, password) { done, total ->
+            val result = archives.openNamed(path, password, names) { done, total ->
                 if (total > 0) {
                     val fraction = (done.toFloat() / total).coerceIn(0f, 1f)
                     _state.update { s -> if (s.status is ArchiveStatus.Opening) s.copy(status = ArchiveStatus.Opening(fraction)) else s }
@@ -168,6 +171,7 @@ class ArchiveViewModel(
                             message = result.message,
                             needsRarBuild = result.kind == ErrorKind.UNSUPPORTED && !archives.info.rar &&
                                 path.lowercase(Locale.ROOT).endsWith(".rar"),
+                            detail = result.detail,
                         ),
                     )
                 }
@@ -232,6 +236,31 @@ class ArchiveViewModel(
 
     fun retry() {
         if (_state.value.status is ArchiveStatus.Failed) open()
+    }
+
+    // A known one-file name goes to the engine, which can pause and shrink it; false if not.
+    fun extractSingle(folder: String): Boolean {
+        if (!Archives.isSingleStream(File(path).name)) return false
+        val s = currentSettings ?: return false
+        val request = TaskRequest.Extract(
+            archive = path,
+            output = folder,
+            keepFree = s.keepFree,
+            verifyFirst = s.verifyFirst,
+            keepArchive = s.keepArchive,
+            password = null,
+            here = false,
+        )
+        submit(request, File(path).name, recordRecent = false, landing = folder)
+        return true
+    }
+
+    // Reopens a fresh ZIP reading its names as [encoding], e.g. "cp932".
+    fun setNameEncoding(encoding: String) {
+        val info = _state.value.info ?: return
+        if (info.state != ArchiveState.FRESH || encoding == info.nameEncoding) return
+        names = encoding
+        open()
     }
 
     fun onPasswordChange(text: String) {
@@ -613,6 +642,7 @@ class ArchiveViewModel(
                 password = info.password ?: password,
                 here = false,
                 writes = null,
+                nameEncoding = names,
             )
             ArchiveState.RESUME, ArchiveState.ORPHAN -> TaskRequest.Extract(
                 archive = info.primary,
@@ -678,7 +708,7 @@ class ArchiveViewModel(
         val st = _state.value
         val info = st.info ?: return
         if (session == null || st.testBlock != null || info.state != ArchiveState.RESUME) return
-        submit(TaskRequest.Restore(archive = info.primary), info.shownName, recordRecent = false)
+        submit(TaskRequest.Restore(archive = info.primary, password = info.password), info.shownName, recordRecent = false)
     }
 
     private fun submit(request: TaskRequest, name: String, recordRecent: Boolean, landing: String? = null, showTasks: Boolean = true) {

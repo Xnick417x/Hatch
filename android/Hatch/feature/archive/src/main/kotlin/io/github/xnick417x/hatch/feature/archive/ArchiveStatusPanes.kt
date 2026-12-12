@@ -52,12 +52,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ErrorKind
+import io.github.xnick417x.hatch.engine.englishBelow
+import io.github.xnick417x.hatch.engine.errorText
 import io.github.xnick417x.hatch.engine.TaskState
 import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.AllFilesAccessCard
@@ -145,15 +148,24 @@ fun PasswordDialog(
 }
 
 @Composable
-fun FailedPane(status: ArchiveStatus.Failed, hasAccess: Boolean, onRetry: () -> Unit) {
+fun FailedPane(status: ArchiveStatus.Failed, hasAccess: Boolean, onRetry: () -> Unit, onRecover: (() -> Unit)? = null) {
     MessagePane {
         Icon(Icons.Outlined.ErrorOutline, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.error)
         Text(stringResource(R.string.archive_failed_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        if (status.message.isNotBlank()) {
-            Text(status.message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        val said = errorText(LocalContext.current, status.detail)
+        if (said != null) Text(said, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        val english = if (said == null) status.message.takeIf { it.isNotBlank() } else englishBelow(status.message, said)
+        if (english != null) {
+            Text(
+                english,
+                style = if (said == null) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                color = if (said == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
         val help = when {
             status.needsRarBuild -> R.string.archive_failed_rar
+            said != null -> null
             status.kind == ErrorKind.UNSUPPORTED -> R.string.archive_failed_unsupported
             status.kind == ErrorKind.DAMAGED -> R.string.archive_failed_damaged
             else -> null
@@ -167,7 +179,18 @@ fun FailedPane(status: ArchiveStatus.Failed, hasAccess: Boolean, onRetry: () -> 
             )
         }
         if (!hasAccess) AllFilesAccessCard()
-        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.archive_retry)) }
+        if (onRecover != null) {
+            Text(
+                stringResource(R.string.archive_recover_help),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Button(onClick = onRecover, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.archive_recover)) }
+            OutlinedButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.archive_retry)) }
+        } else {
+            Button(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.archive_retry)) }
+        }
     }
 }
 

@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">نگه داشتن هر دو</string>
     <string name="tasks_conflict_apply_all">این کار برای همهٔ تداخل‌های باقی‌مانده انجام شود</string>
     <string name="tasks_conflict_cancel">لغو</string>
+    <string name="tasks_waiting_space">در انتظار %1$s فضای خالی بیشتر. خودش ادامه می‌دهد.</string>
 </resources>

@@ -35,4 +35,5 @@
     <plurals name="files_op_restoring">
         <item quantity="other">%1$d 件を復元中</item>
     </plurals>
+    <string name="files_op_recovering">%1$s からファイルを復元しています</string>
 </resources>

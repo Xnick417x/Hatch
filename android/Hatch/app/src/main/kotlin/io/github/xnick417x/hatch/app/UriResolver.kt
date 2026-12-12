@@ -33,7 +33,7 @@ object UriResolver {
     }
 
     // Real file only from Android's own providers; else a copy is used.
-    suspend fun resolveForExtract(context: Context, uri: Uri): Resolved = withContext(Dispatchers.IO) {
+    suspend fun resolveForExtract(context: Context, uri: Uri, copy: Boolean = true): Resolved = withContext(Dispatchers.IO) {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return@withContext Resolved.Failed("not a link")
         val system = uri.authority == EXTERNAL_STORAGE || uri.authority == DOWNLOADS
         val granted = system && runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false }.getOrDefault(false)
@@ -43,6 +43,7 @@ object UriResolver {
                 if (f.isFile && f.canRead()) return@withContext Resolved.Path(f.path)
             }
         }
+        if (!copy) return@withContext Resolved.Failed("no path")
         // A cache copy, extracted into Download and then removed.
         copyTo(context, uri, File(context.cacheDir, "$QUICK_EXTRACT_DIR/${java.util.UUID.randomUUID()}"))
     }
@@ -190,6 +191,9 @@ object UriResolver {
             name to (if (sizeIndex >= 0 && !c.isNull(sizeIndex)) c.getLong(sizeIndex) else null)
         }
     }.getOrNull()
+
+    // The name the other app gives its file, made safe; null when it says none.
+    fun nameOf(context: Context, uri: Uri): String? = nameAndSize(context, uri)?.first?.let(::safeName)
 
     private fun copyToDownloads(context: Context, uri: Uri): Resolved =
         copyTo(context, uri, File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Hatch"))

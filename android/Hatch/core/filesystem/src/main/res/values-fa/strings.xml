@@ -42,4 +42,5 @@
         <item quantity="one">در حال بازیابی %1$d مورد</item>
         <item quantity="other">در حال بازیابی %1$d مورد</item>
     </plurals>
+    <string name="files_op_recovering">در حال بازیابی فایل‌ها از %1$s</string>
 </resources>

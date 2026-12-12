@@ -161,4 +161,7 @@
         <item quantity="one">Ad buraya yazılabilir</item>
         <item quantity="other">%d adın tümü buraya yazılabilir</item>
     </plurals>
+    <string name="archive_recover">Dosyaları kurtar</string>
+    <string name="archive_recover_help">Hatch yine de içindeki tam dosyaların hepsini yeni bir klasöre çıkarabilir. Arşivin kendisi değişmez.</string>
+    <string name="archive_names">Adlar: %1$s</string>
 </resources>

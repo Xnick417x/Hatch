@@ -62,6 +62,7 @@ class HatchZipApp : Application(), SingletonImageLoader.Factory {
         (engine.tasks as? EngineTaskRepository)?.fileBusy = { task ->
             files.operations.activePaths().any { Busy.touches(task, it) }
         }
+        (engine.tasks as? EngineTaskRepository)?.openHeld = { link -> io.github.xnick417x.hatch.engine.HeldFiles.fdFor(this, link) }
 
         RecentsRecorder(scope, engine.tasks, files.operations, data.places, RunSnapshots(java.io.File(filesDir, "recent-runs"))) { paths ->
             android.media.MediaScannerConnection.scanFile(this, paths.toTypedArray(), null, null)
@@ -75,6 +76,14 @@ class HatchZipApp : Application(), SingletonImageLoader.Factory {
                 val copy = File(t.request.archive)
                 if (copy.parentFile?.parentFile == quick && t.phase in setOf(TaskPhase.EXTRACTED, TaskPhase.CANCELLED, TaskPhase.FAILED)) {
                     withContext(Dispatchers.IO) { copy.parentFile?.deleteRecursively() }
+                }
+                // Another app's file stays open only while a run can still continue.
+                if (io.github.xnick417x.hatch.engine.Archives.isHeld(t.request.archive) && t.phase in setOf(TaskPhase.EXTRACTED, TaskPhase.RESTORED, TaskPhase.CANCELLED)) {
+                    io.github.xnick417x.hatch.engine.HeldFiles.release(t.request.archive)
+                    // Extracted in place, it is empty now, and goes as an extracted archive does.
+                    if (t.phase == TaskPhase.EXTRACTED && !t.keepArchive) {
+                        withContext(Dispatchers.IO) { io.github.xnick417x.hatch.engine.HeldFiles.deleteEmptied(this@HatchZipApp, t.request.archive) }
+                    }
                 }
                 if (t.phase == TaskPhase.EXTRACTED && t.output != null && io.github.xnick417x.hatch.engine.OpenWhenDone.take(t.request.archive, data.settings.settings.first().openWhenDone)) {
                     _requests.emit(AppRequest.OpenFolder(t.output!!))

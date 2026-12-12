@@ -139,4 +139,5 @@
     <string name="tasks_conflict_both">両方残す</string>
     <string name="tasks_conflict_apply_all">残りのすべての競合にこの操作を適用</string>
     <string name="tasks_conflict_cancel">キャンセル</string>
+    <string name="tasks_waiting_space">空き容量があと %1$s 必要です。空けば自動で続行します。</string>
 </resources>

@@ -167,4 +167,7 @@
         <item quantity="many">Les %d noms peuvent être écrits ici</item>
         <item quantity="other">Les %d noms peuvent être écrits ici</item>
     </plurals>
+    <string name="archive_recover">Récupérer les fichiers</string>
+    <string name="archive_recover_help">Hatch peut quand même récupérer chaque fichier complet qu\'elle contient, dans un nouveau dossier. L\'archive elle-même n\'est pas modifiée.</string>
+    <string name="archive_names">Noms : %1$s</string>
 </resources>

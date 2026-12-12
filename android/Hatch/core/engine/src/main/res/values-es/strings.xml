@@ -43,4 +43,20 @@
     <string name="engine_prompt_replace">Algunos archivos de %1$s ya están en la carpeta. Elige qué hacer con ellos.</string>
     <string name="engine_system_paused">Android pausó la extracción</string>
     <string name="engine_system_paused_text">Android limita cuánto tiempo pueden trabajar las apps en segundo plano cada día. El progreso está guardado; abre Hatch para continuar.</string>
+    <string name="engine_speed_left">%1$s, quedan %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d extracción está en pausa</item>
+        <item quantity="many">%1$d extracciones están en pausa</item>
+        <item quantity="other">%1$d extracciones están en pausa</item>
+    </plurals>
+    <string name="engine_error_no_space">No hay suficiente espacio libre. Libera %1$s y luego continúa.</string>
+    <string name="engine_error_no_space_unknown">No hay suficiente espacio libre. Libera algo de espacio y luego continúa.</string>
+    <string name="engine_error_password_needed">Este archivo comprimido necesita una contraseña.</string>
+    <string name="engine_error_wrong_password">La contraseña es incorrecta.</string>
+    <string name="engine_error_damaged">Este archivo comprimido está dañado o no es un archivo comprimido.</string>
+    <string name="engine_error_refused_name">Este archivo comprimido contiene un nombre de archivo que este almacenamiento no admite.</string>
+    <string name="engine_error_unsupported">Hatch no puede extraer este tipo de archivo comprimido.</string>
+    <string name="engine_error_missing_part">Falta una parte de este archivo comprimido: %1$s. Pon todas las partes en la misma carpeta y vuelve a intentarlo.</string>
+    <string name="engine_waiting_space">Esperando %1$s más de espacio libre. Continuará solo.</string>
+    <string name="engine_error_held_gone">Hatch ya no puede leer este archivo. Compártelo o ábrelo de nuevo con Hatch desde la app de la que viene.</string>
 </resources>

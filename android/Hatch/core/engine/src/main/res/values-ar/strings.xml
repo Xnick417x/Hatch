@@ -52,4 +52,23 @@
     <string name="engine_prompt_replace">بعض الملفات من %1$s موجودة بالفعل في المجلد. اختر ما تريد فعله بها.</string>
     <string name="engine_system_paused">أوقف Android الاستخراج مؤقتًا</string>
     <string name="engine_system_paused_text">يحدّ Android من المدة التي يمكن للتطبيقات العمل فيها في الخلفية كل يوم. تم حفظ التقدّم؛ افتح Hatch للمتابعة.</string>
+    <string name="engine_speed_left">%1$s، المتبقي %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="zero">%1$d عملية استخراج متوقفة مؤقتًا</item>
+        <item quantity="one">%1$d عملية استخراج متوقفة مؤقتًا</item>
+        <item quantity="two">%1$d عمليتا استخراج متوقفتان مؤقتًا</item>
+        <item quantity="few">%1$d عمليات استخراج متوقفة مؤقتًا</item>
+        <item quantity="many">%1$d عملية استخراج متوقفة مؤقتًا</item>
+        <item quantity="other">%1$d عملية استخراج متوقفة مؤقتًا</item>
+    </plurals>
+    <string name="engine_error_no_space">لا توجد مساحة خالية كافية. حرّر %1$s ثم تابع.</string>
+    <string name="engine_error_no_space_unknown">لا توجد مساحة خالية كافية. حرّر بعض المساحة ثم تابع.</string>
+    <string name="engine_error_password_needed">هذا الأرشيف يحتاج إلى كلمة مرور.</string>
+    <string name="engine_error_wrong_password">كلمة المرور خاطئة.</string>
+    <string name="engine_error_damaged">هذا الأرشيف تالف، أو أنه ليس أرشيفًا.</string>
+    <string name="engine_error_refused_name">يحتوي هذا الأرشيف على اسم ملف لا يمكن لهذا التخزين استخدامه.</string>
+    <string name="engine_error_unsupported">لا يستطيع Hatch استخراج هذا النوع من الأرشيفات.</string>
+    <string name="engine_error_missing_part">جزء من هذا الأرشيف مفقود: %1$s. ضع كل الأجزاء في المجلد نفسه، ثم حاول مرة أخرى.</string>
+    <string name="engine_waiting_space">في انتظار %1$s إضافية من المساحة الفارغة. سيتابع تلقائيًا.</string>
+    <string name="engine_error_held_gone">لم يعد بإمكان Hatch قراءة هذا الملف. شاركه أو افتحه مرة أخرى باستخدام Hatch من التطبيق الذي جاء منه.</string>
 </resources>

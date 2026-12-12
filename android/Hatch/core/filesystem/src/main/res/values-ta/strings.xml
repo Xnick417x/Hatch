@@ -42,4 +42,5 @@
         <item quantity="one">%1$d உருப்படியை மீட்டெடுக்கிறது</item>
         <item quantity="other">%1$d உருப்படிகளை மீட்டெடுக்கிறது</item>
     </plurals>
+    <string name="files_op_recovering">%1$s இலிருந்து கோப்புகள் மீட்கப்படுகின்றன</string>
 </resources>

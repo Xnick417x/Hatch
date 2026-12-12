@@ -167,4 +167,7 @@
         <item quantity="many">Todos os %d nomes podem ser gravados aqui</item>
         <item quantity="other">Todos os %d nomes podem ser gravados aqui</item>
     </plurals>
+    <string name="archive_recover">Recuperar arquivos</string>
+    <string name="archive_recover_help">O Hatch ainda pode recuperar cada arquivo completo dele, em uma nova pasta. O arquivo compactado em si não é alterado.</string>
+    <string name="archive_names">Nomes: %1$s</string>
 </resources>

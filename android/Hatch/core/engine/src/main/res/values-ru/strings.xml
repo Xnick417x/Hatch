@@ -46,4 +46,21 @@
     <string name="engine_prompt_replace">Некоторые файлы из %1$s уже есть в папке. Выберите, что с ними сделать.</string>
     <string name="engine_system_paused">Распаковка приостановлена Android</string>
     <string name="engine_system_paused_text">Android ограничивает время работы приложений в фоне за сутки. Прогресс сохранён; откройте Hatch, чтобы продолжить.</string>
+    <string name="engine_speed_left">%1$s, осталось %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d распаковка на паузе</item>
+        <item quantity="few">%1$d распаковки на паузе</item>
+        <item quantity="many">%1$d распаковок на паузе</item>
+        <item quantity="other">%1$d распаковки на паузе</item>
+    </plurals>
+    <string name="engine_error_no_space">Недостаточно свободного места. Освободите %1$s и продолжите.</string>
+    <string name="engine_error_no_space_unknown">Недостаточно свободного места. Освободите место и продолжите.</string>
+    <string name="engine_error_password_needed">Для этого архива нужен пароль.</string>
+    <string name="engine_error_wrong_password">Неверный пароль.</string>
+    <string name="engine_error_damaged">Этот архив повреждён или вовсе не является архивом.</string>
+    <string name="engine_error_refused_name">В архиве есть имя файла, которое это хранилище не поддерживает.</string>
+    <string name="engine_error_unsupported">Hatch не умеет распаковывать архивы такого типа.</string>
+    <string name="engine_error_missing_part">Не хватает части архива: %1$s. Положите все части в одну папку и попробуйте снова.</string>
+    <string name="engine_waiting_space">Ожидание ещё %1$s свободного места. Продолжится само.</string>
+    <string name="engine_error_held_gone">Hatch больше не может прочитать этот файл. Снова поделитесь им или откройте его в Hatch из приложения, откуда он пришёл.</string>
 </resources>

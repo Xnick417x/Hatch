@@ -43,4 +43,20 @@
     <string name="engine_prompt_replace">Alguns arquivos de %1$s já estão na pasta. Escolha o que fazer com eles.</string>
     <string name="engine_system_paused">Extração pausada pelo Android</string>
     <string name="engine_system_paused_text">O Android limita por quanto tempo os apps podem trabalhar em segundo plano por dia. O progresso foi salvo; abra o Hatch para continuar.</string>
+    <string name="engine_speed_left">%1$s, faltam %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d extração está pausada</item>
+        <item quantity="many">%1$d extrações estão pausadas</item>
+        <item quantity="other">%1$d extrações estão pausadas</item>
+    </plurals>
+    <string name="engine_error_no_space">Não há espaço livre suficiente. Libere %1$s e continue.</string>
+    <string name="engine_error_no_space_unknown">Não há espaço livre suficiente. Libere espaço e continue.</string>
+    <string name="engine_error_password_needed">Este arquivo compactado precisa de uma senha.</string>
+    <string name="engine_error_wrong_password">A senha está errada.</string>
+    <string name="engine_error_damaged">Este arquivo compactado está danificado ou não é um arquivo compactado.</string>
+    <string name="engine_error_refused_name">Este arquivo compactado contém um nome de arquivo que este armazenamento não aceita.</string>
+    <string name="engine_error_unsupported">O Hatch não consegue extrair este tipo de arquivo compactado.</string>
+    <string name="engine_error_missing_part">Falta uma parte deste arquivo compactado: %1$s. Coloque todas as partes na mesma pasta e tente de novo.</string>
+    <string name="engine_waiting_space">Aguardando mais %1$s de espaço livre. Continua sozinho.</string>
+    <string name="engine_error_held_gone">O Hatch não consegue mais ler este arquivo. Compartilhe ou abra-o de novo com o Hatch pelo app de onde ele veio.</string>
 </resources>

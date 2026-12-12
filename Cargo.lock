@@ -2004,6 +2004,7 @@ dependencies = [
  "hatchzip-core",
  "hatchzip-driver",
  "jni 0.21.1",
+ "libc",
  "lz4_flex",
  "lzma-rust2 0.26.0",
  "serde",

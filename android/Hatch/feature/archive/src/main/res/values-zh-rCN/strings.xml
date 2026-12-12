@@ -155,4 +155,7 @@
     <plurals name="archive_names_ok">
         <item quantity="other">全部 %d 个名称均可写入此处</item>
     </plurals>
+    <string name="archive_recover">恢复文件</string>
+    <string name="archive_recover_help">Hatch 仍可将其中每个完整的文件恢复到新文件夹。压缩包本身不会被更改。</string>
+    <string name="archive_names">名称:%1$s</string>
 </resources>

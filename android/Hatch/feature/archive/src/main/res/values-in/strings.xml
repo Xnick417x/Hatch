@@ -155,4 +155,7 @@
     <plurals name="archive_names_ok">
         <item quantity="other">Semua %d nama dapat ditulis di sini</item>
     </plurals>
+    <string name="archive_recover">Pulihkan file</string>
+    <string name="archive_recover_help">Hatch masih bisa memulihkan setiap file yang utuh di dalamnya ke folder baru. Arsipnya sendiri tidak diubah.</string>
+    <string name="archive_names">Nama: %1$s</string>
 </resources>

@@ -155,4 +155,7 @@
     <plurals name="archive_names_ok">
         <item quantity="other">เขียนชื่อทั้ง %d ชื่อที่นี่ได้</item>
     </plurals>
+    <string name="archive_recover">กู้ไฟล์</string>
+    <string name="archive_recover_help">Hatch ยังกู้ทุกไฟล์ที่สมบูรณ์ในนั้นไปไว้ในโฟลเดอร์ใหม่ได้ ไฟล์บีบอัดเองจะไม่ถูกเปลี่ยน</string>
+    <string name="archive_names">ชื่อ: %1$s</string>
 </resources>

@@ -70,4 +70,5 @@
         <item quantity="many">جارٍ استعادة %1$d عنصرًا</item>
         <item quantity="other">جارٍ استعادة %1$d عنصر</item>
     </plurals>
+    <string name="files_op_recovering">جارٍ استرداد الملفات من %1$s</string>
 </resources>

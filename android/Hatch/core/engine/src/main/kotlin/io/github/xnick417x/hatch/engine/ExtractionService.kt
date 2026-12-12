@@ -164,15 +164,6 @@ class ExtractionService : Service() {
         if (canNotify(this)) NotificationManagerCompat.from(this).notify(id, notification)
     }
 
-    private fun formatPercent(fraction: Float): String {
-        val pct = fraction.coerceIn(0f, 1f) * 100f
-        if (pct > 0f && pct < 1f) {
-            val tenths = (pct * 10f).toInt().coerceAtLeast(1)
-            return "${tenths / 10}.${tenths % 10}%"
-        }
-        return "${pct.toInt().coerceIn(0, 100)}%"
-    }
-
     private fun progressNotification(tasks: List<TaskState>): Notification {
         val current = tasks.firstOrNull { it.phase.isRunning } ?: tasks.firstOrNull { it.phase.isActive }
         val runningCount = tasks.count { it.phase.isRunning }
@@ -190,7 +181,7 @@ class ExtractionService : Service() {
             return b.setContentTitle(getString(R.string.engine_notification_starting)).build()
         }
         val fraction = current.fraction
-        val pctLabel = if (fraction != null && current.phase != TaskPhase.QUEUED) formatPercent(fraction) else null
+        val pctLabel = if (fraction != null && current.phase != TaskPhase.QUEUED) percentText(fraction) else null
         val baseTitle = when (current.kind) {
             TaskKind.EXTRACT -> getString(R.string.engine_notification_extracting, current.name)
             TaskKind.TEST -> getString(R.string.engine_notification_testing, current.name)
@@ -206,7 +197,7 @@ class ExtractionService : Service() {
             }
             TaskPhase.VERIFYING -> getString(R.string.engine_phase_verifying)
             TaskPhase.PAUSING -> getString(R.string.engine_phase_pausing)
-            else -> buildString {
+            else -> current.waitingFor?.let { getString(R.string.engine_waiting_space, Formatter.formatShortFileSize(this@ExtractionService, it)) } ?: buildString {
                 if (pctLabel != null) {
                     append(pctLabel)
                     append(" · ")
@@ -216,8 +207,9 @@ class ExtractionService : Service() {
                 append(Formatter.formatShortFileSize(this@ExtractionService, current.bytesTotal))
                 if (current.speed > 0) {
                     append(" · ")
-                    append(Formatter.formatShortFileSize(this@ExtractionService, current.speed))
-                    append("/s")
+                    val speed = Formatter.formatShortFileSize(this@ExtractionService, current.speed) + "/s"
+                    val eta = current.etaSeconds
+                    append(if (eta != null && current.phase == TaskPhase.WORKING) getString(R.string.engine_speed_left, speed, durationText(eta)) else speed)
                 }
             }
         }

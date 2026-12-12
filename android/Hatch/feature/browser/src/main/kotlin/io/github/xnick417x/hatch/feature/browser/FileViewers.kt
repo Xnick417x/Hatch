@@ -75,7 +75,9 @@ object QuickExtract {
         if (engine.loadError != null) return null
         val settings = io.github.xnick417x.hatch.data.DataGraph.get(context).settings.settings.first()
         val archive = File(archivePath)
-        val target = File(outputParent ?: archive.parentFile, archiveFolderName(archive.name)).path
+        val parent = outputParent ?: archive.absoluteFile.parentFile ?: File("/")
+        // One compressed file needs no folder of its own.
+        val target = if (io.github.xnick417x.hatch.engine.Archives.isSingleStream(archive.name)) parent.path else File(parent, archiveFolderName(archive.name)).path
         if (io.github.xnick417x.hatch.engine.Archives.isExtraArchive(archive.name)) {
             FilesGraph.get(context).operations.enqueue(io.github.xnick417x.hatch.files.FileOperation.ExtractExtra(archivePath, target))
         } else {
@@ -92,6 +94,28 @@ object QuickExtract {
                 archive.name,
             )
         }
+        return target
+    }
+
+    // Another app's archive read through its link into [outputParent]; kept unless it may shrink.
+    suspend fun startHeld(context: Context, link: String, name: String, outputParent: File): String? {
+        val engine = io.github.xnick417x.hatch.engine.EngineGraph.get(context)
+        if (engine.loadError != null) return null
+        val settings = io.github.xnick417x.hatch.data.DataGraph.get(context).settings.settings.first()
+        val target = if (io.github.xnick417x.hatch.engine.Archives.isSingleStream(name)) outputParent.path else File(outputParent, archiveFolderName(name)).path
+        engine.tasks.submit(
+            io.github.xnick417x.hatch.engine.TaskRequest.Extract(
+                archive = link,
+                output = target,
+                keepFree = settings.keepFree,
+                verifyFirst = settings.verifyFirst,
+                keepArchive = settings.keepArchive,
+                password = null,
+                here = false,
+                heldName = name,
+            ),
+            name,
+        )
         return target
     }
 }

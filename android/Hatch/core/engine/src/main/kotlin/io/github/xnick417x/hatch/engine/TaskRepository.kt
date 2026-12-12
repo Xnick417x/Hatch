@@ -76,8 +76,12 @@ data class TaskState(
     // Bytes per second, smoothed.
     val speed: Long = 0,
     val etaSeconds: Long? = null,
+    // The disk is full: bytes to free before it goes on by itself.
+    val waitingFor: Long? = null,
     val plan: SpacePlan? = null,
     val message: String? = null,
+    // The failure as a code, said in the app's language next to the message.
+    val detail: ErrorDetail? = null,
     // A journal exists, so running it again continues instead of starting over.
     val resumable: Boolean = false,
     val entries: Long? = null,
@@ -170,7 +174,7 @@ interface TaskRepository {
 
 // Kept between runs: the extractions that were not finished, without passwords.
 @Serializable
-private data class SavedTask(
+internal data class SavedTask(
     val request: TaskRequest,
     val name: String,
     val output: String? = null,
@@ -186,6 +190,9 @@ class EngineTaskRepository(
 ) : TaskRepository {
     // Whether a copy, move or delete is using a path. Set by the app.
     @Volatile var fileBusy: (TaskState) -> Boolean = { false }
+
+    // A file number for a content:// archive, given up to the engine; set by the app.
+    @Volatile var openHeld: (String) -> Int? = { null }
 
     private val restored = CompletableDeferred<Unit>()
 
@@ -215,6 +222,7 @@ class EngineTaskRepository(
         @Volatile var replaceAnswer: CompletableDeferred<ReplaceAnswer?>? = null
         @Volatile var stopRequested = false
         @Volatile var sawTerminal = false
+        val timeLeft = TimeLeft()
         val done = CompletableDeferred<Unit>()
     }
 
@@ -317,7 +325,9 @@ class EngineTaskRepository(
     override fun restore(id: Long): Long? {
         val task = find(id) ?: return null
         if (task.phase.isActive) return null
-        return submit(TaskRequest.Restore(task.request.archive), task.name)
+        // A password typed for the extraction serves the restore too.
+        val extract = task.request as? TaskRequest.Extract
+        return submit(TaskRequest.Restore(task.request.archive, extract?.password, heldName = extract?.heldName), task.name)
     }
 
     override fun dismiss(id: Long) {
@@ -357,7 +367,7 @@ class EngineTaskRepository(
                         } ?: break
                         val r = Running(next.id, next)
                         running[next.id] = r
-                        update(next.id) { it.copy(phase = TaskPhase.CHECKING, startedAt = now(), message = null, interrupted = false, speed = 0, etaSeconds = null) }
+                        update(next.id) { it.copy(phase = TaskPhase.CHECKING, startedAt = now(), message = null, detail = null, interrupted = false, speed = 0, etaSeconds = null) }
                         add(next to r)
                     }
                 }
@@ -419,7 +429,20 @@ class EngineTaskRepository(
                 return
             }
             val listener = Listener(r)
-            val started = withContext(Dispatchers.IO) { backend.start(find(task.id)?.request ?: task.request, listener) }
+            val request = find(task.id)?.request ?: task.request
+            val sent = if (Archives.isHeld(request.archive)) {
+                val fd = withContext(Dispatchers.IO) { openHeld(request.archive) }
+                if (fd == null) {
+                    update(task.id) {
+                        it.copy(phase = TaskPhase.FAILED, message = HELD_GONE, detail = ErrorDetail("heldGone"), finishedAt = now())
+                    }
+                    return
+                }
+                request.withHeldFd(fd)
+            } else {
+                request
+            }
+            val started = withContext(Dispatchers.IO) { backend.start(sent, listener) }
             started.onFailure { e ->
                 update(task.id) { it.copy(phase = TaskPhase.FAILED, message = e.message, finishedAt = now()) }
                 return
@@ -457,7 +480,9 @@ class EngineTaskRepository(
             if (task.kind == TaskKind.EXTRACT && !task.phase.isSuccess) {
                 // Whether a journal is left decides between "continue" and "start over".
                 val record = withContext(Dispatchers.IO) { backend.progressOf(task.request.archive).getOrNull() }
-                update(id) { it.copy(resumable = record != null, output = it.output ?: record?.output) }
+                // A drive taken out keeps its run; its journal is unreadable, not gone.
+                val away = record == null && task.resumable && withContext(Dispatchers.IO) { Archives.driveGone(task.request.archive) }
+                update(id) { it.copy(resumable = record != null || away, output = it.output ?: record?.output) }
             }
             _finished.tryEmit(TaskEvent(find(id) ?: task))
         }
@@ -482,13 +507,15 @@ class EngineTaskRepository(
         if (p.size < 6) return null
         val (done, total, archive, read, readTotal) = listOf(p[0], p[1], p[2], p[3], p[4])
         update(r.taskId) { t ->
-            val speed = if (!final && lastDone >= 0 && elapsedNanos > 0 && t.phase != TaskPhase.CHECKING) {
+            val speed = if (t.waitingFor != null) {
+                0
+            } else if (!final && lastDone >= 0 && elapsedNanos > 0 && t.phase != TaskPhase.CHECKING) {
                 val instant = ((done - lastDone).coerceAtLeast(0) * 1_000_000_000L) / elapsedNanos
                 if (t.speed == 0L) instant else (t.speed * 7 + instant * 3) / 10
             } else {
                 t.speed
             }
-            val eta = if (speed > 0 && total > done) (total - done) / speed else null
+            val eta = if (final || t.phase != TaskPhase.WORKING || t.waitingFor != null) null else r.timeLeft.update(System.nanoTime(), done, total)
             t.copy(
                 bytesDone = done,
                 bytesTotal = total,
@@ -504,6 +531,7 @@ class EngineTaskRepository(
 
     private fun apply(r: Running, update: EngineUpdate) {
         val id = r.taskId
+        if (update !is EngineUpdate.WaitingForSpace) update(id) { if (it.waitingFor != null) it.copy(waitingFor = null) else it }
         when (update) {
             EngineUpdate.Checking -> update(id) { it.copy(phase = if (it.phase == TaskPhase.PAUSING) it.phase else TaskPhase.CHECKING) }
             is EngineUpdate.Unlocked -> update(id) { t ->
@@ -511,7 +539,7 @@ class EngineTaskRepository(
                 val req = when (val q = t.request) {
                     is TaskRequest.Extract -> q.copy(password = update.password)
                     is TaskRequest.Test -> q.copy(password = update.password)
-                    else -> q
+                    is TaskRequest.Restore -> q.copy(password = update.password)
                 }
                 t.copy(request = req)
             }
@@ -530,6 +558,7 @@ class EngineTaskRepository(
                     resumable = true,
                 )
             }
+            is EngineUpdate.WaitingForSpace -> update(id) { it.copy(waitingFor = update.missing, speed = 0, etaSeconds = null) }
             EngineUpdate.Paused -> {
                 r.sawTerminal = true
                 update(id) { it.copy(phase = TaskPhase.PAUSED, finishedAt = now(), resumable = true) }
@@ -557,6 +586,7 @@ class EngineTaskRepository(
                 update(id) {
                     it.copy(
                         phase = TaskPhase.RESTORED,
+                        request = it.request.withoutPassword(),
                         entries = update.entries,
                         output = update.output,
                         kept = update.kept,
@@ -577,6 +607,7 @@ class EngineTaskRepository(
                         // A very early Pause still ends as paused.
                         phase = if (r.stopRequested) TaskPhase.PAUSED else TaskPhase.FAILED,
                         message = update.message,
+                        detail = update.detail,
                         resumable = update.resumable,
                         finishedAt = now(),
                     )
@@ -680,7 +711,12 @@ class EngineTaskRepository(
             runCatching { EngineJson.decodeFromString(ListSerializer(SavedTask.serializer()), file.readText()) }.getOrDefault(emptyList())
         }
         val found = saved.mapNotNull { s ->
-            val record = withContext(Dispatchers.IO) { backend.progressOf(s.request.archive).getOrNull() } ?: return@mapNotNull null
+            val record = withContext(Dispatchers.IO) { backend.progressOf(s.request.archive).getOrNull() }
+                ?: if (withContext(Dispatchers.IO) { Archives.driveGone(s.request.archive) }) {
+                    JournalRecord(output = s.output.orEmpty(), keep = s.keepArchive, totalSize = 0, format = "")
+                } else {
+                    return@mapNotNull null
+                }
             TaskState(
                 id = ids.getAndIncrement(),
                 kind = TaskKind.EXTRACT,
@@ -704,14 +740,21 @@ class EngineTaskRepository(
 
     private fun now() = System.currentTimeMillis()
 
+    private fun TaskRequest.withHeldFd(fd: Int): TaskRequest = when (this) {
+        is TaskRequest.Extract -> copy(heldFd = fd)
+        is TaskRequest.Restore -> copy(heldFd = fd)
+        is TaskRequest.Test -> this
+    }
+
     // A finished task needs no password, so it isn't kept in memory.
     private fun TaskRequest.withoutPassword(): TaskRequest = when (this) {
         is TaskRequest.Extract -> copy(password = null)
         is TaskRequest.Test -> copy(password = null)
-        is TaskRequest.Restore -> this
+        is TaskRequest.Restore -> copy(password = null)
     }
 
     companion object {
+        private const val HELD_GONE = "Hatch can no longer read this file. Share or open it with Hatch again from the app it came from."
         const val MAX_CONCURRENT_TASKS = 3
 
         // Shared storage ignores case, so its paths compare without it.

@@ -155,4 +155,7 @@
     <plurals name="archive_names_ok">
         <item quantity="other">%d 個の名前すべてをここに書き込めます</item>
     </plurals>
+    <string name="archive_recover">ファイルを復元</string>
+    <string name="archive_recover_help">Hatch は、この中の完全なファイルをすべて新しいフォルダーに取り出せます。アーカイブ自体は変更されません。</string>
+    <string name="archive_names">名前: %1$s</string>
 </resources>

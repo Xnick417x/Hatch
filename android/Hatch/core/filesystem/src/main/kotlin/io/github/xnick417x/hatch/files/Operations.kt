@@ -20,6 +20,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -137,8 +139,8 @@ sealed interface FileOperation {
         val splitBytes: Long? = null,
     ) : FileOperation
 
-    // .tar.lz4 or one .gz/.xz/.zst stream; `layer` writes only its inner file.
-    data class ExtractExtra(val archivePath: String, val outputDir: String, val layer: Boolean = false) : FileOperation
+    // Streams and .tar.lz4 (`layer`: inner file only); `salvage`: damaged ZIP.
+    data class ExtractExtra(val archivePath: String, val outputDir: String, val layer: Boolean = false, val salvage: Boolean = false) : FileOperation
 }
 
 enum class ConflictChoice { REPLACE, SKIP, KEEP_BOTH }
@@ -942,6 +944,14 @@ class LocalOperationsRepository(
     // Runs native streaming extraction for .tar.lz4 and single-stream formats.
     private suspend fun extractExtra(ctx: RunContext, op: FileOperation.ExtractExtra) = coroutineScope {
         val native = backend ?: throw IOException("The archive engine is not available.")
+        if (op.salvage) {
+            update(ctx.id) { it.copy(currentName = File(op.archivePath).name) }
+            // It reads the archive once and can't be stopped halfway, so it runs to its end.
+            val got = withContext(NonCancellable) { native.salvageZip(op.archivePath, op.outputDir) }.getOrThrow()
+            val lost = got.lost + if (got.indexReached) emptyList() else listOf(SALVAGE_CUT)
+            update(ctx.id) { it.copy(itemsDone = (got.files + got.already).toInt(), itemsTotal = (got.files + got.already).toInt(), errors = lost.take(MAX_ERRORS)) }
+            return@coroutineScope
+        }
         val opId = native.compressNew()
         activeNativeOps[ctx.id] = opId
         if (!currentCoroutineContext().isActive || synchronized(schedulerLock) { ctx.id in cancelledIds }) {
@@ -1010,6 +1020,8 @@ class LocalOperationsRepository(
     companion object {
         const val MAX_CONCURRENT_OPS = 3
         private const val CHUNK = 8L shl 20
+        private const val MAX_ERRORS = 200
+        private const val SALVAGE_CUT = "The archive ends before its index, so files stored after that point are not in it."
 
         private fun samePath(a: String, b: String): Boolean =
             File(a).absoluteFile.toPath().normalize() == File(b).absoluteFile.toPath().normalize()

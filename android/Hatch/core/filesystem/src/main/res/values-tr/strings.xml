@@ -42,4 +42,5 @@
         <item quantity="one">%1$d öğe geri yükleniyor</item>
         <item quantity="other">%1$d öğe geri yükleniyor</item>
     </plurals>
+    <string name="files_op_recovering">%1$s içinden dosyalar kurtarılıyor</string>
 </resources>

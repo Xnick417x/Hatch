@@ -161,4 +161,7 @@
         <item quantity="one">Jina linaweza kuandikwa hapa</item>
         <item quantity="other">Majina yote %d yanaweza kuandikwa hapa</item>
     </plurals>
+    <string name="archive_recover">Rejesha faili</string>
+    <string name="archive_recover_help">Hatch bado inaweza kurejesha kila faili kamili iliyomo kwenye folda mpya. Kumbukumbu yenyewe haibadilishwi.</string>
+    <string name="archive_names">Majina: %1$s</string>
 </resources>

@@ -65,7 +65,7 @@ class TaskNotifier(context: Context, tasks: TaskRepository) {
             }
             TaskPhase.RESTORED -> r.getString(R.string.engine_done_restored, task.name) to (task.output ?: "")
             TaskPhase.NO_SPACE -> r.getString(R.string.engine_done_no_space, task.name) to r.getString(R.string.engine_done_no_space_text)
-            TaskPhase.FAILED -> r.getString(R.string.engine_done_failed, task.name) to (task.message ?: "")
+            TaskPhase.FAILED -> r.getString(R.string.engine_done_failed, task.name) to (errorText(context, task.detail) ?: task.message ?: "")
             TaskPhase.PAUSED -> r.getString(R.string.engine_done_paused, task.name) to r.getString(R.string.engine_done_paused_text)
             else -> return
         }

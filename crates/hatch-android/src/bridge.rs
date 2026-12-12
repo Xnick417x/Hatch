@@ -6,13 +6,14 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 
 use anyhow::{Result, anyhow, bail};
+use hatchzip_core::archive::names::NameEncoding;
 use hatchzip_core::archive::storage::Reads;
 use hatchzip_core::archive::{Damaged, PasswordNeeded, Unsupported, WrongPassword};
 use hatchzip_core::engine::Job;
-use hatchzip_core::journal::Journal;
+use hatchzip_core::journal::{Journal, Paths};
 use hatchzip_core::replace::Choices;
 use hatchzip_core::session::{self, Output, SpacePlan, State};
-use hatchzip_driver::{Counters, Request, Update, sentence};
+use hatchzip_driver::{Counters, Detail, Held, Request, Update, sentence};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -63,7 +64,23 @@ pub fn error(e: &anyhow::Error) -> String {
     } else {
         "failed"
     };
-    json!({ "error": { "kind": kind, "message": sentence(&format!("{e:#}")) } }).to_string()
+    let detail = detail_json(Detail::of(e).as_ref());
+    json!({ "error": { "kind": kind, "message": sentence(&format!("{e:#}")), "detail": detail } })
+        .to_string()
+}
+
+// {"code": "noSpace", "more": 123} and so on; null when there is none.
+pub fn detail_json(d: Option<&Detail>) -> Value {
+    match d {
+        None => Value::Null,
+        Some(Detail::NoSpace(more)) => json!({ "code": "noSpace", "more": more }),
+        Some(Detail::PasswordNeeded) => json!({ "code": "passwordNeeded" }),
+        Some(Detail::WrongPassword) => json!({ "code": "wrongPassword" }),
+        Some(Detail::MissingPart(name)) => json!({ "code": "missingPart", "name": name }),
+        Some(Detail::Damaged) => json!({ "code": "damaged" }),
+        Some(Detail::RefusedName) => json!({ "code": "refusedName" }),
+        Some(Detail::Unsupported) => json!({ "code": "unsupported" }),
+    }
 }
 
 pub fn reply<T: Serialize>(r: Result<T>) -> String {
@@ -84,10 +101,16 @@ pub struct Info {
     pub rar: bool,
 }
 
+// Progress folders of archives other apps handed over open, one per link.
+static HELD_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
+
 // Called once at app start with its files folder.
 pub fn init(state_dir: &str) -> Info {
     if !state_dir.is_empty() {
         session::set_state_dir(PathBuf::from(state_dir));
+        *lock(&HELD_DIR) = Some(Path::new(state_dir).join("held"));
+        // The app deletes another app's archive once a run has emptied it.
+        session::front_end_deletes_archives();
     }
     Info {
         version: env!("CARGO_PKG_VERSION"),
@@ -164,18 +187,42 @@ pub struct Opening {
     pub file_count: u64,
     // Such as a solid RAR, which can't go in place.
     pub in_place_refusal: Option<String>,
+    // How names not marked UTF-8 were read, e.g. "cp932"; None when all are.
+    pub name_encoding: Option<&'static str>,
 }
 
 // Opens read-only; a password problem is its own error kind.
 pub fn open(path: &str, password: Option<String>, reads: i64) -> Result<Opening> {
+    open_named(path, password, None, reads)
+}
+
+// `names` reads a ZIP's non-UTF-8 names that way, e.g. "cp932"; None detects.
+pub fn open_named(
+    path: &str,
+    password: Option<String>,
+    names: Option<&str>,
+    reads: i64,
+) -> Result<Opening> {
+    let names = names.map(encoding).transpose()?;
     let reads = lock(&READS)
         .get(&reads)
         .cloned()
         .unwrap_or_else(|| Arc::new(Reads::default()));
     let (primary, paths) = session::locate(Path::new(path))?;
     let given = password.clone();
-    let (state, used) =
-        session::open_encrypted(&primary, &paths, Output::Default, None, false, password, &reads, |_| None)?;
+    let (state, used) = session::open_encrypted_noting(
+        &primary,
+        &paths,
+        Output::Default,
+        None,
+        false,
+        password,
+        names,
+        Default::default(),
+        &reads,
+        |_| None,
+        |_, _| {},
+    )?;
     let default = session::default_output(&primary);
     let (job, journal, output, state_name) = match state {
         State::Fresh(job, out) => (Some(job), None, out, "fresh"),
@@ -233,6 +280,7 @@ pub fn open(path: &str, password: Option<String>, reads: i64) -> Result<Opening>
         item_count: job.as_ref().map_or(0, |j| j.item_count() as u64),
         file_count: tree.files(),
         in_place_refusal: job.as_ref().and_then(Job::in_place_refusal),
+        name_encoding: job.as_ref().and_then(Job::name_encoding).map(|e| e.name()),
     };
     lock(&ARCHIVES).insert(
         opening.handle,
@@ -381,13 +429,29 @@ pub enum TaskRequest {
         password: Option<String>,
         #[serde(default)]
         here: bool,
+        #[serde(default)]
+        wait_for_space: bool,
+        #[serde(default)]
+        name_encoding: Option<String>,
+        // A content:// archive: a file number the app gives up, and its name.
+        #[serde(default)]
+        held_fd: Option<i32>,
+        #[serde(default)]
+        held_name: Option<String>,
     },
     Test {
         archive: String,
         password: Option<String>,
     },
+    #[serde(rename_all = "camelCase")]
     Restore {
         archive: String,
+        #[serde(default)]
+        password: Option<String>,
+        #[serde(default)]
+        held_fd: Option<i32>,
+        #[serde(default)]
+        held_name: Option<String>,
     },
 }
 
@@ -402,6 +466,9 @@ impl From<TaskRequest> for Request {
                 keep_archive,
                 password,
                 here,
+                wait_for_space,
+                name_encoding,
+                ..
             } => Request::Extract {
                 archive: archive.into(),
                 output: output.map(PathBuf::from),
@@ -410,13 +477,20 @@ impl From<TaskRequest> for Request {
                 keep_archive,
                 password,
                 here,
+                wait_for_space,
+                names: name_encoding.and_then(|n| n.parse().ok()),
+                held: None,
             },
             TaskRequest::Test { archive, password } => Request::Test {
                 archive: archive.into(),
                 password,
             },
-            TaskRequest::Restore { archive } => Request::Restore {
+            TaskRequest::Restore {
+                archive, password, ..
+            } => Request::Restore {
                 archive: archive.into(),
+                password,
+                held: None,
             },
         }
     }
@@ -425,7 +499,84 @@ impl From<TaskRequest> for Request {
 pub fn parse_request(json: &str) -> Result<Request> {
     let r: TaskRequest = serde_json::from_str(json)
         .map_err(|e| anyhow!("the app sent a request the engine can't read: {e}"))?;
-    Ok(r.into())
+    let given = match &r {
+        TaskRequest::Extract {
+            archive,
+            held_fd: Some(fd),
+            held_name,
+            ..
+        }
+        | TaskRequest::Restore {
+            archive,
+            held_fd: Some(fd),
+            held_name,
+            ..
+        } => Some((archive.clone(), *fd, held_name.clone())),
+        _ => None,
+    };
+    let mut request: Request = r.into();
+    if let Some((link, fd, name)) = given {
+        // SAFETY: the app detached this number for the engine, which now owns it.
+        let file = unsafe { <std::fs::File as std::os::fd::FromRawFd>::from_raw_fd(fd) };
+        let held = held(&link, file, name.as_deref())?;
+        match &mut request {
+            Request::Extract { held: h, .. } | Request::Restore { held: h, .. } => {
+                *h = Some(held)
+            }
+            Request::Test { .. } => {}
+        }
+    }
+    Ok(request)
+}
+
+fn held(link: &str, file: std::fs::File, name: Option<&str>) -> Result<Held> {
+    if !file.metadata()?.is_file() {
+        bail!("this file is not on this phone. Copy the archive to this phone first");
+    }
+    let run_dir = held_dir(link)?;
+    // A run under way keeps the name it began with, which its journal records.
+    let name = match std::fs::read_to_string(run_dir.join(HELD_NAME)) {
+        Ok(began) if Paths::held(Path::new(&began), &run_dir).exists() => began,
+        _ => name.filter(|n| !n.is_empty()).unwrap_or("archive").to_string(),
+    };
+    std::fs::create_dir_all(&run_dir)?;
+    std::fs::write(run_dir.join(HELD_NAME), &name)?;
+    let in_place = cuttable(&file);
+    Ok(Held {
+        file: Arc::new(file),
+        name: PathBuf::from(name),
+        run_dir,
+        in_place,
+    })
+}
+
+// Writable, on ext4 or f2fs, where file numbers last; the engine asks too.
+fn cuttable(file: &std::fs::File) -> bool {
+    use std::os::fd::AsRawFd;
+    // SAFETY: F_GETFL only reads the flags of a descriptor `file` owns.
+    let flags = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_GETFL) };
+    if flags < 0 || flags & libc::O_ACCMODE != libc::O_RDWR || flags & libc::O_APPEND != 0 {
+        return false;
+    }
+    let mut fs: libc::statfs = unsafe { std::mem::zeroed() };
+    // SAFETY: fstatfs fills `fs` for a descriptor `file` owns.
+    let typed = unsafe { libc::fstatfs(file.as_raw_fd(), &mut fs) } == 0;
+    typed && matches!(fs.f_type as i64, 0xEF53 | 0xF2F5_2010)
+}
+
+const HELD_NAME: &str = "name";
+
+// The progress folder of the archive at `link`, named after it.
+fn held_dir(link: &str) -> Result<PathBuf> {
+    let Some(dir) = lock(&HELD_DIR).clone() else {
+        bail!("the engine has no folder for its progress files");
+    };
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in link.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+    Ok(dir.join(format!("{h:016x}")))
 }
 
 // An update as the app reads it.
@@ -440,6 +591,7 @@ pub fn update_json(u: &Update) -> Value {
             json!({ "type": "working", "output": text(output), "keep": keep, "block": block })
         }
         Update::Paused => json!({ "type": "paused" }),
+        Update::WaitingForSpace(missing) => json!({ "type": "waitingForSpace", "missing": missing }),
         Update::Extracted { output, keep } => {
             json!({ "type": "extracted", "output": text(output), "keep": keep })
         }
@@ -460,6 +612,7 @@ pub fn update_json(u: &Update) -> Value {
             "type": "failed",
             "message": f.message,
             "resumable": f.resumable,
+            "detail": detail_json(f.detail.as_ref()),
         }),
     }
 }
@@ -522,7 +675,7 @@ pub fn task_run(request: &Request, state: &TaskState, listener: &mut dyn Listene
     let fallback_failed: std::cell::RefCell<Option<Update>> = std::cell::RefCell::new(None);
     // Fallback only for archives the engine can't open.
     let got_past_open = std::cell::Cell::new(false);
-    let can_fallback = matches!(request, Request::Extract { archive, .. } if crate::compress::is_compressed_tar(archive));
+    let can_fallback = matches!(request, Request::Extract { archive, held: None, .. } if crate::compress::is_compressed_tar(archive));
     let send = |u: Update| {
         if matches!(
             &u,
@@ -553,6 +706,12 @@ pub fn task_run(request: &Request, state: &TaskState, listener: &mut dyn Listene
             .and_then(|a| replace_answer(&a))
     };
     hatchzip_driver::run(request, &state.counters, &send, &mut ask, &mut confirm);
+    // A held run that ended keeps nothing in its progress folder.
+    if let Request::Extract { held: Some(h), .. } | Request::Restore { held: Some(h), .. } = request
+        && !h.paths().exists()
+    {
+        let _ = std::fs::remove_dir_all(&h.run_dir);
+    }
     match (fallback_failed.into_inner(), request) {
         (Some(original_fail), Request::Extract { archive, output, here, .. }) => {
             let dest = output.clone().unwrap_or_else(|| {
@@ -629,7 +788,13 @@ pub fn task_free(id: i64) {
 
 // What a half-extracted run recorded; null if none.
 pub fn progress_of(path: &str) -> Result<Value> {
-    let (_, paths) = session::locate(Path::new(path))?;
+    let paths = if path.starts_with("content://") {
+        let dir = held_dir(path)?;
+        let name = std::fs::read_to_string(dir.join(HELD_NAME)).unwrap_or_default();
+        Paths::held(Path::new(&name), &dir)
+    } else {
+        session::locate(Path::new(path))?.1
+    };
     if !paths.exists() {
         return Ok(Value::Null);
     }
@@ -644,4 +809,38 @@ pub fn progress_of(path: &str) -> Result<Value> {
         "format": journal.format,
         "saved": saved,
     }))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Recovered {
+    pub output: String,
+    pub files: u64,
+    pub bytes: u64,
+    pub folders: u64,
+    // Already there from an earlier recovery, with the same size and CRC-32.
+    pub already: u64,
+    // One line each: what could not be recovered and why, in English.
+    pub lost: Vec<String>,
+    // False when the archive ends before its index, so later entries are gone.
+    pub index_reached: bool,
+}
+
+// The complete entries of a cut-off or damaged ZIP; the archive is only read.
+pub fn salvage_zip(archive: &str, output: &str) -> Result<Recovered> {
+    let out = (!output.is_empty()).then(|| Path::new(output));
+    let done = hatchzip_core::salvage::salvage_zip(Path::new(archive), out, 0)?;
+    Ok(Recovered {
+        output: text(&done.output),
+        files: done.files,
+        bytes: done.bytes,
+        folders: done.folders,
+        already: done.already,
+        lost: done.lost.iter().map(|l| l.line()).collect(),
+        index_reached: done.index_reached,
+    })
+}
+
+fn encoding(name: &str) -> Result<NameEncoding> {
+    name.parse().map_err(anyhow::Error::msg)
 }

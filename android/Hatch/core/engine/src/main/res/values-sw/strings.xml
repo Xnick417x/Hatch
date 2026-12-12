@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">Baadhi ya faili kutoka %1$s tayari ziko kwenye folda. Chagua cha kufanya nazo.</string>
     <string name="engine_system_paused">Utoaji umesitishwa na Android</string>
     <string name="engine_system_paused_text">Android huweka kikomo cha muda ambao programu zinaweza kufanya kazi chinichini kila siku. Maendeleo yamehifadhiwa; fungua Hatch ili kuendelea.</string>
+    <string name="engine_speed_left">%1$s, %2$s zimebaki</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">Uchimbuaji %1$d umesitishwa</item>
+        <item quantity="other">Uchimbuaji %1$d umesitishwa</item>
+    </plurals>
+    <string name="engine_error_no_space">Hakuna nafasi ya kutosha. Futa %1$s, kisha endelea.</string>
+    <string name="engine_error_no_space_unknown">Hakuna nafasi ya kutosha. Futa baadhi ya vitu, kisha endelea.</string>
+    <string name="engine_error_password_needed">Kumbukumbu hii inahitaji nenosiri.</string>
+    <string name="engine_error_wrong_password">Nenosiri si sahihi.</string>
+    <string name="engine_error_damaged">Kumbukumbu hii imeharibika, au si kumbukumbu.</string>
+    <string name="engine_error_refused_name">Kumbukumbu hii ina jina la faili ambalo hifadhi hii haiwezi kutumia.</string>
+    <string name="engine_error_unsupported">Hatch haiwezi kuchimbua aina hii ya kumbukumbu.</string>
+    <string name="engine_error_missing_part">Sehemu moja ya kumbukumbu hii haipo: %1$s. Weka sehemu zote kwenye folda moja, kisha ujaribu tena.</string>
+    <string name="engine_waiting_space">Inasubiri nafasi zaidi ya %1$s. Itaendelea yenyewe.</string>
+    <string name="engine_error_held_gone">Hatch haiwezi tena kusoma faili hii. Ishiriki au uifungue tena kwa Hatch kutoka programu ilikotoka.</string>
 </resources>

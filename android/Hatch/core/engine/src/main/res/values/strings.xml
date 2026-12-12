@@ -46,4 +46,19 @@
 
     <string name="engine_system_paused">Extraction paused by Android</string>
     <string name="engine_system_paused_text">Android limits how long apps may work in the background each day. The progress is saved; open Hatch to continue.</string>
+    <string name="engine_speed_left">%1$s, %2$s left</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d extraction is paused</item>
+        <item quantity="other">%1$d extractions are paused</item>
+    </plurals>
+    <string name="engine_error_no_space">There is not enough free space. Free up %1$s, then continue.</string>
+    <string name="engine_error_no_space_unknown">There is not enough free space. Free up some space, then continue.</string>
+    <string name="engine_error_password_needed">This archive needs a password.</string>
+    <string name="engine_error_wrong_password">The password is wrong.</string>
+    <string name="engine_error_damaged">This archive is damaged, or it is not an archive.</string>
+    <string name="engine_error_refused_name">This archive holds a file name this storage can\'t use.</string>
+    <string name="engine_error_unsupported">Hatch can\'t extract this kind of archive.</string>
+    <string name="engine_error_missing_part">A part of this archive is missing: %1$s. Put every part in the same folder, then try again.</string>
+    <string name="engine_waiting_space">Waiting for %1$s more free space. It goes on by itself.</string>
+    <string name="engine_error_held_gone">Hatch can no longer read this file. Share or open it with Hatch again from the app it came from.</string>
 </resources>

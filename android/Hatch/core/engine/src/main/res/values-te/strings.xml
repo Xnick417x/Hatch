@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">%1$sలోని కొన్ని ఫైళ్లు ఇప్పటికే ఫోల్డర్‌లో ఉన్నాయి. వాటితో ఏం చేయాలో ఎంచుకోండి.</string>
     <string name="engine_system_paused">Android ఎక్స్‌ట్రాక్షన్‌ను ఆపేసింది</string>
     <string name="engine_system_paused_text">యాప్‌లు నేపథ్యంలో రోజుకు ఎంతసేపు పనిచేయవచ్చో Android పరిమితం చేస్తుంది. పురోగతి సేవ్ చేయబడింది; కొనసాగించడానికి Hatchను తెరవండి.</string>
+    <string name="engine_speed_left">%1$s, %2$s మిగిలింది</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d ఎక్స్‌ట్రాక్షన్ పాజ్‌లో ఉంది</item>
+        <item quantity="other">%1$d ఎక్స్‌ట్రాక్షన్‌లు పాజ్‌లో ఉన్నాయి</item>
+    </plurals>
+    <string name="engine_error_no_space">తగినంత ఖాళీ స్థలం లేదు. %1$s ఖాళీ చేసి, ఆపై కొనసాగించండి.</string>
+    <string name="engine_error_no_space_unknown">తగినంత ఖాళీ స్థలం లేదు. కొంత స్థలం ఖాళీ చేసి, ఆపై కొనసాగించండి.</string>
+    <string name="engine_error_password_needed">ఈ ఆర్కైవ్‌కు పాస్‌వర్డ్ అవసరం.</string>
+    <string name="engine_error_wrong_password">పాస్‌వర్డ్ తప్పు.</string>
+    <string name="engine_error_damaged">ఈ ఆర్కైవ్ పాడైంది, లేదా ఇది ఆర్కైవ్ కాదు.</string>
+    <string name="engine_error_refused_name">ఈ ఆర్కైవ్‌లో ఈ నిల్వ వాడలేని ఫైల్ పేరు ఉంది.</string>
+    <string name="engine_error_unsupported">Hatch ఈ రకమైన ఆర్కైవ్‌ను ఎక్స్‌ట్రాక్ట్ చేయలేదు.</string>
+    <string name="engine_error_missing_part">ఈ ఆర్కైవ్‌లో ఒక భాగం లేదు: %1$s. అన్ని భాగాలను ఒకే ఫోల్డర్‌లో ఉంచి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="engine_waiting_space">మరో %1$s ఖాళీ స్థలం కోసం వేచి ఉంది. అది దానంతటదే కొనసాగుతుంది.</string>
+    <string name="engine_error_held_gone">Hatch ఇకపై ఈ ఫైల్‌ను చదవలేదు. ఇది వచ్చిన యాప్ నుండి మళ్లీ Hatch‌తో షేర్ చేయండి లేదా తెరవండి.</string>
 </resources>

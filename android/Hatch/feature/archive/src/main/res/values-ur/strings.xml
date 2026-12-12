@@ -161,4 +161,7 @@
         <item quantity="one">نام یہاں لکھا جا سکتا ہے</item>
         <item quantity="other">تمام %d نام یہاں لکھے جا سکتے ہیں</item>
     </plurals>
+    <string name="archive_recover">فائلیں بحال کریں</string>
+    <string name="archive_recover_help">Hatch اب بھی اس کی ہر مکمل فائل ایک نئے فولڈر میں واپس لا سکتا ہے۔ آرکائیو خود تبدیل نہیں ہوتا۔</string>
+    <string name="archive_names">نام: %1$s</string>
 </resources>

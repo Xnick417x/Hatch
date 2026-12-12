@@ -139,4 +139,5 @@
     <string name="tasks_conflict_both">兩者都保留</string>
     <string name="tasks_conflict_apply_all">對所有剩餘衝突執行此操作</string>
     <string name="tasks_conflict_cancel">取消</string>
+    <string name="tasks_waiting_space">正在等待再騰出 %1$s 可用空間,之後會自動繼續。</string>
 </resources>

@@ -56,4 +56,5 @@
         <item quantity="many">Восстанавливается %1$d объектов</item>
         <item quantity="other">Восстанавливается %1$d объектов</item>
     </plurals>
+    <string name="files_op_recovering">Восстановление файлов из %1$s</string>
 </resources>

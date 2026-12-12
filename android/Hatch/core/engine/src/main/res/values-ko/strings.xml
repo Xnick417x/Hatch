@@ -37,4 +37,18 @@
     <string name="engine_prompt_replace">%1$s의 일부 파일이 이미 폴더에 있습니다. 처리 방법을 선택하세요.</string>
     <string name="engine_system_paused">Android가 압축 해제를 일시중지했습니다</string>
     <string name="engine_system_paused_text">Android는 앱이 하루에 백그라운드에서 작업할 수 있는 시간을 제한합니다. 진행 상황은 저장되었습니다. Hatch를 열어 계속하세요.</string>
+    <string name="engine_speed_left">%1$s, %2$s 남음</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="other">압축 풀기 %1$d개가 일시 중지됨</item>
+    </plurals>
+    <string name="engine_error_no_space">여유 공간이 부족합니다. %1$s를 확보한 뒤 계속하세요.</string>
+    <string name="engine_error_no_space_unknown">여유 공간이 부족합니다. 공간을 확보한 뒤 계속하세요.</string>
+    <string name="engine_error_password_needed">이 압축 파일에는 비밀번호가 필요합니다.</string>
+    <string name="engine_error_wrong_password">비밀번호가 틀렸습니다.</string>
+    <string name="engine_error_damaged">이 압축 파일이 손상되었거나 압축 파일이 아닙니다.</string>
+    <string name="engine_error_refused_name">이 압축 파일에는 이 저장소에서 쓸 수 없는 파일 이름이 있습니다.</string>
+    <string name="engine_error_unsupported">Hatch는 이 종류의 압축 파일을 풀 수 없습니다.</string>
+    <string name="engine_error_missing_part">이 압축 파일의 일부가 없습니다: %1$s. 모든 부분을 같은 폴더에 넣은 뒤 다시 시도하세요.</string>
+    <string name="engine_waiting_space">여유 공간이 %1$s 더 필요해 기다리는 중입니다. 자동으로 계속됩니다.</string>
+    <string name="engine_error_held_gone">Hatch가 더 이상 이 파일을 읽을 수 없습니다. 파일을 보낸 앱에서 Hatch로 다시 공유하거나 여세요.</string>
 </resources>

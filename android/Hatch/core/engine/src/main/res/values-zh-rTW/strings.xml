@@ -37,4 +37,18 @@
     <string name="engine_prompt_replace">%1$s 中的部分檔案已存在於該資料夾中。請選擇處理方式。</string>
     <string name="engine_system_paused">Android 已暫停解壓縮</string>
     <string name="engine_system_paused_text">Android 會限制應用程式每天在背景執行的時間。進度已儲存；請開啟 Hatch 繼續。</string>
+    <string name="engine_speed_left">%1$s，剩餘 %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="other">%1$d 個解壓縮工作已暫停</item>
+    </plurals>
+    <string name="engine_error_no_space">可用空間不足。請釋放 %1$s 後繼續。</string>
+    <string name="engine_error_no_space_unknown">可用空間不足。請釋放一些空間後繼續。</string>
+    <string name="engine_error_password_needed">此壓縮檔需要密碼。</string>
+    <string name="engine_error_wrong_password">密碼錯誤。</string>
+    <string name="engine_error_damaged">此壓縮檔已損毀，或者它不是壓縮檔。</string>
+    <string name="engine_error_refused_name">此壓縮檔包含此儲存空間無法使用的檔名。</string>
+    <string name="engine_error_unsupported">Hatch 無法解壓縮此類壓縮檔。</string>
+    <string name="engine_error_missing_part">此壓縮檔缺少一個分割檔：%1$s。請把所有分割檔放在同一個資料夾中，然後再試一次。</string>
+    <string name="engine_waiting_space">正在等待再騰出 %1$s 可用空間,之後會自動繼續。</string>
+    <string name="engine_error_held_gone">Hatch 已無法讀取此檔案。請從來源應用程式再次用 Hatch 分享或開啟。</string>
 </resources>

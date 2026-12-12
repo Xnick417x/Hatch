@@ -139,4 +139,5 @@
     <string name="tasks_conflict_both">เก็บทั้งสอง</string>
     <string name="tasks_conflict_apply_all">ทำแบบนี้กับข้อขัดแย้งที่เหลือทั้งหมด</string>
     <string name="tasks_conflict_cancel">ยกเลิก</string>
+    <string name="tasks_waiting_space">กำลังรอพื้นที่ว่างเพิ่มอีก %1$s จะทำต่อเอง</string>
 </resources>

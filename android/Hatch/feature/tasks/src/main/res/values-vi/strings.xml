@@ -139,4 +139,5 @@
     <string name="tasks_conflict_both">Giữ cả hai</string>
     <string name="tasks_conflict_apply_all">Áp dụng cho tất cả xung đột còn lại</string>
     <string name="tasks_conflict_cancel">Hủy</string>
+    <string name="tasks_waiting_space">Đang chờ thêm %1$s dung lượng trống. Sẽ tự tiếp tục.</string>
 </resources>

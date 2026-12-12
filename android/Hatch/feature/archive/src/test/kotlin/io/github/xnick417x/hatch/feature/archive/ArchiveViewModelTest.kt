@@ -138,6 +138,22 @@ class ArchiveViewModelTest {
     }
 
     @Test
+    fun `a picked name encoding reopens the archive and goes with the extraction`() = runVm {
+        archives.results += OpenResult.Opened(FakeSession(info().copy(nameEncoding = "cp437")))
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setNameEncoding("cp437")
+        advanceUntilIdle()
+        assertEquals("the same encoding doesn't reopen", listOf<String?>(null), archives.names)
+        vm.setNameEncoding("cp932")
+        advanceUntilIdle()
+        assertEquals(listOf(null, "cp932"), archives.names)
+        vm.start()
+        advanceUntilIdle()
+        assertEquals("cp932", (tasks.submitted.single().first as TaskRequest.Extract).nameEncoding)
+    }
+
+    @Test
     fun `an empty password is not submitted`() = runVm {
         archives.results += OpenResult.PasswordNeeded
         val vm = viewModel()

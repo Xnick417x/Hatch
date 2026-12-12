@@ -161,4 +161,7 @@
         <item quantity="one">Der Name kann hier geschrieben werden</item>
         <item quantity="other">Alle %d Namen können hier geschrieben werden</item>
     </plurals>
+    <string name="archive_recover">Dateien wiederherstellen</string>
+    <string name="archive_recover_help">Hatch kann trotzdem jede vollständige Datei daraus in einen neuen Ordner holen. Das Archiv selbst bleibt unverändert.</string>
+    <string name="archive_names">Namen: %1$s</string>
 </resources>

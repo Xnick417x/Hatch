@@ -121,11 +121,13 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_open<'
     _: JClass<'l>,
     path: JString<'l>,
     password: JString<'l>,
+    names: JString<'l>,
     reads: jlong,
 ) -> jstring {
     let path = string(&mut env, &path);
     let password = optional(&mut env, &password);
-    let out = guarded(|| bridge::reply(bridge::open(&path, password, reads)));
+    let names = optional(&mut env, &names);
+    let out = guarded(|| bridge::reply(bridge::open_named(&path, password, names.as_deref(), reads)));
     give(&mut env, out)
 }
 
@@ -409,6 +411,19 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extrac
     let archive = string(&mut env, &archive);
     let output_dir = string(&mut env, &output_dir);
     let out = guarded(|| bridge::reply(compress::extract_extra(&archive, &output_dir, op_id, layer != 0)));
+    give(&mut env, out)
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_salvageZip<'l>(
+    mut env: JNIEnv<'l>,
+    _: JClass<'l>,
+    archive: JString<'l>,
+    output_dir: JString<'l>,
+) -> jstring {
+    let archive = string(&mut env, &archive);
+    let output_dir = string(&mut env, &output_dir);
+    let out = guarded(|| bridge::reply(bridge::salvage_zip(&archive, &output_dir)));
     give(&mut env, out)
 }
 

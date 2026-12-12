@@ -182,4 +182,7 @@
         <item quantity="one">The name can be written here</item>
         <item quantity="other">All %d names can be written here</item>
     </plurals>
+    <string name="archive_recover">Recover files</string>
+    <string name="archive_recover_help">Hatch can still get back every file that is complete in it, into a new folder. The archive itself is not changed.</string>
+    <string name="archive_names">Names: %1$s</string>
 </resources>

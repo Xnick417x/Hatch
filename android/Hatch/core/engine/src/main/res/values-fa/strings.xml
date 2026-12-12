@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">برخی فایل‌های %1$s از قبل در پوشه هستند. انتخاب کنید با آن‌ها چه شود.</string>
     <string name="engine_system_paused">استخراج توسط Android متوقف شد</string>
     <string name="engine_system_paused_text">Android مدت کار برنامه‌ها در پس‌زمینه را در هر روز محدود می‌کند. پیشرفت ذخیره شده است؛ برای ادامه Hatch را باز کنید.</string>
+    <string name="engine_speed_left">%1$s، %2$s مانده</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d استخراج متوقف شده است</item>
+        <item quantity="other">%1$d استخراج متوقف شده‌اند</item>
+    </plurals>
+    <string name="engine_error_no_space">فضای خالی کافی نیست. %1$s فضا آزاد کنید و سپس ادامه دهید.</string>
+    <string name="engine_error_no_space_unknown">فضای خالی کافی نیست. کمی فضا آزاد کنید و سپس ادامه دهید.</string>
+    <string name="engine_error_password_needed">این آرشیو به گذرواژه نیاز دارد.</string>
+    <string name="engine_error_wrong_password">گذرواژه نادرست است.</string>
+    <string name="engine_error_damaged">این آرشیو آسیب دیده است یا اصلاً آرشیو نیست.</string>
+    <string name="engine_error_refused_name">این آرشیو نام فایلی دارد که این فضای ذخیره‌سازی نمی‌پذیرد.</string>
+    <string name="engine_error_unsupported">Hatch نمی‌تواند این نوع آرشیو را استخراج کند.</string>
+    <string name="engine_error_missing_part">بخشی از این آرشیو موجود نیست: %1$s. همه بخش‌ها را در یک پوشه بگذارید و دوباره امتحان کنید.</string>
+    <string name="engine_waiting_space">در انتظار %1$s فضای خالی بیشتر. خودش ادامه می‌دهد.</string>
+    <string name="engine_error_held_gone">Hatch دیگر نمی‌تواند این فایل را بخواند. آن را دوباره از برنامه‌ای که از آن آمده با Hatch هم‌رسانی کنید یا باز کنید.</string>
 </resources>

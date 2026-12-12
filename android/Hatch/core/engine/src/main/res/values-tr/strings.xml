@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">%1$s içindeki bazı dosyalar klasörde zaten var. Bunlara ne yapılacağını seçin.</string>
     <string name="engine_system_paused">Çıkarma Android tarafından duraklatıldı</string>
     <string name="engine_system_paused_text">Android, uygulamaların arka planda günde ne kadar çalışabileceğini sınırlar. İlerleme kaydedildi; devam etmek için Hatch\'i açın.</string>
+    <string name="engine_speed_left">%1$s, %2$s kaldı</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d çıkarma duraklatıldı</item>
+        <item quantity="other">%1$d çıkarma duraklatıldı</item>
+    </plurals>
+    <string name="engine_error_no_space">Yeterli boş alan yok. %1$s yer açın, sonra devam edin.</string>
+    <string name="engine_error_no_space_unknown">Yeterli boş alan yok. Biraz yer açın, sonra devam edin.</string>
+    <string name="engine_error_password_needed">Bu arşiv bir parola gerektiriyor.</string>
+    <string name="engine_error_wrong_password">Parola yanlış.</string>
+    <string name="engine_error_damaged">Bu arşiv hasarlı ya da bir arşiv değil.</string>
+    <string name="engine_error_refused_name">Bu arşiv, bu depolamanın kullanamadığı bir dosya adı içeriyor.</string>
+    <string name="engine_error_unsupported">Hatch bu tür arşivleri çıkaramaz.</string>
+    <string name="engine_error_missing_part">Bu arşivin bir parçası eksik: %1$s. Tüm parçaları aynı klasöre koyup yeniden deneyin.</string>
+    <string name="engine_waiting_space">%1$s daha boş alan bekleniyor. Kendiliğinden devam eder.</string>
+    <string name="engine_error_held_gone">Hatch bu dosyayı artık okuyamıyor. Geldiği uygulamadan Hatch ile yeniden paylaşın veya açın.</string>
 </resources>

@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">Einige Dateien aus %1$s sind bereits im Ordner. Wähle, was damit geschehen soll.</string>
     <string name="engine_system_paused">Entpacken von Android pausiert</string>
     <string name="engine_system_paused_text">Android begrenzt täglich, wie lange Apps im Hintergrund arbeiten dürfen. Der Fortschritt ist gespeichert; öffne Hatch, um fortzufahren.</string>
+    <string name="engine_speed_left">%1$s, noch %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d Entpackung ist pausiert</item>
+        <item quantity="other">%1$d Entpackungen sind pausiert</item>
+    </plurals>
+    <string name="engine_error_no_space">Nicht genug freier Speicher. Gib %1$s frei und fahre dann fort.</string>
+    <string name="engine_error_no_space_unknown">Nicht genug freier Speicher. Gib etwas Speicher frei und fahre dann fort.</string>
+    <string name="engine_error_password_needed">Dieses Archiv braucht ein Passwort.</string>
+    <string name="engine_error_wrong_password">Das Passwort ist falsch.</string>
+    <string name="engine_error_damaged">Dieses Archiv ist beschädigt oder gar kein Archiv.</string>
+    <string name="engine_error_refused_name">Dieses Archiv enthält einen Dateinamen, den dieser Speicher nicht verwenden kann.</string>
+    <string name="engine_error_unsupported">Hatch kann diese Art von Archiv nicht entpacken.</string>
+    <string name="engine_error_missing_part">Ein Teil dieses Archivs fehlt: %1$s. Lege alle Teile in denselben Ordner und versuche es erneut.</string>
+    <string name="engine_waiting_space">Warte auf %1$s mehr freien Speicher. Es geht dann von selbst weiter.</string>
+    <string name="engine_error_held_gone">Hatch kann diese Datei nicht mehr lesen. Teile oder öffne sie erneut mit Hatch aus der App, aus der sie stammt.</string>
 </resources>

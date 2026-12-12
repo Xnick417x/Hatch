@@ -49,4 +49,5 @@
         <item quantity="many">Restaurando %1$d itens</item>
         <item quantity="other">Restaurando %1$d itens</item>
     </plurals>
+    <string name="files_op_recovering">Recuperando arquivos de %1$s</string>
 </resources>

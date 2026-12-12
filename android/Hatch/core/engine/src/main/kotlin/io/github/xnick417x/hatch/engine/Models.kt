@@ -31,7 +31,17 @@ enum class ErrorKind {
 }
 
 // An engine error, with a message written to be shown as it is.
-class EngineException(val kind: ErrorKind, message: String) : Exception(message)
+class EngineException(val kind: ErrorKind, message: String, val detail: ErrorDetail? = null) : Exception(message)
+
+// What went wrong, as a code the app says in its own words; see `bridge::detail_json`.
+@Serializable
+data class ErrorDetail(
+    val code: String,
+    // noSpace: the bytes still missing, when known.
+    val more: Long? = null,
+    // missingPart: the file name of the part that is not there.
+    val name: String? = null,
+)
 
 // A compressed file's one layer: `Dxvk.wcp` (XZ) holds the tar `Dxvk`.
 @Serializable
@@ -43,6 +53,19 @@ data class StreamLayer(
     // The engine reads gz, bz2, xz and zstd tars in place, not LZ4.
     val opensHere: Boolean get() = innerIsTar && format != "LZ4"
 }
+
+// What a recovery from a damaged ZIP got back; see `bridge::Recovered`.
+@Serializable
+data class Recovered(
+    val output: String,
+    val files: Long,
+    val bytes: Long,
+    val folders: Long,
+    val already: Long = 0,
+    // One English line each: what could not be recovered and why.
+    val lost: List<String> = emptyList(),
+    val indexReached: Boolean = true,
+)
 
 @Serializable
 data class Located(
@@ -94,6 +117,8 @@ data class ArchiveInfo(
     val itemCount: Long,
     val fileCount: Long,
     val inPlaceRefusal: String? = null,
+    // How names not marked UTF-8 were read, e.g. "cp932"; null when all are.
+    val nameEncoding: String? = null,
 ) {
     // The first part's file name; the parts count is shown in the user's language.
     val shownName: String
@@ -164,6 +189,13 @@ sealed interface TaskRequest {
         val here: Boolean,
         // The top item this run creates, guarded while it writes.
         val writes: String? = null,
+        // When the disk fills, wait for space and go on instead of failing.
+        val waitForSpace: Boolean = true,
+        // How a ZIP's names not marked UTF-8 are read; null lets the engine guess.
+        val nameEncoding: String? = null,
+        // For a content:// archive: its name, and a file number set as it starts.
+        val heldName: String? = null,
+        val heldFd: Int? = null,
     ) : TaskRequest
 
     @Serializable
@@ -177,6 +209,10 @@ sealed interface TaskRequest {
     @SerialName("restore")
     data class Restore(
         override val archive: String,
+        // Only a RAR with encrypted names needs one; asked for when missing.
+        val password: String? = null,
+        val heldName: String? = null,
+        val heldFd: Int? = null,
     ) : TaskRequest
 }
 
@@ -190,6 +226,7 @@ sealed interface EngineUpdate {
     @Serializable @SerialName("verifying") data object Verifying : EngineUpdate
     @Serializable @SerialName("working") data class Working(val output: String, val keep: Boolean, val block: Long = 0) : EngineUpdate
     @Serializable @SerialName("paused") data object Paused : EngineUpdate
+    @Serializable @SerialName("waitingForSpace") data class WaitingForSpace(val missing: Long) : EngineUpdate
     @Serializable @SerialName("extracted") data class Extracted(val output: String, val keep: Boolean) : EngineUpdate
     @Serializable @SerialName("tested") data class Tested(val entries: Long) : EngineUpdate
     @Serializable
@@ -203,7 +240,7 @@ sealed interface EngineUpdate {
 
     @Serializable
     @SerialName("failed")
-    data class Failed(val message: String, val resumable: Boolean) : EngineUpdate
+    data class Failed(val message: String, val resumable: Boolean, val detail: ErrorDetail? = null) : EngineUpdate
 }
 
 // Files already in the way, asked about before anything starts.
@@ -221,4 +258,16 @@ data class ReplaceAnswer(
     val keep: List<String> = emptyList(),
     // Keep both: the archive's copy is extracted under a new name.
     val both: List<String> = emptyList(),
+)
+
+// The encodings a ZIP's names not marked UTF-8 can be read in, with labels.
+val NAME_ENCODINGS = listOf(
+    "cp437" to "CP437",
+    "cp932" to "CP932 (Shift-JIS)",
+    "gbk" to "GBK",
+    "big5" to "Big5",
+    "euc-kr" to "EUC-KR",
+    "cp866" to "CP866",
+    "cp1251" to "CP1251",
+    "utf-8" to "UTF-8",
 )

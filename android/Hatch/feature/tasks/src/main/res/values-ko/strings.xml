@@ -139,4 +139,5 @@
     <string name="tasks_conflict_both">둘 다 유지</string>
     <string name="tasks_conflict_apply_all">남은 모든 충돌에 적용</string>
     <string name="tasks_conflict_cancel">취소</string>
+    <string name="tasks_waiting_space">여유 공간이 %1$s 더 필요해 기다리는 중입니다. 자동으로 계속됩니다.</string>
 </resources>

@@ -155,6 +155,7 @@ fun ArchiveScreen(
     val actions = remember(vm, app) {
         ArchiveActions(
             retry = vm::retry,
+            setNameEncoding = vm::setNameEncoding,
             passwordChange = vm::onPasswordChange,
             submitPassword = vm::submitPassword,
             cancelPassword = vm::cancelPassword,
@@ -185,7 +186,15 @@ fun ArchiveScreen(
             openLayer = vm::openLayer,
             backToLayer = vm::backToLayer,
             extractLayer = { folder ->
-                filesGraph.operations.enqueue(FileOperation.ExtractExtra(path, folder, layer = true))
+                if (!vm.extractSingle(folder)) {
+                    filesGraph.operations.enqueue(FileOperation.ExtractExtra(path, folder, layer = true))
+                    openFolder(folder)
+                }
+            },
+            recover = {
+                val file = java.io.File(path)
+                val folder = java.io.File(file.parentFile, recoveredName(file.name)).path
+                filesGraph.operations.enqueue(FileOperation.ExtractExtra(path, folder, salvage = true))
                 openFolder(folder)
             },
         )
@@ -250,6 +259,8 @@ fun ArchiveScreen(
 // Everything the screen can ask the ViewModel to do.
 class ArchiveActions(
     val retry: () -> Unit = {},
+    // Reads a fresh ZIP's names in another encoding.
+    val setNameEncoding: (String) -> Unit = {},
     val passwordChange: (String) -> Unit = {},
     val submitPassword: () -> Unit = {},
     val cancelPassword: () -> Unit = {},
@@ -282,6 +293,8 @@ class ArchiveActions(
     val backToLayer: () -> Unit = {},
     // Writes a compressed file's inner file into the folder given.
     val extractLayer: (String) -> Unit = {},
+    // Recovers the complete files of a damaged ZIP into a folder beside it.
+    val recover: () -> Unit = {},
 )
 
 @Composable
@@ -359,7 +372,12 @@ fun ArchiveContent(
                             onCancel = actions.cancelPassword,
                         )
                     }
-                    is ArchiveStatus.Failed -> FailedPane(status, hasAccess = state.hasAccess, onRetry = actions.retry)
+                    is ArchiveStatus.Failed -> FailedPane(
+                        status,
+                        hasAccess = state.hasAccess,
+                        onRetry = actions.retry,
+                        onRecover = actions.recover.takeIf { canRecover(status, state.path) },
+                    )
                     is ArchiveStatus.Unavailable -> UnavailablePane(status)
                     is ArchiveStatus.Layer -> LayerPane(path = state.path, layer = status.layer, onOpen = actions.openLayer)
                     is ArchiveStatus.Busy -> TaskPane(
@@ -392,7 +410,7 @@ fun ArchiveContent(
                                     .verticalScroll(rememberScrollState())
                                     .padding(16.dp),
                             ) {
-                                state.info?.let { ArchiveHeader(it, compact = layout.isShortLandscape) }
+                                state.info?.let { ArchiveHeader(it, compact = layout.isShortLandscape, onNames = actions.setNameEncoding) }
                                 HorizontalDivider(Modifier.padding(vertical = 16.dp))
                                 ExtractPanel(state = state, actions = panelActions, showHeader = false)
                             }
@@ -558,3 +576,16 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         },
     )
 }
+
+// A damaged ZIP, cut off or with a broken index, can give back its complete files.
+internal fun canRecover(status: ArchiveStatus.Failed, path: String): Boolean =
+    status.detail?.code == "damaged" && isZipName(java.io.File(path).name)
+
+private fun isZipName(name: String): Boolean {
+    val n = name.lowercase(java.util.Locale.ROOT)
+    return n.endsWith(".zip") || Regex("""\.zip\.\d{3}$""").containsMatchIn(n) || Regex("""\.z\d{2}$""").containsMatchIn(n)
+}
+
+// "game" for game.zip, game.zip.001 and game.z01.
+internal fun recoveredName(name: String): String =
+    name.replace(Regex("""(?i)\.(zip(\.\d{3})?|z\d{2})$"""), "").ifEmpty { name }

@@ -185,4 +185,7 @@
         <item quantity="many">يمكن كتابة كل الأسماء (%d) هنا</item>
         <item quantity="other">يمكن كتابة كل الأسماء (%d) هنا</item>
     </plurals>
+    <string name="archive_recover">استرداد الملفات</string>
+    <string name="archive_recover_help">لا يزال بإمكان Hatch استرداد كل ملف مكتمل فيه إلى مجلد جديد. لا يتغير الأرشيف نفسه.</string>
+    <string name="archive_names">الأسماء: %1$s</string>
 </resources>

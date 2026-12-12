@@ -35,4 +35,5 @@
     <plurals name="files_op_restoring">
         <item quantity="other">Đang khôi phục %1$d mục</item>
     </plurals>
+    <string name="files_op_recovering">Đang khôi phục tệp từ %1$s</string>
 </resources>

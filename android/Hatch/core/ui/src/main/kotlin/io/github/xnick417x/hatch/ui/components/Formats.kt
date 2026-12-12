@@ -1,18 +1,16 @@
 package io.github.xnick417x.hatch.ui.components
 
 import android.content.Context
-import android.icu.text.MeasureFormat
-import android.icu.util.Measure
-import android.icu.util.MeasureUnit
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import io.github.xnick417x.hatch.engine.durationText
+import io.github.xnick417x.hatch.engine.percentText
 import io.github.xnick417x.hatch.ui.R
 import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 
 // Sizes, dates and durations as people read them, in the device's language.
 class Formats(private val context: Context) {
@@ -39,30 +37,9 @@ class Formats(private val context: Context) {
     fun dateTime(millis: Long): String =
         if (millis <= 0) "" else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(millis))
 
-    // "1 hr, 5 min"; ICU picks unit names for the language.
-    fun duration(seconds: Long): String {
-        if (seconds < 0) return ""
-        val h = seconds / 3600
-        val m = (seconds % 3600) / 60
-        val s = seconds % 60
-        // Made per call so a language change while the app runs is picked up.
-        val format = MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.SHORT)
-        return when {
-            h > 0 -> format.formatMeasures(Measure(h, MeasureUnit.HOUR), Measure(m, MeasureUnit.MINUTE))
-            m > 0 -> format.formatMeasures(Measure(m, MeasureUnit.MINUTE))
-            else -> format.formatMeasures(Measure(s, MeasureUnit.SECOND))
-        }
-    }
+    fun duration(seconds: Long): String = durationText(seconds)
 
-    fun percent(fraction: Float): String {
-        val clamped = fraction.coerceIn(0f, 1f)
-        val pct = clamped * 100f
-        if (pct > 0f && pct < 1f) {
-            val tenths = (pct * 10f).toInt().coerceAtLeast(1)
-            return "${tenths / 10}.${tenths % 10}%"
-        }
-        return "${pct.toInt().coerceIn(0, 100)}%"
-    }
+    fun percent(fraction: Float): String = percentText(fraction)
 }
 
 @Composable

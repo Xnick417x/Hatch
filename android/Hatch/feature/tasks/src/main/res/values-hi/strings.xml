@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">दोनों रखें</string>
     <string name="tasks_conflict_apply_all">बचे हुए सभी टकरावों के लिए यही करें</string>
     <string name="tasks_conflict_cancel">रद्द करें</string>
+    <string name="tasks_waiting_space">%1$s और खाली जगह का इंतज़ार। यह अपने आप जारी होगा।</string>
 </resources>

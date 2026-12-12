@@ -35,4 +35,5 @@
     <plurals name="files_op_restoring">
         <item quantity="other">正在還原 %1$d 個項目</item>
     </plurals>
+    <string name="files_op_recovering">正在從 %1$s 復原檔案</string>
 </resources>

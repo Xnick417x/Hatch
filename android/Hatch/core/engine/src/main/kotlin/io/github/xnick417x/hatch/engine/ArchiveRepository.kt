@@ -1,5 +1,7 @@
 package io.github.xnick417x.hatch.engine
 
+import java.io.File
+
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,7 +19,7 @@ sealed interface OpenResult {
     data class Opened(val session: ArchiveSession) : OpenResult
     data object PasswordNeeded : OpenResult
     data object WrongPassword : OpenResult
-    data class Failed(val kind: ErrorKind, val message: String) : OpenResult
+    data class Failed(val kind: ErrorKind, val message: String, val detail: ErrorDetail? = null) : OpenResult
 }
 
 // Opening and inspecting archives. Nothing here changes anything on disk.
@@ -30,6 +32,14 @@ interface ArchiveRepository {
         password: String? = null,
         onReading: (done: Long, total: Long) -> Unit = { _, _ -> },
     ): OpenResult
+
+    // The same, reading a ZIP's names not marked UTF-8 as [names].
+    suspend fun openNamed(
+        path: String,
+        password: String?,
+        names: String?,
+        onReading: (done: Long, total: Long) -> Unit = { _, _ -> },
+    ): OpenResult = open(path, password, onReading)
 
     // Where its first volume and journal are.
     suspend fun locate(path: String): Result<Located>
@@ -70,6 +80,13 @@ class EngineArchiveRepository(
         path: String,
         password: String?,
         onReading: (Long, Long) -> Unit,
+    ): OpenResult = openNamed(path, password, null, onReading)
+
+    override suspend fun openNamed(
+        path: String,
+        password: String?,
+        names: String?,
+        onReading: (Long, Long) -> Unit,
     ): OpenResult = coroutineScope {
         val reads = backend.readsNew()
         val poller = launch {
@@ -83,7 +100,7 @@ class EngineArchiveRepository(
             // The open can't be interrupted, so a late handle is closed here.
             var opened: ArchiveInfo? = null
             val result = try {
-                withContext(io + NonCancellable) { backend.open(path, password, reads).also { opened = it.getOrNull() } }
+                withContext(io + NonCancellable) { backend.openNamed(path, password, names, reads).also { opened = it.getOrNull() } }
             } catch (e: CancellationException) {
                 opened?.let { backend.close(it.handle) }
                 throw e
@@ -99,7 +116,7 @@ class EngineArchiveRepository(
                         ErrorKind.PASSWORD_NEEDED -> OpenResult.PasswordNeeded
                         ErrorKind.WRONG_PASSWORD -> OpenResult.WrongPassword
                         null -> OpenResult.Failed(ErrorKind.FAILED, e.message ?: "The archive could not be opened.")
-                        else -> OpenResult.Failed(e.kind, e.message ?: "The archive could not be opened.")
+                        else -> OpenResult.Failed(e.kind, e.message ?: "The archive could not be opened.", e.detail)
                     }
                 },
             )
@@ -159,16 +176,20 @@ object Archives {
         ".gz", ".bz2", ".xz", ".zst", ".lz4",
     )
 
-    // Formats extracted through the streaming helper rather than hatchzip-core.
+    // LZ4, which hatchzip-core doesn't read, goes through the streaming helper.
     private val extraEndings = listOf(".tar.lz4", ".tlz4", ".lz4")
     private val coreTarEndings = listOf(".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tbz", ".tar.xz", ".txz", ".tar.zst", ".tzst")
     private val singleStreamEndings = listOf(".gz", ".bz2", ".xz", ".zst")
 
     fun isExtraArchive(name: String): Boolean {
         val lower = name.lowercase(Locale.ROOT)
-        if (extraEndings.any { lower.endsWith(it) }) return true
-        if (coreTarEndings.any { lower.endsWith(it) }) return false
-        return singleStreamEndings.any { lower.endsWith(it) }
+        return extraEndings.any { lower.endsWith(it) }
+    }
+
+    // One compressed file such as game.img.xz, which comes out beside it as game.img.
+    fun isSingleStream(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return singleStreamEndings.any { lower.endsWith(it) } && coreTarEndings.none { lower.endsWith(it) }
     }
 
     // Formats people may open, besides the ones [isArchive] recognises on sight.
@@ -219,6 +240,24 @@ object Archives {
 
     // The journal a half-extracted archive leaves next to its first volume.
     fun journalOf(primary: String) = "$primary.hatchzip"
+
+    // An archive another app handed over as a link, read through an open file.
+    fun isHeld(archive: String) = archive.startsWith("content://")
+
+    // Names Hatch reads straight from another app's file: one whole archive.
+    fun canHold(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return isArchive(lower) && !isExtraArchive(lower) && !isVolume(lower) && !Regex("""\.part\d+\.rar$""").containsMatchIn(lower)
+    }
+
+    // A USB drive or SD card under /storage that is no longer mounted.
+    fun driveGone(path: String, storage: File = File("/storage")): Boolean {
+        val parts = File(path).absolutePath.removePrefix(storage.path + "/").split('/')
+        if (!File(path).absolutePath.startsWith(storage.path + "/") || parts.size < 2) return false
+        if (parts[0] == "emulated" || parts[0] == "self") return false
+        val root = File(storage, parts[0])
+        return !root.isDirectory || root.list().isNullOrEmpty()
+    }
 
     // HatchZip's own side files, hidden from listings.
     fun isSideFile(name: String): Boolean =

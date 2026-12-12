@@ -37,4 +37,18 @@
     <string name="engine_prompt_replace">Một số tệp từ %1$s đã có trong thư mục. Hãy chọn cách xử lý chúng.</string>
     <string name="engine_system_paused">Android đã tạm dừng quá trình giải nén</string>
     <string name="engine_system_paused_text">Android giới hạn thời gian ứng dụng được chạy nền mỗi ngày. Tiến trình đã được lưu; hãy mở Hatch để tiếp tục.</string>
+    <string name="engine_speed_left">%1$s, còn %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="other">%1$d lượt giải nén đang tạm dừng</item>
+    </plurals>
+    <string name="engine_error_no_space">Không đủ dung lượng trống. Hãy giải phóng %1$s rồi tiếp tục.</string>
+    <string name="engine_error_no_space_unknown">Không đủ dung lượng trống. Hãy giải phóng bớt dung lượng rồi tiếp tục.</string>
+    <string name="engine_error_password_needed">Tệp nén này cần mật khẩu.</string>
+    <string name="engine_error_wrong_password">Mật khẩu không đúng.</string>
+    <string name="engine_error_damaged">Tệp nén này bị hỏng, hoặc đây không phải là tệp nén.</string>
+    <string name="engine_error_refused_name">Tệp nén này có tên tệp mà bộ nhớ này không dùng được.</string>
+    <string name="engine_error_unsupported">Hatch không giải nén được loại tệp nén này.</string>
+    <string name="engine_error_missing_part">Thiếu một phần của tệp nén này: %1$s. Hãy để mọi phần trong cùng một thư mục rồi thử lại.</string>
+    <string name="engine_waiting_space">Đang chờ thêm %1$s dung lượng trống. Sẽ tự tiếp tục.</string>
+    <string name="engine_error_held_gone">Hatch không còn đọc được tệp này. Hãy chia sẻ hoặc mở lại tệp bằng Hatch từ ứng dụng gốc.</string>
 </resources>

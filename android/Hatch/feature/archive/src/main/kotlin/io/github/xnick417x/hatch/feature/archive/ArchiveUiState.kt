@@ -5,6 +5,7 @@ import io.github.xnick417x.hatch.engine.StreamLayer
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ArchiveState
+import io.github.xnick417x.hatch.engine.ErrorDetail
 import io.github.xnick417x.hatch.engine.ErrorKind
 import io.github.xnick417x.hatch.engine.SpacePlan
 import io.github.xnick417x.hatch.engine.TaskState
@@ -33,6 +34,7 @@ sealed interface ArchiveStatus {
         val message: String,
         // A RAR archive on a build without RAR support.
         val needsRarBuild: Boolean,
+        val detail: ErrorDetail? = null,
     ) : ArchiveStatus
 
     // The native engine could not be loaded, so nothing can be opened.

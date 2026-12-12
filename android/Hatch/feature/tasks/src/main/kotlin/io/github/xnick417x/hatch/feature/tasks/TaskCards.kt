@@ -45,6 +45,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.engine.TaskKind
+import io.github.xnick417x.hatch.engine.englishBelow
+import io.github.xnick417x.hatch.engine.errorText
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskState
 import io.github.xnick417x.hatch.files.FileKind
@@ -186,7 +188,14 @@ private fun TaskProgress(task: TaskState, formats: Formats) {
     } else {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
-    if (showsSpeed(task)) {
+    val waiting = task.waitingFor
+    if (waiting != null && task.phase == TaskPhase.WORKING) {
+        Text(
+            stringResource(R.string.tasks_waiting_space, formats.size(waiting)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    } else if (showsSpeed(task)) {
         val eta = task.etaSeconds
         Text(
             if (eta != null) {
@@ -232,7 +241,9 @@ private fun TaskDetails(card: TaskCard, formats: Formats) {
             Text(stringResource(R.string.tasks_no_space_help), style = body, color = muted)
         } ?: Text(stringResource(R.string.tasks_no_space_help), style = body)
         PhaseLabel.FAILED -> {
-            Text(task.message ?: stringResource(R.string.tasks_failed_unknown), style = body)
+            val said = errorText(LocalContext.current, task.detail)
+            Text(said ?: task.message ?: stringResource(R.string.tasks_failed_unknown), style = body)
+            englishBelow(task.message, said)?.let { Text(it, style = small, color = muted) }
             Text(
                 stringResource(if (task.resumable) R.string.tasks_failed_kept else R.string.tasks_failed_not_kept),
                 style = body,

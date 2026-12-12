@@ -35,4 +35,5 @@
     <plurals name="files_op_restoring">
         <item quantity="other">항목 %1$d개 복원 중</item>
     </plurals>
+    <string name="files_op_recovering">%1$s에서 파일을 복구하는 중</string>
 </resources>

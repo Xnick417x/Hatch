@@ -161,4 +161,7 @@
         <item quantity="one">नाव इथे लिहिता येईल</item>
         <item quantity="other">सर्व %d नावे इथे लिहिता येतील</item>
     </plurals>
+    <string name="archive_recover">फाइल्स परत मिळवा</string>
+    <string name="archive_recover_help">Hatch अजूनही यातील प्रत्येक पूर्ण फाइल नव्या फोल्डरमध्ये परत मिळवू शकते. आर्काइव्ह स्वतः बदलत नाही.</string>
+    <string name="archive_names">नावे: %1$s</string>
 </resources>

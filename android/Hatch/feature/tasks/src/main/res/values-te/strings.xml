@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">రెండింటినీ ఉంచండి</string>
     <string name="tasks_conflict_apply_all">మిగిలిన అన్ని వైరుధ్యాలకు ఇలాగే చేయండి</string>
     <string name="tasks_conflict_cancel">రద్దు చేయండి</string>
+    <string name="tasks_waiting_space">మరో %1$s ఖాళీ స్థలం కోసం వేచి ఉంది. అది దానంతటదే కొనసాగుతుంది.</string>
 </resources>

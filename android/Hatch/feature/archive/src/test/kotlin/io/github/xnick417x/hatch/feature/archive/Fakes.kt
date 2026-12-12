@@ -141,6 +141,7 @@ class FakeArchiveRepository(
     // Answers in order; the last one repeats.
     val results = ArrayDeque<OpenResult>()
     val passwords = mutableListOf<String?>()
+    val names = mutableListOf<String?>()
     var reading: Pair<Long, Long>? = null
     var layer: StreamLayer? = null
 
@@ -148,6 +149,11 @@ class FakeArchiveRepository(
         passwords += password
         reading?.let { (done, total) -> onReading(done, total) }
         return if (results.size > 1) results.removeFirst() else results.first()
+    }
+
+    override suspend fun openNamed(path: String, password: String?, names: String?, onReading: (Long, Long) -> Unit): OpenResult {
+        this.names += names
+        return open(path, password, onReading)
     }
 
     override suspend fun locate(path: String): Result<Located> =

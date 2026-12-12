@@ -161,4 +161,7 @@
         <item quantity="one">பெயரை இங்கே எழுதலாம்</item>
         <item quantity="other">அனைத்து %d பெயர்களையும் இங்கே எழுதலாம்</item>
     </plurals>
+    <string name="archive_recover">கோப்புகளை மீட்கவும்</string>
+    <string name="archive_recover_help">இதில் முழுமையாக உள்ள ஒவ்வொரு கோப்பையும் Hatch புதிய கோப்புறையில் இன்னும் மீட்க முடியும். காப்பகம் மாறாது.</string>
+    <string name="archive_names">பெயர்கள்: %1$s</string>
 </resources>

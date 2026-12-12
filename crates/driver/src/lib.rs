@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use anyhow::{Context, Result, bail};
 use hatchzip_core::archive::storage::Reads;
+use hatchzip_core::archive::names::NameEncoding;
 use hatchzip_core::archive::{PasswordNeeded, Unit, WrongPassword};
 use hatchzip_core::engine::{self, Job, Outcome, Progress, Run};
 use hatchzip_core::journal::{Journal, Paths};
@@ -32,6 +33,24 @@ impl Counters {
     }
 }
 
+// An archive another app handed over open, with no path of its own.
+#[derive(Clone)]
+pub struct Held {
+    pub file: Arc<std::fs::File>,
+    // What it is called in messages and the journal; nothing opens it.
+    pub name: PathBuf,
+    // A folder of the app's own for this archive's progress files.
+    pub run_dir: PathBuf,
+    // Writable, and where file numbers last, so it may shrink as it goes.
+    pub in_place: bool,
+}
+
+impl Held {
+    pub fn paths(&self) -> Paths {
+        Paths::held(&self.name, &self.run_dir)
+    }
+}
+
 // No Debug: a request can carry a password.
 #[derive(Clone)]
 pub enum Request {
@@ -46,13 +65,24 @@ pub enum Request {
         password: Option<String>,
         // Extract here: beside the archive if it has one top item.
         here: bool,
+        // When the disk fills, wait for space and go on instead of failing.
+        wait_for_space: bool,
+        // How a ZIP's names not marked UTF-8 are read; None detects.
+        names: Option<NameEncoding>,
+        // Read from this open file instead of the path; the archive is kept.
+        held: Option<Held>,
     },
     Test {
         archive: PathBuf,
         password: Option<String>,
     },
     // Turns a half-extracted archive back into a normal one.
-    Restore { archive: PathBuf },
+    Restore {
+        archive: PathBuf,
+        // Only a RAR with encrypted names needs one.
+        password: Option<String>,
+        held: Option<Held>,
+    },
 }
 
 impl Request {
@@ -60,22 +90,34 @@ impl Request {
         match self {
             Self::Extract { archive, .. }
             | Self::Test { archive, .. }
-            | Self::Restore { archive } => archive,
+            | Self::Restore { archive, .. } => archive,
+        }
+    }
+
+    // Where its progress is kept: beside the archive, or a held run's folder.
+    pub fn progress(&self) -> Option<Paths> {
+        match self {
+            Self::Extract { held: Some(h), .. } | Self::Restore { held: Some(h), .. } => {
+                Some(h.paths())
+            }
+            _ => session::locate(self.archive()).ok().map(|(_, paths)| paths),
         }
     }
 
     pub fn password(&self) -> Option<&str> {
         match self {
-            Self::Extract { password, .. } | Self::Test { password, .. } => password.as_deref(),
-            Self::Restore { .. } => None,
+            Self::Extract { password, .. }
+            | Self::Test { password, .. }
+            | Self::Restore { password, .. } => password.as_deref(),
         }
     }
 
     // Remembers a working password for this process.
     pub fn set_password(&mut self, p: String) {
         match self {
-            Self::Extract { password, .. } | Self::Test { password, .. } => *password = Some(p),
-            Self::Restore { .. } => {}
+            Self::Extract { password, .. }
+            | Self::Test { password, .. }
+            | Self::Restore { password, .. } => *password = Some(p),
         }
     }
 }
@@ -105,6 +147,8 @@ pub enum Update {
         block: u64,
     },
     Paused,
+    // The disk filled: these bytes must be freed before it goes on by itself.
+    WaitingForSpace(u64),
     Extracted {
         output: PathBuf,
         keep: bool,
@@ -124,6 +168,57 @@ pub struct Failure {
     pub message: String,
     // A journal exists, so a rerun continues.
     pub resumable: bool,
+    // What kind of failure, for the app's own words.
+    pub detail: Option<Detail>,
+}
+
+// A failure the app can say in its own language; message stays the English.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Detail {
+    // The bytes still missing, when the stop knows.
+    NoSpace(Option<u64>),
+    PasswordNeeded,
+    WrongPassword,
+    // The file name of the part that is not there.
+    MissingPart(String),
+    Damaged,
+    RefusedName,
+    Unsupported,
+}
+
+// `T` as a context layer or anywhere in the error's source chain.
+fn find<T: std::error::Error + Send + Sync + 'static>(e: &anyhow::Error) -> Option<&T> {
+    e.downcast_ref::<T>()
+        .or_else(|| e.chain().find_map(|c| c.downcast_ref::<T>()))
+}
+
+impl Detail {
+    pub fn of(e: &anyhow::Error) -> Option<Self> {
+        use hatchzip_core::archive;
+        if let Some(n) = find::<engine::NoRoom>(e) {
+            return Some(Self::NoSpace(n.more));
+        }
+        if find::<PasswordNeeded>(e).is_some() {
+            return Some(Self::PasswordNeeded);
+        }
+        if find::<WrongPassword>(e).is_some() {
+            return Some(Self::WrongPassword);
+        }
+        if let Some(m) = find::<archive::MissingVolume>(e) {
+            let name = m.expected.file_name().unwrap_or(m.expected.as_os_str());
+            return Some(Self::MissingPart(name.to_string_lossy().into_owned()));
+        }
+        if find::<archive::NameRefused>(e).is_some() {
+            return Some(Self::RefusedName);
+        }
+        if find::<archive::Unsupported>(e).is_some() {
+            return Some(Self::Unsupported);
+        }
+        if find::<archive::Damaged>(e).is_some() || find::<archive::DamagedData>(e).is_some() {
+            return Some(Self::Damaged);
+        }
+        None
+    }
 }
 
 // Runs to an end, pause or error, reported as an update.
@@ -134,7 +229,90 @@ pub fn run(
     ask: Ask,
     replace: Confirm,
 ) {
-    let result = match request {
+    let mut request = request.clone();
+    let out = std::cell::RefCell::new(None::<PathBuf>);
+    let result = loop {
+        let unlocked = std::cell::RefCell::new(None);
+        // A resumed run that no longer fits waits like one that filled the disk.
+        let short = std::cell::RefCell::new(None::<u64>);
+        let waits = matches!(request, Request::Extract { wait_for_space: true, .. })
+            && request.progress().is_some_and(|paths| paths.exists());
+        let watch = |u: Update| {
+            match &u {
+                Update::Working { output, .. } => *out.borrow_mut() = Some(output.clone()),
+                Update::Unlocked(p) => *unlocked.borrow_mut() = Some(p.clone()),
+                Update::NoSpace(plan) if waits => {
+                    let want = plan.needed.saturating_add(plan.keep_free);
+                    *short.borrow_mut() = Some(want.saturating_sub(plan.free));
+                    return;
+                }
+                _ => {}
+            }
+            send(u)
+        };
+        let result = once(&request, counters, &watch, &mut *ask, &mut *replace);
+        // A rerun after the wait must not ask for the password again.
+        if let Some(p) = unlocked.into_inner() {
+            request.set_password(p);
+        }
+        let more = match (&result, short.into_inner()) {
+            (Ok(()), Some(short)) => Some(short),
+            (Ok(()), None) => break result,
+            (Err(e), _) => match find::<engine::NoRoom>(e) {
+                Some(room) if waits => room.more,
+                _ => break result,
+            },
+        };
+        // The pre-check stops before Working, so its folder comes from the journal.
+        let journaled = || Some(Journal::load(&request.progress()?).ok()?.0.output);
+        let Some(dir) = out.borrow().clone().or_else(journaled) else {
+            break result;
+        };
+        let stop = || counters.stop.load(Ordering::Relaxed);
+        let mut missing = |m| send(Update::WaitingForSpace(m));
+        match session::wait_for_space(&dir, more, None, &stop, &mut missing) {
+            Ok(session::Waited::Freed) => {}
+            Ok(session::Waited::Stopped) => {
+                send(Update::Paused);
+                break Ok(());
+            }
+            Ok(session::Waited::GaveUp) => break result,
+            Err(w) => break Err(w),
+        }
+    };
+    let request = &request;
+    if let Err(e) = result {
+        let resumable = matches!(request, Request::Extract { .. })
+            && request.progress().is_some_and(|paths| paths.exists());
+        let detail = Detail::of(&e);
+        let message = if e.is::<PasswordNeeded>() || e.is::<WrongPassword>() {
+            // Only reached when the person closed the password prompt.
+            match request {
+                Request::Test { .. } => "Test cancelled. The archive was not modified.",
+                Request::Restore { .. } => "Restore cancelled. The archive was not modified.",
+                _ => "Extraction cancelled. The archive was not modified.",
+            }
+            .to_string()
+        } else {
+            sentence(&format!("{e:#}"))
+        };
+        send(Update::Failed(Failure {
+            message,
+            resumable,
+            detail,
+        }));
+    }
+}
+
+// One run of the request; `run` repeats it after waiting for space.
+fn once(
+    request: &Request,
+    counters: &Arc<Counters>,
+    send: &dyn Fn(Update),
+    ask: Ask,
+    replace: Confirm,
+) -> Result<()> {
+    match request {
         Request::Extract {
             archive,
             output,
@@ -143,6 +321,9 @@ pub fn run(
             keep_archive,
             password,
             here,
+            names,
+            held,
+            ..
         } => extract(
             archive,
             output.clone(),
@@ -151,6 +332,8 @@ pub fn run(
                 verify_first: *verify_first,
                 keep_archive: *keep_archive,
                 here: *here,
+                names: *names,
+                held: held.clone(),
             },
             Secret {
                 password: password.clone(),
@@ -169,22 +352,19 @@ pub fn run(
             counters,
             send,
         ),
-        Request::Restore { archive } => restore(archive, send),
-    };
-    if let Err(e) = result {
-        let resumable = matches!(request, Request::Extract { .. })
-            && session::locate(request.archive()).is_ok_and(|(_, paths)| paths.exists());
-        let message = if e.is::<PasswordNeeded>() || e.is::<WrongPassword>() {
-            // Only reached when the person closed the password prompt.
-            match request {
-                Request::Test { .. } => "Test cancelled. The archive was not modified.",
-                _ => "Extraction cancelled. The archive was not modified.",
-            }
-            .to_string()
-        } else {
-            sentence(&format!("{e:#}"))
-        };
-        send(Update::Failed(Failure { message, resumable }));
+        Request::Restore {
+            archive,
+            password,
+            held,
+        } => restore(
+            archive,
+            held.as_ref(),
+            Secret {
+                password: password.clone(),
+                ask,
+            },
+            send,
+        ),
     }
 }
 
@@ -193,26 +373,63 @@ struct Secret<'a> {
     ask: Ask<'a>,
 }
 
+// How an archive is opened, besides where it goes.
+struct How<'a> {
+    writable: bool,
+    names: Option<NameEncoding>,
+    held: Option<&'a Held>,
+}
+
 // Reports a typed password so a rerun can use it.
 fn open(
     primary: &Path,
     paths: &Paths,
     output: Output,
-    writable: bool,
+    how: How,
     secret: Secret,
     counters: &Counters,
     send: &dyn Fn(Update),
 ) -> Result<State> {
+    let How {
+        writable,
+        names,
+        held,
+    } = how;
     let given = secret.password.clone();
-    let opened = session::open_encrypted(
+    if let Some(h) = held {
+        let mut password = secret.password;
+        let state = loop {
+            let tried = open_held(h, paths, output.clone(), writable, password.as_deref(), counters);
+            match tried {
+                Err(e) if find::<PasswordNeeded>(&e).is_some() || find::<WrongPassword>(&e).is_some() => {
+                    match (secret.ask)(password.is_some()) {
+                        Some(p) => password = Some(p),
+                        None => return Err(e),
+                    }
+                }
+                other => break other?,
+            }
+        };
+        counters.reading.reset();
+        if let Some(p) = password
+            && Some(&p) != given.as_ref()
+        {
+            send(Update::Unlocked(p));
+        }
+        return Ok(state);
+    }
+    let opened = session::open_encrypted_noting(
         primary,
         paths,
         output,
         None,
         writable,
         secret.password,
+        names,
+        Default::default(),
         &counters.reading,
         secret.ask,
+        |_, _| {},
     );
     // Extraction reads through the same counter.
     counters.reading.reset();
@@ -221,6 +438,33 @@ fn open(
         && Some(&p) != given.as_ref()
     {
         send(Update::Unlocked(p));
+    }
+    Ok(state)
+}
+
+// A held archive, its password checked before anything is written.
+fn open_held(
+    h: &Held,
+    paths: &Paths,
+    output: Output,
+    writable: bool,
+    password: Option<&str>,
+    counters: &Counters,
+) -> Result<State> {
+    let state = session::open_held(
+        &h.file,
+        &h.name,
+        paths,
+        output,
+        None,
+        writable,
+        password,
+        &counters.reading,
+    )?;
+    if let State::Fresh(job, _) | State::Resume(job, _) = &state
+        && job.encrypted()
+    {
+        job.check_password()?;
     }
     Ok(state)
 }
@@ -242,6 +486,8 @@ struct Choices {
     verify_first: bool,
     keep_archive: bool,
     here: bool,
+    names: Option<NameEncoding>,
+    held: Option<Held>,
 }
 
 fn extract(
@@ -258,9 +504,16 @@ fn extract(
         verify_first,
         keep_archive,
         here,
+        names,
+        held,
     } = choices;
     send(Update::Checking);
-    let (primary, paths) = session::locate(archive)?;
+    let (primary, paths) = match &held {
+        Some(h) => (h.name.clone(), h.paths()),
+        None => session::locate(archive)?,
+    };
+    // Another app's file is kept unless it may be cut where it is.
+    let keep_archive = keep_archive || held.as_ref().is_some_and(|h| !h.in_place);
     // Refused before the writable open finishes a pending cut.
     if keep_archive && paths.exists() {
         session::keeps_archive(&Journal::load(&paths)?.0, true)?;
@@ -271,7 +524,13 @@ fn extract(
     } else {
         output.map_or(Output::Default, Output::Named)
     };
-    let (job, journal, room) = match open(&primary, &paths, output, true, secret, counters, send)? {
+    let how = How {
+        writable: true,
+        names,
+        held: held.as_ref(),
+    };
+    let opened = open(&primary, &paths, output, how, secret, counters, send)?;
+    let (job, journal, room) = match opened {
         State::Orphan(mut journal) => {
             let _warning = engine::finish_orphaned(&mut journal, &paths)?;
             send(Update::Extracted {
@@ -330,7 +589,12 @@ fn extract(
                     return Ok(());
                 }
             }
-            let journal = session::begin(&job, &paths, out, keep_archive, choices.as_ref())?;
+            // In place, a held file is emptied and the app deletes it.
+            let journal = if held.is_some() && !keep_archive {
+                session::begin_leaving_archive(&job, &paths, out, choices.as_ref())?
+            } else {
+                session::begin(&job, &paths, out, keep_archive, choices.as_ref())?
+            };
             (job, journal, room)
         }
     };
@@ -382,6 +646,11 @@ fn extract(
     match run.execute()? {
         Outcome::Finished(_warning) => {
             counters.archive.store(0, Ordering::Relaxed);
+            if let Some(h) = &held
+                && !keep
+            {
+                engine::finish_emptied_held(&h.paths(), &h.file)?;
+            }
             send(Update::Extracted { output, keep });
         }
         Outcome::Paused => {
@@ -402,7 +671,12 @@ fn test(
 ) -> Result<()> {
     send(Update::Checking);
     let (primary, paths) = session::locate(archive)?;
-    let job = match open(&primary, &paths, Output::Default, false, secret, counters, send)? {
+    let how = How {
+        writable: false,
+        names: None,
+        held: None,
+    };
+    let job = match open(&primary, &paths, Output::Default, how, secret, counters, send)? {
         State::Fresh(job, _) => job,
         _ => bail!(
             "this archive is partially extracted and cannot be tested. Resume or restore it first"
@@ -419,9 +693,39 @@ fn test(
     Ok(())
 }
 
-fn restore(archive: &Path, send: &dyn Fn(Update)) -> Result<()> {
+fn restore(archive: &Path, held: Option<&Held>, secret: Secret, send: &dyn Fn(Update)) -> Result<()> {
     send(Update::Checking);
-    let r = hatchzip_core::restore::restore(archive, None)?;
+    // A held archive was kept, so only its progress goes.
+    if let Some(h) = held {
+        let r = hatchzip_core::restore::restore_held(&h.file, &h.name, &h.paths())?;
+        send(Update::Restored {
+            entries: r.entries,
+            output: r.output,
+            kept: r.kept,
+            set_aside: r.set_aside,
+        });
+        return Ok(());
+    }
+    let given = secret.password.clone();
+    let mut password = secret.password;
+    // A wrong or missing password is refused before anything is written.
+    let r = loop {
+        match hatchzip_core::restore::restore_with_password(archive, None, password.as_deref()) {
+            Err(e) if find::<PasswordNeeded>(&e).is_some() || find::<WrongPassword>(&e).is_some() => {
+                let wrong = password.is_some();
+                match (secret.ask)(wrong) {
+                    Some(p) => password = Some(p),
+                    None => return Err(e),
+                }
+            }
+            other => break other?,
+        }
+    };
+    if let Some(p) = password
+        && Some(&p) != given.as_ref()
+    {
+        send(Update::Unlocked(p));
+    }
     send(Update::Restored {
         entries: r.entries,
         output: r.output,
@@ -557,6 +861,7 @@ mod tests {
             Update::Working { keep: false, .. } => "working".to_string(),
             Update::Working { keep: true, .. } => "working, keeping the archive".to_string(),
             Update::Paused => "paused".to_string(),
+            Update::WaitingForSpace(_) => "waiting for space".to_string(),
             Update::Extracted { keep: false, .. } => "extracted".to_string(),
             Update::Extracted { keep: true, .. } => "extracted, archive kept".to_string(),
             Update::Tested(n) => format!("tested {n}"),
@@ -577,6 +882,35 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "rar")]
+    #[test]
+    fn a_rar_with_encrypted_names_is_restored_with_its_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../cli/tests/fixtures/rar/rar5-hp-set");
+        for part in ["set.part1.rar", "set.part2.rar", "set.part3.rar"] {
+            std::fs::copy(fixtures.join(part), dir.path().join(part)).unwrap();
+        }
+        let archive = dir.path().join("set.part1.rar");
+        let counters = Arc::new(Counters::default());
+        let mut request = extract(&archive, Some(dir.path().join("out")), false);
+        request.set_password("secret".into());
+        counters.stop.store(true, Ordering::Relaxed);
+        collect(&request, &counters);
+        assert!(session::locate(&archive).unwrap().1.exists());
+        counters.reset();
+        let restore = Request::Restore {
+            archive: archive.clone(),
+            password: None,
+            held: None,
+        };
+        let (seen, asked) = collect_asking(&restore, &counters, &[Some("nope"), Some("secret")]);
+        assert_eq!(asked, [false, true], "{seen:?}");
+        assert_eq!(seen.first().map(String::as_str), Some("checking"));
+        assert!(seen.iter().any(|s| s == "unlocked secret"), "{seen:?}");
+        assert!(seen.last().unwrap().starts_with("restored"), "{seen:?}");
+        assert!(!session::locate(&archive).unwrap().1.exists());
+    }
+
     #[test]
     fn a_paused_run_gives_the_archive_back() {
         let dir = tempfile::tempdir().unwrap();
@@ -590,6 +924,8 @@ mod tests {
 
         let restore = Request::Restore {
             archive: archive.clone(),
+            password: None,
+            held: None,
         };
         assert_eq!(collect(&restore, &counters), ["checking", "restored 21"]);
         assert!(!session::locate(&archive).unwrap().1.exists());
@@ -663,6 +999,9 @@ mod tests {
             keep_archive: false,
             password: None,
             here: false,
+            wait_for_space: false,
+            names: None,
+            held: None,
         }
     }
 
@@ -675,6 +1014,9 @@ mod tests {
             keep_archive: true,
             password: None,
             here: false,
+            wait_for_space: false,
+            names: None,
+            held: None,
         }
     }
 
@@ -728,6 +1070,8 @@ mod tests {
 
         let restore = Request::Restore {
             archive: archive.clone(),
+            password: None,
+            held: None,
         };
         assert_eq!(
             collect(&restore, &counters),
@@ -844,7 +1188,11 @@ mod tests {
 
             counters.reset();
             if give_back {
-                let restore = Request::Restore { archive };
+                let restore = Request::Restore {
+                    archive,
+                    password: None,
+                    held: None,
+                };
                 assert_eq!(collect(&restore, &counters), ["checking", "restored 21"]);
                 assert_eq!(std::fs::read(out.join("data/file7.bin")).unwrap(), b"old");
             } else {
@@ -899,6 +1247,9 @@ mod tests {
             keep_archive: false,
             password: None,
             here: false,
+            wait_for_space: false,
+            names: None,
+            held: None,
         };
         assert_eq!(collect(&request, &counters), ["checking", "no space"]);
         assert!(!session::locate(&archive).unwrap().1.exists());

@@ -154,14 +154,15 @@ private fun ColumnScope.ResumePanel(state: ArchiveUiState, info: ArchiveInfo, ac
     VerdictCard(state.plan, state.verdict, onRetry = a.retryPlan, onOffer = a.acceptOffer)
     if (!state.hasAccess) AllFilesAccessCard()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = a.start, enabled = state.startBlock == null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.archive_continue))
-        }
         // A kept archive was never changed, so there is nothing to restore.
         if (!info.keepsArchive) {
             OutlinedButton(onClick = actions.restore, enabled = state.testBlock == null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.archive_restore))
             }
+        }
+        // Restore sits above, so Continue is the last, main button, like Extract.
+        Button(onClick = a.start, enabled = state.startBlock == null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.archive_continue))
         }
         BlockReason(state.startBlock)
     }

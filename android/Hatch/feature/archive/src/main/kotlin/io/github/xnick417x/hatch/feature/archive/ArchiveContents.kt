@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -55,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ArchiveState
+import io.github.xnick417x.hatch.engine.NAME_ENCODINGS
 import io.github.xnick417x.hatch.files.FileKind
 import io.github.xnick417x.hatch.ui.components.AllFilesAccessCard
 import io.github.xnick417x.hatch.ui.components.Breadcrumbs
@@ -90,7 +94,7 @@ fun ContentsPane(
                 if (showHeader) {
                     state.info?.let { info ->
                         item(key = "header") {
-                            ArchiveHeader(info, compact = false, modifier = Modifier.padding(16.dp))
+                            ArchiveHeader(info, compact = false, modifier = Modifier.padding(16.dp), onNames = actions.setNameEncoding)
                         }
                     }
                 }
@@ -315,7 +319,7 @@ private fun EntryRow(
 
 // Name, format and sizes; compact for short landscape screens.
 @Composable
-fun ArchiveHeader(info: ArchiveInfo, compact: Boolean, modifier: Modifier = Modifier) {
+fun ArchiveHeader(info: ArchiveInfo, compact: Boolean, modifier: Modifier = Modifier, onNames: ((String) -> Unit)? = null) {
     val formats = rememberFormats()
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         FileIcon(FileKind.ARCHIVE, size = if (compact) 40.dp else 48.dp)
@@ -340,6 +344,8 @@ fun ArchiveHeader(info: ArchiveInfo, compact: Boolean, modifier: Modifier = Modi
                 if (info.fileCount > 0) {
                     Fact(pluralStringResource(R.plurals.archive_header_files, info.fileCount.toPluralCount(), info.fileCount))
                 }
+                val encoding = info.nameEncoding
+                if (encoding != null) NamesFact(encoding, onNames.takeIf { info.state == ArchiveState.FRESH })
                 if (info.encrypted) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -351,6 +357,39 @@ fun ArchiveHeader(info: ArchiveInfo, compact: Boolean, modifier: Modifier = Modi
                         Fact(stringResource(R.string.archive_encrypted), Modifier.padding(start = 4.dp))
                     }
                 }
+            }
+        }
+    }
+}
+
+// How the names were read; tapping picks another encoding when the names look wrong.
+@Composable
+private fun NamesFact(encoding: String, onPick: ((String) -> Unit)?) {
+    val label = NAME_ENCODINGS.firstOrNull { it.first == encoding }?.second ?: encoding
+    val text = stringResource(R.string.archive_names, label)
+    if (onPick == null) {
+        Fact(text)
+        return
+    }
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.clickable { open = true }.heightIn(min = 32.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            NAME_ENCODINGS.forEach { (name, shown) ->
+                DropdownMenuItem(
+                    text = { Text(shown) },
+                    trailingIcon = { if (name == encoding) Icon(Icons.Outlined.Check, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        onPick(name)
+                    },
+                )
             }
         }
     }

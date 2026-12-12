@@ -42,4 +42,5 @@
         <item quantity="one">%1$d అంశాన్ని రీస్టోర్ చేస్తోంది</item>
         <item quantity="other">%1$d అంశాలను రీస్టోర్ చేస్తోంది</item>
     </plurals>
+    <string name="files_op_recovering">%1$s నుండి ఫైల్‌లను తిరిగి పొందుతోంది</string>
 </resources>

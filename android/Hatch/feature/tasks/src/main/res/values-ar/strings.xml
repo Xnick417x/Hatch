@@ -179,4 +179,5 @@
     <string name="tasks_conflict_both">الاحتفاظ بالاثنين</string>
     <string name="tasks_conflict_apply_all">تنفيذ هذا لكل التعارضات المتبقية</string>
     <string name="tasks_conflict_cancel">إلغاء</string>
+    <string name="tasks_waiting_space">في انتظار %1$s إضافية من المساحة الفارغة. سيتابع تلقائيًا.</string>
 </resources>

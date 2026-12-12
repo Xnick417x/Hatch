@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">Hifadhi zote mbili</string>
     <string name="tasks_conflict_apply_all">Fanya hivi kwa migongano yote iliyobaki</string>
     <string name="tasks_conflict_cancel">Ghairi</string>
+    <string name="tasks_waiting_space">Inasubiri nafasi zaidi ya %1$s. Itaendelea yenyewe.</string>
 </resources>

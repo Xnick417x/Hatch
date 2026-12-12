@@ -173,4 +173,7 @@
         <item quantity="many">Все имена (%d) можно записать сюда</item>
         <item quantity="other">Все имена (%d) можно записать сюда</item>
     </plurals>
+    <string name="archive_recover">Восстановить файлы</string>
+    <string name="archive_recover_help">Hatch всё же может достать из него все целые файлы в новую папку. Сам архив не изменится.</string>
+    <string name="archive_names">Имена: %1$s</string>
 </resources>

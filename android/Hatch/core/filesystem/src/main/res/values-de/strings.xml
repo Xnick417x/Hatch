@@ -42,4 +42,5 @@
         <item quantity="one">%1$d Element wird wiederhergestellt</item>
         <item quantity="other">%1$d Elemente werden wiederhergestellt</item>
     </plurals>
+    <string name="files_op_recovering">Dateien aus %1$s werden wiederhergestellt</string>
 </resources>

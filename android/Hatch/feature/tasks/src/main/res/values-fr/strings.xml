@@ -155,4 +155,5 @@
     <string name="tasks_conflict_both">Conserver les deux</string>
     <string name="tasks_conflict_apply_all">Appliquer à tous les conflits restants</string>
     <string name="tasks_conflict_cancel">Annuler</string>
+    <string name="tasks_waiting_space">En attente de %1$s d\'espace libre en plus. Reprend tout seul.</string>
 </resources>

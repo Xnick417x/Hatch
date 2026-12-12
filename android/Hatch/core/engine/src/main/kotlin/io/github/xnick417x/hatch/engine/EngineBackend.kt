@@ -26,6 +26,9 @@ interface EngineBackend {
     fun readsGet(id: Long): Pair<Long, Long>
     fun readsFree(id: Long)
     fun open(path: String, password: String?, reads: Long): Result<ArchiveInfo>
+
+    // Reads a ZIP's names not marked UTF-8 as [names]; null lets the engine guess.
+    fun openNamed(path: String, password: String?, names: String?, reads: Long): Result<ArchiveInfo> = open(path, password, reads)
     fun list(handle: Long, dir: String): Result<List<ArchiveEntry>>
     fun search(handle: Long, query: String, limit: Int): Result<List<ArchiveEntry>>
     fun close(handle: Long)
@@ -41,6 +44,8 @@ interface EngineBackend {
     fun compressFree(id: Long) = Unit
     fun compressRun(requestJson: String, opId: Long): Result<Boolean> = Result.failure(UnsupportedOperationException("native compressor unavailable"))
     fun extractExtra(archive: String, outputDir: String, opId: Long, layer: Boolean = false): Result<String> = Result.failure(UnsupportedOperationException("native extractor unavailable"))
+    // The complete files of a cut-off or damaged ZIP; the archive is only read.
+    fun salvageZip(archive: String, outputDir: String): Result<Recovered> = Result.failure(UnsupportedOperationException("recovery unavailable"))
     // The compressed layer a file holds, by its contents; null when none.
     fun sniffLayer(path: String): Result<StreamLayer?> = Result.success(null)
     fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> = Result.failure(UnsupportedOperationException("single-entry extraction unavailable"))
@@ -54,7 +59,8 @@ internal fun <T> decodeReply(json: String, ok: (JsonElement) -> T): Result<T> = 
     if (error is JsonObject) {
         val kind = error["kind"]?.jsonPrimitive?.content ?: "failed"
         val message = error["message"]?.jsonPrimitive?.content ?: "The engine failed."
-        throw EngineException(ErrorKind.of(kind), message)
+        val detail = (error["detail"] as? JsonObject)?.let { runCatching { EngineJson.decodeFromJsonElement(ErrorDetail.serializer(), it) }.getOrNull() }
+        throw EngineException(ErrorKind.of(kind), message, detail)
     }
     ok(root["ok"] ?: throw EngineException(ErrorKind.of("failed"), "The engine gave no answer."))
 }
@@ -83,8 +89,10 @@ class NativeEngineBackend : EngineBackend {
 
     override fun readsFree(id: Long) = NativeBridge.readsFree(id)
 
-    override fun open(path: String, password: String?, reads: Long) =
-        decodeReply(NativeBridge.open(path, password, reads), ArchiveInfo.serializer())
+    override fun open(path: String, password: String?, reads: Long) = openNamed(path, password, null, reads)
+
+    override fun openNamed(path: String, password: String?, names: String?, reads: Long) =
+        decodeReply(NativeBridge.open(path, password, names, reads), ArchiveInfo.serializer())
 
     override fun list(handle: Long, dir: String) =
         decodeReply(NativeBridge.list(handle, dir), ListSerializer(ArchiveEntry.serializer()))
@@ -128,6 +136,9 @@ class NativeEngineBackend : EngineBackend {
         decodeReply(NativeBridge.extractExtra(archive, outputDir, opId, layer)) {
             it.jsonPrimitive.content
         }
+
+    override fun salvageZip(archive: String, outputDir: String): Result<Recovered> =
+        decodeReply(NativeBridge.salvageZip(archive, outputDir)) { EngineJson.decodeFromJsonElement(Recovered.serializer(), it) }
 
     override fun sniffLayer(path: String): Result<StreamLayer?> =
         decodeReply(NativeBridge.sniffLayer(path)) {

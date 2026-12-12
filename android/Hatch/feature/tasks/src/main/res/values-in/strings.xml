@@ -139,4 +139,5 @@
     <string name="tasks_conflict_both">Pertahankan keduanya</string>
     <string name="tasks_conflict_apply_all">Lakukan ini untuk semua konflik yang tersisa</string>
     <string name="tasks_conflict_cancel">Batal</string>
+    <string name="tasks_waiting_space">Menunggu %1$s ruang kosong lagi. Akan lanjut sendiri.</string>
 </resources>

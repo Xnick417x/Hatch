@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">دونوں رکھیں</string>
     <string name="tasks_conflict_apply_all">باقی تمام تنازعات کے لیے یہی کریں</string>
     <string name="tasks_conflict_cancel">منسوخ کریں</string>
+    <string name="tasks_waiting_space">مزید %1$s خالی جگہ کا انتظار ہے۔ یہ خود جاری ہو جائے گا۔</string>
 </resources>

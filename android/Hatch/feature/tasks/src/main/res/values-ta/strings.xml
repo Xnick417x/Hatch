@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">இரண்டையும் வைத்திரு</string>
     <string name="tasks_conflict_apply_all">மீதமுள்ள அனைத்து முரண்பாடுகளுக்கும் இதைச் செய்</string>
     <string name="tasks_conflict_cancel">ரத்துசெய்</string>
+    <string name="tasks_waiting_space">மேலும் %1$s காலி இடத்திற்காகக் காத்திருக்கிறது. தானாகவே தொடரும்.</string>
 </resources>

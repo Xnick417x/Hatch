@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">%1$s இலிருந்து சில கோப்புகள் ஏற்கெனவே கோப்புறையில் உள்ளன. அவற்றை என்ன செய்வது என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="engine_system_paused">Android பிரித்தெடுத்தலை இடைநிறுத்தியது</string>
     <string name="engine_system_paused_text">ஆப்ஸ் ஒவ்வொரு நாளும் பின்னணியில் செயல்படக்கூடிய நேரத்தை Android வரம்பிடுகிறது. முன்னேற்றம் சேமிக்கப்பட்டுள்ளது; தொடர Hatch ஐத் திறக்கவும்.</string>
+    <string name="engine_speed_left">%1$s, %2$s மீதம்</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d பிரித்தெடுப்பு இடைநிறுத்தப்பட்டுள்ளது</item>
+        <item quantity="other">%1$d பிரித்தெடுப்புகள் இடைநிறுத்தப்பட்டுள்ளன</item>
+    </plurals>
+    <string name="engine_error_no_space">போதுமான இலவச இடம் இல்லை. %1$s இடத்தைக் காலி செய்து, பின் தொடரவும்.</string>
+    <string name="engine_error_no_space_unknown">போதுமான இலவச இடம் இல்லை. சிறிது இடத்தைக் காலி செய்து, பின் தொடரவும்.</string>
+    <string name="engine_error_password_needed">இந்தக் காப்பகத்திற்குக் கடவுச்சொல் தேவை.</string>
+    <string name="engine_error_wrong_password">கடவுச்சொல் தவறு.</string>
+    <string name="engine_error_damaged">இந்தக் காப்பகம் சேதமடைந்துள்ளது, அல்லது இது காப்பகமே இல்லை.</string>
+    <string name="engine_error_refused_name">இந்தச் சேமிப்பகம் பயன்படுத்த முடியாத கோப்புப் பெயர் இந்தக் காப்பகத்தில் உள்ளது.</string>
+    <string name="engine_error_unsupported">இந்த வகைக் காப்பகத்தை Hatch-ஆல் பிரித்தெடுக்க முடியாது.</string>
+    <string name="engine_error_missing_part">இந்தக் காப்பகத்தின் ஒரு பகுதி இல்லை: %1$s. எல்லாப் பகுதிகளையும் ஒரே கோப்புறையில் வைத்து, மீண்டும் முயலவும்.</string>
+    <string name="engine_waiting_space">மேலும் %1$s காலி இடத்திற்காகக் காத்திருக்கிறது. தானாகவே தொடரும்.</string>
+    <string name="engine_error_held_gone">Hatch இனி இந்தக் கோப்பைப் படிக்க முடியாது. அது வந்த ஆப்பிலிருந்து மீண்டும் Hatch மூலம் பகிரவும் அல்லது திறக்கவும்.</string>
 </resources>

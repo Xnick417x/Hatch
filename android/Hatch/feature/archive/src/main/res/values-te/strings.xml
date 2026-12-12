@@ -161,4 +161,7 @@
         <item quantity="one">పేరును ఇక్కడ రాయవచ్చు</item>
         <item quantity="other">మొత్తం %d పేర్లను ఇక్కడ రాయవచ్చు</item>
     </plurals>
+    <string name="archive_recover">ఫైల్‌లను తిరిగి పొందండి</string>
+    <string name="archive_recover_help">Hatch ఇప్పటికీ ఇందులోని ప్రతి పూర్తి ఫైల్‌ను కొత్త ఫోల్డర్‌లోకి తిరిగి పొందగలదు. ఆర్కైవ్ మారదు.</string>
+    <string name="archive_names">పేర్లు: %1$s</string>
 </resources>

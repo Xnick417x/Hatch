@@ -164,7 +164,7 @@ class FileOperationService : Service() {
             .setContentIntent(ExtractionService.openAppIntent(this, null))
         if (current == null) return b.setContentTitle(getString(R.string.files_op_starting)).build()
         val f = current.fraction
-        val pct = f?.let { "${(it.coerceIn(0f, 1f) * 100f).toInt()}%" }
+        val pct = f?.let { io.github.xnick417x.hatch.engine.percentText(it) }
         val baseTitle = title(this, current)
         b.setContentTitle(if (pct != null) "$baseTitle · $pct" else baseTitle)
         val extra = buildList {
@@ -247,7 +247,7 @@ class FileOperationService : Service() {
                 is FileOperation.Restore -> r.getQuantityString(R.plurals.files_op_restoring, o.items.size, o.items.size)
                 is FileOperation.EmptyTrash -> r.getString(R.string.files_op_emptying)
                 is FileOperation.Compress -> r.getString(R.string.files_op_compressing, java.io.File(o.zipPath).name)
-                is FileOperation.ExtractExtra -> r.getString(R.string.files_op_extracting, java.io.File(o.archivePath).name)
+                is FileOperation.ExtractExtra -> r.getString(if (o.salvage) R.string.files_op_recovering else R.string.files_op_extracting, java.io.File(o.archivePath).name)
             }
         }
     }

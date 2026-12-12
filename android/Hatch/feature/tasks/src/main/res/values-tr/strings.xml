@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">İkisini de koru</string>
     <string name="tasks_conflict_apply_all">Kalan tüm çakışmalar için bunu yap</string>
     <string name="tasks_conflict_cancel">İptal</string>
+    <string name="tasks_waiting_space">%1$s daha boş alan bekleniyor. Kendiliğinden devam eder.</string>
 </resources>

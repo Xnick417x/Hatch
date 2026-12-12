@@ -124,6 +124,68 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun anotherAppsFileGetsAFileNumberAsItStartsOrSaysItIsOutOfReach() = runBlocking<Unit> {
+        val backend = FakeBackend()
+        val repo = EngineTaskRepository(backend, stateFile = null)
+        val link = "content://downloads/1"
+        repo.openHeld = { if (it == link) 42 else null }
+        val held = extract(link).copy(heldName = "game.zip")
+        repo.awaitDone(repo.submit(held, "game.zip"))
+        val sent = backend.started.single() as TaskRequest.Extract
+        assertEquals(42, sent.heldFd)
+        assertEquals("game.zip", sent.heldName)
+        assertEquals("the number is not kept for a rerun", null, (repo.tasks.value.single().request as TaskRequest.Extract).heldFd)
+
+        val gone = repo.awaitDone(repo.submit(extract("content://other/2"), "other.zip"))
+        assertEquals(TaskPhase.FAILED, gone.phase)
+        assertEquals("heldGone", gone.detail?.code)
+        assertEquals("nothing reaches the engine", 1, backend.started.size)
+    }
+
+    @Test
+    fun onlyWholeArchivesAreReadFromAnotherAppsFile() {
+        assertTrue(Archives.canHold("game.zip"))
+        assertTrue(Archives.canHold("game.tar.xz"))
+        assertFalse(Archives.canHold("game.7z.001"))
+        assertFalse(Archives.canHold("game.part1.rar"))
+        assertFalse(Archives.canHold("game.tar.lz4"))
+        assertFalse(Archives.canHold("notes.txt"))
+    }
+
+    @Test
+    fun oneCompressedFileGoesToTheEngineAndOnlyLz4ToTheHelper() {
+        assertTrue(Archives.isSingleStream("disk.img.xz"))
+        assertTrue(Archives.isSingleStream("dump.sql.GZ"))
+        assertFalse(Archives.isSingleStream("game.tar.xz"))
+        assertFalse(Archives.isSingleStream("game.tgz"))
+        assertFalse(Archives.isExtraArchive("disk.img.zst"))
+        assertTrue(Archives.isExtraArchive("disk.img.lz4"))
+        assertTrue(Archives.isExtraArchive("game.tar.lz4"))
+    }
+
+    @Test
+    fun aFullDiskShowsWhatToFreeUntilTheRunGoesOn() = runBlocking<Unit> {
+        val backend = FakeBackend()
+        val freed = java.util.concurrent.CountDownLatch(1)
+        backend.scripts["/a.zip"] = Script { l, _, _ ->
+            l.onUpdate("""{"type":"working","output":"/out","keep":false}""")
+            l.onUpdate("""{"type":"waitingForSpace","missing":5000}""")
+            freed.await()
+            l.onUpdate("""{"type":"working","output":"/out","keep":false}""")
+            l.onUpdate("""{"type":"extracted","output":"/out","keep":false}""")
+        }
+        val repo = EngineTaskRepository(backend, stateFile = null)
+        val a = repo.submit(extract("/a.zip"), "a.zip")
+        val waiting = withTimeout(5_000) { repo.tasks.first { l -> l.any { it.id == a && it.waitingFor != null } } }.first { it.id == a }
+        assertEquals(5000L, waiting.waitingFor)
+        assertEquals(TaskPhase.WORKING, waiting.phase)
+        freed.countDown()
+        val done = repo.awaitDone(a)
+        assertEquals(TaskPhase.EXTRACTED, done.phase)
+        assertEquals(null, done.waitingFor)
+    }
+
+    @Test
     fun aPasswordIsAskedForAndKeptForTheRunOnly() = runBlocking<Unit> {
         val backend = FakeBackend()
         backend.scripts["/s.zip"] = Script { l, _, _ ->

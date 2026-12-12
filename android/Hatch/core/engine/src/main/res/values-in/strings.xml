@@ -37,4 +37,18 @@
     <string name="engine_prompt_replace">Beberapa file dari %1$s sudah ada di folder. Pilih tindakan untuk file tersebut.</string>
     <string name="engine_system_paused">Ekstraksi dijeda oleh Android</string>
     <string name="engine_system_paused_text">Android membatasi berapa lama aplikasi boleh bekerja di latar belakang setiap hari. Progres tersimpan; buka Hatch untuk melanjutkan.</string>
+    <string name="engine_speed_left">%1$s, sisa %2$s</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="other">%1$d ekstraksi dijeda</item>
+    </plurals>
+    <string name="engine_error_no_space">Ruang kosong tidak cukup. Kosongkan %1$s, lalu lanjutkan.</string>
+    <string name="engine_error_no_space_unknown">Ruang kosong tidak cukup. Kosongkan sebagian ruang, lalu lanjutkan.</string>
+    <string name="engine_error_password_needed">Arsip ini memerlukan kata sandi.</string>
+    <string name="engine_error_wrong_password">Kata sandi salah.</string>
+    <string name="engine_error_damaged">Arsip ini rusak, atau ini bukan arsip.</string>
+    <string name="engine_error_refused_name">Arsip ini berisi nama file yang tidak bisa dipakai penyimpanan ini.</string>
+    <string name="engine_error_unsupported">Hatch tidak bisa mengekstrak jenis arsip ini.</string>
+    <string name="engine_error_missing_part">Satu bagian arsip ini tidak ada: %1$s. Taruh semua bagian di folder yang sama, lalu coba lagi.</string>
+    <string name="engine_waiting_space">Menunggu %1$s ruang kosong lagi. Akan lanjut sendiri.</string>
+    <string name="engine_error_held_gone">Hatch tidak bisa lagi membaca file ini. Bagikan atau buka lagi dengan Hatch dari aplikasi asalnya.</string>
 </resources>

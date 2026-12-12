@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">May ilang file mula sa %1$s na nasa folder na. Piliin kung ano ang gagawin sa mga ito.</string>
     <string name="engine_system_paused">Na-pause ng Android ang extraction</string>
     <string name="engine_system_paused_text">Nililimitahan ng Android kung gaano katagal makakagana ang mga app sa background bawat araw. Naka-save ang progreso; buksan ang Hatch para magpatuloy.</string>
+    <string name="engine_speed_left">%1$s, %2$s na lang</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d extraction ang naka-pause</item>
+        <item quantity="other">%1$d extraction ang naka-pause</item>
+    </plurals>
+    <string name="engine_error_no_space">Kulang ang libreng espasyo. Magbakante ng %1$s, saka magpatuloy.</string>
+    <string name="engine_error_no_space_unknown">Kulang ang libreng espasyo. Magbakante ng espasyo, saka magpatuloy.</string>
+    <string name="engine_error_password_needed">Kailangan ng password ang archive na ito.</string>
+    <string name="engine_error_wrong_password">Mali ang password.</string>
+    <string name="engine_error_damaged">Sira ang archive na ito, o hindi ito archive.</string>
+    <string name="engine_error_refused_name">May pangalan ng file sa archive na ito na hindi magagamit ng storage na ito.</string>
+    <string name="engine_error_unsupported">Hindi kayang i-extract ng Hatch ang ganitong uri ng archive.</string>
+    <string name="engine_error_missing_part">May kulang na bahagi ng archive na ito: %1$s. Ilagay ang lahat ng bahagi sa iisang folder, saka subukan ulit.</string>
+    <string name="engine_waiting_space">Naghihintay ng %1$s pang bakanteng espasyo. Kusa itong magpapatuloy.</string>
+    <string name="engine_error_held_gone">Hindi na mabasa ng Hatch ang file na ito. Ibahagi o buksan ito ulit gamit ang Hatch mula sa app na pinanggalingan nito.</string>
 </resources>

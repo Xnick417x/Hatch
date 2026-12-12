@@ -147,4 +147,5 @@
     <string name="tasks_conflict_both">Panatilihin ang pareho</string>
     <string name="tasks_conflict_apply_all">Gawin ito para sa lahat ng natitirang conflict</string>
     <string name="tasks_conflict_cancel">Kanselahin</string>
+    <string name="tasks_waiting_space">Naghihintay ng %1$s pang bakanteng espasyo. Kusa itong magpapatuloy.</string>
 </resources>

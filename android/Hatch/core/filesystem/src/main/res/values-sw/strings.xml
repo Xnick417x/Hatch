@@ -42,4 +42,5 @@
         <item quantity="one">Inarejesha kipengee %1$d</item>
         <item quantity="other">Inarejesha vipengee %1$d</item>
     </plurals>
+    <string name="files_op_recovering">Inarejesha faili kutoka %1$s</string>
 </resources>

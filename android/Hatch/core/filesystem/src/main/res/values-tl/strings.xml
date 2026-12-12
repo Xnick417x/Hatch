@@ -42,4 +42,5 @@
         <item quantity="one">Nire-restore ang %1$d item</item>
         <item quantity="other">Nire-restore ang %1$d item</item>
     </plurals>
+    <string name="files_op_recovering">Binabawi ang mga file mula sa %1$s</string>
 </resources>

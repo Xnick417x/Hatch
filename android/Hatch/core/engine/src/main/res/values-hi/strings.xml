@@ -40,4 +40,19 @@
     <string name="engine_prompt_replace">%1$s की कुछ फ़ाइलें पहले से फ़ोल्डर में मौजूद हैं। चुनें कि उनका क्या करना है।</string>
     <string name="engine_system_paused">Android ने एक्सट्रैक्शन रोक दिया</string>
     <string name="engine_system_paused_text">Android हर दिन यह सीमित करता है कि ऐप्स बैकग्राउंड में कितनी देर काम कर सकते हैं। प्रगति सेव है; जारी रखने के लिए Hatch खोलें।</string>
+    <string name="engine_speed_left">%1$s, %2$s बाकी</string>
+    <plurals name="engine_boot_paused">
+        <item quantity="one">%1$d एक्सट्रैक्शन रुका हुआ है</item>
+        <item quantity="other">%1$d एक्सट्रैक्शन रुके हुए हैं</item>
+    </plurals>
+    <string name="engine_error_no_space">पर्याप्त खाली जगह नहीं है। %1$s खाली करें, फिर जारी रखें।</string>
+    <string name="engine_error_no_space_unknown">पर्याप्त खाली जगह नहीं है। कुछ जगह खाली करें, फिर जारी रखें।</string>
+    <string name="engine_error_password_needed">इस आर्काइव के लिए पासवर्ड चाहिए।</string>
+    <string name="engine_error_wrong_password">पासवर्ड गलत है।</string>
+    <string name="engine_error_damaged">यह आर्काइव खराब है, या यह आर्काइव है ही नहीं।</string>
+    <string name="engine_error_refused_name">इस आर्काइव में ऐसा फ़ाइल नाम है जिसे यह स्टोरेज इस्तेमाल नहीं कर सकता।</string>
+    <string name="engine_error_unsupported">Hatch इस तरह का आर्काइव नहीं निकाल सकता।</string>
+    <string name="engine_error_missing_part">इस आर्काइव का एक हिस्सा नहीं मिला: %1$s। सभी हिस्से एक ही फ़ोल्डर में रखें, फिर दोबारा कोशिश करें।</string>
+    <string name="engine_waiting_space">%1$s और खाली जगह का इंतज़ार। यह अपने आप जारी होगा।</string>
+    <string name="engine_error_held_gone">Hatch अब यह फ़ाइल नहीं पढ़ सकता। जिस ऐप से यह आई है, वहाँ से इसे फिर से Hatch के साथ शेयर करें या खोलें।</string>
 </resources>

@@ -35,4 +35,5 @@
     <plurals name="files_op_restoring">
         <item quantity="other">Memulihkan %1$d item</item>
     </plurals>
+    <string name="files_op_recovering">Memulihkan file dari %1$s</string>
 </resources>

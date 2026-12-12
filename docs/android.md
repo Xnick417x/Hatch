@@ -195,19 +195,26 @@ FAT and exFAT, as on most SD cards, have no inode numbers: the kernel makes them
 
 In the core, `journal::Paths::held(name, runs/<run-id>)` names the progress files, with the identity record of fields 2, 4 and 5 in `runs/<run-id>/identity`, written before the journal. `session::open_held` checks it and resumes or finishes the run; `restore::restore_held` gives back a half-extracted archive through the same checks; `session::discard_held` drops the progress of a run whose document is gone, putting back the files it replaced. Field 1 is the app's.
 
+The bridge keys a run by its document URI, and the same file can be reached through more than one (Download is served both as `downloads.documents` and as `externalstorage` `primary:Download/...`). So before it treats an archive as new, it compares it with every unfinished run by file: a run of this process by the device and file number of the descriptor it holds, a recorded one by file number and length first, then by the core's check of fields 2 to 5. A match is refused, naming the run, so a second run never starts on an archive the first has cut, and each run keeps the one URI its record and grant name.
+
 ### Lock
 
 Shared storage answers `ENOSYS` to `flock`, so `platform::open_exclusive` falls back to locking `locks/<dev>-<ino>` in the state folder (#303). The device number is stable for the life of the process, which is all a lock needs. The app also runs one extraction at a time.
 
 ## Names and case
 
-Before the archive is touched, the engine refuses an archive with:
+Shared storage refuses some names other systems take (`unix::android_name_problem`): a name containing `: ? * " | \`, one ending in a dot, and one longer than 255 bytes minus the `.hatchzip-part` suffix. An entry with such a name, or inside a folder with one, is extracted under a name shared storage takes (`platform::safe_name`, `renames.rs`):
 
-- a name containing `: ? * " | \`, or ending in a dot (`unix::android_name_problem`);
-- a name longer than 255 bytes minus the `.hatchzip-part` suffix;
-- a symbolic or hard link (`SYMLINKS = false`; shared storage refuses both).
+- each refused character becomes its full-width form (`： ？ ＊ ＂ ｜ ＼`), which reads the same and keeps `a:b` and `a?b` apart, where `_` would merge them;
+- trailing dots are dropped;
+- a name still too long is cut on a character boundary, keeping its extension;
+- a new name that matches another name in the same folder, ignoring case, is numbered `name (2).ext`, `name (3).ext` and on. Names that need no change keep theirs.
 
-The Check screen lists the first refused names and says that nothing was changed. Renaming entries on the way out is out of milestone 1.
+The names are chosen once, from every entry of the archive, when the extraction begins, and the journal records them (`renamed`). A resume and a restore use the recorded names, never ones chosen again: a tar no longer lists the entries it has extracted, so choosing again could number a clash differently. Older builds ignore the field and refuse the original names when they open the archive, before anything is modified. The Check screen says how many names will be changed and lists the first five, old to new.
+
+The desktop keeps refusing such names before the archive is touched; only Android renames. `HATCHZIP_ANDROID_RULES` turns the renaming on in a debug build, as it does the rest of the Android rules.
+
+Before the archive is touched, the engine still refuses an archive with a symbolic or hard link (`SYMLINKS = false`; shared storage refuses both).
 
 Shared storage is treated as case-insensitive on every phone, since Samsung's `Download` is and others may be. Two entries that differ only in case are handled the way the desktop handles them on a case-insensitive folder (`session::case_sensitive` answers false). Milestone 1 makes `platform::android::case_sensitive` answer false for shared storage instead of relying on the ext4 casefold check in `linux.rs`, which cannot see through FUSE.
 
@@ -396,5 +403,4 @@ Out:
 - RAR.
 - "Open with" and the share sheet (`Incoming.kt`). A document from Android's own providers (`com.android.externalstorage.documents`, `com.android.providers.downloads.documents`) is opened like a picked one when its grant can be made persistable and writable. Anything else (chat apps, mail attachments, browsers), or that failing, is opened read only and extracted with the archive kept, which the Check screen says in one line. The core takes a read-only descriptor for a kept run only: `session::begin` refuses one in place before anything is written, and the storage stays protected. Nothing is copied into private storage. Only `content://` URIs are taken, and the name (or, without one, the type) must be a zip, 7z or tar archive.
 - Extracting several archives at once.
-- Renaming entries Android refuses.
 - Google Play and F-Droid.

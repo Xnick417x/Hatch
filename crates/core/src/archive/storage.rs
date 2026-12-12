@@ -167,6 +167,9 @@ pub struct Reads {
     /// While above zero, every read goes to the disk rather than the
     /// system's cache: see [`Self::from_disk`].
     from_disk: AtomicUsize,
+    /// How many times [`Self::from_disk`] was called, so a reader starts
+    /// each pass from the disk afresh.
+    passes: AtomicU64,
     /// Reads made while [`Self::from_disk`] held that the cache may have
     /// answered all the same: see [`Self::cache_answered`].
     cache_answered: AtomicU64,
@@ -213,12 +216,13 @@ impl Reads {
     /// that time, which is slower but the same bytes.
     pub fn from_disk(self: &Arc<Self>) -> FromDisk {
         self.from_disk.fetch_add(1, Ordering::Relaxed);
+        self.passes.fetch_add(1, Ordering::Relaxed);
         FromDisk(self.clone())
     }
 
     /// How many reads asked to go to the disk could not be made past the
     /// cache, on a network share or a FUSE file system, say (see
-    /// `platform::read_at_uncached`). A decoding that made any of them is no
+    /// `platform::Uncached`). A decoding that made any of them is no
     /// proof that the failure before it was not a misread the cache kept.
     pub fn cache_answered(&self) -> u64 {
         self.cache_answered.load(Ordering::Relaxed)
@@ -264,7 +268,14 @@ fn too_large(volume: &Path) -> String {
 impl Storage {
     /// Opens `path`, plus its sibling volumes if it is part of a split set.
     pub fn open(path: &Path, writable: bool) -> Result<Self> {
-        Self::open_paths(volume_set(path)?, writable)
+        Self::open_paths(volume_set(path, true)?, writable)
+    }
+
+    /// Opens `path` and the volumes of its split set that are there, for
+    /// reading only: a split ZIP whose `.zip` never arrived is read as far
+    /// as its `.zNN` parts go, for salvage.
+    pub(crate) fn open_present(path: &Path) -> Result<Self> {
+        Self::open_paths(volume_set(path, false)?, false)
     }
 
     /// An archive of one file that the caller already opened, called `name`
@@ -1395,6 +1406,7 @@ impl Storage {
             len,
             pos: 0,
             reads: self.reads.clone(),
+            uncached: None,
         }
     }
 
@@ -1768,7 +1780,9 @@ fn split_zip_naming(primary: &Path) -> Option<ZipSet> {
     zip_naming(primary).filter(|z| z.disk == Some(0))
 }
 
-fn volume_set(path: &Path) -> Result<Vec<PathBuf>> {
+/// The volumes of the set `path` starts. `need_last` refuses a split ZIP
+/// without its `.zip`, which holds the index.
+fn volume_set(path: &Path, need_last: bool) -> Result<Vec<PathBuf>> {
     if rar_volume(path).is_none()
         && let Some(zip) = zip_volume(path)
     {
@@ -1784,6 +1798,9 @@ fn volume_set(path: &Path) -> Result<Vec<PathBuf>> {
             parts.push(zip.segment(parts.len()));
         }
         let last = zip.last();
+        if !last.exists() && !need_last {
+            return Ok(parts);
+        }
         if !last.exists() {
             let why = format!(
                 "{} is missing. It is the last part of this split ZIP and holds its index, so put \
@@ -1870,6 +1887,10 @@ pub struct Reader {
     len: u64,
     pos: u64,
     reads: Arc<Reads>,
+    /// The pass from the disk this reader is in ([`Reads::from_disk`]), the
+    /// part it reads, and what that pass knows of it. Dropped with the pass,
+    /// at the first read after it.
+    uncached: Option<(u64, usize, platform::Uncached)>,
 }
 
 impl Read for Reader {
@@ -1962,13 +1983,19 @@ impl Reader {
             Some(t) => t.start,
             None => self.len,
         };
-        let read_at = |f: &File, buf: &mut [u8], at| match disk {
-            true => {
-                platform::read_at_uncached(f, buf, at).map(|(n, past)| (n, !past || cache_kept()))
-            }
-            false => platform::read_at(f, buf, at).map(|n| (n, true)),
-        };
         let i = self.parts.partition_point(|p| p.start <= self.pos) - 1;
+        let pass = self.reads.passes.load(Ordering::Relaxed);
+        match &self.uncached {
+            _ if !disk => self.uncached = None,
+            Some((p, j, _)) if (*p, *j) == (pass, i) => {}
+            _ => self.uncached = Some((pass, i, platform::Uncached::default())),
+        }
+        let mut read_at = |f: &File, buf: &mut [u8], at| match &mut self.uncached {
+            Some((_, _, u)) => u
+                .read_at(f, buf, at)
+                .map(|(n, past)| (n, !past || cache_kept())),
+            None => platform::read_at(f, buf, at).map(|n| (n, true)),
+        };
         let part = &self.parts[i];
         let room = (part.start + part.len).min(live_end) - self.pos;
         let room = room.min(buf.len() as u64) as usize;

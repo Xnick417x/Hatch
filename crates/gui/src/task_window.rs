@@ -13,6 +13,7 @@ use hatchzip_core::session::{self, Output};
 use slint::{CloseRequestResponse, ComponentHandle};
 
 use crate::args::{TaskArgs, TaskKind};
+use crate::progress::{self, Progress};
 use crate::runner::Runner;
 use crate::settings::{AfterExtracting, Appearance, Existing, Settings};
 use crate::task::Task;
@@ -46,15 +47,24 @@ pub fn run(mut args: TaskArgs) -> Result<()> {
     // translated messages as the rest, and the picker still runs on the
     // thread that will show it.
     let settings = Settings::saved();
-    // TODO(#458): say this in the window once a translated message exists.
-    if let Some(dir) = missing_destination(&args.kind, &settings) {
-        anyhow::bail!(
-            "the default destination folder {} is not there; connect its drive or choose another folder in Settings",
-            dir.display()
-        );
-    }
     let ui = TaskWindow::new()?;
     crate::locale::apply(settings.language.as_deref());
+    // Refused before anything runs, in a dialog: this window has nowhere
+    // to ask for another folder, and the main() error path shows English
+    // or, with a console, nothing on screen at all.
+    if let Some(dir) = missing_destination(&args.kind, &settings) {
+        let text = ui
+            .global::<Messages>()
+            .invoke_destination_missing_settings(dir.display().to_string().into());
+        eprintln!("hatchzip-gui: {text}");
+        rfd::MessageDialog::new()
+            .set_title("HatchZip")
+            .set_description(text.as_str())
+            .set_level(rfd::MessageLevel::Error)
+            .set_buttons(rfd::MessageButtons::Ok)
+            .show();
+        return Ok(());
+    }
     if args.kind == TaskKind::ExtractFiles(None) {
         let title = ui.global::<Messages>().invoke_destination_title();
         let mut dialog = rfd::FileDialog::new().set_title(title.as_str());
@@ -206,10 +216,18 @@ fn build_in(
     };
 
     let weak = ui.as_weak();
+    let icon = Progress::install(ui.window());
     let runner = Runner::install(move |task: &Task| {
         if let Some(ui) = weak.upgrade() {
             ui.set_task(crate::text::localize(task, &ui.global::<Messages>()));
             ui.set_plan(task.plan.clone());
+            icon.show(ui.window(), task);
+        }
+    });
+    let weak = ui.as_weak();
+    runner.when_ended(move || {
+        if let Some(ui) = weak.upgrade() {
+            progress::ask_attention(ui.window());
         }
     });
     ui.set_task(crate::text::localize(task, &ui.global::<Messages>()));

@@ -541,6 +541,9 @@ fn crashing_again_and_again_inside_one_tar_xz_entry_is_harmless() {
 /// opening the archive makes, before anything is touched.
 #[test]
 fn a_damaged_tar_xz_is_refused_before_anything_is_touched() {
+    const CUT: &str = "To get the files, copy or download the archive again. From a copy \
+                       HatchZip has not extracted from, `xz -dc ARCHIVE | tar -x` recovers the \
+                       files before the damage";
     let files = files();
     let tmp = TempDir::new().unwrap();
     let archive = build(tmp.path(), &files);
@@ -560,10 +563,15 @@ fn a_damaged_tar_xz_is_refused_before_anything_is_touched() {
     let mut index = good.clone();
     index[n - 8] ^= 1;
     cases.push(("", index));
-    cases.push(("", good[..n - 100].to_vec()));
+    // Cut off: whether the end lands in compressed data or in a run of
+    // nulls inside it, the message says what to do.
+    cases.push((CUT, good[..n - 100].to_vec()));
+    cases.push((CUT, good[..n / 2].to_vec()));
     let mut garbage = good.clone();
     garbage.extend(b"not xz");
-    cases.push(("", garbage));
+    // Read from the end, bytes after the stream look like a cut, and the
+    // pipe still recovers the whole stream before them.
+    cases.push((CUT, garbage));
     let mut one_block_short = good.clone();
     one_block_short[n / 3] ^= 0xFF;
     cases.push(("", one_block_short));
@@ -581,6 +589,9 @@ fn a_damaged_tar_xz_is_refused_before_anything_is_touched() {
         let stderr = String::from_utf8_lossy(&run.stderr);
         assert!(stderr.contains(expect), "{expect}: {stderr}");
         assert!(stderr.contains("nothing was changed"), "{stderr}");
+        if expect != CUT {
+            assert!(!stderr.contains("xz -dc"), "{expect}: {stderr}");
+        }
         assert_eq!(fs::read(&archive).unwrap(), bytes, "{expect}: changed");
         assert!(!side_files(&archive)[0].exists());
         assert!(!out.exists());
@@ -817,45 +828,87 @@ fn restore_refuses_a_partly_freed_tar_xz() {
     }
 }
 
-/// SHA-256 checks are refused on opening, keeping the archive unmodified
-/// whether it would be extracted in place or kept.
-#[test]
-fn a_sha256_xz_is_refused_before_anything_is_touched() {
-    let files = files();
-    let tmp = TempDir::new().unwrap();
-    let archive = tmp.path().join("game.tar.xz");
+/// The same 1 MiB blocks as [`build`], each checked with SHA-256
+/// (`xz --check=sha256`).
+fn build_sha256(dir: &Path, files: &Files) -> PathBuf {
+    let path = dir.join("game.tar.xz");
     let mut opts = XzOptions::with_preset(0);
     opts.set_block_size(Some(NonZeroU64::new(BLOCK).unwrap()));
     opts.set_check_sum_type(CheckType::Sha256);
     let mut w = XzWriter::new(Vec::new(), opts).unwrap();
-    w.write_all(&tar_bytes(&files)).unwrap();
-    fs::write(&archive, w.finish().unwrap()).unwrap();
+    w.write_all(&tar_bytes(files)).unwrap();
+    fs::write(&path, w.finish().unwrap()).unwrap();
+    path
+}
+
+#[test]
+fn a_sha256_tar_xz_extracts_in_place_and_survives_crashes() {
+    let files = files();
+    let tmp = TempDir::new().unwrap();
+    let archive = build_sha256(tmp.path(), &files);
+    let out = tmp.path().join("out");
+    assert_ok(&extract(&archive, &out, &stream_env(&[])));
+    assert_tree(&out, &files);
+    assert_consumed(&archive);
+
+    crash_at_every_point(|d| build_sha256(d, &files), &files, &[0, 4]);
+}
+
+/// A block whose SHA-256 does not match stops the run before its bytes are
+/// freed: refused on opening, and on a resume whose scan finds it, with the
+/// journal and the archive as they were.
+#[test]
+fn a_damaged_sha256_block_is_refused_before_it_is_freed() {
+    let files = files();
+    let tmp = TempDir::new().unwrap();
+    let archive = build_sha256(tmp.path(), &files);
     let good = fs::read(&archive).unwrap();
     let out = tmp.path().join("out");
 
-    let run = extract(&archive, &out, &[]);
-    // Valid archive, unsupported check: not damage, and the CLI says so by
-    // its generic failure status rather than the damaged one.
-    assert_eq!(run.status.code(), Some(1));
+    let mut bytes = good.clone();
+    let at = good.len() / 8 + 10_000;
+    for b in &mut bytes[at..at + 64] {
+        *b ^= 0x5A;
+    }
+    fs::write(&archive, &bytes).unwrap();
+    let run = extract(&archive, &out, &stream_env(&[]));
+    assert_eq!(run.status.code(), Some(4));
     let stderr = String::from_utf8_lossy(&run.stderr);
     assert!(stderr.contains("SHA-256"), "{stderr}");
     assert!(stderr.contains("nothing was changed"), "{stderr}");
-    assert_eq!(fs::read(&archive).unwrap(), good);
-
-    let kept = hatchzip(
-        &[
-            "extract",
-            archive.to_str().unwrap(),
-            "-o",
-            out.to_str().unwrap(),
-            "--keep-archive",
-            "--yes",
-        ],
-        &[],
-    );
-    assert!(!kept.status.success(), "kept or not, sha256 is refused");
-    assert_eq!(fs::read(&archive).unwrap(), good);
+    assert_eq!(fs::read(&archive).unwrap(), bytes);
     assert!(!side_files(&archive)[0].exists());
+    assert!(!out.exists());
+
+    // Damage past the last resume point of a crashed run.
+    fs::write(&archive, &good).unwrap();
+    let crash = stream_env(&[
+        ("HATCHZIP_CRASH_AT", "stream-after-punch"),
+        ("HATCHZIP_CRASH_AFTER", "4"),
+    ]);
+    assert!(!extract(&archive, &out, &crash).status.success());
+    let journal_before = fs::read(&side_files(&archive)[0]).unwrap();
+    let byte = resume_byte(&archive).unwrap() as usize;
+    let mut bytes = fs::read(&archive).unwrap();
+    let at = bytes.len() - 20_000;
+    assert!(at > byte);
+    let saved = bytes[at..at + 64].to_vec();
+    for b in &mut bytes[at..at + 64] {
+        *b ^= 0x5A;
+    }
+    fs::write(&archive, &bytes).unwrap();
+    let run = extract(&archive, &out, &stream_env(&[]));
+    // Here the flip may break the LZMA2 data before the check is reached;
+    // either way the scan stops the resume.
+    assert!(!run.status.success());
+    assert_eq!(fs::read(&archive).unwrap(), bytes, "the archive changed");
+    assert_eq!(fs::read(&side_files(&archive)[0]).unwrap(), journal_before);
+
+    bytes[at..at + 64].copy_from_slice(&saved);
+    fs::write(&archive, &bytes).unwrap();
+    assert_ok(&extract(&archive, &out, &stream_env(&[])));
+    assert_tree(&out, &files);
+    assert_consumed(&archive);
 }
 
 /// One stream only: xz archives concatenated one after the other are
@@ -918,17 +971,36 @@ fn an_unchecked_multi_block_tar_xz_refuses_in_place_and_extracts_when_kept() {
     assert_eq!(fs::read(&archive).unwrap(), good);
 }
 
-/// Real-world detail: a `.tar.xz` whose stream is fine but whose content
-/// was never a tar. Nothing is changed, the archive is intact.
+/// An xz file whose content was never a tar is the one file it holds. In
+/// one block it frees nothing as it decodes, so it is refused in place,
+/// unchanged, and extracts when kept.
 #[test]
-fn an_xz_file_that_is_not_a_tar_is_refused() {
+fn an_xz_file_that_is_not_a_tar_extracts_as_one_file_when_kept() {
     let tmp = TempDir::new().unwrap();
     let archive = tmp.path().join("notes.bin.xz");
-    let bytes = xz(text(100_000), None);
+    let data = text(100_000);
+    let bytes = xz(data.clone(), None);
     fs::write(&archive, &bytes).unwrap();
-    let run = extract(&archive, &tmp.path().join("out"), &[]);
+    let out = tmp.path().join("out");
+    let run = extract(&archive, &out, &[]);
     assert!(!run.status.success());
-    assert!(String::from_utf8_lossy(&run.stderr).contains("nothing was changed"));
+    let stderr = String::from_utf8_lossy(&run.stderr);
+    assert!(stderr.contains("--keep-archive"), "{stderr}");
+    assert_eq!(fs::read(&archive).unwrap(), bytes);
+    assert!(!out.exists());
+
+    assert_ok(&hatchzip(
+        &[
+            "extract",
+            archive.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "--keep-archive",
+            "--yes",
+        ],
+        &[],
+    ));
+    assert!(fs::read(out.join("notes.bin")).unwrap() == data);
     assert_eq!(fs::read(&archive).unwrap(), bytes);
 }
 

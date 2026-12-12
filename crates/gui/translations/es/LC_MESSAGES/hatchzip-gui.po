@@ -76,6 +76,12 @@ msgstr "Todas las entradas se han extraído."
 msgid "This archive is empty."
 msgstr "Este archivo está vacío."
 
+msgid "Filter by name"
+msgstr "Filtrar por nombre"
+
+msgid "No entries match the filter."
+msgstr "Ninguna entrada coincide con el filtro."
+
 msgid "The file names may read differently in another encoding. Pick one to open the archive with it."
 msgstr "Los nombres de archivo pueden leerse de otra forma con otra codificación. Elige una para abrir el archivo con ella."
 
@@ -557,6 +563,9 @@ msgstr "Los ficheros existentes se reemplazan. Las copias anteriores se guardan 
 msgid "Existing files are kept, and the archive's copies of them are not."
 msgstr "Los ficheros existentes se conservan, y las copias del archivo no."
 
+msgid "Existing files are kept, and the archive's copies are added beside them with a number after their names."
+msgstr "Los ficheros existentes se conservan, y las copias del archivo se añaden junto a ellos con un número después del nombre."
+
 msgid "Each file already in the destination is shown, with the choice to replace it, skip it or keep both."
 msgstr "Se muestra cada fichero que ya está en el destino, con la opción de reemplazarlo, omitirlo o conservar ambos."
 
@@ -657,6 +666,15 @@ msgstr "Solo se comprobaron los archivos que escribió esta ejecución."
 
 msgid "Up to {} can be dragged out at once. Use Extract selected… for more."
 msgstr "Se pueden arrastrar hasta {} a la vez. Usa Extraer selección… para más."
+
+msgid "The temporary copy goes on the drive of {}. Extract selected… writes straight to the destination without one."
+msgstr "La copia temporal va en la unidad de {}. Extraer selección… escribe directamente en el destino sin ella."
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder."
+msgstr "La carpeta de destino predeterminada {} no está disponible. Conecta su unidad o elige otra carpeta."
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder in Settings."
+msgstr "La carpeta de destino predeterminada {} no está disponible. Conecta su unidad o elige otra carpeta en Ajustes."
 
 msgid "Entries dragged out of the archive are still being extracted. Try again when they are done."
 msgstr "Las entradas arrastradas fuera del archivo todavía se están extrayendo. Inténtalo de nuevo cuando terminen."

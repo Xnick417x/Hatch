@@ -76,6 +76,12 @@ msgstr "सभी प्रविष्टियाँ एक्सट्रै�
 msgid "This archive is empty."
 msgstr "यह आर्काइव खाली है।"
 
+msgid "Filter by name"
+msgstr "नाम से फ़िल्टर करें"
+
+msgid "No entries match the filter."
+msgstr "कोई भी प्रविष्टि फ़िल्टर से मेल नहीं खाती।"
+
 msgid "The file names may read differently in another encoding. Pick one to open the archive with it."
 msgstr "किसी दूसरी एन्कोडिंग में फ़ाइल नाम अलग तरह से पढ़े जा सकते हैं। आर्काइव को उसके साथ खोलने के लिए एक चुनें।"
 
@@ -557,6 +563,9 @@ msgstr "मौजूदा फ़ाइलें बदल दी जाती �
 msgid "Existing files are kept, and the archive's copies of them are not."
 msgstr "मौजूदा फ़ाइलें रखी जाती हैं, और आर्काइव में उनकी प्रतियाँ नहीं रखी जातीं।"
 
+msgid "Existing files are kept, and the archive's copies are added beside them with a number after their names."
+msgstr "मौजूदा फ़ाइलें रखी जाती हैं, और आर्काइव की प्रतियाँ नाम के बाद एक संख्या के साथ उनके पास जोड़ी जाती हैं।"
+
 msgid "Each file already in the destination is shown, with the choice to replace it, skip it or keep both."
 msgstr "गंतव्य में पहले से मौजूद हर फ़ाइल दिखाई जाती है, और उसे बदलने, छोड़ने या दोनों रखने का विकल्प मिलता है।"
 
@@ -657,6 +666,15 @@ msgstr "इस रन में लिखी गई फ़ाइलों मे
 
 msgid "Up to {} can be dragged out at once. Use Extract selected… for more."
 msgstr "एक बार में अधिकतम {} बाहर खींचा जा सकता है। इससे अधिक के लिए चयनित एक्सट्रैक्ट करें… का उपयोग करें।"
+
+msgid "The temporary copy goes on the drive of {}. Extract selected… writes straight to the destination without one."
+msgstr "अस्थायी कॉपी {} वाली ड्राइव पर बनती है। चयनित एक्सट्रैक्ट करें… इसके बिना सीधे गंतव्य में लिखता है।"
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder."
+msgstr "डिफ़ॉल्ट गंतव्य फ़ोल्डर {} उपलब्ध नहीं है। उसकी ड्राइव कनेक्ट करें या कोई दूसरा फ़ोल्डर चुनें।"
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder in Settings."
+msgstr "डिफ़ॉल्ट गंतव्य फ़ोल्डर {} उपलब्ध नहीं है। उसकी ड्राइव कनेक्ट करें या सेटिंग्स में कोई दूसरा फ़ोल्डर चुनें।"
 
 msgid "Entries dragged out of the archive are still being extracted. Try again when they are done."
 msgstr "आर्काइव से बाहर खींची गई प्रविष्टियाँ अभी एक्सट्रैक्ट हो रही हैं। उनके पूरा होने पर फिर से प्रयास करें।"

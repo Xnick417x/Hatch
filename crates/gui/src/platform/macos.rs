@@ -50,6 +50,30 @@ pub(crate) fn copy_download_mark(_archive: &Path, _entry: &Path) -> anyhow::Resu
     Ok(())
 }
 
+/// Renames `from` to `to`, failing with `AlreadyExists` if anything is at
+/// `to` when the rename happens, where a plain rename would replace it.
+pub(crate) fn rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    use std::os::unix::ffi::OsStrExt;
+
+    let c = |p: &Path| {
+        std::ffi::CString::new(p.as_os_str().as_bytes())
+            .map_err(|_| std::io::Error::from(std::io::ErrorKind::InvalidInput))
+    };
+    let (f, t) = (c(from)?, c(to)?);
+    // SAFETY: both strings are NUL-terminated and outlive the call, which
+    // keeps neither.
+    if unsafe { libc::renamex_np(f.as_ptr(), t.as_ptr(), libc::RENAME_EXCL) } == 0 {
+        return Ok(());
+    }
+    let e = std::io::Error::last_os_error();
+    match e.raw_os_error() {
+        // A volume with no exclusive rename, such as some network and FAT
+        // volumes.
+        Some(libc::ENOTSUP | libc::EINVAL) => super::rename_checked(from, to),
+        _ => Err(e),
+    }
+}
+
 /// Characters an entry name can't hold here. Only `/` and NUL are special,
 /// and the path is already split on `/`, so `notes: 2024.txt` is a plain name.
 pub(crate) const NAME_REFUSED_CHARS: &[char] = &[];
@@ -397,6 +421,25 @@ fn start_drag(window: &slint::winit_030::winit::window::Window, drag: &Drag) -> 
     );
     SOURCE.with(|s| *s.borrow_mut() = Some(source));
     true
+}
+
+/// "45%" on the Dock icon while a run works, nothing otherwise. The Dock
+/// tile belongs to the app, not the window, and the app runs one task at a
+/// time.
+pub fn show_progress(_window: &slint::Window, shown: crate::progress::Indicator) {
+    use crate::progress::Indicator;
+
+    // Off the main thread there is no app to badge, as in the tests.
+    let Some(mtm) = MainThreadMarker::new() else {
+        return;
+    };
+    let label = match shown {
+        Indicator::Normal(p) | Indicator::Paused(p) => Some(NSString::from_str(&format!("{p}%"))),
+        Indicator::None | Indicator::Busy | Indicator::Failed => None,
+    };
+    NSApplication::sharedApplication(mtm)
+        .dockTile()
+        .setBadgeLabel(label.as_deref());
 }
 
 #[cfg(test)]

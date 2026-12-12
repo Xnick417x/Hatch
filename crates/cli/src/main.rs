@@ -1,5 +1,6 @@
 mod cli;
 mod json;
+mod select;
 
 use std::io::{self, BufRead, IsTerminal, Write};
 use std::path::{Path, PathBuf};
@@ -24,12 +25,12 @@ use hatchzip_core::archive::{
     BlockRestarts, Damaged, Kind, MissingVolume, PasswordNeeded, Restarts, WrongPassword,
 };
 use hatchzip_core::engine::{self, Job, Outcome, Progress, Run};
-use hatchzip_core::human;
 use hatchzip_core::journal::{DamagedEntry, Journal, Paths};
 use hatchzip_core::pack;
 use hatchzip_core::session::{self, State, Waited, display_name, locate};
 use hatchzip_core::sha256::{ChecksumFile, Sha256Sum};
 use hatchzip_core::writers::Writers;
+use hatchzip_core::{human, shown_path};
 
 const ERROR: Style = AnsiColor::Red.on_default().bold();
 const GOOD: Style = AnsiColor::Green.on_default().bold();
@@ -81,7 +82,11 @@ fn name_state_dir() {
 /// Prints an error and returns the exit status it calls for.
 fn fail(e: &anyhow::Error) -> u8 {
     eprintln!("{ERROR}error:{ERROR:#} {e:#}");
-    if e.is::<PasswordNeeded>() || e.is::<WrongPassword>() {
+    if e.is::<WrongPassword>() {
+        // Saying how to pass one would repeat what the person just did.
+        eprintln!("The password given does not open this archive. Check it and run again.");
+        EXIT_PASSWORD
+    } else if e.is::<PasswordNeeded>() {
         if !io::stdin().is_terminal() {
             eprintln!(
                 "Pass --password, --password-file or --password-stdin, or set HATCHZIP_PASSWORD \
@@ -159,6 +164,13 @@ fn open(
     secret: Secret,
     volumes: session::Volumes,
 ) -> Result<(State, Paths)> {
+    // Opened as a file, a folder fails with "Is a directory" and no path.
+    if archive.is_dir() {
+        let path = shown_path(archive);
+        bail!(
+            "{path} is a folder, not an archive. To pack it into a ZIP, run `hatchzip pack {path}`"
+        );
+    }
     let (primary, paths) = locate(archive)?;
     let reads = Arc::new(Reads::default());
     let mut reading = Some(Reading::show(&reads));
@@ -209,7 +221,7 @@ fn open(
                 eprintln!(
                     "Checking the password by decoding '{}' ({}). This archive has no password \
                      check value, so this may take a while.",
-                    file.display(),
+                    shown_path(file),
                     human(size)
                 );
             }
@@ -225,7 +237,7 @@ fn open(
             "{} is missing: no part of that name is among the parts given, next to the first \
              part or next to a part given. Give its path too. Nothing was modified",
             missing.expected.file_name().map_or_else(
-                || missing.expected.display().to_string(),
+                || shown_path(&missing.expected),
                 |n| n.to_string_lossy().into_owned()
             )
         ),
@@ -326,6 +338,7 @@ fn run(mut command: Command) -> Result<u8> {
             yes,
             nested,
             only,
+            exclude,
             skip_damaged,
             salvage,
             wait_for_space,
@@ -347,11 +360,13 @@ fn run(mut command: Command) -> Result<u8> {
             }
             let opts = Options {
                 // The entries left out stay in the archive, so it is kept.
-                keep: keep.keep_archive || !only.is_empty(),
-                implied_keep: !keep.keep_archive && !only.is_empty(),
+                keep: keep.keep_archive || !only.is_empty() || !exclude.is_empty(),
+                implied_keep: !keep.keep_archive && (!only.is_empty() || !exclude.is_empty()),
                 only: (!only.is_empty()).then_some(only),
+                exclude,
                 replace: replace.replace,
                 skip_existing: replace.skip_existing,
+                keep_both: replace.keep_both,
                 verify_first,
                 sha256,
                 no_checksum_file,
@@ -445,7 +460,7 @@ fn run(mut command: Command) -> Result<u8> {
                      --remove-sources removes each file from the folder once it is safely in the \
                      archive, for a folder there is no room to copy; add --check to see what it \
                      would do. Nothing was written",
-                    folder.display()
+                    shown_path(&folder)
                 );
             }
             let method = if store {
@@ -505,6 +520,20 @@ fn split_parts(mut target: Target) -> Result<(Target, Vec<PathBuf>)> {
 /// (`game.z01.hatchzip`, ...), which are left out when their archive is
 /// given too.
 fn distinct(archives: &[PathBuf]) -> Result<Vec<PathBuf>> {
+    // An absolute path can still reach one file two ways, through a linked
+    // folder, so repeats are told apart by the path with links resolved.
+    // The archive may be gone already (a resume after its last volume was
+    // emptied), so its folder is resolved instead.
+    let key = |a: &Path| -> Result<PathBuf> {
+        let primary = locate(a)?.0;
+        Ok(std::fs::canonicalize(&primary)
+            .ok()
+            .or_else(|| {
+                let dir = std::fs::canonicalize(primary.parent()?).ok()?;
+                Some(dir.join(primary.file_name()?))
+            })
+            .unwrap_or(primary))
+    };
     let owner = |a: &Path| {
         let name = a.to_str()?;
         [".hatchzip", ".hatchzip-tail", ".hatchzip-folders"]
@@ -514,17 +543,17 @@ fn distinct(archives: &[PathBuf]) -> Result<Vec<PathBuf>> {
     };
     let mut given = std::collections::HashSet::new();
     for a in archives.iter().filter(|a| owner(a.as_path()).is_none()) {
-        given.insert(locate(a)?.0);
+        given.insert(key(a)?);
     }
     let mut seen = std::collections::HashSet::new();
     let mut out = Vec::new();
     for a in archives {
         if let Some(of) = owner(a.as_path())
-            && given.contains(&locate(&of)?.0)
+            && given.contains(&key(&of)?)
         {
             continue;
         }
-        if seen.insert(locate(a)?.0) {
+        if seen.insert(key(a)?) {
             out.push(a.clone());
         }
     }
@@ -542,7 +571,7 @@ fn each(archives: &[PathBuf], headed: bool, mut f: impl FnMut(&Path) -> Result<u
                 say!();
             }
             if headed {
-                say!("{BOLD}{}{BOLD:#}", a.display());
+                say!("{BOLD}{}{BOLD:#}", shown_path(a));
             }
         }
         let code = f(a).unwrap_or_else(|e| fail(&e));
@@ -581,12 +610,12 @@ fn report_short(
         .saturating_sub(plan.free);
 
     say!(
-        "{BOLD}{}{BOLD:#}  {} {}, {} uncompressed in {}",
+        "{BOLD}{}{BOLD:#}  {}, {} uncompressed in {}{}",
         display_name(job),
-        human(job.storage.original_len()),
-        job.format_name,
-        human(journal.map_or(left, |j| j.total_size)),
-        entries(job.item_count())
+        archive_size(job, journal.is_some(), job.format_name),
+        human(left),
+        entries(job.item_count()),
+        if journal.is_some() { " remaining" } else { "" }
     );
     if let Some(j) = journal {
         say!(
@@ -1035,6 +1064,8 @@ fn check(
                         "  {DIM}note: {} will be kept instead of the archive's copies{DIM:#}",
                         existing_files(found.len())
                     );
+                } else if replace.keep_both {
+                    say!("  {DIM}note: {}{DIM:#}", keeping_both(found.len()));
                 } else if replace.replace {
                     say!(
                         "  {DIM}note: {} will be replaced{DIM:#}",
@@ -1063,6 +1094,19 @@ fn check(
         }
     };
     Ok(if fits { 0 } else { EXIT_NO_SPACE })
+}
+
+/// The archive's size and `what` it is, for a summary line. Once extraction
+/// has begun, the file on disk may be shorter than the archive was, so both
+/// sizes are given.
+fn archive_size(job: &Job, resuming: bool, what: &str) -> String {
+    let original = job.storage.original_len();
+    match job.storage.current_len() {
+        Ok(now) if resuming && now != original => {
+            format!("{} {what} ({} originally)", human(now), human(original))
+        }
+        _ => format!("{} {what}", human(original)),
+    }
 }
 
 /// What names the archive does not mark as UTF-8 are read as, when that is
@@ -1111,33 +1155,63 @@ fn in_place_possible(job: &Job, keep: bool) -> Result<()> {
 }
 
 fn list(archive: &Path, secret: Secret) -> Result<u8> {
-    let job = match open(archive, None, None, false, secret, Default::default())?.0 {
-        State::Fresh(job, _) | State::Resume(job, _) => job,
+    let (job, journal) = match open(archive, None, None, false, secret, Default::default())?.0 {
+        State::Fresh(job, _) => (job, None),
+        State::Resume(job, journal) => (job, Some(journal)),
         State::Orphan(_) => bail!("no entries remain in this archive"),
     };
     println!("{BOLD}{:>10}  Name{BOLD:#}", "Size");
     for item in job.units.iter().rev().flat_map(|u| &u.items) {
-        let path = item.path.display();
+        let path = one_line(&item.path);
         match &item.kind {
             Kind::Dir => println!("{:>10}  {path}/", ""),
             Kind::File => println!("{:>10}  {path}", human(item.size)),
             Kind::Symlink => println!("{:>10}  {path} {DIM}(symlink){DIM:#}", ""),
             Kind::HardLink(t) => {
-                println!("{:>10}  {path} {DIM}(link to {}){DIM:#}", "", t.display())
+                println!("{:>10}  {path} {DIM}(link to {}){DIM:#}", "", one_line(t))
             }
         }
     }
     say!(
-        "{DIM}{}, {} uncompressed, {} {} archive{DIM:#}",
+        "{DIM}{}{}, {} uncompressed, {}{DIM:#}",
         entries(job.item_count()),
+        if journal.is_some() { " remaining" } else { "" },
         human(job.remaining_size()),
-        human(job.storage.original_len()),
-        job.format_name
+        archive_size(
+            &job,
+            journal.is_some(),
+            &format!("{} archive", job.format_name)
+        )
     );
+    if let Some(j) = &journal {
+        say!(
+            "{DIM}partly extracted: the other entries are already in {}. Run `hatchzip extract` \
+             to finish, or `hatchzip restore` to stop.{DIM:#}",
+            shown_path(&j.output)
+        );
+    }
     if let Some(names) = job.name_encoding().filter(|&n| n != NameEncoding::Cp437) {
         say!("{DIM}names read as {names}{DIM:#}");
     }
+    if let Some(why) = job.extraction_refusal() {
+        say!("{DIM}note: {why}{DIM:#}");
+    }
     Ok(0)
+}
+
+/// An entry name as one line of a listing: a newline or other control
+/// character in it is shown escaped (`\n`), so it can't break the entry
+/// across lines or pass for another entry.
+fn one_line(path: &Path) -> String {
+    let mut out = String::new();
+    for c in path.to_string_lossy().chars() {
+        if c.is_control() {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 fn list_json_all(archives: &[PathBuf], secret: Secret) -> Result<u8> {
@@ -1256,6 +1330,11 @@ fn test_command(archive: &Path, secret: Secret) -> Result<u8> {
             "this archive is partially extracted and cannot be tested. Run extract to resume it, or restore to undo it"
         ),
     };
+    // Only one copy of a doubled name can be tested, so passing would say
+    // nothing about what extraction gives.
+    if let Some(why) = job.extraction_refusal() {
+        bail!("{why}");
+    }
     match check_sfv(&job.storage) {
         Ok(Some(sfv)) => {
             let name = sfv.file_name().unwrap_or_default().to_string_lossy();
@@ -1303,8 +1382,12 @@ fn check_sha256(storage: &Storage, expected: &Sha256Sum) -> Result<()> {
 
 /// The same check against a checksum file found next to the archive. Says
 /// which file before the read starts, since nobody asked for it, and gives
-/// back what matched.
-fn check_checksum_file(storage: &Storage, file: &ChecksumFile) -> Result<String> {
+/// back the algorithm, when one hash covers the whole archive, and what
+/// matched.
+fn check_checksum_file(
+    storage: &Storage,
+    file: &ChecksumFile,
+) -> Result<(Option<&'static str>, String)> {
     let name = file.path().file_name().unwrap_or_default();
     let name = name.to_string_lossy();
     say!("Found {name}: checking the archive against it (--no-checksum-file skips this).");
@@ -1321,11 +1404,19 @@ fn check_checksum_file(storage: &Storage, file: &ChecksumFile) -> Result<String>
     }
     result?;
     Ok(match file.whole() {
-        Some(sum) => format!("the archive is {sum}, as {name} lists it."),
-        None => format!(
-            "{} of {} volumes checked against {name}.",
-            file.volumes(),
-            storage.parts().len()
+        Some(sum) => (
+            Some(sum.algorithm()),
+            format!("the archive is {sum}, as {name} lists it."),
+        ),
+        // Each volume has a hash of its own, so there may be more than one
+        // algorithm.
+        None => (
+            None,
+            format!(
+                "{} of {} volumes checked against {name}.",
+                file.volumes(),
+                storage.parts().len()
+            ),
         ),
     })
 }
@@ -1378,13 +1469,16 @@ fn pack_folder(
     let plan = pack::plan(folder, &archive, method)?;
     say!(
         "{BOLD}{}{BOLD:#}  {} in {}, {}, {}",
-        plan.source.display(),
+        shown_path(&plan.source),
         human(plan.bytes),
         count(plan.files, "file", "files"),
         count(plan.folders, "folder", "folders"),
         count(plan.links, "link", "links"),
     );
-    say!("  archive                      {}", plan.archive.display());
+    say!(
+        "  archive                      {}",
+        shown_path(&plan.archive)
+    );
     match method {
         pack::Method::Store => say!("  method                       stored"),
         pack::Method::Deflate(level) => {
@@ -1403,7 +1497,7 @@ fn pack_folder(
     if plan.leftover {
         say!(
             "  {DIM}note: {} is left from an earlier run that stopped, and is removed first{DIM:#}",
-            plan.temp.display()
+            shown_path(&plan.temp)
         );
     }
     note_outside(&plan.outside);
@@ -1464,7 +1558,7 @@ fn pack_folder(
         count(plan.files, "file", "files"),
         count(plan.folders, "folder", "folders"),
         count(plan.links, "link", "links"),
-        plan.archive.display(),
+        shown_path(&plan.archive),
         human(size),
     );
     Ok(0)
@@ -1485,7 +1579,7 @@ fn note_outside(outside: &[pack::Outside]) {
         }
     );
     for s in outside.iter().take(10) {
-        eprintln!("  {} -> {}", s.name, s.target.display());
+        eprintln!("  {} -> {}", s.name, shown_path(&s.target));
     }
     if outside.len() > 10 {
         eprintln!("  and {} more", outside.len() - 10);
@@ -1536,8 +1630,8 @@ fn confirm_pack(plan: &pack::remove::Plan) -> Result<()> {
         "\n{BOLD}This is not a backup.{BOLD:#} Each file is permanently removed from {} as it \
          is packed, not moved to the trash, and {} becomes the only copy.\nTo go ahead, type \
          the folder's name ({BOLD}{name}{BOLD:#}): ",
-        plan.source.display(),
-        plan.archive.display(),
+        shown_path(&plan.source),
+        shown_path(&plan.archive),
     );
     io::stdout().flush()?;
     let mut answer = String::new();
@@ -1561,7 +1655,7 @@ fn pack_remove(
     let plan = pack::remove::plan(folder, &archive, opts)?;
     say!(
         "{BOLD}{}{BOLD:#}  {} in {}, {}, {}",
-        plan.source.display(),
+        shown_path(&plan.source),
         human(plan.bytes),
         count(plan.files, "file", "files"),
         count(plan.folders_listed, "folder", "folders"),
@@ -1573,7 +1667,10 @@ fn pack_remove(
             count(plan.packed, "entry", "entries")
         );
     }
-    say!("  archive                      {}", plan.archive.display());
+    say!(
+        "  archive                      {}",
+        shown_path(&plan.archive)
+    );
     match plan.method {
         pack::Method::Store => say!("  method                       stored"),
         pack::Method::Deflate(level) => {
@@ -1683,7 +1780,7 @@ fn pack_remove(
     say!(
         "{GOOD}Packed{GOOD:#} {} into {} ({}). Free space went from {} to {}.",
         count(report.packed, "file or link", "files and links"),
-        report.archive.display(),
+        shown_path(&report.archive),
         human(report.size),
         human(report.free_before),
         human(report.free_after),
@@ -1726,21 +1823,21 @@ fn pack_finish(archive: &Path, into: Option<&Path>) -> Result<u8> {
     if done.packed == 0 {
         say!(
             "{GOOD}Pack discarded.{GOOD:#} Nothing had been packed, and {} was not changed.",
-            done.source.display()
+            shown_path(&done.source)
         );
         return Ok(0);
     }
     say!(
         "{GOOD}Finished{GOOD:#} {} as it was: a normal ZIP of the {} packed so far ({}). \
          Nothing more was removed.",
-        done.archive.display(),
+        shown_path(&done.archive),
         count(done.packed, "file or link", "files and links"),
         human(done.size),
     );
     say!(
         "{} was not touched: what was not packed yet is still there, and so is any file of \
          the last batch that had not been removed, which is then in both places.",
-        done.source.display()
+        shown_path(&done.source)
     );
     Ok(0)
 }
@@ -1796,7 +1893,7 @@ fn pack_restore(archive: &Path, into: Option<&Path>, keep_free: u64) -> Result<u
     if restored.entries == 0 {
         say!(
             "{GOOD}Pack discarded.{GOOD:#} Nothing had been packed, and {} was not changed.",
-            restored.source.display()
+            shown_path(&restored.source)
         );
         return Ok(0);
     }
@@ -1804,7 +1901,7 @@ fn pack_restore(archive: &Path, into: Option<&Path>, keep_free: u64) -> Result<u
         "{GOOD}Files put back:{GOOD:#} the {} that were packed are in {} again, and the \
          archive was removed.",
         count(restored.entries, "file or link", "files and links"),
-        restored.source.display()
+        shown_path(&restored.source)
     );
     if restored.both > 0 {
         say!(
@@ -1833,6 +1930,32 @@ fn existing_files(n: usize) -> String {
     }
 }
 
+/// The note for `--keep-both`, with the naming `hatchzip_core::replace`
+/// uses for the archive's copies.
+fn keeping_both(n: usize) -> String {
+    format!(
+        "{} will be kept, and the archive's {} added beside {} under a new name such as \
+         name (2).ext",
+        existing_files(n),
+        if n == 1 { "copy" } else { "copies" },
+        if n == 1 { "it" } else { "them" },
+    )
+}
+
+/// Where `--keep-both` put the archive's copies, by the names they got.
+fn report_beside(beside: &[hatchzip_core::replace::Beside], output: &Path) {
+    for b in beside.iter().take(10) {
+        say!(
+            "The archive's copy of {} was saved as {}.",
+            shown_path(&output.join(&b.entry)),
+            shown_path(&output.join(&b.beside))
+        );
+    }
+    if beside.len() > 10 {
+        say!("and {} more", beside.len() - 10);
+    }
+}
+
 fn already_exist(n: usize) -> String {
     if n == 1 {
         "1 file already exists".into()
@@ -1844,12 +1967,12 @@ fn already_exist(n: usize) -> String {
 /// Refuses files in the way of a run without `--replace`. Nothing was
 /// touched yet.
 fn refuse_existing(out: &Path, found: &[PathBuf]) -> anyhow::Error {
-    let first = out.join(&found[0]);
+    let first = hatchzip_core::replace::on_disk(out, &found[0]);
     let what = match found.len() {
-        1 => format!("{} already exists", first.display()),
+        1 => format!("{} already exists", shown_path(&first)),
         n => format!(
             "{} and {} other {} already exist",
-            first.display(),
+            shown_path(&first),
             n - 1,
             if n == 2 { "file" } else { "files" }
         ),
@@ -1920,7 +2043,7 @@ fn restore(archive: &Path, output: Option<&Path>, mut secret: Secret) -> Result<
             entries(r.entries)
         );
     }
-    say!("Extracted files remain in {}.", r.output.display());
+    say!("Extracted files remain in {}.", shown_path(&r.output));
     if r.set_aside > 0 {
         let (files, them) = if r.set_aside == 1 {
             (
@@ -1935,7 +2058,7 @@ fn restore(archive: &Path, output: Option<&Path>, mut secret: Secret) -> Result<
         };
         say!(
             "{files} in {}, since {them} no longer in the archive.",
-            hatchzip_core::replace::folder(&r.output).display()
+            shown_path(&hatchzip_core::replace::folder(&r.output))
         );
     }
     if !r.damaged.is_empty() {
@@ -1958,7 +2081,7 @@ fn restore(archive: &Path, output: Option<&Path>, mut secret: Secret) -> Result<
         );
         list_damaged(&r.damaged);
         if let Some(list) = &r.damaged_list {
-            eprintln!("This list is saved in {}.", list.display());
+            eprintln!("This list is saved in {}.", shown_path(list));
         }
     }
     Ok(0)
@@ -1979,6 +2102,7 @@ fn extract_stdin(command: Command) -> Result<u8> {
         yes: _,
         nested,
         only,
+        exclude,
         skip_damaged,
         salvage,
         wait_for_space,
@@ -1992,10 +2116,12 @@ fn extract_stdin(command: Command) -> Result<u8> {
         (target.archives.len() > 1, "other archives"),
         (keep.keep_archive, "--keep-archive"),
         (replace.replace, "--replace"),
+        (replace.keep_both, "--keep-both"),
         (verify_first, "--verify-first"),
         (sha256.is_some(), "--sha256"),
         (nested, "--nested"),
         (!only.is_empty(), "--only"),
+        (!exclude.is_empty(), "--exclude"),
         (skip_damaged, "--skip-damaged"),
         (salvage, "--salvage"),
         (wait_for_space.is_some(), "--wait-for-space"),
@@ -2041,7 +2167,7 @@ fn extract_stdin(command: Command) -> Result<u8> {
         count(done.folders, "folder", "folders"),
         count(done.links, "link", "links"),
         done.packing.map_or("tar", |p| p.name()),
-        done.output.display()
+        shown_path(&done.output)
     );
     if !done.kept.is_empty() {
         say!(
@@ -2055,7 +2181,7 @@ fn extract_stdin(command: Command) -> Result<u8> {
             },
         );
         for p in done.kept.iter().take(10) {
-            say!("  {}", p.display());
+            say!("  {}", shown_path(p));
         }
         if done.kept.len() > 10 {
             say!("  and {} more", done.kept.len() - 10);
@@ -2100,7 +2226,7 @@ fn extract_stdin(command: Command) -> Result<u8> {
         }
         say!("{what}:");
         for p in paths.iter().take(10) {
-            say!("  {}", p.display());
+            say!("  {}", shown_path(p));
         }
         if paths.len() > 10 {
             say!("  and {} more", paths.len() - 10);
@@ -2118,7 +2244,7 @@ fn salvage_zip(archive: &Path, output: Option<&Path>, keep_free: u64) -> Result<
         count(done.files, "file", "files"),
         human(done.bytes),
         count(done.folders, "folder", "folders"),
-        done.output.display()
+        shown_path(&done.output)
     );
     if !done.lost.is_empty() {
         eprintln!(
@@ -2137,7 +2263,7 @@ fn salvage_zip(archive: &Path, output: Option<&Path>, keep_free: u64) -> Result<
         );
     }
     if let Some(list) = &done.list {
-        eprintln!("This list is also in {}.", list.display());
+        eprintln!("This list is also in {}.", shown_path(list));
     }
     say!("The archive was not modified.");
     Ok(if done.complete() { 0 } else { EXIT_SKIPPED })
@@ -2186,7 +2312,7 @@ fn report_damaged(done: &engine::Finished, keep: bool) {
         );
     }
     if let Some(list) = &done.list {
-        eprintln!("This list is saved in {}.", list.display());
+        eprintln!("This list is saved in {}.", shown_path(list));
     }
 }
 
@@ -2293,12 +2419,18 @@ fn wait_time(d: Duration) -> String {
 #[derive(Clone)]
 struct Options {
     keep: bool,
-    /// The archive is kept because of `--only`, not `--keep-archive`.
+    /// The archive is kept because of `--only` or `--exclude`, not
+    /// `--keep-archive`.
     implied_keep: bool,
     /// Only these entries, and the folders among them, are extracted.
     only: Option<Vec<PathBuf>>,
+    /// Entries left out; with wildcards in `only`, they are matched by
+    /// [`select`] first.
+    exclude: Vec<PathBuf>,
     replace: bool,
     skip_existing: bool,
+    /// Existing files stay, and the archive's copies go beside them.
+    keep_both: bool,
     verify_first: bool,
     /// The SHA-256 the archive has to have before anything is modified.
     sha256: Option<Sha256Sum>,
@@ -2326,6 +2458,9 @@ fn extract_all(target: Target, mut opts: Options) -> Result<u8> {
     if opts.several && opts.only.is_some() {
         bail!("--only selects entries of one archive; give a single archive with it");
     }
+    if opts.several && !opts.exclude.is_empty() {
+        bail!("--exclude selects entries of one archive; give a single archive with it");
+    }
     if opts.several && opts.sha256.is_some() {
         bail!("--sha256 is the hash of one archive; give a single archive with it");
     }
@@ -2336,7 +2471,7 @@ fn extract_all(target: Target, mut opts: Options) -> Result<u8> {
             // A run that ended just before its cleanup has a journal left.
             let (primary, paths) = locate(a)?;
             if !primary.exists() && !paths.exists() {
-                bail!("{} does not exist. No archive was extracted", a.display());
+                bail!("{} does not exist. No archive was extracted", shown_path(a));
             }
         }
     }
@@ -2374,7 +2509,7 @@ fn extract_all(target: Target, mut opts: Options) -> Result<u8> {
                 "{BOLD}Archive {} of {}:{BOLD:#} {}",
                 i + 1,
                 archives.len(),
-                archive.display()
+                shown_path(archive)
             );
         }
         let ended =
@@ -2437,16 +2572,18 @@ fn extract_all(target: Target, mut opts: Options) -> Result<u8> {
             say!();
             say!("{BOLD}Archives inside:{BOLD:#}");
             for path in &nested {
-                say!("  {}", path.display());
+                say!("  {}", shown_path(path));
             }
             if !opts.yes && !opts.keep {
                 confirm_nested(nested.len())?;
             }
             let mut nested_opts = opts.clone();
-            // A nested run is its own extraction: the parent's replace and
-            // skip choices must not touch the files it left.
+            // Keeping the person's files, or keeping both, applies to the
+            // nested archives too: either leaves every existing file as it
+            // was, and a nested run's own check keeps them out of --nested.
+            // Replacing is not carried, since it would overwrite files that
+            // the parent run just wrote.
             nested_opts.replace = false;
-            nested_opts.skip_existing = false;
             // The parts given were the parent's, never a nested archive's.
             nested_opts.parts.clear();
             // One summary for the phase, not one per archive.
@@ -2464,13 +2601,13 @@ fn extract_all(target: Target, mut opts: Options) -> Result<u8> {
             for (i, archive) in nested.iter().enumerate() {
                 say!();
                 if nested.len() == 1 {
-                    say!("{BOLD}Nested archive:{BOLD:#} {}", archive.display());
+                    say!("{BOLD}Nested archive:{BOLD:#} {}", shown_path(archive));
                 } else {
                     say!(
                         "{BOLD}Nested archive {} of {}:{BOLD:#} {}",
                         i + 1,
                         nested.len(),
-                        archive.display()
+                        shown_path(archive)
                     );
                 }
                 let ended =
@@ -2572,7 +2709,7 @@ fn nested_summary(archives: &[PathBuf], done: usize, code: u8, saved: bool) {
             std::cmp::Ordering::Equal => stopped,
             std::cmp::Ordering::Greater => "not started",
         };
-        println!("  {}  {DIM}({state}){DIM:#}", a.display());
+        println!("  {}  {DIM}({state}){DIM:#}", shown_path(a));
     }
     println!(
         "To continue, run `hatchzip extract <archive>` on each one that is not extracted. An \
@@ -2625,12 +2762,59 @@ fn summary(archives: &[PathBuf], done: usize, code: u8, saved: bool) {
             std::cmp::Ordering::Equal => stopped,
             std::cmp::Ordering::Greater => "not started",
         };
-        println!("  {}  {DIM}({state}){DIM:#}", a.display());
+        println!("  {}  {DIM}({state}){DIM:#}", shown_path(a));
     }
     println!(
         "To continue, run extract again with the archives that are not extracted. An archive \
          with saved progress resumes where it stopped."
     );
+}
+
+/// The paths to hand to `Job::select`. Wildcards and --exclude are matched
+/// against the entries the archive lists, read once without writing
+/// anything, so the journal records plain paths as it always has. A resume
+/// keeps the selection it recorded; patterns given again are only checked
+/// against it.
+fn chosen(
+    archive: &Path,
+    output: Option<&PathBuf>,
+    secret: &Secret,
+    volumes: session::Volumes,
+    opts: &Options,
+) -> Result<Option<Vec<PathBuf>>> {
+    let given = opts.only.as_deref().unwrap_or_default();
+    if opts.exclude.is_empty() && !select::has_wildcard(given) {
+        return Ok(opts.only.clone());
+    }
+    let patterns = |given: &[PathBuf]| -> Result<Vec<select::Pattern>> {
+        given.iter().map(|g| select::Pattern::new(g)).collect()
+    };
+    let (only, exclude) = (patterns(given)?, patterns(&opts.exclude)?);
+    match open(
+        archive,
+        output.cloned(),
+        None,
+        false,
+        secret.clone(),
+        volumes,
+    )?
+    .0
+    {
+        State::Fresh(job, _) => {
+            let name = session::display_name(&job);
+            let (paths, unused) = select::expand(&job, &name, &only, &exclude)?;
+            for given in unused {
+                say!("'{given}' excludes nothing in {name}.");
+            }
+            Ok(Some(paths))
+        }
+        State::Resume(job, journal) => {
+            select::check_resume(&job, &journal, &only, &exclude)?;
+            Ok(None)
+        }
+        // Every entry is out; what is left needs no selection.
+        State::Orphan(_) => Ok(None),
+    }
 }
 
 fn extract(
@@ -2655,8 +2839,8 @@ fn extract(
             if opts.implied_keep && !journal.keep {
                 bail!(
                     "this archive is partially extracted in place with every entry, and --only \
-                     needs the archive kept. Resume without --only, or run restore first. \
-                     Nothing was modified"
+                     and --exclude need the archive kept. Resume without --only or --exclude, \
+                     or run restore first. Nothing was modified"
                 );
             }
             session::keeps_archive(&journal, true)?;
@@ -2666,7 +2850,8 @@ fn extract(
         given: &opts.parts,
         keep: opts.keep,
     };
-    let (state, paths) = open(archive, output, opts.only.as_deref(), true, secret, volumes)?;
+    let only = chosen(archive, output.as_ref(), &secret, volumes, opts)?;
+    let (state, paths) = open(archive, output, only.as_deref(), true, secret, volumes)?;
     let mut kept: Vec<PathBuf> = Vec::new();
     let (job, journal) = match state {
         State::Orphan(mut journal) => {
@@ -2683,15 +2868,16 @@ fn extract(
             if done.damaged.is_empty() {
                 say!(
                     "{GOOD}Extraction complete.{GOOD:#} Files are in {}.",
-                    journal.output.display()
+                    shown_path(&journal.output)
                 );
             } else {
                 report_damaged(&done, journal.keep);
                 say!(
                     "Extraction complete except for the damaged entries. Files are in {}.",
-                    journal.output.display()
+                    shown_path(&journal.output)
                 );
             }
+            report_beside(&done.beside, &journal.output);
             return Ok(Ended::Extracted {
                 output: journal.output,
                 written: Vec::new(),
@@ -2701,6 +2887,11 @@ fn extract(
         }
         State::Resume(mut job, mut journal) => {
             skip_sha256_note(opts, Some(&job.storage));
+            // As on a fresh run: the files the person kept are put back at
+            // these paths, so --nested must not take them for extracted ones.
+            if let Some(r) = &journal.replace {
+                kept.extend(r.keep.iter().chain(&r.both).cloned());
+            }
             let keep = session::keeps_archive(&journal, opts.keep)?;
             if journal.only.is_some() && opts.only.is_none() {
                 say!(
@@ -2747,14 +2938,22 @@ fn extract(
             in_place_possible(&job, opts.keep)?;
             if opts.implied_keep {
                 say!(
-                    "Only the selected entries are extracted, so the archive is kept (--only implies --keep-archive)."
+                    "Only the selected entries are extracted, so the archive is kept ({} implies \
+                     --keep-archive).",
+                    if opts.only.is_some() {
+                        "--only"
+                    } else {
+                        "--exclude"
+                    }
                 );
             }
             let found = session::existing(&job, &out)?;
-            if opts.skip_existing {
+            // The files at these paths are the person's, not the archive's,
+            // so --nested must not take them for extracted archives.
+            if opts.skip_existing || opts.keep_both {
                 kept.clone_from(&found);
             }
-            if !found.is_empty() && !opts.replace && !opts.skip_existing {
+            if !found.is_empty() && !opts.replace && !opts.skip_existing && !opts.keep_both {
                 return Err(refuse_existing(&out, &found));
             }
             if opts.skip_damaged {
@@ -2768,6 +2967,8 @@ fn extract(
                     "  {DIM}note: {} will be kept instead of the archive's copies{DIM:#}",
                     existing_files(found.len())
                 );
+            } else if !found.is_empty() && opts.keep_both {
+                say!("  {DIM}note: {}{DIM:#}", keeping_both(found.len()));
             } else if !found.is_empty() {
                 say!(
                     "  {DIM}note: {} will be replaced, and deleted when the extraction completes{DIM:#}",
@@ -2779,7 +2980,7 @@ fn extract(
             let hashed = if let Some(expected) = &opts.sha256 {
                 Some(
                     check_sha256(&job.storage, expected)
-                        .map(|()| format!("the archive is {expected}.")),
+                        .map(|()| (Some("SHA-256"), format!("the archive is {expected}."))),
                 )
             } else if opts.no_checksum_file {
                 None
@@ -2788,7 +2989,10 @@ fn extract(
                     .map(|file| check_checksum_file(&job.storage, &file))
             };
             match hashed {
-                Some(Ok(what)) => say!("{GOOD}SHA-256 matches:{GOOD:#} {what}"),
+                Some(Ok((algorithm, what))) => {
+                    let algorithm = algorithm.unwrap_or("Checksum");
+                    say!("{GOOD}{algorithm} matches:{GOOD:#} {what}");
+                }
                 Some(Err(e)) => {
                     eprintln!("{ERROR}error:{ERROR:#} {e:#}");
                     return Ok(Ended::Stopped {
@@ -2835,15 +3039,16 @@ fn extract(
                 let skips = opts.skip_damaged.then(|| job.has_solid_units());
                 confirm(&display_name(&job), &out, skips)?;
             }
-            let choices = hatchzip_core::replace::Choices {
-                keep: if opts.skip_existing {
-                    found
-                } else {
-                    Vec::new()
-                },
-                both: Vec::new(),
+            let (keep, both) = if opts.skip_existing {
+                (found, Vec::new())
+            } else if opts.keep_both {
+                (Vec::new(), found)
+            } else {
+                (Vec::new(), Vec::new())
             };
-            let replace = (opts.replace || opts.skip_existing).then_some(&choices);
+            let choices = hatchzip_core::replace::Choices { keep, both };
+            let replace =
+                (opts.replace || opts.skip_existing || opts.keep_both).then_some(&choices);
             let mut journal = session::begin(&job, &paths, out, opts.keep, replace)?;
             if opts.skip_damaged
                 && let Err(e) = session::skip_damaged(&mut job, &mut journal, &paths)
@@ -2917,19 +3122,23 @@ fn extract(
                 say!(
                     "{GOOD}Extraction complete:{GOOD:#} {} in {}. {archive}",
                     entries(count),
-                    output.display()
+                    shown_path(&output)
                 );
             } else {
                 report_damaged(&done, keep);
                 say!(
                     "Extraction complete except for the damaged entries: the others are in {}. \
                      {archive}",
-                    output.display()
+                    shown_path(&output)
                 );
             }
+            report_beside(&done.beside, &output);
+            // The archive's copies renamed beside the person's files were
+            // written by this run under names the archive doesn't list.
             let written = candidates
                 .into_iter()
                 .filter(|p| !kept.contains(p))
+                .chain(done.beside.iter().map(|b| b.beside.clone()))
                 .filter_map(|p| std::path::absolute(output.join(p)).ok())
                 .collect();
             Ok(Ended::Extracted {
@@ -3022,7 +3231,7 @@ fn verify(job: &Job, skip_damaged: bool) -> Result<()> {
 /// released, which `restore` refuses. `solid` says the archive has blocks
 /// of several files.
 fn damaged_advice(archive: &Path, output: &Path, keep: bool, partly: bool, solid: bool) {
-    let archive = archive.display();
+    let archive = shown_path(archive);
     if partly {
         // Only what follows the resume point is decoded again.
         eprintln!(
@@ -3070,7 +3279,7 @@ fn damaged_advice(archive: &Path, output: &Path, keep: bool, partly: bool, solid
              To stop instead, leave everything as it is: the files extracted so far stay in \
              {}, with what was extracted of this entry in NAME.hatchzip-part, and the entries \
              not yet extracted stay in what is left of the archive.",
-            output.display()
+            shown_path(output)
         );
     } else {
         eprintln!(
@@ -3157,7 +3366,7 @@ fn confirm(archive: &str, output: &Path, skip_damaged: Option<bool>) -> Result<(
     }
     print!(
         "\nExtract to {} and remove {BOLD}{archive}{BOLD:#} during extraction? [y/N] ",
-        output.display()
+        shown_path(output)
     );
     io::stdout().flush()?;
     let mut answer = String::new();

@@ -76,6 +76,12 @@ msgstr "Tüm öğeler çıkarıldı."
 msgid "This archive is empty."
 msgstr "Bu arşiv boş."
 
+msgid "Filter by name"
+msgstr "İsme göre filtrele"
+
+msgid "No entries match the filter."
+msgstr "Filtreyle eşleşen öğe yok."
+
 msgid "The file names may read differently in another encoding. Pick one to open the archive with it."
 msgstr "Dosya adları başka bir kodlamayla farklı okunabilir. Arşivi onunla açmak için birini seçin."
 
@@ -554,6 +560,9 @@ msgstr "Var olan dosyalar değiştirilir. Eski kopyalar çıkarma bitene kadar t
 msgid "Existing files are kept, and the archive's copies of them are not."
 msgstr "Var olan dosyalar tutulur, arşivdeki kopyaları tutulmaz."
 
+msgid "Existing files are kept, and the archive's copies are added beside them with a number after their names."
+msgstr "Var olan dosyalar tutulur, arşivdeki kopyalar adlarının sonuna bir sayı eklenerek yanlarına eklenir."
+
 msgid "Each file already in the destination is shown, with the choice to replace it, skip it or keep both."
 msgstr "Hedefte zaten olan her dosya gösterilir, değiştirmeyi, atlamayı ya da ikisini de tutmayı seçebilirsiniz."
 
@@ -657,6 +666,15 @@ msgstr "HatchZip'i Uygulamalar klasörüne taşıyın, oradan açın ve bu seçe
 
 msgid "Up to {} can be dragged out at once. Use Extract selected… for more."
 msgstr "Tek seferde en fazla {} dışarı sürüklenebilir. Daha fazlası için Seçimi çıkar… seçeneğini kullanın."
+
+msgid "The temporary copy goes on the drive of {}. Extract selected… writes straight to the destination without one."
+msgstr "Geçici kopya {} konumunun bulunduğu sürücüye yazılır. Seçimi çıkar… ise geçici kopya olmadan doğrudan hedefe yazar."
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder."
+msgstr "Varsayılan hedef klasör {} kullanılamıyor. Sürücüsünü bağlayın veya başka bir klasör seçin."
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder in Settings."
+msgstr "Varsayılan hedef klasör {} kullanılamıyor. Sürücüsünü bağlayın veya Ayarlar'dan başka bir klasör seçin."
 
 msgid "Entries dragged out of the archive are still being extracted. Try again when they are done."
 msgstr "Arşivden dışarı sürüklenen öğeler hâlâ çıkarılıyor. Bittiğinde tekrar deneyin."

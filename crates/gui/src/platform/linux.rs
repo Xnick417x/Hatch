@@ -131,6 +131,13 @@ fn config_dir_from(var: Option<OsString>, home: Option<PathBuf>) -> Option<PathB
 /// listen for.
 pub fn forward_opened_files(_on_open: impl Fn(PathBuf) + 'static) {}
 
+/// Renames `from` to `to` unless something is at `to`. Only the Finder's
+/// file promises need it, so the check before the move is enough here.
+#[allow(dead_code)]
+pub(crate) fn rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    super::rename_checked(from, to)
+}
+
 /// winit has no way to start a drag from the window here, on X11 or
 /// Wayland, so rows can't be dragged out; "Extract selected…" does it.
 pub const DRAG_OUT: bool = false;
@@ -142,6 +149,10 @@ pub const DRAG_LIMIT: Option<u64> = None;
 pub fn drag_out(_window: &slint::Window, _drag: crate::drag::Drag) -> bool {
     false
 }
+
+/// No progress on the launcher here: the desktops that show one each want
+/// their own D-Bus interface. The end of a run still marks the window urgent.
+pub fn show_progress(_window: &slint::Window, _shown: crate::progress::Indicator) {}
 
 #[cfg(test)]
 mod tests {

@@ -894,8 +894,18 @@ fn duplicate_zip() -> Vec<u8> {
 fn zip_duplicate_names_are_refused() {
     let tmp = TempDir::new().unwrap();
     let archive = write(tmp.path(), "collision.zip", duplicate_zip());
+    // Listing shows the archive and says extraction refuses it.
     let list = hatchzip(&["list", archive.to_str().unwrap()], &[]);
-    assert!(!list.status.success());
+    let said = String::from_utf8_lossy(&list.stdout);
+    assert_ok(&list);
+    assert!(said.contains("dup.txt"), "{said}");
+    assert!(
+        said.contains("note: 'dup.txt' appears more than once in the archive")
+            && said.contains("HatchZip does not extract it"),
+        "{said}"
+    );
+    let test = hatchzip(&["test", archive.to_str().unwrap()], &[]);
+    assert!(!test.status.success());
     assert_refused(&archive, "'dup.txt' appears more than once in the archive");
 }
 
@@ -1623,22 +1633,33 @@ fn android_refuses_an_archive_with_a_symbolic_link() {
     );
 }
 
+/// Names shared storage refuses come out under names it takes, from a tar
+/// read entry by entry and from a compressed one read as a stream.
 #[cfg(unix)]
 #[test]
-fn android_refuses_names_its_storage_cannot_create() {
-    for name in [
-        "a:b.txt",
-        "what?.txt",
-        "star*.txt",
-        "q\"q.txt",
-        "p|q.txt",
-        "dir./x.txt",
-        "end.",
+fn android_renames_names_its_storage_cannot_create() {
+    for (name, safe) in [
+        ("a:b.txt", "a\u{ff1a}b.txt"),
+        ("what?.txt", "what\u{ff1f}.txt"),
+        ("star*.txt", "star\u{ff0a}.txt"),
+        ("q\"q.txt", "q\u{ff02}q.txt"),
+        ("p|q.txt", "p\u{ff5c}q.txt"),
+        ("dir./x.txt", "dir/x.txt"),
+        ("end.", "end"),
     ] {
-        let tmp = TempDir::new().unwrap();
-        let bytes = tar_bytes(&[Tar::File(name, b"x\n")]);
-        let archive = write(tmp.path(), "names.tar", bytes);
-        assert_refused_as_on_android(&archive, "cannot be created at this location");
+        for gz in [false, true] {
+            let tmp = TempDir::new().unwrap();
+            let bytes = tar_bytes(&[Tar::File(name, b"x\n")]);
+            let (file, bytes) = match gz {
+                false => ("names.tar", bytes),
+                true => ("names.tar.gz", gzip(&bytes)),
+            };
+            let archive = write(tmp.path(), file, bytes);
+            let out = tmp.path().join("out");
+            assert_ok(&extract(&archive, &out, &[("HATCHZIP_ANDROID_RULES", "1")]));
+            assert_eq!(fs::read(out.join(safe)).unwrap(), b"x\n", "{name} {file}");
+            assert_consumed(&archive);
+        }
     }
 }
 

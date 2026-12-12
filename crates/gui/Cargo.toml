@@ -40,16 +40,20 @@ slint = { version = "~1.18.1", default-features = false, features = [
     "unstable-winit-030",
 ] }
 
-# Receives the files Finder opens with HatchZip, and drags entries out of the
-# contents tree as file promises; already in the tree through winit, at the
+# Receives the files Finder opens with HatchZip, drags entries out of the
+# contents tree as file promises and badges the Dock icon; already in the tree through winit, at the
 # same versions.
 [target."cfg(target_os = \"macos\")".dependencies]
 block2 = "0.6.2"
+# renamex_np, to move a promised entry into place without replacing
+# anything; already in the tree through core.
+libc = "0.2.191"
 objc2 = "0.6.4"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = [
     "std",
     "block2",
     "NSApplication",
+    "NSDockTile",
     "NSDragging",
     "NSDraggingItem",
     "NSDraggingSession",
@@ -74,7 +78,8 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = [
     "NSURL",
 ] }
 
-# Drags entries out of the contents tree into Explorer through OLE; already
+# Drags entries out of the contents tree into Explorer through OLE, and shows
+# a run's progress on the taskbar button; already
 # in the tree through Slint's accessibility and font crates, at this version.
 [target."cfg(windows)".dependencies]
 windows = { version = "0.101.0", features = [
@@ -108,8 +113,8 @@ winresource = { version = "0.1.34", default-features = false }
 # Drives the real windows headlessly, drawn by the software renderer. Must
 # match the version `slint` pins its internals to.
 i-slint-backend-testing = { version = "=1.18.1", features = ["renderer-software"] }
-# Which item has the keyboard, for tests/settings_keys.rs; the testing
-# backend can't say. Same pin as above.
+# Which item has the keyboard, for tests/settings_keys.rs and the Tab stops in
+# tests/ui.rs; the testing backend can't say. Same pin as above.
 i-slint-core = "=1.18.1"
 # Writes the 7z sets of tests/parts.rs; already in the tree through core.
 sevenz-rust2.workspace = true

@@ -76,6 +76,12 @@ msgstr "Alla poster har packats upp."
 msgid "This archive is empty."
 msgstr "Arkivet är tomt."
 
+msgid "Filter by name"
+msgstr "Filtrera efter namn"
+
+msgid "No entries match the filter."
+msgstr "Inga poster matchar filtret."
+
 msgid "The file names may read differently in another encoding. Pick one to open the archive with it."
 msgstr "Filnamnen kan läsas annorlunda med en annan teckenkodning. Välj en för att öppna arkivet med den."
 
@@ -557,6 +563,9 @@ msgstr "Befintliga filer ersätts. De gamla kopiorna sparas tills uppackningen �
 msgid "Existing files are kept, and the archive's copies of them are not."
 msgstr "De befintliga filerna behålls. Motsvarande filer i arkivet sparas inte."
 
+msgid "Existing files are kept, and the archive's copies are added beside them with a number after their names."
+msgstr "De befintliga filerna behålls. Arkivets kopior sparas bredvid dem, med ett nummer efter namnet."
+
 msgid "Each file already in the destination is shown, with the choice to replace it, skip it or keep both."
 msgstr "För varje fil som redan finns i målmappen får du välja om du vill ersätta den, hoppa över den eller behålla båda."
 
@@ -657,6 +666,15 @@ msgstr "HatchZip sökte efter arkiv enbart bland de filer som skrevs vid den hä
 
 msgid "Up to {} can be dragged out at once. Use Extract selected… for more."
 msgstr "Du kan dra ut högst {} åt gången. Använd ”Packa upp markerade…” om du vill packa upp mer."
+
+msgid "The temporary copy goes on the drive of {}. Extract selected… writes straight to the destination without one."
+msgstr "Den tillfälliga kopian hamnar på enheten där {} ligger. ”Packa upp markerade…” skriver direkt till målmappen utan någon kopia."
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder."
+msgstr "Den förvalda målmappen {} är inte tillgänglig. Anslut dess enhet eller välj en annan mapp."
+
+msgid "The default destination folder {} is not available. Connect its drive or choose another folder in Settings."
+msgstr "Den förvalda målmappen {} är inte tillgänglig. Anslut dess enhet eller välj en annan mapp i Inställningar."
 
 msgid "Entries dragged out of the archive are still being extracted. Try again when they are done."
 msgstr "Poster som du har dragit ut ur arkivet håller på att packas upp. Försök igen när de är klara."

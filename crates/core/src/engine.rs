@@ -39,6 +39,7 @@
 //! such as a solid 7z block, is still decoded whole, and what was not
 //! selected is read and discarded.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -58,6 +59,7 @@ use crate::archive::{
     SolidStream, SolidWalker, Stream, Unit, Worker, lzma2,
 };
 use crate::journal::{Damage, DamagedEntry, Journal, Link, Paths, Resume, TarAt};
+use crate::renames::Renames;
 use crate::writers::{self, Pool, Writers};
 use crate::{folders, fsutil, platform, replace};
 
@@ -167,6 +169,9 @@ pub struct Job {
     unflushed: Unflushed,
     /// How many threads write the large files of a unit decoded on one.
     writers: Writers,
+    /// Entries extracted under another name than the archive's, already
+    /// applied to `units`; see [`Renames`].
+    pub renamed: Renames,
 }
 
 /// Files waiting for [`Job::flush_finished`], shared with the writer
@@ -786,7 +791,7 @@ impl Job {
         reads: Arc<Reads>,
     ) -> Result<Self> {
         let storage = Storage::open(path, writable)?;
-        let mut job = Self::open_storage(storage, password, names, reads)?;
+        let mut job = Self::open_storage(storage, password, names, reads, None)?;
         job.case_clashes = Box::new(job.check_layout()?);
         Ok(job)
     }
@@ -802,7 +807,7 @@ impl Job {
         reads: Arc<Reads>,
     ) -> Result<Self> {
         let storage = Storage::open_held(file, name, writable)?;
-        let mut job = Self::open_storage(storage, password, names, reads)?;
+        let mut job = Self::open_storage(storage, password, names, reads, None)?;
         job.case_clashes = Box::new(job.check_layout()?);
         Ok(job)
     }
@@ -810,14 +815,18 @@ impl Job {
     /// [`Job::open`] without [`Job::check_layout`]. Restore checks what it
     /// rebuilt with this: an archive an older release started on may hold
     /// entries that collide, and giving it back is still the right thing to
-    /// do. A later extraction of it is refused as usual.
+    /// do. A later extraction of it is refused as usual. Its entries get the
+    /// names in `renamed`, which the extraction they are left from chose
+    /// from the whole archive.
     pub(crate) fn open_as_is(
         path: &Path,
         writable: bool,
         password: Option<&str>,
         reads: Arc<Reads>,
+        renamed: &Renames,
     ) -> Result<Self> {
-        Self::open_storage(Storage::open(path, writable)?, password, None, reads)
+        let storage = Storage::open(path, writable)?;
+        Self::open_storage(storage, password, None, reads, Some(renamed.clone()))
     }
 
     /// [`Job::open_held`] for a split set handed over open: see
@@ -837,23 +846,22 @@ impl Job {
         // A set that ends early reads as a damaged archive; the likely
         // cause is a part that is not there.
         let after = storage.volume_after_last();
-        let mut job =
-            Self::open_storage(storage, password, None, reads).map_err(|e| {
-                match after.as_deref().and_then(Path::file_name) {
-                    Some(next)
-                        if !e.is::<archive::PasswordNeeded>()
-                            && !e.is::<archive::WrongPassword>()
-                            && !e.is::<archive::StrayVolume>() =>
-                    {
-                        e.context(format!(
-                            "{} was not found next to the first part. If the archive has more \
+        let mut job = Self::open_storage(storage, password, None, reads, None).map_err(|e| {
+            match after.as_deref().and_then(Path::file_name) {
+                Some(next)
+                    if !e.is::<archive::PasswordNeeded>()
+                        && !e.is::<archive::WrongPassword>()
+                        && !e.is::<archive::StrayVolume>() =>
+                {
+                    e.context(format!(
+                        "{} was not found next to the first part. If the archive has more \
                          parts, put them in one folder. Nothing was modified",
-                            next.to_string_lossy()
-                        ))
-                    }
-                    _ => e,
+                        next.to_string_lossy()
+                    ))
                 }
-            })?;
+                _ => e,
+            }
+        })?;
         job.case_clashes = Box::new(job.check_layout()?);
         Ok(job)
     }
@@ -863,9 +871,16 @@ impl Job {
         file: &fs::File,
         name: &Path,
         password: Option<&str>,
+        renamed: &Renames,
     ) -> Result<Self> {
         let storage = Storage::open_held(file, name, false)?;
-        Self::open_storage(storage, password, None, Arc::default())
+        Self::open_storage(
+            storage,
+            password,
+            None,
+            Arc::default(),
+            Some(renamed.clone()),
+        )
     }
 
     pub(crate) fn open_selected_volumes(
@@ -891,7 +906,7 @@ impl Job {
         // is a later part that is somewhere else. A set that runs on past its
         // end is whole already, and that advice would be wrong.
         let after = storage.volume_after_last();
-        let opened = Self::open_storage(storage, password, names, reads);
+        let opened = Self::open_storage(storage, password, names, reads, None);
         let mut job = opened.map_err(|e| match after {
             Some(next) if archive::reads_cut_short(&e) => {
                 e.context(archive::PartsEndEarly { next })
@@ -920,7 +935,8 @@ impl Job {
             .chain(new_last.map(Path::to_path_buf))
             .collect();
         let storage = Storage::open_paths(paths, false)?.with_volume_selection();
-        Self::open_storage(storage, password, None, Default::default())
+        let renamed = Some(self.renamed.clone());
+        Self::open_storage(storage, password, None, Default::default(), renamed)
     }
 
     fn open_storage(
@@ -928,6 +944,7 @@ impl Job {
         password: Option<&str>,
         names: Option<NameEncoding>,
         reads: Arc<Reads>,
+        renamed: Option<Renames>,
     ) -> Result<Self> {
         storage.count_reads(reads);
         let storage = Arc::new(storage);
@@ -938,7 +955,7 @@ impl Job {
         // that already began is refused at its journal, which checks the
         // saved tail against the same bound before reading it.
         check_tail(top, opened.tail_start)?;
-        Self::build(storage, opened, top)
+        Self::build_named(storage, opened, top, renamed)
     }
 
     // Extracts a single file entry to dest_file without modifying the archive.
@@ -1269,7 +1286,8 @@ impl Job {
                 names,
             )?
         };
-        let mut job = Self::build(storage, opened, journal.committed_len)?;
+        let renamed = Renames::recorded(&journal.renamed)?;
+        let mut job = Self::build_named(storage, opened, journal.committed_len, Some(renamed))?;
         if let Some(only) = &journal.only {
             // The selection never streams, so it never leaves a point.
             if journal.resume.is_some() {
@@ -1325,8 +1343,23 @@ impl Job {
         Ok(job)
     }
 
+    #[cfg(test)]
     fn build(storage: Arc<Storage>, opened: archive::Opened, top: u64) -> Result<Self> {
+        Self::build_named(storage, opened, top, None)
+    }
+
+    /// [`Self::build`] with the names a journal recorded, if any, instead
+    /// of choosing them from the whole archive, which a resume may no
+    /// longer have.
+    fn build_named(
+        storage: Arc<Storage>,
+        opened: archive::Opened,
+        top: u64,
+        recorded: Option<Renames>,
+    ) -> Result<Self> {
         let mut units = opened.units;
+        let renamed = recorded.unwrap_or_else(|| Renames::plan(&units));
+        renamed.apply(&mut units);
         check_units(&mut units, storage.original_len(), opened.tail_start, top)
             .map_err(|e| archive::NameRefused::noting(e, opened.format.name_encoding()))?;
         Ok(Self {
@@ -1349,6 +1382,7 @@ impl Job {
             pending_links: Vec::new(),
             unflushed: Unflushed::default(),
             writers: Writers::Auto,
+            renamed,
         })
     }
 
@@ -1783,6 +1817,12 @@ impl Job {
     /// What names a ZIP does not mark as UTF-8 were read as, if it has any.
     pub fn name_encoding(&self) -> Option<NameEncoding> {
         self.format.name_encoding()
+    }
+
+    /// Why the archive can't be extracted at all, if it can't, though it
+    /// can be listed.
+    pub fn extraction_refusal(&self) -> Option<String> {
+        self.format.refuses_extraction()
     }
 
     /// Why the archive can't be extracted in place, if it can't. It can
@@ -2227,6 +2267,7 @@ impl Job {
     ) -> Result<HashMap<PathBuf, platform::Identity>> {
         let mut sink = CompareSink {
             out,
+            renamed: &self.renamed,
             rels,
             same: HashMap::new(),
             ours: vec![0; BUF_SIZE],
@@ -3359,12 +3400,20 @@ pub struct Finished {
     /// ([`DAMAGED_LIST`]). `None` with entries in `damaged` means it could
     /// not be written, which `warning` then says.
     pub list: Option<PathBuf>,
+    /// The archive's copies that were renamed to sit beside a file of the
+    /// person's at their path ("Keep both").
+    pub beside: Vec<replace::Beside>,
 }
 
 impl Finished {
     /// Called once everything else is done and before the journal goes, so
     /// a run stopped in between writes the list again.
-    fn of(journal: &Journal, warning: Option<String>, out: &Path) -> Self {
+    fn of(
+        journal: &Journal,
+        warning: Option<String>,
+        out: &Path,
+        beside: Vec<replace::Beside>,
+    ) -> Self {
         let (list, failed) = match write_damaged_list(journal, out) {
             Ok(list) => (list, None),
             // Every file is safe by now, so this stops nothing.
@@ -3383,6 +3432,7 @@ impl Finished {
             warning,
             damaged: journal.damaged.clone(),
             list,
+            beside,
         }
     }
 
@@ -4478,7 +4528,9 @@ impl Run<'_> {
             }
             match walk.next(BUF_SIZE)? {
                 Event::Entry { item, link, done } => {
+                    // The point names the entry as the archive does.
                     let resumed = inside.take().is_some_and(|p| p == item.path) || done > 0;
+                    let item = renamed_item(&self.job.renamed, &item).into_owned();
                     if self.job.selection().is_some_and(|o| !picks(o, &item.path)) {
                         skipping = item.kind == Kind::File;
                         continue;
@@ -5157,11 +5209,11 @@ impl Run<'_> {
     }
 
     fn finish(mut self, out: &Path) -> Result<Finished> {
-        make_links_and_settle(&mut self.journal, &self.paths, out)?;
+        let beside = make_links_and_settle(&mut self.journal, &self.paths, out)?;
         // Last, since every file, link and put-back file changes its
         // folder's time.
         let warning = set_folders(&self.journal, &self.paths, out)?;
-        let done = Finished::of(&self.journal, warning, out);
+        let done = Finished::of(&self.journal, warning, out, beside);
         if self.journal.keep {
             // The archive stays as it was; only the progress files go.
             self.paths.remove()?;
@@ -6017,9 +6069,9 @@ fn finish_orphaned_with(
     } else {
         None
     };
-    make_links_and_settle(journal, paths, &out)?;
+    let beside = make_links_and_settle(journal, paths, &out)?;
     let warning = set_folders(journal, paths, &out)?;
-    let done = Finished::of(journal, warning, &out);
+    let done = Finished::of(journal, warning, &out, beside);
     if journal.leave_archive {
         // Every entry is out, so what the archive still holds can go; the
         // file itself is the front end's to delete.
@@ -6070,9 +6122,13 @@ fn finish_orphaned_with(
 /// got past them. With folders still to set, the journal then says only
 /// they are left, so a resume never makes a link again inside a folder
 /// whose mode no longer lets it.
-fn make_links_and_settle(journal: &mut Journal, paths: &Paths, out: &Path) -> Result<()> {
+fn make_links_and_settle(
+    journal: &mut Journal,
+    paths: &Paths,
+    out: &Path,
+) -> Result<Vec<replace::Beside>> {
     if journal.folders_left {
-        return Ok(());
+        return Ok(Vec::new());
     }
     if journal.shared {
         let links = make_way_for_links(journal, paths, out)?;
@@ -6098,8 +6154,9 @@ fn make_links_and_settle(journal: &mut Journal, paths: &Paths, out: &Path) -> Re
     }
     // Before the journal goes, so a crash in between deletes the rest on
     // resume rather than leaving it.
+    let mut beside = Vec::new();
     if let Some(r) = &journal.replace {
-        replace::settle(out, r, journal.shared)?;
+        beside = replace::settle(out, r, journal.shared)?;
         if journal.shared {
             replace::remove_emptied(out)?;
         } else {
@@ -6110,7 +6167,7 @@ fn make_links_and_settle(journal: &mut Journal, paths: &Paths, out: &Path) -> Re
         journal.folders_left = true;
         journal.save(paths)?;
     }
-    Ok(())
+    Ok(beside)
 }
 
 /// Sets the saved folders' permissions and times. The journal stays until
@@ -6756,6 +6813,8 @@ impl<'a> Watch<'a> {
 
 impl Sink for DiskSink<'_> {
     fn item(&mut self, item: &Item, data: &mut dyn Read) -> Result<()> {
+        // A stream names its entries as the archive does.
+        let item = &*renamed_item(&self.watch.job.renamed, item);
         let index = self.watch.handed;
         self.watch.handed += 1;
         if self.only.is_some_and(|o| !picks(o, &item.path)) {
@@ -7103,6 +7162,7 @@ impl Sink for ProbeSink {
 /// [`Job::compare_existing`].
 struct CompareSink<'a> {
     out: &'a Path,
+    renamed: &'a Renames,
     rels: &'a HashSet<PathBuf>,
     same: HashMap<PathBuf, platform::Identity>,
     ours: Vec<u8>,
@@ -7148,6 +7208,7 @@ fn read_full(r: &mut dyn Read, buf: &mut [u8]) -> io::Result<usize> {
 
 impl Sink for CompareSink<'_> {
     fn item(&mut self, item: &Item, data: &mut dyn Read) -> Result<()> {
+        let item = &*renamed_item(self.renamed, item);
         let what = || format!("reading '{}' from the archive", item.path.display());
         let path = self.out.join(&item.path);
         if !self.rels.contains(&item.path) {
@@ -7280,6 +7341,30 @@ impl Sink for VerifySink<'_> {
             false => Err(Skipped.into()),
         }
     }
+}
+
+/// `item` under the path it is extracted at, and a hard link with its
+/// target under the one that is, which may be renamed when the link is not.
+fn renamed_item<'a>(renamed: &Renames, item: &'a Item) -> Cow<'a, Item> {
+    let path = renamed.path(&item.path);
+    let target = match &item.kind {
+        Kind::HardLink(target) => match renamed.path(target) {
+            Cow::Owned(t) => Some(t),
+            Cow::Borrowed(_) => None,
+        },
+        _ => None,
+    };
+    if matches!(path, Cow::Borrowed(_)) && target.is_none() {
+        return Cow::Borrowed(item);
+    }
+    Cow::Owned(Item {
+        path: path.into_owned(),
+        kind: match target {
+            Some(t) => Kind::HardLink(t),
+            None => item.kind.clone(),
+        },
+        ..item.clone()
+    })
 }
 
 fn is_interrupt(e: &anyhow::Error) -> bool {
@@ -7761,6 +7846,7 @@ mod tests {
             warning: warning.map(String::from),
             damaged,
             list: None,
+            beside: Vec::new(),
         };
         assert_eq!(done(Vec::new(), None).notice(), None);
         assert_eq!(done(Vec::new(), Some("w")).notice().as_deref(), Some("w"));

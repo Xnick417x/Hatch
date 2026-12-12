@@ -23,6 +23,7 @@ use crate::backend::Drops;
 use crate::drag::{self, Drag, Dragged};
 use crate::entries::{self, Entries, EntriesModel};
 use crate::open_entry;
+use crate::progress::{self, Progress};
 use crate::runner::Runner;
 use crate::settings::{self, AfterExtracting, Appearance, Destination, Settings};
 use crate::settings_window as sw;
@@ -451,18 +452,15 @@ pub(crate) fn drag_ended() {
 pub(crate) fn drag_failed(error: anyhow::Error) {
     post(move |app| {
         let ui = app.ui();
-        let text = if let Some(space) = error.downcast_ref::<drag::NoSpace>() {
-            // TODO(#458): say where the temporary copy goes and point to
-            // Extract selected… once the catalogs can take a new message;
-            // until then that part reaches only the log.
-            eprintln!("dragging entries out: {error:#}");
-            ui.global::<Messages>()
-                .invoke_task_no_space(human(space.short()).into())
-                .to_string()
+        if let Some(space) = error.downcast_ref::<drag::NoSpace>() {
+            let messages = ui.global::<Messages>();
+            let text = messages.invoke_task_no_space(human(space.short()).into());
+            let detail =
+                messages.invoke_drag_no_space_where(space.folder.display().to_string().into());
+            app.notify_with_detail(&text, &detail, true);
         } else {
-            sentence(&format!("{error:#}"))
-        };
-        app.notify(&text, true);
+            app.notify(&sentence(&format!("{error:#}")), true);
+        }
     });
 }
 
@@ -528,8 +526,10 @@ pub fn build(
     }
 
     let weak = ui.as_weak();
+    let icon = Progress::install(ui.window());
     let runner = Runner::install(move |task: &Task| {
         if let Some(ui) = weak.upgrade() {
+            icon.show(ui.window(), task);
             // Through `show_task`: it also keeps File > Open in step with
             // whether the run is writing.
             show_task(&ui, text::localize(task, &ui.global::<Messages>()));
@@ -539,6 +539,12 @@ pub fn build(
             if task.plan.ready {
                 ui.set_plan(task.plan.clone());
             }
+        }
+    });
+    let weak = ui.as_weak();
+    runner.when_ended(move || {
+        if let Some(ui) = weak.upgrade() {
+            progress::ask_attention(ui.window());
         }
     });
     let app = Rc::new(App {
@@ -676,6 +682,15 @@ fn with_app(f: impl FnOnce(&Rc<App>)) {
     }
 }
 
+/// How many rows "Extract selected…" takes, under the tree.
+fn show_chosen(ui: &MainWindow, count: usize) {
+    ui.set_selection_count(plural_count(count));
+    ui.set_selection_text(
+        ui.global::<Messages>()
+            .invoke_selection_count(text::count(count).into(), plural_count(count)),
+    );
+}
+
 fn wire(ui: &MainWindow, app: &Rc<App>) {
     let a = app.clone();
     ui.on_navigate_entry(move |row, right| {
@@ -704,12 +719,21 @@ fn wire(ui: &MainWindow, app: &Rc<App>) {
             (Some(tree), Ok(index)) => tree.choose(index, mode),
             _ => return,
         };
+        show_chosen(&a.ui(), count);
+    });
+    let a = app.clone();
+    ui.on_filter_entries(move |query| {
+        let Some((count, filtering)) = a
+            .entries
+            .borrow()
+            .as_ref()
+            .map(|tree| (tree.filter(&query), tree.filtering()))
+        else {
+            return;
+        };
         let ui = a.ui();
-        ui.set_selection_count(plural_count(count));
-        ui.set_selection_text(
-            ui.global::<Messages>()
-                .invoke_selection_count(text::count(count).into(), plural_count(count)),
-        );
+        ui.set_filtering(filtering);
+        show_chosen(&ui, count);
     });
     let a = app.clone();
     ui.on_drag_entries(move |row| a.drag_out(row));
@@ -857,6 +881,7 @@ impl App {
         ui.set_plan(PlanView::default());
         ui.set_entries(ModelRc::default());
         ui.set_selection_count(0);
+        ui.set_filtering(false);
         *self.entries.borrow_mut() = None;
         ui.set_archive_name(
             path.file_name()
@@ -887,6 +912,9 @@ impl App {
             });
         // Opening the same archive again, after a run, needn't ask again.
         let same = self.archive.borrow().as_ref() == Some(&path);
+        if !same {
+            ui.set_filter_text("".into());
+        }
         let password = if same {
             self.password
                 .borrow()
@@ -1116,6 +1144,9 @@ impl App {
         });
         self.show_summary();
         let tree = Rc::new(EntriesModel::new(loaded.entries));
+        // The same archive read again keeps what the filter box says.
+        let chosen = tree.filter(&ui.get_filter_text());
+        ui.set_filtering(tree.filtering());
         ui.set_entries(ModelRc::from(tree.clone()));
         *self.entries.borrow_mut() = Some(tree);
         ui.set_mode(loaded.mode);
@@ -1128,7 +1159,7 @@ impl App {
                     .is_some_and(Job::selected_volumes_require_keep),
         );
         ui.set_kept_run(loaded.kept);
-        ui.set_selection_count(0);
+        show_chosen(&ui, chosen);
         self.shown_names.set(loaded.names);
         self.shown_pick.set(self.names.get());
         ui.set_names_index(names_index(loaded.names));
@@ -2246,12 +2277,23 @@ impl App {
         if self.wait_for_drop() {
             return;
         }
-        // TODO(#458): a translated line saying the saved folder is gone.
         if asks_for_destination(
             self.mode.get(),
             self.output_chosen.get(),
             &self.settings.borrow(),
         ) {
+            let gone = self
+                .settings
+                .borrow()
+                .missing_folder()
+                .map(Path::to_path_buf);
+            if let Some(gone) = gone {
+                let text = self
+                    .ui()
+                    .global::<Messages>()
+                    .invoke_destination_missing(gone.display().to_string().into());
+                self.notify(&text, true);
+            }
             // The output follows the folder picked; Extract then runs there.
             self.pick_default_folder();
             return;
@@ -2463,6 +2505,7 @@ impl App {
                             && !Arc::ptr_eq(&previous, &staged)
                         {
                             app.retained_copies.borrow_mut().push(previous);
+                            app.prune_retained_copies();
                         }
                     }
                     Err(error)
@@ -2482,6 +2525,16 @@ impl App {
         self.retained_copies
             .borrow_mut()
             .extend(self.open_copies.borrow_mut().drain().map(|(_, copy)| copy));
+        self.prune_retained_copies();
+    }
+
+    fn prune_retained_copies(&self) {
+        // A copy another thread still holds is about to go to a viewer.
+        open_entry::prune_retained(
+            &mut self.retained_copies.borrow_mut(),
+            |copy| copy.len(),
+            |copy| Arc::strong_count(copy) == 1 && copy.remove(),
+        );
     }
 
     fn close_previews(&self) {

@@ -975,6 +975,7 @@ pub fn rebuild(storage: &Storage, keep: u64) -> Result<(Vec<u8>, Patches)> {
             }
         }
     }
+    let mut resealed = std::collections::BTreeSet::new();
     for f in &scan.found {
         let start = match first_data(f) {
             Some(at) if f.kind == Kind::File => Some(at),
@@ -984,7 +985,12 @@ pub fn rebuild(storage: &Storage, keep: u64) -> Result<(Vec<u8>, Patches)> {
             && start.is_some_and(|s| s >= keep)
         {
             patches.extend(fid.deleted());
+            resealed.extend(fid.entry);
         }
+    }
+    for at in resealed {
+        let fixed = super::udf::reseal(&mut reader, len, at, &patches)?;
+        patches.extend(fixed);
     }
     let mut append = Vec::new();
     if scan.udf {

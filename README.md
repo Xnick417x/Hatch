@@ -49,6 +49,18 @@ Unofficial Hatchzip for Android</h1>
   <img src="docs/media/hatch-info.webp" width="720" alt="Two ways to extract. Standard Mode keeps the original archive and needs extra storage for the extracted files. Hatch Mode shrinks the archive from its tail as files are extracted and verified" />
 </p>
 
+## Website & Official Downloads
+
+The official website for **Hatch for Android** is **[hatchapp.pages.dev](https://hatchapp.pages.dev)** — static, ad-free, and zero telemetry, with direct links to releases, [download verification](https://hatchapp.pages.dev/verify), and the [privacy policy](https://hatchapp.pages.dev/privacy).
+
+> [!IMPORTANT]
+> **Official sources only:** Hatch is distributed **only** through **[github.com/Xnick417x/hatchzip-android/releases](https://github.com/Xnick417x/hatchzip-android/releases)** and **[hatchapp.pages.dev](https://hatchapp.pages.dev)** (and official store channels once published). Any other website claiming to be Hatch or offering Hatch APKs is **not affiliated with this project** and should not be trusted. Always verify downloaded APKs against `SHA256SUMS.txt`.
+>
+> *(Upstream HatchZip's official website is [hatchzip.dev](https://hatchzip.dev). Hatch is an independent, unofficial Android app built on HatchZip.)*
+
+<!-- Optional: add this line to the top navigation row next to Downloads -->
+<!-- <a href="https://hatchapp.pages.dev">Website</a> · -->
+
 ## Downloads
 
 Download signed release APKs with verified `SHA256SUMS.txt` checksums directly from the **[GitHub Releases](https://github.com/Xnick417x/hatchzip-android/releases)** page.

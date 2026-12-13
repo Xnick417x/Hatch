@@ -46,6 +46,7 @@
     <string name="engine_error_password_needed">이 압축 파일에는 비밀번호가 필요합니다.</string>
     <string name="engine_error_wrong_password">비밀번호가 틀렸습니다.</string>
     <string name="engine_error_damaged">이 압축 파일이 손상되었거나 압축 파일이 아닙니다.</string>
+    <string name="engine_error_cut_short">이 압축 파일은 중간에 잘렸거나 분할 세트의 뒷부분이 없습니다. 모든 부분을 같은 폴더에 두거나 다시 다운로드하세요.</string>
     <string name="engine_error_refused_name">이 압축 파일에는 이 저장소에서 쓸 수 없는 파일 이름이 있습니다.</string>
     <string name="engine_error_unsupported">Hatch는 이 종류의 압축 파일을 풀 수 없습니다.</string>
     <string name="engine_error_missing_part">이 압축 파일의 일부가 없습니다: %1$s. 모든 부분을 같은 폴더에 넣은 뒤 다시 시도하세요.</string>

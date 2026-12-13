@@ -22,6 +22,8 @@ class RecoverTest {
         val damaged = failed(ErrorDetail("damaged"))
         assertTrue(canRecover(damaged, "/sdcard/a.zip"))
         assertFalse(canRecover(damaged, "/sdcard/a.7z"))
+        assertTrue(canRecover(failed(ErrorDetail("cutShort")), "/sdcard/a.zip"))
+        assertFalse(canRecover(failed(ErrorDetail("cutShort")), "/sdcard/a.7z"))
         assertFalse(canRecover(failed(ErrorDetail("wrongPassword")), "/sdcard/a.zip"))
         assertFalse(canRecover(failed(null), "/sdcard/a.zip"))
     }

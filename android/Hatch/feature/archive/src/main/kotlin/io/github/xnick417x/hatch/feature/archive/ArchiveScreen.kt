@@ -579,7 +579,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 
 // A damaged ZIP, cut off or with a broken index, can give back its complete files.
 internal fun canRecover(status: ArchiveStatus.Failed, path: String): Boolean =
-    status.detail?.code == "damaged" && isZipName(java.io.File(path).name)
+    status.detail?.code in setOf("damaged", "cutShort") && isZipName(java.io.File(path).name)
 
 private fun isZipName(name: String): Boolean {
     val n = name.lowercase(java.util.Locale.ROOT)

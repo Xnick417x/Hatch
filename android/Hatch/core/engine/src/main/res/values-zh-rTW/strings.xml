@@ -46,6 +46,7 @@
     <string name="engine_error_password_needed">此壓縮檔需要密碼。</string>
     <string name="engine_error_wrong_password">密碼錯誤。</string>
     <string name="engine_error_damaged">此壓縮檔已損毀，或者它不是壓縮檔。</string>
+    <string name="engine_error_cut_short">此壓縮檔不完整，或分割檔缺少後面的部分。請將所有分割檔放在同一資料夾中，或重新下載。</string>
     <string name="engine_error_refused_name">此壓縮檔包含此儲存空間無法使用的檔名。</string>
     <string name="engine_error_unsupported">Hatch 無法解壓縮此類壓縮檔。</string>
     <string name="engine_error_missing_part">此壓縮檔缺少一個分割檔：%1$s。請把所有分割檔放在同一個資料夾中，然後再試一次。</string>

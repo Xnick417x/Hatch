@@ -66,6 +66,7 @@
     <string name="engine_error_password_needed">هذا الأرشيف يحتاج إلى كلمة مرور.</string>
     <string name="engine_error_wrong_password">كلمة المرور خاطئة.</string>
     <string name="engine_error_damaged">هذا الأرشيف تالف، أو أنه ليس أرشيفًا.</string>
+    <string name="engine_error_cut_short">هذا الأرشيف ناقص، أو أن أجزاءه اللاحقة مفقودة. ضع كل الأجزاء في المجلد نفسه، أو نزّله مرة أخرى.</string>
     <string name="engine_error_refused_name">يحتوي هذا الأرشيف على اسم ملف لا يمكن لهذا التخزين استخدامه.</string>
     <string name="engine_error_unsupported">لا يستطيع Hatch استخراج هذا النوع من الأرشيفات.</string>
     <string name="engine_error_missing_part">جزء من هذا الأرشيف مفقود: %1$s. ضع كل الأجزاء في المجلد نفسه، ثم حاول مرة أخرى.</string>

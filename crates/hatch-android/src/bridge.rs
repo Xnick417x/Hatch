@@ -77,6 +77,7 @@ pub fn detail_json(d: Option<&Detail>) -> Value {
         Some(Detail::PasswordNeeded) => json!({ "code": "passwordNeeded" }),
         Some(Detail::WrongPassword) => json!({ "code": "wrongPassword" }),
         Some(Detail::MissingPart(name)) => json!({ "code": "missingPart", "name": name }),
+        Some(Detail::CutShort) => json!({ "code": "cutShort" }),
         Some(Detail::Damaged) => json!({ "code": "damaged" }),
         Some(Detail::RefusedName) => json!({ "code": "refusedName" }),
         Some(Detail::Unsupported) => json!({ "code": "unsupported" }),

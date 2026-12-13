@@ -58,6 +58,7 @@
     <string name="engine_error_password_needed">Для этого архива нужен пароль.</string>
     <string name="engine_error_wrong_password">Неверный пароль.</string>
     <string name="engine_error_damaged">Этот архив повреждён или вовсе не является архивом.</string>
+    <string name="engine_error_cut_short">Архив обрезан, или в многотомном наборе не хватает следующих частей. Положите все части в одну папку или скачайте архив заново.</string>
     <string name="engine_error_refused_name">В архиве есть имя файла, которое это хранилище не поддерживает.</string>
     <string name="engine_error_unsupported">Hatch не умеет распаковывать архивы такого типа.</string>
     <string name="engine_error_missing_part">Не хватает части архива: %1$s. Положите все части в одну папку и попробуйте снова.</string>

@@ -46,6 +46,7 @@
     <string name="engine_error_password_needed">ไฟล์บีบอัดนี้ต้องใช้รหัสผ่าน</string>
     <string name="engine_error_wrong_password">รหัสผ่านไม่ถูกต้อง</string>
     <string name="engine_error_damaged">ไฟล์บีบอัดนี้เสียหาย หรือไม่ใช่ไฟล์บีบอัด</string>
+    <string name="engine_error_cut_short">ไฟล์บีบอัดนี้ไม่ครบ หรือชุดที่แบ่งไฟล์ขาดส่วนถัดไป วางทุกส่วนไว้ในโฟลเดอร์เดียวกัน หรือดาวน์โหลดใหม่</string>
     <string name="engine_error_refused_name">ไฟล์บีบอัดนี้มีชื่อไฟล์ที่ที่จัดเก็บนี้ใช้ไม่ได้</string>
     <string name="engine_error_unsupported">Hatch แตกไฟล์บีบอัดประเภทนี้ไม่ได้</string>
     <string name="engine_error_missing_part">ไฟล์บีบอัดนี้ขาดไปหนึ่งส่วน: %1$s ให้วางทุกส่วนไว้ในโฟลเดอร์เดียวกัน แล้วลองอีกครั้ง</string>

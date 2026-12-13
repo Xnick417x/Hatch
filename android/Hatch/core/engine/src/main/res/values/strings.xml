@@ -56,6 +56,7 @@
     <string name="engine_error_password_needed">This archive needs a password.</string>
     <string name="engine_error_wrong_password">The password is wrong.</string>
     <string name="engine_error_damaged">This archive is damaged, or it is not an archive.</string>
+    <string name="engine_error_cut_short">This archive is cut short, or a split set is missing its later parts. Put every part in the same folder, or download it again.</string>
     <string name="engine_error_refused_name">This archive holds a file name this storage can\'t use.</string>
     <string name="engine_error_unsupported">Hatch can\'t extract this kind of archive.</string>
     <string name="engine_error_missing_part">A part of this archive is missing: %1$s. Put every part in the same folder, then try again.</string>

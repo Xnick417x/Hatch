@@ -50,6 +50,7 @@
     <string name="engine_error_password_needed">Bu arşiv bir parola gerektiriyor.</string>
     <string name="engine_error_wrong_password">Parola yanlış.</string>
     <string name="engine_error_damaged">Bu arşiv hasarlı ya da bir arşiv değil.</string>
+    <string name="engine_error_cut_short">Bu arşiv yarım kalmış ya da bölünmüş bir setin sonraki parçaları eksik. Tüm parçaları aynı klasöre koyun veya yeniden indirin.</string>
     <string name="engine_error_refused_name">Bu arşiv, bu depolamanın kullanamadığı bir dosya adı içeriyor.</string>
     <string name="engine_error_unsupported">Hatch bu tür arşivleri çıkaramaz.</string>
     <string name="engine_error_missing_part">Bu arşivin bir parçası eksik: %1$s. Tüm parçaları aynı klasöre koyup yeniden deneyin.</string>

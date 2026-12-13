@@ -420,7 +420,7 @@ fn errors_carry_a_code_the_app_can_say_in_its_language() {
     let bytes = std::fs::read(&archive).unwrap();
     std::fs::write(&archive, &bytes[..bytes.len() / 2]).unwrap();
     let reply = parse(&bridge::reply(bridge::open(archive.to_str().unwrap(), None, 0)));
-    assert_eq!(reply["error"]["detail"]["code"], "damaged", "{reply}");
+    assert_eq!(reply["error"]["detail"]["code"], "cutShort", "{reply}");
     let (locked, _) = make_zip(dir.path(), "locked.zip", Some("pw"));
     let reply = parse(&bridge::reply(bridge::open(locked.to_str().unwrap(), None, 0)));
     assert_eq!(reply["error"]["detail"]["code"], "passwordNeeded", "{reply}");
@@ -433,6 +433,10 @@ fn errors_carry_a_code_the_app_can_say_in_its_language() {
     assert_eq!(
         detail_json(Some(&Detail::NoSpace(Some(5)))),
         serde_json::json!({ "code": "noSpace", "more": 5 })
+    );
+    assert_eq!(
+        detail_json(Some(&Detail::CutShort)),
+        serde_json::json!({ "code": "cutShort" })
     );
     assert_eq!(detail_json(None), Value::Null);
 }
@@ -472,11 +476,11 @@ fn a_cut_off_zip_gives_back_its_complete_files() {
     let bytes = std::fs::read(&archive).unwrap();
     std::fs::write(&archive, &bytes[..bytes.len() * 2 / 3]).unwrap();
     let before = std::fs::read(&archive).unwrap();
-    // Opening it says damaged, which is what offers recovery in the app.
+    // Opening it says cut short, which offers recovery in the app.
     let failed: serde_json::Value =
         serde_json::from_str(&bridge::reply(bridge::open(archive.to_str().unwrap(), None, 0)))
             .unwrap();
-    assert_eq!(failed["error"]["detail"]["code"], "damaged", "{failed}");
+    assert_eq!(failed["error"]["detail"]["code"], "cutShort", "{failed}");
     let out = dir.path().join("rescued");
     let got = ok(bridge::reply(bridge::salvage_zip(
         archive.to_str().unwrap(),

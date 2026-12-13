@@ -54,6 +54,7 @@
     <string name="engine_error_password_needed">Este archivo comprimido necesita una contraseña.</string>
     <string name="engine_error_wrong_password">La contraseña es incorrecta.</string>
     <string name="engine_error_damaged">Este archivo comprimido está dañado o no es un archivo comprimido.</string>
+    <string name="engine_error_cut_short">Este archivo está incompleto o a un conjunto dividido le faltan partes posteriores. Pon todas las partes en la misma carpeta o descárgalo de nuevo.</string>
     <string name="engine_error_refused_name">Este archivo comprimido contiene un nombre de archivo que este almacenamiento no admite.</string>
     <string name="engine_error_unsupported">Hatch no puede extraer este tipo de archivo comprimido.</string>
     <string name="engine_error_missing_part">Falta una parte de este archivo comprimido: %1$s. Pon todas las partes en la misma carpeta y vuelve a intentarlo.</string>

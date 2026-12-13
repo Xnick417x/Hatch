@@ -13,6 +13,7 @@ fun errorText(context: Context, detail: ErrorDetail?): String? {
         "passwordNeeded" -> r.getString(R.string.engine_error_password_needed)
         "wrongPassword" -> r.getString(R.string.engine_error_wrong_password)
         "missingPart" -> detail.name?.let { r.getString(R.string.engine_error_missing_part, it) }
+        "cutShort" -> r.getString(R.string.engine_error_cut_short)
         "damaged" -> r.getString(R.string.engine_error_damaged)
         "refusedName" -> r.getString(R.string.engine_error_refused_name)
         "unsupported" -> r.getString(R.string.engine_error_unsupported)

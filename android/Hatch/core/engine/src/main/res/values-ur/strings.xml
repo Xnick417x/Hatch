@@ -50,6 +50,7 @@
     <string name="engine_error_password_needed">اس آرکائیو کے لیے پاس ورڈ درکار ہے۔</string>
     <string name="engine_error_wrong_password">پاس ورڈ غلط ہے۔</string>
     <string name="engine_error_damaged">یہ آرکائیو خراب ہے، یا یہ آرکائیو ہی نہیں۔</string>
+    <string name="engine_error_cut_short">یہ آرکائیو نامکمل ہے، یا تقسیم شدہ سیٹ کے بعد والے حصے موجود نہیں۔ تمام حصے ایک ہی فولڈر میں رکھیں، یا اسے دوبارہ ڈاؤن لوڈ کریں۔</string>
     <string name="engine_error_refused_name">اس آرکائیو میں ایک فائل کا نام ہے جو یہ اسٹوریج استعمال نہیں کر سکتی۔</string>
     <string name="engine_error_unsupported">Hatch اس قسم کا آرکائیو نہیں نکال سکتا۔</string>
     <string name="engine_error_missing_part">اس آرکائیو کا ایک حصہ موجود نہیں: %1$s۔ تمام حصے ایک ہی فولڈر میں رکھیں، پھر دوبارہ کوشش کریں۔</string>

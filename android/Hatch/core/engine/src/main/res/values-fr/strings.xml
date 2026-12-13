@@ -54,6 +54,7 @@
     <string name="engine_error_password_needed">Cette archive nécessite un mot de passe.</string>
     <string name="engine_error_wrong_password">Le mot de passe est incorrect.</string>
     <string name="engine_error_damaged">Cette archive est endommagée, ou ce n\'est pas une archive.</string>
+    <string name="engine_error_cut_short">Cette archive est incomplète, ou il manque les parties suivantes d\'un ensemble découpé. Placez toutes les parties dans le même dossier, ou téléchargez-la à nouveau.</string>
     <string name="engine_error_refused_name">Cette archive contient un nom de fichier que ce stockage ne peut pas utiliser.</string>
     <string name="engine_error_unsupported">Hatch ne peut pas extraire ce type d\'archive.</string>
     <string name="engine_error_missing_part">Une partie de cette archive est manquante : %1$s. Placez toutes les parties dans le même dossier, puis réessayez.</string>

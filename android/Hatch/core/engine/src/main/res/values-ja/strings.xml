@@ -46,6 +46,7 @@
     <string name="engine_error_password_needed">このアーカイブにはパスワードが必要です。</string>
     <string name="engine_error_wrong_password">パスワードが違います。</string>
     <string name="engine_error_damaged">このアーカイブは壊れているか、アーカイブではありません。</string>
+    <string name="engine_error_cut_short">このアーカイブは途中で切れているか、分割セットの後半のパートがありません。すべてのパートを同じフォルダーに置くか、もう一度ダウンロードしてください。</string>
     <string name="engine_error_refused_name">このアーカイブには、このストレージで使えないファイル名が含まれています。</string>
     <string name="engine_error_unsupported">Hatch はこの種類のアーカイブを展開できません。</string>
     <string name="engine_error_missing_part">このアーカイブの一部が見つかりません: %1$s。すべてのパートを同じフォルダーに置いてから、もう一度お試しください。</string>

@@ -50,6 +50,7 @@
     <string name="engine_error_password_needed">इस आर्काइव के लिए पासवर्ड चाहिए।</string>
     <string name="engine_error_wrong_password">पासवर्ड गलत है।</string>
     <string name="engine_error_damaged">यह आर्काइव खराब है, या यह आर्काइव है ही नहीं।</string>
+    <string name="engine_error_cut_short">यह आर्काइव अधूरा है, या विभाजित सेट के बाद वाले भाग गायब हैं। सभी भाग एक ही फ़ोल्डर में रखें, या इसे फिर से डाउनलोड करें।</string>
     <string name="engine_error_refused_name">इस आर्काइव में ऐसा फ़ाइल नाम है जिसे यह स्टोरेज इस्तेमाल नहीं कर सकता।</string>
     <string name="engine_error_unsupported">Hatch इस तरह का आर्काइव नहीं निकाल सकता।</string>
     <string name="engine_error_missing_part">इस आर्काइव का एक हिस्सा नहीं मिला: %1$s। सभी हिस्से एक ही फ़ोल्डर में रखें, फिर दोबारा कोशिश करें।</string>

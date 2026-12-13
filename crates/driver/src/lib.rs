@@ -181,6 +181,8 @@ pub enum Detail {
     WrongPassword,
     // The file name of the part that is not there.
     MissingPart(String),
+    // Ends early: a cut download or a split set missing its later parts.
+    CutShort,
     Damaged,
     RefusedName,
     Unsupported,
@@ -213,6 +215,9 @@ impl Detail {
         }
         if find::<archive::Unsupported>(e).is_some() {
             return Some(Self::Unsupported);
+        }
+        if archive::reads_cut_short(e) {
+            return Some(Self::CutShort);
         }
         if find::<archive::Damaged>(e).is_some() || find::<archive::DamagedData>(e).is_some() {
             return Some(Self::Damaged);

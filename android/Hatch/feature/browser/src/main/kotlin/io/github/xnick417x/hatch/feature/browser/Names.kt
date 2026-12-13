@@ -73,6 +73,9 @@ private val archiveFolderSuffixes = listOf(
     ".bz2",
     ".zst",
     ".lz4",
+    ".deb",
+    ".iso",
+    ".rpm",
     ".exe",
 )
 

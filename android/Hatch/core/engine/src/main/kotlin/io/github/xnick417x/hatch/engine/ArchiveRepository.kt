@@ -174,6 +174,7 @@ object Archives {
         ".tar.zst", ".tzst",
         ".tar.lz4", ".tlz4",
         ".gz", ".bz2", ".xz", ".zst", ".lz4",
+        ".deb", ".iso", ".rpm",
     )
 
     // LZ4, which hatchzip-core doesn't read, goes through the streaming helper.
@@ -229,6 +230,9 @@ object Archives {
             lower.endsWith(".7z") -> "7Z"
             lower.endsWith(".rar") -> "RAR"
             lower.endsWith(".tar") -> "TAR"
+            lower.endsWith(".deb") -> "DEB"
+            lower.endsWith(".iso") -> "ISO"
+            lower.endsWith(".rpm") -> "RPM"
             lower.endsWith(".gz") -> "GZ"
             lower.endsWith(".bz2") -> "BZ2"
             lower.endsWith(".xz") -> "XZ"

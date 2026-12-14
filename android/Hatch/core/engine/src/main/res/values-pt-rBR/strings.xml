@@ -57,6 +57,7 @@
     <string name="engine_error_cut_short">Este arquivo está incompleto ou faltam as partes seguintes de um conjunto dividido. Coloque todas as partes na mesma pasta ou baixe-o novamente.</string>
     <string name="engine_error_output_missing">A pasta em que esta extração gravava não existe mais. Se você a moveu ou renomeou, coloque-a de volta para continuar. Nada foi alterado.</string>
     <string name="engine_error_restore_interrupted">A pasta em que esta extração gravava não existe mais, e uma restauração deste arquivo compactado foi interrompida. Se você moveu ou renomeou a pasta, coloque-a de volta e toque em Restaurar arquivo compactado para concluir. Nada foi alterado.</string>
+    <string name="engine_error_case_clash">Dois nomes deste arquivo compactado diferem só em maiúsculas e minúsculas (como a.txt e A.TXT), e este armazenamento não consegue guardar os dois. Nada foi alterado.</string>
     <string name="engine_error_refused_name">Este arquivo compactado contém um nome de arquivo que este armazenamento não aceita.</string>
     <string name="engine_error_unsupported">O Hatch não consegue extrair este tipo de arquivo compactado.</string>
     <string name="engine_error_missing_part">Falta uma parte deste arquivo compactado: %1$s. Coloque todas as partes na mesma pasta e tente de novo.</string>

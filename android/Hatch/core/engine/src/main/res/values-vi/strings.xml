@@ -49,6 +49,7 @@
     <string name="engine_error_cut_short">Tệp nén này bị cắt ngang, hoặc bộ chia nhỏ thiếu các phần sau. Hãy đặt mọi phần vào cùng một thư mục, hoặc tải lại.</string>
     <string name="engine_error_output_missing">Thư mục mà lần giải nén này đang ghi vào không còn nữa. Nếu bạn đã di chuyển hoặc đổi tên nó, hãy đặt lại để tiếp tục. Không có gì bị thay đổi.</string>
     <string name="engine_error_restore_interrupted">Thư mục mà lần giải nén này đang ghi vào không còn nữa, và việc khôi phục tập tin lưu trữ này đã bị gián đoạn. Nếu bạn đã di chuyển hoặc đổi tên thư mục, hãy đặt lại, rồi nhấn Khôi phục tập tin lưu trữ để hoàn tất. Không có gì bị thay đổi.</string>
+    <string name="engine_error_case_clash">Hai tên trong tập tin lưu trữ này chỉ khác nhau ở chữ hoa chữ thường (như a.txt và A.TXT), và bộ nhớ này không thể giữ cả hai. Không có gì bị thay đổi.</string>
     <string name="engine_error_refused_name">Tệp nén này có tên tệp mà bộ nhớ này không dùng được.</string>
     <string name="engine_error_unsupported">Hatch không giải nén được loại tệp nén này.</string>
     <string name="engine_error_missing_part">Thiếu một phần của tệp nén này: %1$s. Hãy để mọi phần trong cùng một thư mục rồi thử lại.</string>

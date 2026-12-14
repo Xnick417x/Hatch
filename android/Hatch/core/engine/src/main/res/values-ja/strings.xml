@@ -49,6 +49,7 @@
     <string name="engine_error_cut_short">このアーカイブは途中で切れているか、分割セットの後半のパートがありません。すべてのパートを同じフォルダーに置くか、もう一度ダウンロードしてください。</string>
     <string name="engine_error_output_missing">この展開の書き込み先フォルダが見つかりません。移動または名前を変更した場合は、元に戻すと続行できます。何も変更されていません。</string>
     <string name="engine_error_restore_interrupted">この展開の書き込み先フォルダが見つかりません。また、このアーカイブの復元が途中で止まっています。フォルダを移動または名前を変更した場合は元に戻し、「アーカイブを復元」をタップして完了してください。何も変更されていません。</string>
+    <string name="engine_error_case_clash">このアーカイブには大文字と小文字だけが違う名前が 2 つあり（a.txt と A.TXT など）、このストレージでは両方を保存できません。何も変更されていません。</string>
     <string name="engine_error_refused_name">このアーカイブには、このストレージで使えないファイル名が含まれています。</string>
     <string name="engine_error_unsupported">Hatch はこの種類のアーカイブを展開できません。</string>
     <string name="engine_error_missing_part">このアーカイブの一部が見つかりません: %1$s。すべてのパートを同じフォルダーに置いてから、もう一度お試しください。</string>

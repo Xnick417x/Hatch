@@ -57,6 +57,7 @@
     <string name="engine_error_cut_short">Este archivo está incompleto o a un conjunto dividido le faltan partes posteriores. Pon todas las partes en la misma carpeta o descárgalo de nuevo.</string>
     <string name="engine_error_output_missing">La carpeta en la que escribía esta extracción ya no está. Si la moviste o le cambiaste el nombre, devuélvela a su sitio para continuar. No se cambió nada.</string>
     <string name="engine_error_restore_interrupted">La carpeta en la que escribía esta extracción ya no está, y una restauración de este archivo comprimido se interrumpió. Si moviste la carpeta o le cambiaste el nombre, devuélvela a su sitio y toca Restaurar archivo comprimido para terminar. No se cambió nada.</string>
+    <string name="engine_error_case_clash">Dos nombres de este archivo comprimido solo se diferencian en mayúsculas y minúsculas (como a.txt y A.TXT), y este almacenamiento no puede guardar ambos. No se cambió nada.</string>
     <string name="engine_error_refused_name">Este archivo comprimido contiene un nombre de archivo que este almacenamiento no admite.</string>
     <string name="engine_error_unsupported">Hatch no puede extraer este tipo de archivo comprimido.</string>
     <string name="engine_error_missing_part">Falta una parte de este archivo comprimido: %1$s. Pon todas las partes en la misma carpeta y vuelve a intentarlo.</string>

@@ -53,6 +53,7 @@
     <string name="engine_error_cut_short">Dieses Archiv ist unvollständig, oder einem geteilten Archiv fehlen spätere Teile. Lege alle Teile in denselben Ordner oder lade es erneut herunter.</string>
     <string name="engine_error_output_missing">Der Ordner, in den dieses Entpacken geschrieben hat, ist weg. Wenn du ihn verschoben oder umbenannt hast, stelle ihn zurück, um fortzufahren. Es wurde nichts geändert.</string>
     <string name="engine_error_restore_interrupted">Der Ordner, in den dieses Entpacken geschrieben hat, ist weg, und eine Wiederherstellung dieses Archivs wurde unterbrochen. Wenn du den Ordner verschoben oder umbenannt hast, stelle ihn zurück und tippe dann auf Archiv wiederherstellen. Es wurde nichts geändert.</string>
+    <string name="engine_error_case_clash">Zwei Namen in diesem Archiv unterscheiden sich nur in Groß- und Kleinschreibung (wie a.txt und A.TXT), und dieser Speicher kann nicht beide behalten. Es wurde nichts geändert.</string>
     <string name="engine_error_refused_name">Dieses Archiv enthält einen Dateinamen, den dieser Speicher nicht verwenden kann.</string>
     <string name="engine_error_unsupported">Hatch kann diese Art von Archiv nicht entpacken.</string>
     <string name="engine_error_missing_part">Ein Teil dieses Archivs fehlt: %1$s. Lege alle Teile in denselben Ordner und versuche es erneut.</string>

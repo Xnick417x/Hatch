@@ -16,6 +16,7 @@ fun errorText(context: Context, detail: ErrorDetail?): String? {
         "cutShort" -> r.getString(R.string.engine_error_cut_short)
         "outputMissing" -> r.getString(R.string.engine_error_output_missing)
         "restoreInterrupted" -> r.getString(R.string.engine_error_restore_interrupted)
+        "caseClash" -> r.getString(R.string.engine_error_case_clash)
         "damaged" -> r.getString(R.string.engine_error_damaged)
         "refusedName" -> r.getString(R.string.engine_error_refused_name)
         "unsupported" -> r.getString(R.string.engine_error_unsupported)

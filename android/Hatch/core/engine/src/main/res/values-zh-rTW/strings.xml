@@ -49,6 +49,7 @@
     <string name="engine_error_cut_short">此壓縮檔不完整，或分割檔缺少後面的部分。請將所有分割檔放在同一資料夾中，或重新下載。</string>
     <string name="engine_error_output_missing">這次解壓縮寫入的資料夾已不存在。如果你移動或重新命名了它，請放回原處以繼續。沒有做任何變更。</string>
     <string name="engine_error_restore_interrupted">這次解壓縮寫入的資料夾已不存在，且此壓縮檔的還原遭到中斷。如果你移動或重新命名了該資料夾，請放回原處，然後輕觸「還原壓縮檔」完成還原。沒有做任何變更。</string>
+    <string name="engine_error_case_clash">此壓縮檔中有兩個名稱只有大小寫不同（如 a.txt 和 A.TXT），而此儲存空間無法同時保留兩者。沒有做任何變更。</string>
     <string name="engine_error_refused_name">此壓縮檔包含此儲存空間無法使用的檔名。</string>
     <string name="engine_error_unsupported">Hatch 無法解壓縮此類壓縮檔。</string>
     <string name="engine_error_missing_part">此壓縮檔缺少一個分割檔：%1$s。請把所有分割檔放在同一個資料夾中，然後再試一次。</string>

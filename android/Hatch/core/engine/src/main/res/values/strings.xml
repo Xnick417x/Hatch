@@ -59,6 +59,7 @@
     <string name="engine_error_cut_short">This archive is cut short, or a split set is missing its later parts. Put every part in the same folder, or download it again.</string>
     <string name="engine_error_output_missing">The folder this extraction was writing to is gone. If you moved or renamed it, put it back to continue. Nothing was changed.</string>
     <string name="engine_error_restore_interrupted">The folder this extraction was writing to is gone, and a restore of this archive was cut off. If you moved or renamed the folder, put it back, then tap Restore archive to finish. Nothing was changed.</string>
+    <string name="engine_error_case_clash">Two names in this archive differ only in case (like a.txt and A.TXT), and this storage can\'t keep both. Nothing was changed.</string>
     <string name="engine_error_refused_name">This archive holds a file name this storage can\'t use.</string>
     <string name="engine_error_unsupported">Hatch can\'t extract this kind of archive.</string>
     <string name="engine_error_missing_part">A part of this archive is missing: %1$s. Put every part in the same folder, then try again.</string>

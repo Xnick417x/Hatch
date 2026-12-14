@@ -69,6 +69,7 @@
     <string name="engine_error_cut_short">هذا الأرشيف ناقص، أو أن أجزاءه اللاحقة مفقودة. ضع كل الأجزاء في المجلد نفسه، أو نزّله مرة أخرى.</string>
     <string name="engine_error_output_missing">المجلد الذي كان هذا الاستخراج يكتب إليه غير موجود. إذا نقلته أو أعدت تسميته، فأعده لتتابع. لم يتغير شيء.</string>
     <string name="engine_error_restore_interrupted">المجلد الذي كان هذا الاستخراج يكتب إليه غير موجود، وتوقفت استعادة هذا الأرشيف قبل اكتمالها. إذا نقلت المجلد أو أعدت تسميته، فأعده ثم اضغط استعادة الأرشيف لإكمالها. لم يتغير شيء.</string>
+    <string name="engine_error_case_clash">اسمان في هذا الأرشيف يختلفان فقط في حالة الأحرف (مثل a.txt و A.TXT)، ولا يمكن لهذه الذاكرة الاحتفاظ بكليهما. لم يتغير شيء.</string>
     <string name="engine_error_refused_name">يحتوي هذا الأرشيف على اسم ملف لا يمكن لهذا التخزين استخدامه.</string>
     <string name="engine_error_unsupported">لا يستطيع Hatch استخراج هذا النوع من الأرشيفات.</string>
     <string name="engine_error_missing_part">جزء من هذا الأرشيف مفقود: %1$s. ضع كل الأجزاء في المجلد نفسه، ثم حاول مرة أخرى.</string>

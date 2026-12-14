@@ -49,6 +49,7 @@
     <string name="engine_error_cut_short">此压缩包不完整，或分卷缺少后面的部分。请将所有分卷放在同一文件夹中，或重新下载。</string>
     <string name="engine_error_output_missing">此次解压写入的文件夹已不存在。如果你移动或重命名了它，请放回原处以继续。没有做任何更改。</string>
     <string name="engine_error_restore_interrupted">此次解压写入的文件夹已不存在，且此压缩包的还原被中断。如果你移动或重命名了该文件夹，请放回原处，然后点按“还原压缩包”完成还原。没有做任何更改。</string>
+    <string name="engine_error_case_clash">此压缩包中有两个名称只有大小写不同（如 a.txt 和 A.TXT），而此存储无法同时保留两者。没有做任何更改。</string>
     <string name="engine_error_refused_name">此压缩包包含此存储无法使用的文件名。</string>
     <string name="engine_error_unsupported">Hatch 无法解压此类压缩包。</string>
     <string name="engine_error_missing_part">此压缩包缺少一个分卷：%1$s。请把所有分卷放在同一个文件夹中，然后重试。</string>

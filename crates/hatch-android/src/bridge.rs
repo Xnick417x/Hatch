@@ -83,6 +83,7 @@ pub fn detail_json(d: Option<&Detail>) -> Value {
         Some(Detail::Unsupported) => json!({ "code": "unsupported" }),
         Some(Detail::OutputMissing(false)) => json!({ "code": "outputMissing" }),
         Some(Detail::OutputMissing(true)) => json!({ "code": "restoreInterrupted" }),
+        Some(Detail::CaseClash) => json!({ "code": "caseClash" }),
     }
 }
 

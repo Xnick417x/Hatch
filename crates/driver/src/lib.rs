@@ -230,6 +230,8 @@ pub enum Detail {
     Unsupported,
     // The output folder of a run with progress is gone; true while restoring.
     OutputMissing(bool),
+    // Two names differ only in case and the storage can't keep both.
+    CaseClash,
 }
 
 // `T` as a context layer or anywhere in the error's source chain.
@@ -259,6 +261,9 @@ impl Detail {
         }
         if find::<archive::Unsupported>(e).is_some() {
             return Some(Self::Unsupported);
+        }
+        if find::<engine::CaseClash>(e).is_some() {
+            return Some(Self::CaseClash);
         }
         if let Some(m) = find::<hatchzip_core::session::OutputMissing>(e) {
             return Some(Self::OutputMissing(m.restoring));

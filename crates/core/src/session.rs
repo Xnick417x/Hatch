@@ -2927,6 +2927,7 @@ mod tests {
         // Simulate partial progress committed.
         journal.committed_len = 1;
         journal.save(&paths).unwrap();
+        fs::create_dir_all(&journal.output).unwrap();
         fs::rename(&archive, dir.join("moved.zip")).unwrap();
 
         let err = open(&primary, &paths, Output::Default, None, true, None, &reads)

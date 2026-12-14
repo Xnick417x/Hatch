@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">বাকি সব দ্বন্দ্বের জন্য এটি করুন</string>
     <string name="tasks_conflict_cancel">বাতিল করুন</string>
     <string name="tasks_waiting_space">আরও %1$s খালি জায়গার অপেক্ষা। এটি নিজে থেকেই চলবে।</string>
+    <string name="tasks_restored_left_changed">এক্সট্র্যাকশন থামার পরে বদলে যাওয়ায় যেমন ছিল তেমন রাখা ফাইল: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Hatch আর্কাইভের সাথে মিলিয়ে দেখতে না পারায় যেমন ছিল তেমন রাখা ফাইল (ক্ষতিগ্রস্ত বা পাসওয়ার্ড-সুরক্ষিত): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%2$d টির মধ্যে %1$d টি ফাইল</item>
+        <item quantity="other">%2$d টির মধ্যে %1$d টি ফাইল</item>
+    </plurals>
 </resources>

@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">Kalan tüm çakışmalar için bunu yap</string>
     <string name="tasks_conflict_cancel">İptal</string>
     <string name="tasks_waiting_space">%1$s daha boş alan bekleniyor. Kendiliğinden devam eder.</string>
+    <string name="tasks_restored_left_changed">Çıkarma durduktan sonra değiştikleri için olduğu gibi bırakılan dosyalar: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Hatch arşivle karşılaştıramadığı için olduğu gibi bırakılan dosyalar (hasarlı veya parolalı): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%2$d dosyadan %1$d</item>
+        <item quantity="other">%2$d dosyadan %1$d</item>
+    </plurals>
 </resources>

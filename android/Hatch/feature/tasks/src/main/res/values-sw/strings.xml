@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">Fanya hivi kwa migongano yote iliyobaki</string>
     <string name="tasks_conflict_cancel">Ghairi</string>
     <string name="tasks_waiting_space">Inasubiri nafasi zaidi ya %1$s. Itaendelea yenyewe.</string>
+    <string name="tasks_restored_left_changed">Faili zilizoachwa kama zilivyo, kwa sababu zilibadilika baada ya uchimbuaji kusimama: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Faili zilizoachwa kama zilivyo, kwa sababu Hatch haikuweza kuzilinganisha na kumbukumbu (zimeharibika au zina nenosiri): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">Faili %1$d kati ya %2$d</item>
+        <item quantity="other">Faili %1$d kati ya %2$d</item>
+    </plurals>
 </resources>

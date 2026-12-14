@@ -26,6 +26,16 @@ class SpaceVerdictTest {
     }
 
     @Test
+    fun `one file across the parts is explained only when in place does not fit`() {
+        assertEquals(
+            listOf(SpaceNote.FileBound(size = 900, parts = 3, suggestKeep = true)),
+            spaceVerdict(plan(fits = false, normalFits = true, fileBoundSize = 900, fileBoundParts = 3)).notes,
+        )
+        assertTrue(spaceVerdict(plan(fits = true, fileBoundSize = 900, fileBoundParts = 3)).notes.isEmpty())
+        assertTrue(spaceVerdict(plan(fits = false, keepArchive = true, fileBoundSize = 900)).notes.isEmpty())
+    }
+
+    @Test
     fun `a solid block suggests keeping the archive only when that fits`() {
         assertEquals(
             listOf(SpaceNote.SolidBlock(suggestKeep = true)),

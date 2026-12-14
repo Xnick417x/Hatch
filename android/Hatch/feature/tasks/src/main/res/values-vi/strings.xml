@@ -140,4 +140,9 @@
     <string name="tasks_conflict_apply_all">Áp dụng cho tất cả xung đột còn lại</string>
     <string name="tasks_conflict_cancel">Hủy</string>
     <string name="tasks_waiting_space">Đang chờ thêm %1$s dung lượng trống. Sẽ tự tiếp tục.</string>
+    <string name="tasks_restored_left_changed">Tệp được giữ nguyên vì đã thay đổi sau khi quá trình giải nén dừng: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Tệp được giữ nguyên vì Hatch không thể đối chiếu với tập tin lưu trữ (bị hỏng hoặc có mật khẩu): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="other">%1$d/%2$d tệp</item>
+    </plurals>
 </resources>

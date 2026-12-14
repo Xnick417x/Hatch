@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">उर्वरित सर्व संघर्षांसाठी हे करा</string>
     <string name="tasks_conflict_cancel">रद्द करा</string>
     <string name="tasks_waiting_space">आणखी %1$s मोकळ्या जागेची वाट. हे आपोआप पुढे जाईल.</string>
+    <string name="tasks_restored_left_changed">एक्सट्रॅक्शन थांबल्यानंतर बदलल्यामुळे जशाच्या तशा ठेवलेल्या फाइल: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Hatch आर्काइव्हशी जुळवून पाहू न शकल्यामुळे जशाच्या तशा ठेवलेल्या फाइल (खराब किंवा पासवर्ड-संरक्षित): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%2$d पैकी %1$d फाइल</item>
+        <item quantity="other">%2$d पैकी %1$d फाइल</item>
+    </plurals>
 </resources>

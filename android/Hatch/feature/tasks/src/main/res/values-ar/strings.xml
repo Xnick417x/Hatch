@@ -180,4 +180,14 @@
     <string name="tasks_conflict_apply_all">تنفيذ هذا لكل التعارضات المتبقية</string>
     <string name="tasks_conflict_cancel">إلغاء</string>
     <string name="tasks_waiting_space">في انتظار %1$s إضافية من المساحة الفارغة. سيتابع تلقائيًا.</string>
+    <string name="tasks_restored_left_changed">ملفات تُركت كما هي لأنها تغيّرت بعد توقف الاستخراج: %1$d</string>
+    <string name="tasks_restored_left_unchecked">ملفات تُركت كما هي لأن Hatch لم يتمكن من مطابقتها مع الأرشيف (تالفة أو محمية بكلمة مرور): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="zero">%1$d من %2$d ملف</item>
+        <item quantity="one">%1$d من %2$d ملف</item>
+        <item quantity="two">%1$d من %2$d ملف</item>
+        <item quantity="few">%1$d من %2$d ملف</item>
+        <item quantity="many">%1$d من %2$d ملف</item>
+        <item quantity="other">%1$d من %2$d ملف</item>
+    </plurals>
 </resources>

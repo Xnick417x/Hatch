@@ -51,6 +51,8 @@
     <string name="engine_error_wrong_password">Nenosiri si sahihi.</string>
     <string name="engine_error_damaged">Kumbukumbu hii imeharibika, au si kumbukumbu.</string>
     <string name="engine_error_cut_short">Kumbukumbu hii imekatika, au sehemu za baadaye za seti iliyogawanywa hazipo. Weka sehemu zote kwenye folda moja, au ipakue tena.</string>
+    <string name="engine_error_output_missing">Folda ambayo uchimbuaji huu ulikuwa ukiandikia haipo tena. Ikiwa uliihamisha au kuibadilisha jina, irudishe ili uendelee. Hakuna kilichobadilishwa.</string>
+    <string name="engine_error_restore_interrupted">Folda ambayo uchimbuaji huu ulikuwa ukiandikia haipo tena, na urejeshaji wa kumbukumbu hii ulikatizwa. Ikiwa uliihamisha folda au kuibadilisha jina, irudishe, kisha gusa Rejesha kumbukumbu ili kumaliza. Hakuna kilichobadilishwa.</string>
     <string name="engine_error_refused_name">Kumbukumbu hii ina jina la faili ambalo hifadhi hii haiwezi kutumia.</string>
     <string name="engine_error_unsupported">Hatch haiwezi kuchimbua aina hii ya kumbukumbu.</string>
     <string name="engine_error_missing_part">Sehemu moja ya kumbukumbu hii haipo: %1$s. Weka sehemu zote kwenye folda moja, kisha ujaribu tena.</string>

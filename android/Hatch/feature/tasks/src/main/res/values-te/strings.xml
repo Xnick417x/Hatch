@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">మిగిలిన అన్ని వైరుధ్యాలకు ఇలాగే చేయండి</string>
     <string name="tasks_conflict_cancel">రద్దు చేయండి</string>
     <string name="tasks_waiting_space">మరో %1$s ఖాళీ స్థలం కోసం వేచి ఉంది. అది దానంతటదే కొనసాగుతుంది.</string>
+    <string name="tasks_restored_left_changed">ఎక్స్‌ట్రాక్షన్ ఆగిన తర్వాత మారినందున అలాగే ఉంచిన ఫైల్‌లు: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Hatch ఆర్కైవ్‌తో సరిపోల్చలేకపోయినందున అలాగే ఉంచిన ఫైల్‌లు (పాడైనవి లేదా పాస్‌వర్డ్ ఉన్నవి): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%2$d లో %1$d ఫైల్</item>
+        <item quantity="other">%2$d లో %1$d ఫైల్‌లు</item>
+    </plurals>
 </resources>

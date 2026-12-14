@@ -140,4 +140,9 @@
     <string name="tasks_conflict_apply_all">Lakukan ini untuk semua konflik yang tersisa</string>
     <string name="tasks_conflict_cancel">Batal</string>
     <string name="tasks_waiting_space">Menunggu %1$s ruang kosong lagi. Akan lanjut sendiri.</string>
+    <string name="tasks_restored_left_changed">File yang dibiarkan apa adanya karena berubah setelah ekstraksi berhenti: %1$d</string>
+    <string name="tasks_restored_left_unchecked">File yang dibiarkan apa adanya karena Hatch tidak bisa mencocokkannya dengan arsip (rusak atau dilindungi sandi): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="other">%1$d dari %2$d file</item>
+    </plurals>
 </resources>

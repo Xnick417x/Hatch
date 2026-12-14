@@ -88,6 +88,8 @@
     <string name="archive_note_solid_keep">Libera más espacio o conserva el archivo comprimido, que sí cabe.</string>
     <string name="archive_note_solid_more">Libera más espacio para extraerlo.</string>
     <string name="archive_note_kept_whole">Este almacenamiento no puede liberar espacio dentro de un archivo (FAT32 o exFAT), así que el archivo comprimido se mantiene entero hasta terminar la extracción.</string>
+    <string name="archive_note_file_bound_parts">Un archivo de %1$s de este archivo comprimido ocupa %2$d partes. Las partes solo se pueden quitar cuando ese archivo ha salido entero, así que necesita espacio para todo él.</string>
+    <string name="archive_note_file_bound">Un archivo de %1$s de este archivo comprimido solo libera su espacio cuando ha salido entero, así que necesita espacio para todo él.</string>
     <plurals name="archive_note_existing">
         <item quantity="one">%d archivo ya está donde se extrae el archivo comprimido. Se te preguntará qué hacer con él antes de cambiar nada.</item>
         <item quantity="many">%d archivos ya están donde se extrae el archivo comprimido. Se te preguntará qué hacer con ellos antes de cambiar nada.</item>

@@ -51,6 +51,8 @@
     <string name="engine_error_wrong_password">گذرواژه نادرست است.</string>
     <string name="engine_error_damaged">این آرشیو آسیب دیده است یا اصلاً آرشیو نیست.</string>
     <string name="engine_error_cut_short">این بایگانی ناقص است، یا بخش‌های بعدی یک مجموعهٔ چندبخشی وجود ندارد. همهٔ بخش‌ها را در یک پوشه بگذارید یا دوباره بارگیری کنید.</string>
+    <string name="engine_error_output_missing">پوشه‌ای که این استخراج در آن می‌نوشت دیگر وجود ندارد. اگر آن را جابه‌جا یا تغییر نام داده‌اید، برای ادامه آن را برگردانید. چیزی تغییر نکرد.</string>
+    <string name="engine_error_restore_interrupted">پوشه‌ای که این استخراج در آن می‌نوشت دیگر وجود ندارد و بازیابی این بایگانی نیمه‌کاره ماند. اگر پوشه را جابه‌جا یا تغییر نام داده‌اید، آن را برگردانید و سپس برای پایان، بازیابی بایگانی را بزنید. چیزی تغییر نکرد.</string>
     <string name="engine_error_refused_name">این آرشیو نام فایلی دارد که این فضای ذخیره‌سازی نمی‌پذیرد.</string>
     <string name="engine_error_unsupported">Hatch نمی‌تواند این نوع آرشیو را استخراج کند.</string>
     <string name="engine_error_missing_part">بخشی از این آرشیو موجود نیست: %1$s. همه بخش‌ها را در یک پوشه بگذارید و دوباره امتحان کنید.</string>

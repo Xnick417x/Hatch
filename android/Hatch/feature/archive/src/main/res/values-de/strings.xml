@@ -84,6 +84,8 @@
     <string name="archive_note_solid_keep">Gib mehr Speicherplatz frei oder behalte das Archiv, dann passt es.</string>
     <string name="archive_note_solid_more">Gib mehr Speicherplatz frei, um es zu entpacken.</string>
     <string name="archive_note_kept_whole">Dieser Speicher kann keinen Platz innerhalb einer Datei freigeben (FAT32 oder exFAT), daher bleibt das Archiv bis zum Ende des Entpackens vollständig erhalten.</string>
+    <string name="archive_note_file_bound_parts">Eine %1$s große Datei in diesem Archiv erstreckt sich über %2$d Teile. Teile können erst entfernt werden, wenn die ganze Datei entpackt ist, daher braucht sie Platz für alles.</string>
+    <string name="archive_note_file_bound">Eine %1$s große Datei in diesem Archiv gibt ihren Platz erst frei, wenn sie ganz entpackt ist, daher braucht sie Platz für alles.</string>
     <plurals name="archive_note_existing">
         <item quantity="one">%d Datei liegt bereits dort, wohin das Archiv entpackt wird. Du wirst gefragt, was damit geschehen soll, bevor etwas geändert wird.</item>
         <item quantity="other">%d Dateien liegen bereits dort, wohin das Archiv entpackt wird. Du wirst gefragt, was damit geschehen soll, bevor etwas geändert wird.</item>

@@ -81,6 +81,8 @@ pub fn detail_json(d: Option<&Detail>) -> Value {
         Some(Detail::Damaged) => json!({ "code": "damaged" }),
         Some(Detail::RefusedName) => json!({ "code": "refusedName" }),
         Some(Detail::Unsupported) => json!({ "code": "unsupported" }),
+        Some(Detail::OutputMissing(false)) => json!({ "code": "outputMissing" }),
+        Some(Detail::OutputMissing(true)) => json!({ "code": "restoreInterrupted" }),
     }
 }
 
@@ -355,6 +357,9 @@ pub struct Plan {
     pub reclaims: bool,
     pub solid_block_bound: bool,
     pub archive_kept_whole: bool,
+    // One file holds the space until all of it is out: its size and parts.
+    pub file_bound_size: Option<u64>,
+    pub file_bound_parts: usize,
     // Why this mode can't be used; fits is false then.
     pub refusal: Option<String>,
     // Up to 200 files already at the output's paths.
@@ -379,6 +384,8 @@ impl From<&SpacePlan> for Plan {
             reclaims: p.reclaims,
             solid_block_bound: p.solid_block_bound,
             archive_kept_whole: p.archive_kept_whole,
+            file_bound_size: p.file_bound.as_ref().map(|b| b.size),
+            file_bound_parts: p.file_bound.as_ref().map_or(0, |b| b.parts),
             refusal: None,
             existing: Vec::new(),
             existing_count: 0,
@@ -602,12 +609,16 @@ pub fn update_json(u: &Update) -> Value {
             output,
             kept,
             set_aside,
+            left,
         } => json!({
             "type": "restored",
             "entries": entries,
             "output": text(output),
             "kept": kept,
             "setAside": set_aside,
+            "changed": left.changed,
+            "unchecked": left.unchecked,
+            "leftNames": left.names,
         }),
         Update::Failed(f) => json!({
             "type": "failed",
@@ -761,11 +772,13 @@ pub fn task_run(request: &Request, state: &TaskState, listener: &mut dyn Listene
 }
 
 // done, total, archive left, read, read total, running.
-pub fn task_progress(id: i64) -> [i64; 6] {
+pub fn task_progress(id: i64) -> [i64; 8] {
     let Some(t) = lock(&TASKS).get(&id).cloned() else {
-        return [0; 6];
+        return [0; 8];
     };
     let c = &t.counters;
+    let done = c.done.load(Ordering::Relaxed);
+    let (files_left, files_out) = lock(&c.files).count(done);
     [
         c.done.load(Ordering::Relaxed) as i64,
         c.total.load(Ordering::Relaxed) as i64,
@@ -773,6 +786,8 @@ pub fn task_progress(id: i64) -> [i64; 6] {
         c.reading.done.load(Ordering::Relaxed) as i64,
         c.reading.total.load(Ordering::Relaxed) as i64,
         i64::from(t.running.load(Ordering::Acquire)),
+        files_left as i64,
+        files_out as i64,
     ]
 }
 
@@ -785,6 +800,23 @@ pub fn task_stop(id: i64) {
 
 pub fn task_free(id: i64) {
     lock(&TASKS).remove(&id);
+}
+
+// Output bytes out, by the share of the archive committed or streamed past.
+fn journal_done(journal: &Journal) -> u64 {
+    let full: u64 = journal.parts.iter().map(|(_, len)| len).sum();
+    if full == 0 || journal.done {
+        return journal.total_size;
+    }
+    let streamed = journal
+        .resume
+        .as_ref()
+        .map_or(0, |r| (r.bit / 8).saturating_sub(r.unit));
+    let past = full
+        .saturating_sub(journal.committed_len)
+        .saturating_add(streamed)
+        .min(full);
+    (u128::from(journal.total_size) * u128::from(past) / u128::from(full)) as u64
 }
 
 // What a half-extracted run recorded; null if none.
@@ -809,6 +841,7 @@ pub fn progress_of(path: &str) -> Result<Value> {
         "totalSize": journal.total_size,
         "format": journal.format,
         "saved": saved,
+        "bytesDone": journal_done(&journal),
     }))
 }
 

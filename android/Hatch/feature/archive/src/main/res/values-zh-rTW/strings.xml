@@ -80,6 +80,8 @@
     <string name="archive_note_solid_keep">請釋出更多空間，或保留壓縮檔（這樣空間就夠了）。</string>
     <string name="archive_note_solid_more">請釋出更多空間以便解壓縮。</string>
     <string name="archive_note_kept_whole">這個儲存空間無法在檔案內部釋出空間（FAT32 或 exFAT），因此在解壓縮完成前，壓縮檔會保持完整。</string>
+    <string name="archive_note_file_bound_parts">此壓縮檔中有一個 %1$s 的檔案跨越 %2$d 個分割檔。只有整個檔案解壓縮出來後才能刪除分割檔，所以需要容納整個檔案的空間。</string>
+    <string name="archive_note_file_bound">此壓縮檔中有一個 %1$s 的檔案，只有整個解壓縮出來後才會釋放空間，所以需要容納整個檔案的空間。</string>
     <plurals name="archive_note_existing">
         <item quantity="other">壓縮檔的解壓縮目的地已有 %d 個檔案。在進行任何變更之前，系統會詢問你要如何處理。</item>
     </plurals>

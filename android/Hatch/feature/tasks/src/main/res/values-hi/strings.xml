@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">बचे हुए सभी टकरावों के लिए यही करें</string>
     <string name="tasks_conflict_cancel">रद्द करें</string>
     <string name="tasks_waiting_space">%1$s और खाली जगह का इंतज़ार। यह अपने आप जारी होगा।</string>
+    <string name="tasks_restored_left_changed">एक्सट्रैक्शन रुकने के बाद बदल जाने के कारण जैसी थीं वैसी छोड़ी गई फ़ाइलें: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Hatch आर्काइव से मिलान न कर पाने के कारण जैसी थीं वैसी छोड़ी गई फ़ाइलें (खराब या पासवर्ड से सुरक्षित): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%2$d में से %1$d फ़ाइल</item>
+        <item quantity="other">%2$d में से %1$d फ़ाइलें</item>
+    </plurals>
 </resources>

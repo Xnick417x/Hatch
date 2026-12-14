@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">மீதமுள்ள அனைத்து முரண்பாடுகளுக்கும் இதைச் செய்</string>
     <string name="tasks_conflict_cancel">ரத்துசெய்</string>
     <string name="tasks_waiting_space">மேலும் %1$s காலி இடத்திற்காகக் காத்திருக்கிறது. தானாகவே தொடரும்.</string>
+    <string name="tasks_restored_left_changed">பிரித்தெடுப்பு நின்ற பிறகு மாறியதால் அப்படியே விடப்பட்ட கோப்புகள்: %1$d</string>
+    <string name="tasks_restored_left_unchecked">காப்பகத்துடன் Hatch ஒப்பிட முடியாததால் அப்படியே விடப்பட்ட கோப்புகள் (சேதமடைந்தவை அல்லது கடவுச்சொல் உள்ளவை): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%2$d இல் %1$d கோப்பு</item>
+        <item quantity="other">%2$d இல் %1$d கோப்புகள்</item>
+    </plurals>
 </resources>

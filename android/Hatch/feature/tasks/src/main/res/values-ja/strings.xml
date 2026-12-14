@@ -140,4 +140,9 @@
     <string name="tasks_conflict_apply_all">残りのすべての競合にこの操作を適用</string>
     <string name="tasks_conflict_cancel">キャンセル</string>
     <string name="tasks_waiting_space">空き容量があと %1$s 必要です。空けば自動で続行します。</string>
+    <string name="tasks_restored_left_changed">展開の停止後に変更されたため、そのままにしたファイル: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Hatch がアーカイブと照合できなかったため、そのままにしたファイル（破損またはパスワード付き）: %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="other">%2$d 個中 %1$d 個のファイル</item>
+    </plurals>
 </resources>

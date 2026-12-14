@@ -140,4 +140,9 @@
     <string name="tasks_conflict_apply_all">對所有剩餘衝突執行此操作</string>
     <string name="tasks_conflict_cancel">取消</string>
     <string name="tasks_waiting_space">正在等待再騰出 %1$s 可用空間,之後會自動繼續。</string>
+    <string name="tasks_restored_left_changed">因解壓縮停止後有變動而保持原樣的檔案：%1$d</string>
+    <string name="tasks_restored_left_unchecked">因 Hatch 無法與壓縮檔比對而保持原樣的檔案（已損毀或有密碼）：%1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="other">%1$d/%2$d 個檔案</item>
+    </plurals>
 </resources>

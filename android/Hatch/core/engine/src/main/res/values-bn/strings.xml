@@ -51,6 +51,8 @@
     <string name="engine_error_wrong_password">পাসওয়ার্ড ভুল।</string>
     <string name="engine_error_damaged">এই আর্কাইভটি ক্ষতিগ্রস্ত, অথবা এটি আর্কাইভই নয়।</string>
     <string name="engine_error_cut_short">এই আর্কাইভটি অসম্পূর্ণ, অথবা বিভক্ত সেটের পরের অংশগুলো নেই। সব অংশ একই ফোল্ডারে রাখুন, অথবা আবার ডাউনলোড করুন।</string>
+    <string name="engine_error_output_missing">এই এক্সট্র্যাকশন যে ফোল্ডারে লিখছিল সেটি আর নেই। আপনি সরিয়ে থাকলে বা নাম বদলে থাকলে, চালিয়ে যেতে আগের জায়গায় ফিরিয়ে আনুন। কিছুই বদলানো হয়নি।</string>
+    <string name="engine_error_restore_interrupted">এই এক্সট্র্যাকশন যে ফোল্ডারে লিখছিল সেটি আর নেই, এবং এই আর্কাইভের রিস্টোর মাঝপথে থেমে গেছে। ফোল্ডারটি সরিয়ে থাকলে বা নাম বদলে থাকলে আগের জায়গায় ফিরিয়ে আনুন, তারপর শেষ করতে আর্কাইভ রিস্টোর করুন ট্যাপ করুন। কিছুই বদলানো হয়নি।</string>
     <string name="engine_error_refused_name">এই আর্কাইভে এমন একটি ফাইলের নাম আছে যা এই স্টোরেজ ব্যবহার করতে পারে না।</string>
     <string name="engine_error_unsupported">Hatch এই ধরনের আর্কাইভ এক্সট্র্যাক্ট করতে পারে না।</string>
     <string name="engine_error_missing_part">এই আর্কাইভের একটি অংশ নেই: %1$s। সব অংশ একই ফোল্ডারে রাখুন, তারপর আবার চেষ্টা করুন।</string>

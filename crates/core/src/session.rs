@@ -335,6 +335,22 @@ pub(crate) fn check_recorded_case(journal: &Journal) -> Result<()> {
     )
 }
 
+// A resume found its output folder gone; the message is the one shown.
+#[derive(Debug)]
+pub struct OutputMissing {
+    // A restore of the archive was interrupted, so restore must finish it.
+    pub restoring: bool,
+    message: String,
+}
+
+impl std::fmt::Display for OutputMissing {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for OutputMissing {}
+
 /// Once a run has committed anything, its output folder holds entries the
 /// archive no longer has. If the folder is gone from its path it was moved,
 /// renamed or deleted, and making a new one there would split the
@@ -349,18 +365,26 @@ pub(crate) fn check_output_still_there(journal: &Journal) -> Result<()> {
         // A restore removes the output folder it made once nothing is left
         // in it, and a crash before it deletes the journal leaves just this.
         if journal.restoring.is_some() {
-            bail!(
-                "{} is missing, and a restore of this archive was interrupted. Run `hatchzip \
-                 restore` to complete it. If the folder was moved or renamed, put it back \
-                 first. Nothing was modified",
-                journal.output.display()
-            );
+            return Err(OutputMissing {
+                restoring: true,
+                message: format!(
+                    "{} is missing, and a restore of this archive was interrupted. Run `hatchzip \
+                     restore` to complete it. If the folder was moved or renamed, put it back \
+                     first. Nothing was modified",
+                    journal.output.display()
+                ),
+            }
+            .into());
         }
-        bail!(
-            "{} is missing, and it holds the entries already extracted. If it was moved or \
-             renamed, put it back to resume. Nothing was modified",
-            journal.output.display()
-        );
+        return Err(OutputMissing {
+            restoring: false,
+            message: format!(
+                "{} is missing, and it holds the entries already extracted. If it was moved or \
+                 renamed, put it back to resume. Nothing was modified",
+                journal.output.display()
+            ),
+        }
+        .into());
     }
     Ok(())
 }
@@ -2906,6 +2930,34 @@ mod tests {
             keep.needed
         );
         drop(job);
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    // A resume whose output folder is gone says so in a type front ends can find.
+    #[test]
+    fn a_resume_without_its_output_folder_is_output_missing() {
+        let dir = std::env::temp_dir().join(format!("hatchzip-gone-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let archive = sample_zip(&dir);
+        let (primary, paths) = locate(&archive).unwrap();
+        let reads = Arc::default();
+        let State::Fresh(job, out) =
+            open(&primary, &paths, Output::Default, None, true, None, &reads).unwrap()
+        else {
+            panic!("a new archive opens fresh");
+        };
+        let mut journal = begin(&job, &paths, out, false, None).unwrap();
+        drop(job);
+        journal.committed_len = 1;
+        journal.save(&paths).unwrap();
+        let _ = fs::remove_dir_all(&journal.output);
+        let err = open(&primary, &paths, Output::Default, None, true, None, &reads)
+            .err()
+            .expect("a missing output folder is refused");
+        let missing = err.downcast_ref::<OutputMissing>().expect("typed");
+        assert!(!missing.restoring);
+        assert!(format!("{err:#}").contains("put it back to resume"), "{err:#}");
+        assert!(paths.journal.exists());
         fs::remove_dir_all(&dir).unwrap();
     }
 

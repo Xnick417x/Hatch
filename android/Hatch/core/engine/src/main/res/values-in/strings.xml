@@ -47,6 +47,8 @@
     <string name="engine_error_wrong_password">Kata sandi salah.</string>
     <string name="engine_error_damaged">Arsip ini rusak, atau ini bukan arsip.</string>
     <string name="engine_error_cut_short">Arsip ini terpotong, atau bagian berikutnya dari set terpisah tidak ada. Letakkan semua bagian di folder yang sama, atau unduh lagi.</string>
+    <string name="engine_error_output_missing">Folder tempat ekstraksi ini menulis sudah tidak ada. Jika Anda memindahkan atau mengganti namanya, kembalikan untuk melanjutkan. Tidak ada yang diubah.</string>
+    <string name="engine_error_restore_interrupted">Folder tempat ekstraksi ini menulis sudah tidak ada, dan pemulihan arsip ini terputus. Jika Anda memindahkan atau mengganti nama folder itu, kembalikan, lalu ketuk Pulihkan arsip untuk menyelesaikannya. Tidak ada yang diubah.</string>
     <string name="engine_error_refused_name">Arsip ini berisi nama file yang tidak bisa dipakai penyimpanan ini.</string>
     <string name="engine_error_unsupported">Hatch tidak bisa mengekstrak jenis arsip ini.</string>
     <string name="engine_error_missing_part">Satu bagian arsip ini tidak ada: %1$s. Taruh semua bagian di folder yang sama, lalu coba lagi.</string>

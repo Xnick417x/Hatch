@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">Für alle weiteren Konflikte übernehmen</string>
     <string name="tasks_conflict_cancel">Abbrechen</string>
     <string name="tasks_waiting_space">Warte auf %1$s mehr freien Speicher. Es geht dann von selbst weiter.</string>
+    <string name="tasks_restored_left_changed">Unverändert gelassene Dateien, weil sie sich nach dem Anhalten des Entpackens geändert haben: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Unverändert gelassene Dateien, weil Hatch sie nicht mit dem Archiv vergleichen konnte (beschädigt oder passwortgeschützt): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%1$d von %2$d Datei</item>
+        <item quantity="other">%1$d von %2$d Dateien</item>
+    </plurals>
 </resources>

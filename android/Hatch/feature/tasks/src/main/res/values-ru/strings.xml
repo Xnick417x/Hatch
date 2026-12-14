@@ -164,4 +164,12 @@
     <string name="tasks_conflict_apply_all">Применить ко всем остальным конфликтам</string>
     <string name="tasks_conflict_cancel">Отмена</string>
     <string name="tasks_waiting_space">Ожидание ещё %1$s свободного места. Продолжится само.</string>
+    <string name="tasks_restored_left_changed">Файлы оставлены как есть, так как изменились после остановки распаковки: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Файлы оставлены как есть, так как Hatch не смог сверить их с архивом (повреждены или защищены паролем): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">Файлов: %1$d из %2$d</item>
+        <item quantity="few">Файлов: %1$d из %2$d</item>
+        <item quantity="many">Файлов: %1$d из %2$d</item>
+        <item quantity="other">Файлов: %1$d из %2$d</item>
+    </plurals>
 </resources>

@@ -13,6 +13,9 @@ sealed interface SpaceNote {
     // FAT32 and exFAT can't free space inside a file.
     data object KeptWhole : SpaceNote
 
+    // One file of `size` across `parts` frees nothing until it is all out.
+    data class FileBound(val size: Long, val parts: Int, val suggestKeep: Boolean) : SpaceNote
+
     // The engine's own reason for refusing, written to be shown as it is.
     data class Refusal(val text: String) : SpaceNote
 
@@ -54,6 +57,10 @@ fun spaceVerdict(plan: SpacePlan, inPlaceAllowed: Boolean = true): SpaceVerdict 
         // Matters only when the archive is freed as it goes.
         if (inPlace && !plan.reclaims) add(SpaceNote.OtherVolume)
         if (inPlace && plan.archiveKeptWhole) add(SpaceNote.KeptWhole)
+        val bound = plan.fileBoundSize
+        if (inPlace && !fits && bound != null) {
+            add(SpaceNote.FileBound(bound, plan.fileBoundParts, plan.either && plan.normalFits))
+        }
         if (inPlace && plan.solidBlockBound) {
             add(SpaceNote.SolidBlock(suggestKeep = !fits && plan.either && plan.normalFits))
         }

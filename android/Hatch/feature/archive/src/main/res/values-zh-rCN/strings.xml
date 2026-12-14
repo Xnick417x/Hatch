@@ -80,6 +80,8 @@
     <string name="archive_note_solid_keep">请释放更多空间，或保留压缩包（这样空间足够）。</string>
     <string name="archive_note_solid_more">请释放更多空间以便解压。</string>
     <string name="archive_note_kept_whole">此存储空间无法在文件内部释放空间（FAT32 或 exFAT），因此在解压完成前压缩包会保持完整。</string>
+    <string name="archive_note_file_bound_parts">此压缩包中有一个 %1$s 的文件跨越 %2$d 个分卷。只有整个文件解压出来后才能删除分卷，所以需要容纳整个文件的空间。</string>
+    <string name="archive_note_file_bound">此压缩包中有一个 %1$s 的文件，只有整个解压出来后才会释放空间，所以需要容纳整个文件的空间。</string>
     <plurals name="archive_note_existing">
         <item quantity="other">解压目标位置已有 %d 个文件。在进行任何更改之前，系统会询问你如何处理这些文件。</item>
     </plurals>

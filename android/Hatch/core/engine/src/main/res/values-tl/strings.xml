@@ -51,6 +51,8 @@
     <string name="engine_error_wrong_password">Mali ang password.</string>
     <string name="engine_error_damaged">Sira ang archive na ito, o hindi ito archive.</string>
     <string name="engine_error_cut_short">Putol ang archive na ito, o kulang ang mga susunod na bahagi ng hinating set. Ilagay ang lahat ng bahagi sa iisang folder, o i-download itong muli.</string>
+    <string name="engine_error_output_missing">Wala na ang folder na sinusulatan ng pag-extract na ito. Kung inilipat mo o pinalitan ang pangalan nito, ibalik ito para magpatuloy. Walang binago.</string>
+    <string name="engine_error_restore_interrupted">Wala na ang folder na sinusulatan ng pag-extract na ito, at naputol ang pag-restore ng archive na ito. Kung inilipat mo o pinalitan ang pangalan ng folder, ibalik ito, saka i-tap ang I-restore ang archive para tapusin. Walang binago.</string>
     <string name="engine_error_refused_name">May pangalan ng file sa archive na ito na hindi magagamit ng storage na ito.</string>
     <string name="engine_error_unsupported">Hindi kayang i-extract ng Hatch ang ganitong uri ng archive.</string>
     <string name="engine_error_missing_part">May kulang na bahagi ng archive na ito: %1$s. Ilagay ang lahat ng bahagi sa iisang folder, saka subukan ulit.</string>

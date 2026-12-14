@@ -195,7 +195,7 @@ fn opens_lists_plans_and_extracts_in_place() {
     assert_eq!(p[0], p[1], "every byte counted");
     assert_eq!(p[5], 0, "no longer running");
     bridge::task_free(id);
-    assert_eq!(bridge::task_progress(id), [0; 6]);
+    assert_eq!(bridge::task_progress(id), [0; 8]);
 }
 
 #[test]

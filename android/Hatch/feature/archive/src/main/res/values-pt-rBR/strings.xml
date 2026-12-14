@@ -88,6 +88,8 @@
     <string name="archive_note_solid_keep">Libere mais espaço ou mantenha o arquivo compactado, que cabe.</string>
     <string name="archive_note_solid_more">Libere mais espaço para extraí-lo.</string>
     <string name="archive_note_kept_whole">Este armazenamento não consegue liberar espaço dentro de um arquivo (FAT32 ou exFAT), então o arquivo compactado permanece inteiro até o fim da extração.</string>
+    <string name="archive_note_file_bound_parts">Um arquivo de %1$s deste arquivo compactado ocupa %2$d partes. As partes só podem ser removidas depois que esse arquivo sair inteiro, então ele precisa de espaço para tudo.</string>
+    <string name="archive_note_file_bound">Um arquivo de %1$s deste arquivo compactado só libera seu espaço depois de sair inteiro, então ele precisa de espaço para tudo.</string>
     <plurals name="archive_note_existing">
         <item quantity="one">%d arquivo já está onde o arquivo compactado será extraído. Você será perguntado o que fazer com ele antes de alterar qualquer coisa.</item>
         <item quantity="many">%d arquivos já estão onde o arquivo compactado será extraído. Você será perguntado o que fazer com eles antes de alterar qualquer coisa.</item>

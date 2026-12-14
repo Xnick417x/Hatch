@@ -1,7 +1,7 @@
 // A front end's worker: extract and test, reported as updates.
 
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use anyhow::{Context, Result, bail};
@@ -21,6 +21,45 @@ pub struct Counters {
     pub stop: AtomicBool,
     // How far opening has read, while checking.
     pub reading: Arc<Reads>,
+    // The run's files in the order written, counted against `done`.
+    pub files: Mutex<FileWalk>,
+}
+
+// Files counted as `done` passes their ends; only grows within a run.
+#[derive(Default)]
+pub struct FileWalk {
+    sizes: Vec<u64>,
+    start: u64,
+    next: usize,
+    bytes: u64,
+    passed: u64,
+}
+
+impl FileWalk {
+    fn of(job: &Job, start: u64) -> Self {
+        let files = job.units.iter().flat_map(|u| &u.items);
+        let sizes = files.filter(|i| i.kind == hatchzip_core::archive::Kind::File);
+        Self {
+            sizes: sizes.map(|i| i.size).collect(),
+            start,
+            ..Self::default()
+        }
+    }
+
+    // Files left when the run began, and how many of them are out.
+    pub fn count(&mut self, done: u64) -> (u64, u64) {
+        let mut at = self.start.saturating_add(self.bytes);
+        while let Some(&size) = self.sizes.get(self.next) {
+            if at.saturating_add(size) > done {
+                break;
+            }
+            at = at.saturating_add(size);
+            self.bytes = self.bytes.saturating_add(size);
+            self.passed += 1;
+            self.next += 1;
+        }
+        (self.sizes.len() as u64, self.passed)
+    }
 }
 
 impl Counters {
@@ -30,6 +69,7 @@ impl Counters {
         self.archive.store(0, Ordering::Relaxed);
         self.stop.store(false, Ordering::Relaxed);
         self.reading.reset();
+        *self.files.lock().unwrap_or_else(|e| e.into_inner()) = FileWalk::default();
     }
 }
 
@@ -160,6 +200,8 @@ pub enum Update {
         output: PathBuf,
         kept: bool,
         set_aside: usize,
+        // Files left as they are: changed after the run, or not checkable.
+        left: Left,
     },
     Failed(Failure),
 }
@@ -186,6 +228,8 @@ pub enum Detail {
     Damaged,
     RefusedName,
     Unsupported,
+    // The output folder of a run with progress is gone; true while restoring.
+    OutputMissing(bool),
 }
 
 // `T` as a context layer or anywhere in the error's source chain.
@@ -215,6 +259,9 @@ impl Detail {
         }
         if find::<archive::Unsupported>(e).is_some() {
             return Some(Self::Unsupported);
+        }
+        if let Some(m) = find::<hatchzip_core::session::OutputMissing>(e) {
+            return Some(Self::OutputMissing(m.restoring));
         }
         if archive::reads_cut_short(e) {
             return Some(Self::CutShort);
@@ -611,6 +658,10 @@ fn extract(
         journal.total_size.saturating_sub(job.remaining_size()),
         Ordering::Relaxed,
     );
+    // Bytes before the units' start: the files of earlier runs.
+    let units: u64 = job.units.iter().map(|u| u.size()).sum();
+    *counters.files.lock().unwrap_or_else(|e| e.into_inner()) =
+        FileWalk::of(&job, journal.total_size.saturating_sub(units));
     // A kept archive never shrinks, so there is nothing to count down.
     if !keep {
         counters
@@ -698,12 +749,32 @@ fn test(
     Ok(())
 }
 
+// The files a restore left as they are, with the first few of their names.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Left {
+    pub changed: usize,
+    pub unchecked: usize,
+    pub names: Vec<String>,
+}
+
+impl Left {
+    fn of(r: &hatchzip_core::restore::Restored) -> Self {
+        let names = r.changed.iter().chain(&r.unchecked).take(5);
+        Self {
+            changed: r.changed.len(),
+            unchecked: r.unchecked.len(),
+            names: names.map(|p| p.to_string_lossy().into_owned()).collect(),
+        }
+    }
+}
+
 fn restore(archive: &Path, held: Option<&Held>, secret: Secret, send: &dyn Fn(Update)) -> Result<()> {
     send(Update::Checking);
     // A held archive was kept, so only its progress goes.
     if let Some(h) = held {
         let r = hatchzip_core::restore::restore_held(&h.file, &h.name, &h.paths())?;
         send(Update::Restored {
+            left: Left::of(&r),
             entries: r.entries,
             output: r.output,
             kept: r.kept,
@@ -732,6 +803,7 @@ fn restore(archive: &Path, held: Option<&Held>, secret: Secret, send: &dyn Fn(Up
         send(Update::Unlocked(p));
     }
     send(Update::Restored {
+        left: Left::of(&r),
         entries: r.entries,
         output: r.output,
         kept: r.kept,
@@ -870,6 +942,12 @@ mod tests {
             Update::Extracted { keep: false, .. } => "extracted".to_string(),
             Update::Extracted { keep: true, .. } => "extracted, archive kept".to_string(),
             Update::Tested(n) => format!("tested {n}"),
+            Update::Restored { entries, left, .. } if left.changed + left.unchecked > 0 => format!(
+                "restored {entries}, left {} changed {} unchecked: {}",
+                left.changed,
+                left.unchecked,
+                left.names.join(",")
+            ),
             Update::Restored {
                 entries,
                 kept: false,
@@ -914,6 +992,58 @@ mod tests {
         assert!(seen.iter().any(|s| s == "unlocked secret"), "{seen:?}");
         assert!(seen.last().unwrap().starts_with("restored"), "{seen:?}");
         assert!(!session::locate(&archive).unwrap().1.exists());
+    }
+
+    // A file counts once `done` passes its end, after earlier runs' bytes.
+    #[test]
+    fn files_count_as_done_passes_their_ends() {
+        let mut walk = FileWalk {
+            sizes: vec![10, 20, 30],
+            start: 100,
+            ..FileWalk::default()
+        };
+        assert_eq!(walk.count(100), (3, 0));
+        assert_eq!(walk.count(110), (3, 1));
+        assert_eq!(walk.count(159), (3, 2));
+        assert_eq!(walk.count(160), (3, 3));
+    }
+
+    // A whole run counts every file of the archive.
+    #[test]
+    fn a_finished_run_counts_every_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = make_zip(dir.path(), None);
+        let counters = Arc::new(Counters::default());
+        collect(&extract(&archive, Some(dir.path().join("out")), false), &counters);
+        let done = counters.done.load(Ordering::Relaxed);
+        assert_eq!(counters.files.lock().unwrap().count(done), (20, 20));
+    }
+
+    // A file put where an entry not yet out goes is left, and named.
+    #[test]
+    fn a_restore_leaves_a_file_put_where_an_entry_goes() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = make_zip(dir.path(), None);
+        let counters = Arc::new(Counters::default());
+        let out = dir.path().join("out");
+        let request = extract(&archive, Some(out.clone()), false);
+        counters.stop.store(true, Ordering::Relaxed);
+        collect(&request, &counters);
+        std::fs::create_dir_all(out.join("data")).unwrap();
+        std::fs::write(out.join("data/file3.bin"), b"mine").unwrap();
+
+        let restore = Request::Restore {
+            archive: archive.clone(),
+            password: None,
+            held: None,
+        };
+        let seen = collect(&restore, &counters);
+        assert_eq!(
+            seen.last().unwrap(),
+            "restored 21, left 1 changed 0 unchecked: data/file3.bin",
+            "{seen:?}"
+        );
+        assert_eq!(std::fs::read(out.join("data/file3.bin")).unwrap(), b"mine");
     }
 
     #[test]

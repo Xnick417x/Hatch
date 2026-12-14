@@ -80,6 +80,8 @@
     <string name="archive_note_solid_keep">공간을 더 확보하거나 압축 파일을 유지하세요. 유지하면 공간이 충분합니다.</string>
     <string name="archive_note_solid_more">압축을 풀려면 공간을 더 확보하세요.</string>
     <string name="archive_note_kept_whole">이 저장소는 파일 안쪽의 공간을 확보할 수 없으므로(FAT32 또는 exFAT) 압축 해제가 끝날 때까지 압축 파일이 그대로 유지됩니다.</string>
+    <string name="archive_note_file_bound_parts">이 압축 파일의 %1$s 파일 하나가 %2$d개 부분에 걸쳐 있습니다. 그 파일 전체가 풀려야 부분을 지울 수 있으므로 파일 전체만큼의 공간이 필요합니다.</string>
+    <string name="archive_note_file_bound">이 압축 파일의 %1$s 파일 하나는 전체가 풀려야 공간을 비우므로 파일 전체만큼의 공간이 필요합니다.</string>
     <plurals name="archive_note_existing">
         <item quantity="other">압축 파일이 풀릴 위치에 이미 파일 %d개가 있습니다. 변경하기 전에 처리 방법을 묻습니다.</item>
     </plurals>

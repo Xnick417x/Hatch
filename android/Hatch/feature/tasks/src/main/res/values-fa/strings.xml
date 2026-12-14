@@ -148,4 +148,10 @@
     <string name="tasks_conflict_apply_all">این کار برای همهٔ تداخل‌های باقی‌مانده انجام شود</string>
     <string name="tasks_conflict_cancel">لغو</string>
     <string name="tasks_waiting_space">در انتظار %1$s فضای خالی بیشتر. خودش ادامه می‌دهد.</string>
+    <string name="tasks_restored_left_changed">فایل‌هایی که دست‌نخورده ماندند، چون پس از توقف استخراج تغییر کرده بودند: %1$d</string>
+    <string name="tasks_restored_left_unchecked">فایل‌هایی که دست‌نخورده ماندند، چون Hatch نتوانست آن‌ها را با بایگانی مقایسه کند (آسیب‌دیده یا دارای رمز): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%1$d از %2$d فایل</item>
+        <item quantity="other">%1$d از %2$d فایل</item>
+    </plurals>
 </resources>

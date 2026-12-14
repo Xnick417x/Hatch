@@ -185,6 +185,13 @@ private fun TaskProgress(task: TaskState, formats: Formats) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (!reading && task.filesTotal > 0 && !task.interrupted) {
+            Text(
+                pluralStringResource(R.plurals.tasks_files_of, task.filesTotal.toPluralCount(), task.filesDone, task.filesTotal),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     } else {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
@@ -268,6 +275,11 @@ private fun TaskDetails(card: TaskCard, formats: Formats) {
                     style = body,
                     color = muted,
                 )
+            }
+            if (task.changed > 0) Text(stringResource(R.string.tasks_restored_left_changed, task.changed), style = body)
+            if (task.unchecked > 0) Text(stringResource(R.string.tasks_restored_left_unchecked, task.unchecked), style = body)
+            if (task.leftNames.isNotEmpty()) {
+                Text(task.leftNames.joinToString(", "), style = small, color = muted, maxLines = 3)
             }
         }
         else -> Unit

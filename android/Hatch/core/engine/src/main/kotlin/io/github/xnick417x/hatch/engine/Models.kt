@@ -84,6 +84,8 @@ data class JournalRecord(
     val format: String,
     // Whether any extracted file is recorded, so a resume skips it.
     val saved: Boolean = true,
+    // Output bytes out, by the share of the archive past.
+    val bytesDone: Long = 0,
 )
 
 enum class ArchiveState {
@@ -166,6 +168,9 @@ data class SpacePlan(
     val reclaims: Boolean,
     val solidBlockBound: Boolean,
     val archiveKeptWhole: Boolean,
+    // One file holds the space until all of it is out; null when none does.
+    val fileBoundSize: Long? = null,
+    val fileBoundParts: Int = 0,
     val refusal: String? = null,
     val existing: List<String> = emptyList(),
     val existingCount: Long = 0,
@@ -236,6 +241,10 @@ sealed interface EngineUpdate {
         val output: String,
         val kept: Boolean,
         val setAside: Long,
+        // Files left as they are: changed after the run, or not checkable.
+        val changed: Long = 0,
+        val unchecked: Long = 0,
+        val leftNames: List<String> = emptyList(),
     ) : EngineUpdate
 
     @Serializable

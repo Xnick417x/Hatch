@@ -156,4 +156,11 @@
     <string name="tasks_conflict_apply_all">Hacer esto con todos los conflictos restantes</string>
     <string name="tasks_conflict_cancel">Cancelar</string>
     <string name="tasks_waiting_space">Esperando %1$s más de espacio libre. Continuará solo.</string>
+    <string name="tasks_restored_left_changed">Archivos dejados como están, porque cambiaron después de que se detuviera la extracción: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Archivos dejados como están, porque Hatch no pudo compararlos con el archivo comprimido (dañados o con contraseña): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%1$d de %2$d archivo</item>
+        <item quantity="many">%1$d de %2$d archivos</item>
+        <item quantity="other">%1$d de %2$d archivos</item>
+    </plurals>
 </resources>

@@ -73,6 +73,8 @@ fun plan(
     inPlaceFits: Boolean = fits,
     refusal: String? = null,
     existingCount: Long = 0,
+    fileBoundSize: Long? = null,
+    fileBoundParts: Int = 0,
 ) = SpacePlan(
     free = 5_000,
     needed = 1_000,
@@ -90,6 +92,8 @@ fun plan(
     archiveKeptWhole = archiveKeptWhole,
     refusal = refusal,
     existingCount = existingCount,
+    fileBoundSize = fileBoundSize,
+    fileBoundParts = fileBoundParts,
 )
 
 data class PlanCall(val output: String, val keepArchive: Boolean, val keepFree: Long)

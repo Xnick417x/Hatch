@@ -156,4 +156,11 @@
     <string name="tasks_conflict_apply_all">Fazer isso com todos os conflitos restantes</string>
     <string name="tasks_conflict_cancel">Cancelar</string>
     <string name="tasks_waiting_space">Aguardando mais %1$s de espaço livre. Continua sozinho.</string>
+    <string name="tasks_restored_left_changed">Arquivos deixados como estão, porque mudaram depois que a extração parou: %1$d</string>
+    <string name="tasks_restored_left_unchecked">Arquivos deixados como estão, porque o Hatch não conseguiu compará-los com o arquivo compactado (danificados ou com senha): %1$d</string>
+    <plurals name="tasks_files_of">
+        <item quantity="one">%1$d de %2$d arquivo</item>
+        <item quantity="many">%1$d de %2$d arquivos</item>
+        <item quantity="other">%1$d de %2$d arquivos</item>
+    </plurals>
 </resources>

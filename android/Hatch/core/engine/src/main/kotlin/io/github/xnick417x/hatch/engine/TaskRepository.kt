@@ -86,6 +86,13 @@ data class TaskState(
     val resumable: Boolean = false,
     val entries: Long? = null,
     val setAside: Long = 0,
+    // Files in the whole run, kept across continues, and how many are out.
+    val filesTotal: Long = 0,
+    val filesDone: Long = 0,
+    // Files a restore left as they are, and the first few of their names.
+    val changed: Long = 0,
+    val unchecked: Long = 0,
+    val leftNames: List<String> = emptyList(),
     // For a restore: the archive was never changed, only the progress discarded.
     val kept: Boolean = false,
     // Found after the app was closed or killed mid-run.
@@ -179,6 +186,7 @@ internal data class SavedTask(
     val name: String,
     val output: String? = null,
     val keepArchive: Boolean = false,
+    val filesTotal: Long = 0,
 )
 
 class EngineTaskRepository(
@@ -319,7 +327,9 @@ class EngineTaskRepository(
             is TaskRequest.Extract -> r.copy(output = task.output ?: r.output, here = if (task.output != null) false else r.here)
             else -> r
         }
-        submit(request, task.name)
+        val next = submit(request, task.name)
+        // The new task counts files from the start of the archive too.
+        if (task.filesTotal > 0) update(next) { it.copy(filesTotal = task.filesTotal) }
     }
 
     override fun restore(id: Long): Long? {
@@ -506,7 +516,11 @@ class EngineTaskRepository(
         val p = backend.progress(r.nativeId)
         if (p.size < 6) return null
         val (done, total, archive, read, readTotal) = listOf(p[0], p[1], p[2], p[3], p[4])
+        // Files left when this run began, and how many of them are out.
+        val filesLeft = p.getOrElse(6) { 0 }
+        val filesOut = p.getOrElse(7) { 0 }
         update(r.taskId) { t ->
+            val filesTotal = if (t.filesTotal >= filesLeft && t.filesTotal > 0) t.filesTotal else filesLeft
             val speed = if (t.waitingFor != null) {
                 0
             } else if (!final && lastDone >= 0 && elapsedNanos > 0 && t.phase != TaskPhase.CHECKING) {
@@ -524,6 +538,8 @@ class EngineTaskRepository(
                 readTotal = readTotal,
                 speed = speed,
                 etaSeconds = eta,
+                filesTotal = filesTotal,
+                filesDone = if (filesLeft > 0) filesTotal - filesLeft + filesOut else t.filesDone,
             )
         }
         return done
@@ -591,6 +607,9 @@ class EngineTaskRepository(
                         output = update.output,
                         kept = update.kept,
                         setAside = update.setAside,
+                        changed = update.changed,
+                        unchecked = update.unchecked,
+                        leftNames = update.leftNames,
                         resumable = false,
                         finishedAt = now(),
                     )
@@ -686,7 +705,7 @@ class EngineTaskRepository(
                 it.kind == TaskKind.EXTRACT && (it.phase.isActive || it.phase == TaskPhase.PAUSED || it.phase == TaskPhase.NO_SPACE || (it.phase == TaskPhase.FAILED && it.resumable))
             }.map { t ->
                 val req = (t.request as TaskRequest.Extract).copy(password = null)
-                SavedTask(req, t.name, t.output, t.keepArchive)
+                SavedTask(req, t.name, t.output, t.keepArchive, t.filesTotal)
             }
             withContext(Dispatchers.IO) {
                 runCatching {
@@ -725,8 +744,9 @@ class EngineTaskRepository(
                 phase = TaskPhase.PAUSED,
                 output = record.output,
                 keepArchive = record.keep,
-                // How much is done is only known once it runs again, so no bar is shown.
-                bytesTotal = 0,
+                bytesTotal = record.totalSize,
+                bytesDone = record.bytesDone,
+                filesTotal = s.filesTotal,
                 resumable = true,
                 interrupted = true,
                 savedBefore = record.saved,

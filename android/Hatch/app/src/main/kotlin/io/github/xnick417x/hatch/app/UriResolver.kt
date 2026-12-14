@@ -32,10 +32,10 @@ object UriResolver {
         copyToDownloads(context, uri)
     }
 
-    // Real file only from Android's own providers; else a copy is used.
+    // Real file only from Android's providers or Hatch's own; else a copy.
     suspend fun resolveForExtract(context: Context, uri: Uri, copy: Boolean = true): Resolved = withContext(Dispatchers.IO) {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return@withContext Resolved.Failed("not a link")
-        val system = uri.authority == EXTERNAL_STORAGE || uri.authority == DOWNLOADS
+        val system = uri.authority == EXTERNAL_STORAGE || uri.authority == DOWNLOADS || isOwn(context, uri)
         val granted = system && runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false }.getOrDefault(false)
         if (granted) {
             pathOf(context, uri)?.takeIf { isSharedPath(it) }?.let { p ->
@@ -75,6 +75,7 @@ object UriResolver {
             else -> return null
         }
         val authority = uri.authority ?: return null
+        ownPath(context, uri)?.let { return it }
         if (DocumentsContract.isDocumentUri(context, uri)) {
             val docId = DocumentsContract.getDocumentId(uri)
             when (authority) {
@@ -103,6 +104,21 @@ object UriResolver {
             candidates.firstOrNull { it.startsWith("/storage/") && File(it).isFile }?.let { return it }
         }
         return dataColumn(context, uri)
+    }
+
+    private fun isOwn(context: Context, uri: Uri): Boolean = uri.authority == "${context.packageName}.files"
+
+    // Hatch's own Open with links: storage/<rest> or root/<rest> under /storage.
+    private fun ownPath(context: Context, uri: Uri): String? {
+        if (!isOwn(context, uri)) return null
+        val parts = uri.pathSegments
+        val rest = parts.drop(1).joinToString("/").takeIf { it.isNotEmpty() } ?: return null
+        val path = when (parts.firstOrNull()) {
+            "storage" -> "${Environment.getExternalStorageDirectory().path}/$rest"
+            "root" -> "/storage/$rest"
+            else -> return null
+        }
+        return path.takeIf { isSharedPath(it) && File(it).isFile }
     }
 
     // The folder a URI names, from storage provider or file URIs.

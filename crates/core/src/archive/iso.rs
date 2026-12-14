@@ -15,7 +15,7 @@
 //! records of files already extracted, in every tree the image has, and
 //! shrinks the volume size in each descriptor to what is left.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -36,6 +36,8 @@ const MOST_DESCRIPTORS: u64 = 64;
 const MOST_DEPTH: usize = 64;
 const MOST_DIRECTORY_BYTES: u64 = 512 << 20;
 const MOST_RECORDS: usize = 4_000_000;
+/// How much of a folder is read at once.
+const DIRECTORY_PIECE: u64 = 1 << 20;
 
 /// Whether the file holds an ISO 9660 volume descriptor where one belongs.
 pub(crate) fn is_iso(at: &mut impl FnMut(u64, &mut [u8]) -> Result<bool>) -> Result<bool> {
@@ -57,6 +59,8 @@ struct Record {
     name: Vec<u8>,
     system_use: Vec<u8>,
     date: [u8; 7],
+    /// File unit size or gap set: the data alternates with other data.
+    interleaved: bool,
 }
 
 const DIR: u8 = 0x02;
@@ -123,7 +127,7 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
     let mut no_data = Vec::new();
     for (i, f) in found.iter().enumerate() {
         match f.extents.iter().find(|e| e.1 > 0 && e.0 != ZEROS) {
-            Some(&(start, _)) if f.kind == Kind::File => by_start.entry(start).or_default().push(i),
+            Some(&(start, _)) if has_data(f) => by_start.entry(start).or_default().push(i),
             _ => no_data.push(i),
         }
     }
@@ -148,8 +152,8 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
         && in_place.is_none()
     {
         in_place = Some(
-            "the image keeps folder records after the start of file data, so its files can't \
-             be cut from the end one by one"
+            "the image keeps folder records or its UDF anchor after the start of file data, so \
+             its files can't be cut from the end one by one"
                 .to_string(),
         );
     }
@@ -180,6 +184,18 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
         Some(first) => first.1.extend(no_data),
         None if !no_data.is_empty() => groups.push((metadata_end.min(len), no_data)),
         None => {}
+    }
+    // A resumed run's image passed this when it started; by now the blocks
+    // of links already made may be cut and read as zeros.
+    if resuming.is_none()
+        && let Some(f) = found
+            .iter()
+            .find(|f| f.kind == Kind::Symlink && f.target.as_ref().is_none_or(|t| t.is_empty()))
+    {
+        bail!(
+            "'{}' is a link whose target HatchZip can't read. Nothing was modified",
+            f.path.display()
+        );
     }
     let mut units = Vec::new();
     let mut kept = Vec::new();
@@ -525,6 +541,7 @@ fn walk(
                 continue;
             }
             let mut extents = vec![(r.extent, r.size)];
+            let mut interleaved = r.interleaved;
             let mut last = r;
             while last.flags & MULTI_EXTENT != 0 {
                 let Some(next) = entries.get(i) else {
@@ -532,7 +549,17 @@ fn walk(
                 };
                 i += 1;
                 extents.push((next.extent, next.size));
+                interleaved |= next.interleaved;
                 last = next;
+            }
+            // Its data is spread in units between other data, which would be
+            // read as one run and come out wrong.
+            if interleaved && found.is_some() {
+                bail!(
+                    "'{}' is recorded interleaved, which HatchZip can't read yet. Nothing was \
+                     modified",
+                    path.display()
+                );
             }
             let Some(found) = found.as_deref_mut() else {
                 continue;
@@ -593,8 +620,20 @@ fn read_dir(reader: &mut Reader, dir: &Record, len: u64, budget: &mut u64) -> Re
     *budget = budget
         .checked_sub(size)
         .ok_or_else(|| damaged("its folders are larger than any disc's"))?;
-    let data = read_at(reader, dir.extent, size, len)?;
     let mut out = Vec::new();
+    // In pieces, so a damaged size costs reads, not one huge allocation.
+    let mut at = 0;
+    while at < size {
+        let n = DIRECTORY_PIECE.min(size - at);
+        let data = read_at(reader, dir.extent + at, n, len)?;
+        for_records(&data, &mut out)?;
+        at += n;
+    }
+    Ok(out)
+}
+
+/// Parses the records of whole sectors in `data` into `out`.
+fn for_records(data: &[u8], out: &mut Vec<Record>) -> Result<()> {
     for sector in data.chunks(SECTOR as usize) {
         let mut at = 0;
         while at < sector.len() && sector[at] != 0 {
@@ -606,7 +645,7 @@ fn read_dir(reader: &mut Reader, dir: &Record, len: u64, budget: &mut u64) -> Re
             at += n;
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 fn record(raw: &[u8]) -> Option<Record> {
@@ -629,6 +668,7 @@ fn record(raw: &[u8]) -> Option<Record> {
         name: raw[33..name_end].to_vec(),
         system_use: raw.get(su_start..total).unwrap_or_default().to_vec(),
         date,
+        interleaved: raw[26] != 0 || raw[27] != 0,
     })
 }
 
@@ -841,7 +881,7 @@ impl Worker for IsoWorker<'_> {
             }
             let mut parts = Extents {
                 reader: &mut self.reader,
-                left: f.extents.clone(),
+                left: f.extents.iter().copied().collect(),
                 current: None,
                 zeros: false,
             };
@@ -854,7 +894,7 @@ impl Worker for IsoWorker<'_> {
 /// A file's extents read one after another.
 struct Extents<'a> {
     reader: &'a mut Reader,
-    left: Vec<(u64, u64)>,
+    left: VecDeque<(u64, u64)>,
     current: Option<u64>,
     zeros: bool,
 }
@@ -864,10 +904,9 @@ impl Read for Extents<'_> {
         loop {
             match self.current {
                 Some(0) | None => {
-                    if self.left.is_empty() {
+                    let Some((at, n)) = self.left.pop_front() else {
                         return Ok(0);
-                    }
-                    let (at, n) = self.left.remove(0);
+                    };
                     self.zeros = at == ZEROS;
                     if !self.zeros {
                         self.reader.seek(SeekFrom::Start(at))?;
@@ -896,6 +935,12 @@ impl Read for Extents<'_> {
 /// Bytes to write over the image, each at its offset.
 type Patches = Vec<(u64, Vec<u8>)>;
 
+/// Whether the item's unit is where its data lies: a file, or a UDF link
+/// whose target is a block of its own.
+fn has_data(f: &Found) -> bool {
+    matches!(f.kind, Kind::File | Kind::Symlink)
+}
+
 /// Where a file's recorded data starts, if it has any.
 fn first_data(f: &Found) -> Option<u64> {
     f.extents
@@ -917,7 +962,7 @@ pub fn rebuild(storage: &Storage, keep: u64) -> Result<(Vec<u8>, Patches)> {
     let first_start = scan
         .found
         .iter()
-        .filter(|f| f.kind == Kind::File)
+        .filter(|f| has_data(f))
         .filter_map(first_data)
         .min();
     let gone = |r: &Record| -> bool {
@@ -937,8 +982,8 @@ pub fn rebuild(storage: &Storage, keep: u64) -> Result<(Vec<u8>, Patches)> {
             continue;
         }
         let size = size.next_multiple_of(SECTOR);
-        let data = read_at(&mut reader, extent, size, len)?;
-        for (s, sector) in data.chunks(SECTOR as usize).enumerate() {
+        for s in 0..size / SECTOR {
+            let sector = read_at(&mut reader, extent + s * SECTOR, SECTOR, len)?;
             let mut out = Vec::with_capacity(SECTOR as usize);
             let mut at = 0;
             let mut changed = false;
@@ -957,24 +1002,35 @@ pub fn rebuild(storage: &Storage, keep: u64) -> Result<(Vec<u8>, Patches)> {
             }
             if changed {
                 out.resize(SECTOR as usize, 0);
-                patches.push((extent + s as u64 * SECTOR, out));
+                patches.push((extent + s * SECTOR, out));
             }
         }
     }
+    let mut resealed = std::collections::BTreeSet::new();
     for f in &scan.found {
         let start = match first_data(f) {
-            Some(at) if f.kind == Kind::File => Some(at),
+            Some(at) if has_data(f) => Some(at),
             _ => first_start,
         };
         if let Some(fid) = &f.fid
             && start.is_some_and(|s| s >= keep)
         {
             patches.extend(fid.deleted());
+            resealed.extend(fid.entry);
         }
+    }
+    for at in resealed {
+        let fixed = super::udf::reseal(&mut reader, len, at, &patches)?;
+        patches.extend(fixed);
     }
     let mut append = Vec::new();
     if scan.udf {
         append = super::udf::closing_anchor(&mut reader, len, keep / SECTOR)?;
+        patches.extend(super::udf::partitions_ending_at(
+            &mut reader,
+            len,
+            keep / SECTOR,
+        )?);
     }
     let total = keep + append.len() as u64;
     let sectors = u32::try_from(total / SECTOR).context("the image is too large")?;

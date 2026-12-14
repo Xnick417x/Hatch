@@ -1,0 +1,9 @@
+- HatchZip 0.2.0 engine; safer restores, clearer messages
+- Extract .deb, .rpm and ISO 9660 / UDF disc images
+- Translated into 23 languages
+- Open .gz/.xz/.bz2/.zst/.lz4 files layer by layer
+- Recover the complete files of a damaged ZIP
+- New extract panel with a space card
+- Tasks: "X of N files", waits for free space
+- Recents rebuilt, Go to location, USB drives open
+- Faster server and App Storage folders

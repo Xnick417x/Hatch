@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">حذف از صف</string>
     <string name="tasks_action_continue">ادامه</string>
     <string name="tasks_action_retry">تلاش مجدد</string>
+    <string name="tasks_action_keep_both">نگه‌داشتن هر دو</string>
     <string name="tasks_action_restore">بازیابی بایگانی</string>
     <string name="tasks_action_open_folder">باز کردن پوشه</string>
     <string name="tasks_action_open_archive">باز کردن بایگانی</string>

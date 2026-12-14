@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">Sıradan kaldır</string>
     <string name="tasks_action_continue">Devam et</string>
     <string name="tasks_action_retry">Yeniden dene</string>
+    <string name="tasks_action_keep_both">İkisini de tut</string>
     <string name="tasks_action_restore">Arşivi geri yükle</string>
     <string name="tasks_action_open_folder">Klasörü aç</string>
     <string name="tasks_action_open_archive">Arşivi aç</string>

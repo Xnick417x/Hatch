@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">从队列中移除</string>
     <string name="tasks_action_continue">继续</string>
     <string name="tasks_action_retry">重试</string>
+    <string name="tasks_action_keep_both">保留两者</string>
     <string name="tasks_action_restore">还原压缩包</string>
     <string name="tasks_action_open_folder">打开文件夹</string>
     <string name="tasks_action_open_archive">打开压缩包</string>

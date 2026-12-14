@@ -80,6 +80,7 @@
     <string name="tasks_action_unqueue">Remove from queue</string>
     <string name="tasks_action_continue">Continue</string>
     <string name="tasks_action_retry">Retry</string>
+    <string name="tasks_action_keep_both">Keep both</string>
     <string name="tasks_action_restore">Restore archive</string>
     <string name="tasks_action_open_folder">Open folder</string>
     <string name="tasks_action_open_archive">Open archive</string>

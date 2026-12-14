@@ -62,6 +62,7 @@ class FakeTaskRepository : TaskRepository {
 
     override fun submit(request: TaskRequest, name: String): Long = 0
     override fun pause(id: Long) { calls += "pause $id" }
+    override fun keepCaseTwins(id: Long) {}
     override fun resume(id: Long) { calls += "resume $id" }
     override fun restore(id: Long): Long? {
         calls += "restore $id"

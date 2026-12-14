@@ -447,6 +447,9 @@ pub enum TaskRequest {
         held_fd: Option<i32>,
         #[serde(default)]
         held_name: Option<String>,
+        // Number names that differ only in case instead of refusing them.
+        #[serde(default)]
+        keep_case_twins: bool,
     },
     Test {
         archive: String,
@@ -506,8 +509,14 @@ impl From<TaskRequest> for Request {
 }
 
 pub fn parse_request(json: &str) -> Result<Request> {
+    parse_task(json).map(|(request, _)| request)
+}
+
+// A request and whether it keeps names that differ only in case.
+pub fn parse_task(json: &str) -> Result<(Request, bool)> {
     let r: TaskRequest = serde_json::from_str(json)
         .map_err(|e| anyhow!("the app sent a request the engine can't read: {e}"))?;
+    let twins = matches!(r, TaskRequest::Extract { keep_case_twins: true, .. });
     let given = match &r {
         TaskRequest::Extract {
             archive,
@@ -535,7 +544,7 @@ pub fn parse_request(json: &str) -> Result<Request> {
             Request::Test { .. } => {}
         }
     }
-    Ok(request)
+    Ok((request, twins))
 }
 
 fn held(link: &str, file: std::fs::File, name: Option<&str>) -> Result<Held> {
@@ -683,6 +692,18 @@ pub fn task_new() -> (i64, Arc<TaskState>) {
 
 // Runs a request to its end on this thread.
 pub fn task_run(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
+    task_run_with(request, false, state, listener)
+}
+
+// [`task_run`], numbering names that differ only in case when `twins` is set.
+pub fn task_run_with(request: &Request, twins: bool, state: &TaskState, listener: &mut dyn Listener) {
+    if twins {
+        return hatchzip_core::renames::keep_case_twins(|| task_run_inner(request, state, listener));
+    }
+    task_run_inner(request, state, listener)
+}
+
+fn task_run_inner(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
     // The callbacks share the listener on this thread via RefCell.
     let listener = std::cell::RefCell::new(listener);
     let fallback_failed: std::cell::RefCell<Option<Update>> = std::cell::RefCell::new(None);

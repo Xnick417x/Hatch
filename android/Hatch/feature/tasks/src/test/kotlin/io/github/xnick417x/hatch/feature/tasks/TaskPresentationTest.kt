@@ -1,5 +1,6 @@
 package io.github.xnick417x.hatch.feature.tasks
 
+import io.github.xnick417x.hatch.engine.ErrorDetail
 import io.github.xnick417x.hatch.engine.TaskKind
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.files.FileOperation
@@ -80,6 +81,16 @@ class TaskPresentationTest {
         assertTrue(TaskAction.RETRY in lost)
         assertFalse(TaskAction.CONTINUE in lost)
         assertFalse(TaskAction.RESTORE in lost)
+    }
+
+    @Test
+    fun caseClashOffersKeepBothInsteadOfRetry() {
+        val clash = extractTask(phase = TaskPhase.FAILED).copy(detail = ErrorDetail("caseClash"))
+        val a = taskActions(clash, outputExists = false, archiveExists = true, engineAvailable = true)
+        assertEquals(TaskAction.KEEP_BOTH, a.first())
+        assertFalse(TaskAction.RETRY in a)
+        val gone = taskActions(clash, outputExists = false, archiveExists = false, engineAvailable = true)
+        assertFalse(TaskAction.KEEP_BOTH in gone)
     }
 
     @Test

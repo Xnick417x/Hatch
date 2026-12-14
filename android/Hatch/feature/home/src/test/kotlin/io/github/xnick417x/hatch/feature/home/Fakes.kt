@@ -158,6 +158,7 @@ class FakeTasks(initial: List<TaskState> = emptyList()) : TaskRepository {
 
     override fun submit(request: TaskRequest, name: String): Long = 0
     override fun pause(id: Long) = Unit
+    override fun keepCaseTwins(id: Long) {}
     override fun resume(id: Long) {
         resumed += id
     }

@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">Aus Warteschlange entfernen</string>
     <string name="tasks_action_continue">Fortsetzen</string>
     <string name="tasks_action_retry">Wiederholen</string>
+    <string name="tasks_action_keep_both">Beide behalten</string>
     <string name="tasks_action_restore">Archiv wiederherstellen</string>
     <string name="tasks_action_open_folder">Ordner öffnen</string>
     <string name="tasks_action_open_archive">Archiv öffnen</string>

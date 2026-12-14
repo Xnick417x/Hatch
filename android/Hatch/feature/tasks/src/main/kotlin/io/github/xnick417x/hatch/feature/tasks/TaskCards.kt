@@ -299,7 +299,7 @@ private fun TaskDetails(card: TaskCard, formats: Formats) {
 @Composable
 private fun TaskActions(actions: List<TaskAction>, onAction: (TaskAction) -> Unit) {
     if (actions.isEmpty()) return
-    val primary = actions.firstOrNull { it == TaskAction.CONTINUE || it == TaskAction.RETRY || it == TaskAction.PAUSE }
+    val primary = actions.firstOrNull { it == TaskAction.CONTINUE || it == TaskAction.RETRY || it == TaskAction.KEEP_BOTH || it == TaskAction.PAUSE }
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -323,6 +323,7 @@ private fun taskActionText(action: TaskAction): String = stringResource(
         TaskAction.UNQUEUE -> R.string.tasks_action_unqueue
         TaskAction.CONTINUE -> R.string.tasks_action_continue
         TaskAction.RETRY -> R.string.tasks_action_retry
+        TaskAction.KEEP_BOTH -> R.string.tasks_action_keep_both
         TaskAction.RESTORE -> R.string.tasks_action_restore
         TaskAction.OPEN_FOLDER -> R.string.tasks_action_open_folder
         TaskAction.OPEN_ARCHIVE -> R.string.tasks_action_open_archive

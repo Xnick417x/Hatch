@@ -157,6 +157,9 @@ interface TaskRepository {
     // Runs a stopped task again; it continues from its journal.
     fun resume(id: Long)
 
+    // Extracts again, numbering names that differ only in case.
+    fun keepCaseTwins(id: Long)
+
     // Turns the task's half-extracted archive back into a normal one.
     fun restore(id: Long): Long?
     fun dismiss(id: Long)
@@ -330,6 +333,13 @@ class EngineTaskRepository(
         val next = submit(request, task.name)
         // The new task counts files from the start of the archive too.
         if (task.filesTotal > 0) update(next) { it.copy(filesTotal = task.filesTotal) }
+    }
+
+    override fun keepCaseTwins(id: Long) {
+        val task = find(id) ?: return
+        if (task.phase.isActive) return
+        val request = task.request as? TaskRequest.Extract ?: return
+        submit(request.copy(keepCaseTwins = true), task.name)
     }
 
     override fun restore(id: Long): Long? {

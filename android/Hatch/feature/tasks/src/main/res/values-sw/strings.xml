@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">Ondoa kwenye foleni</string>
     <string name="tasks_action_continue">Endelea</string>
     <string name="tasks_action_retry">Jaribu tena</string>
+    <string name="tasks_action_keep_both">Weka zote mbili</string>
     <string name="tasks_action_restore">Rejesha kumbukumbu</string>
     <string name="tasks_action_open_folder">Fungua folda</string>
     <string name="tasks_action_open_archive">Fungua kumbukumbu</string>

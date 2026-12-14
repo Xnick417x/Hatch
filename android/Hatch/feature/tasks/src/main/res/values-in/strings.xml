@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">Hapus dari antrean</string>
     <string name="tasks_action_continue">Lanjutkan</string>
     <string name="tasks_action_retry">Coba lagi</string>
+    <string name="tasks_action_keep_both">Simpan keduanya</string>
     <string name="tasks_action_restore">Pulihkan arsip</string>
     <string name="tasks_action_open_folder">Buka folder</string>
     <string name="tasks_action_open_archive">Buka arsip</string>

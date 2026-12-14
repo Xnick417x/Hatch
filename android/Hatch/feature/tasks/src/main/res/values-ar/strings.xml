@@ -83,6 +83,7 @@
     <string name="tasks_action_unqueue">إزالة من قائمة الانتظار</string>
     <string name="tasks_action_continue">متابعة</string>
     <string name="tasks_action_retry">إعادة المحاولة</string>
+    <string name="tasks_action_keep_both">الاحتفاظ بالاثنين</string>
     <string name="tasks_action_restore">استعادة الأرشيف</string>
     <string name="tasks_action_open_folder">فتح المجلد</string>
     <string name="tasks_action_open_archive">فتح الأرشيف</string>

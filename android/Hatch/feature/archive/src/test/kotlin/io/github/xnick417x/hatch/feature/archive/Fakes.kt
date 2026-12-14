@@ -202,6 +202,7 @@ class FakeTaskRepository : TaskRepository {
         paused += id
     }
 
+    override fun keepCaseTwins(id: Long) {}
     override fun resume(id: Long) = Unit
     override fun restore(id: Long): Long? = null
     override fun dismiss(id: Long) = Unit

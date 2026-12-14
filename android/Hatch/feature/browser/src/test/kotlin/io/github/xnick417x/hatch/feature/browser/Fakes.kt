@@ -240,6 +240,7 @@ class FakeTasks : TaskRepository {
     }
 
     override fun pause(id: Long) = Unit
+    override fun keepCaseTwins(id: Long) {}
     override fun resume(id: Long) = Unit
     override fun restore(id: Long): Long? = null
     override fun dismiss(id: Long) = Unit

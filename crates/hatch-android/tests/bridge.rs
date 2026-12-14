@@ -725,3 +725,39 @@ fn a_writable_handed_over_archive_shrinks_and_is_emptied() {
     assert_eq!(std::fs::metadata(&archive).unwrap().len(), 0);
     assert!(bridge::progress_of(&link).unwrap().is_null());
 }
+
+// Names that differ only in case are refused, or numbered when the app asks.
+#[test]
+fn case_twins_are_refused_or_kept_both() {
+    let dir = tempfile::tempdir().unwrap();
+    let archive = dir.path().join("twins.zip");
+    let mut w = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
+    for (name, data) in [("d/a.txt", b"lower".as_slice()), ("d/A.TXT", b"upper")] {
+        w.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        w.write_all(data).unwrap();
+    }
+    w.finish().unwrap();
+    let out = dir.path().join("out");
+    let mut rec = Recorder::default();
+    run(&extract_request(&archive, &out, true, None), &mut rec);
+    let failed = rec.updates.last().unwrap();
+    assert_eq!(failed["type"], "failed", "{failed}");
+    assert_eq!(failed["detail"]["code"], "caseClash", "{failed}");
+    assert!(archive.exists() && !out.join("d").exists());
+    let mut request: Value = serde_json::from_str(&extract_request(&archive, &out, false, None)).unwrap();
+    request["keepCaseTwins"] = true.into();
+    let (request, twins) = bridge::parse_task(&request.to_string()).unwrap();
+    assert!(twins);
+    let (_, state) = bridge::task_new();
+    let mut rec = Recorder::default();
+    bridge::task_run_with(&request, true, &state, &mut rec);
+    assert_eq!(rec.updates.last().unwrap()["type"], "extracted", "{:?}", rec.types());
+    let mut names: Vec<_> = std::fs::read_dir(out.join("d"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    assert_eq!(names, ["A.TXT", "a (2).txt"]);
+    assert_eq!(std::fs::read(out.join("d/a (2).txt")).unwrap(), b"lower");
+    assert!(!archive.exists());
+}

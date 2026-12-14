@@ -9,6 +9,7 @@
 //! clash differently, and a restore must find each file where it was put.
 
 use std::borrow::Cow;
+use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
@@ -18,6 +19,44 @@ use anyhow::{Result, bail};
 use crate::archive::{Kind, Unit};
 use crate::fsutil::fold_name;
 use crate::platform;
+
+thread_local! {
+    // Set by a front end while it opens a run that keeps names differing only in case.
+    static CASE_TWINS: Cell<bool> = const { Cell::new(false) };
+}
+
+// Runs `f` with names that differ only in case numbered, `name (2)` and on.
+pub fn keep_case_twins<T>(f: impl FnOnce() -> T) -> T {
+    CASE_TWINS.with(|c| c.set(true));
+    let out = f();
+    CASE_TWINS.with(|c| c.set(false));
+    out
+}
+
+// All but the first path of each same-folder group differing only in case that holds a file.
+fn case_twins(units: &[Unit]) -> BTreeSet<PathBuf> {
+    let items = || units.iter().flat_map(|u| &u.items);
+    let files: HashSet<&Path> = items()
+        .filter(|i| i.kind != Kind::Dir)
+        .map(|i| i.path.as_path())
+        .collect();
+    let mut groups: BTreeMap<(PathBuf, String), BTreeSet<PathBuf>> = BTreeMap::new();
+    for path in items().map(|i| i.path.as_path()) {
+        let mut parent = PathBuf::new();
+        for part in path.iter() {
+            let key = (parent.clone(), fold_name(&part.to_string_lossy()));
+            groups.entry(key).or_default().insert(parent.join(part));
+            parent.push(part);
+        }
+    }
+    let mut twins = BTreeSet::new();
+    for group in groups.into_values().filter(|g| g.len() > 1) {
+        if group.iter().any(|p| files.contains(p.as_path())) {
+            twins.extend(group.into_iter().skip(1));
+        }
+    }
+    twins
+}
 
 /// Whether an entry may have `name` as one part of its path: the output
 /// takes it as it is, or the platform gives it one the output takes.
@@ -43,10 +82,16 @@ impl Renames {
         if platform::safe_name("x.", 1).is_none() {
             return Self::default();
         }
+        let twins = if CASE_TWINS.with(Cell::get) {
+            case_twins(units)
+        } else {
+            BTreeSet::new()
+        };
         Self::plan_with(
             units,
             |n| platform::name_problem(n).is_some(),
             platform::safe_name,
+            &twins,
         )
     }
 
@@ -54,6 +99,7 @@ impl Renames {
         units: &[Unit],
         refused: impl Fn(&str) -> bool,
         safe_name: impl Fn(&str, u32) -> Option<String>,
+        twins: &BTreeSet<PathBuf>,
     ) -> Self {
         let mut children: BTreeMap<PathBuf, BTreeSet<OsString>> = BTreeMap::new();
         let items = units.iter().flat_map(|u| &u.items);
@@ -70,7 +116,7 @@ impl Renames {
         let mut names = BTreeMap::new();
         for (parent, inside) in children {
             let lossy = |n: &OsString| n.to_string_lossy().into_owned();
-            let refused = |n: &OsString| refused(&lossy(n));
+            let refused = |n: &OsString| refused(&lossy(n)) || twins.contains(&parent.join(n));
             let mut taken: HashSet<String> = inside
                 .iter()
                 .filter(|n| !refused(n))
@@ -213,6 +259,29 @@ mod tests {
         }]
     }
 
+    // Twins of a file are numbered; folders that only merge are left alone.
+    #[test]
+    fn case_twins_of_a_file_get_numbered_names() {
+        let safe = |n: &str, k: u32| {
+            Some(match (k, n.rsplit_once('.')) {
+                (1, _) => n.to_string(),
+                (k, Some((stem, ext))) => format!("{stem} ({k}).{ext}"),
+                (k, None) => format!("{n} ({k})"),
+            })
+        };
+        let mut all = units(&["d/A.TXT", "d/a.txt", "d/b.txt", "E/x", "e/y"]);
+        let twins = case_twins(&all);
+        assert_eq!(twins, BTreeSet::from([PathBuf::from("d/a.txt")]));
+        let plan = Renames::plan_with(&all, |_| false, safe, &twins);
+        plan.apply(&mut all);
+        let got: Vec<_> = all[0].items.iter().map(|i| i.path.clone()).collect();
+        let want: Vec<PathBuf> = ["d/A.TXT", "d/a (2).txt", "d/b.txt", "E/x", "e/y"]
+            .iter()
+            .map(PathBuf::from)
+            .collect();
+        assert_eq!(got, want);
+    }
+
     #[test]
     fn plain_names_are_left_alone() {
         let plan = Renames::plan(&units(&["a.txt", "dir/b.txt"]));
@@ -220,7 +289,7 @@ mod tests {
         assert_eq!(plan.path(Path::new("a.txt")), Path::new("a.txt"));
         // Where the platform renames nothing, a refused name stays as it is,
         // for the check of the units to refuse.
-        let none = Renames::plan_with(&units(&["a:b"]), |_| true, |_, _| None);
+        let none = Renames::plan_with(&units(&["a:b"]), |_| true, |_, _| None, &BTreeSet::new());
         assert!(none.is_empty());
     }
 
@@ -248,7 +317,7 @@ mod tests {
             "dir./y.txt",
             "dir/z.txt",
         ]);
-        let plan = Renames::plan_with(&all, refused, safe);
+        let plan = Renames::plan_with(&all, refused, safe, &BTreeSet::new());
         plan.apply(&mut all);
         let got: Vec<_> = all[0].items.iter().map(|i| i.path.clone()).collect();
         let want: Vec<PathBuf> = [

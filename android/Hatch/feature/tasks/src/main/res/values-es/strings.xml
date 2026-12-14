@@ -74,6 +74,7 @@
     <string name="tasks_action_unqueue">Quitar de la cola</string>
     <string name="tasks_action_continue">Continuar</string>
     <string name="tasks_action_retry">Reintentar</string>
+    <string name="tasks_action_keep_both">Conservar ambos</string>
     <string name="tasks_action_restore">Restaurar archivo comprimido</string>
     <string name="tasks_action_open_folder">Abrir carpeta</string>
     <string name="tasks_action_open_archive">Abrir archivo comprimido</string>

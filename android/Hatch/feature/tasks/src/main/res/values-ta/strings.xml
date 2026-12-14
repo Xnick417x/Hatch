@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">வரிசையிலிருந்து அகற்று</string>
     <string name="tasks_action_continue">தொடர்</string>
     <string name="tasks_action_retry">மீண்டும் முயல்</string>
+    <string name="tasks_action_keep_both">இரண்டையும் வை</string>
     <string name="tasks_action_restore">காப்பகத்தை மீட்டமை</string>
     <string name="tasks_action_open_folder">கோப்புறையைத் திற</string>
     <string name="tasks_action_open_archive">காப்பகத்தைத் திற</string>

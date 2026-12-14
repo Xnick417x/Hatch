@@ -74,6 +74,7 @@
     <string name="tasks_action_unqueue">Retirer de la file</string>
     <string name="tasks_action_continue">Continuer</string>
     <string name="tasks_action_retry">Réessayer</string>
+    <string name="tasks_action_keep_both">Garder les deux</string>
     <string name="tasks_action_restore">Restaurer l\'archive</string>
     <string name="tasks_action_open_folder">Ouvrir le dossier</string>
     <string name="tasks_action_open_archive">Ouvrir l\'archive</string>

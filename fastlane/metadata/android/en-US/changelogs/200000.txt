@@ -4,6 +4,6 @@
 - Open .gz/.xz/.bz2/.zst/.lz4 files layer by layer
 - Recover the complete files of a damaged ZIP
 - New extract panel with a space card
-- Tasks: "X of N files", waits for free space
+- Tasks: "X of N files", waits for space, Keep both on a case clash
 - Recents rebuilt, Go to location, USB drives open
 - Faster server and App Storage folders

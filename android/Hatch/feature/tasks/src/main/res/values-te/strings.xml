@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">క్యూ నుండి తీసివేయండి</string>
     <string name="tasks_action_continue">కొనసాగించండి</string>
     <string name="tasks_action_retry">మళ్లీ ప్రయత్నించండి</string>
+    <string name="tasks_action_keep_both">రెండూ ఉంచు</string>
     <string name="tasks_action_restore">ఆర్కైవ్‌ను రీస్టోర్ చేయండి</string>
     <string name="tasks_action_open_folder">ఫోల్డర్‌ను తెరవండి</string>
     <string name="tasks_action_open_archive">ఆర్కైవ్‌ను తెరవండి</string>

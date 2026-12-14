@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">대기열에서 삭제</string>
     <string name="tasks_action_continue">계속</string>
     <string name="tasks_action_retry">다시 시도</string>
+    <string name="tasks_action_keep_both">둘 다 유지</string>
     <string name="tasks_action_restore">압축 파일 복원</string>
     <string name="tasks_action_open_folder">폴더 열기</string>
     <string name="tasks_action_open_archive">압축 파일 열기</string>

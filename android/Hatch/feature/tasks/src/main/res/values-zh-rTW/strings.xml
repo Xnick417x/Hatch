@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">從佇列中移除</string>
     <string name="tasks_action_continue">繼續</string>
     <string name="tasks_action_retry">重試</string>
+    <string name="tasks_action_keep_both">保留兩者</string>
     <string name="tasks_action_restore">還原壓縮檔</string>
     <string name="tasks_action_open_folder">開啟資料夾</string>
     <string name="tasks_action_open_archive">開啟壓縮檔</string>

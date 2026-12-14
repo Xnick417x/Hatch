@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">待機から外す</string>
     <string name="tasks_action_continue">続行</string>
     <string name="tasks_action_retry">再試行</string>
+    <string name="tasks_action_keep_both">両方を残す</string>
     <string name="tasks_action_restore">アーカイブを復元</string>
     <string name="tasks_action_open_folder">フォルダを開く</string>
     <string name="tasks_action_open_archive">アーカイブを開く</string>

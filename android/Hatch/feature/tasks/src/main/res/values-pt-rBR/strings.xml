@@ -74,6 +74,7 @@
     <string name="tasks_action_unqueue">Remover da fila</string>
     <string name="tasks_action_continue">Continuar</string>
     <string name="tasks_action_retry">Tentar novamente</string>
+    <string name="tasks_action_keep_both">Manter ambos</string>
     <string name="tasks_action_restore">Restaurar arquivo compactado</string>
     <string name="tasks_action_open_folder">Abrir pasta</string>
     <string name="tasks_action_open_archive">Abrir arquivo compactado</string>

@@ -201,6 +201,8 @@ sealed interface TaskRequest {
         // For a content:// archive: its name, and a file number set as it starts.
         val heldName: String? = null,
         val heldFd: Int? = null,
+        // Names that differ only in case come out numbered instead of refused.
+        val keepCaseTwins: Boolean = false,
     ) : TaskRequest
 
     @Serializable

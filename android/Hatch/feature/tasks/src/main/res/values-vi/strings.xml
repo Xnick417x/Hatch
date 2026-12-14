@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">Xóa khỏi hàng chờ</string>
     <string name="tasks_action_continue">Tiếp tục</string>
     <string name="tasks_action_retry">Thử lại</string>
+    <string name="tasks_action_keep_both">Giữ cả hai</string>
     <string name="tasks_action_restore">Khôi phục tập tin lưu trữ</string>
     <string name="tasks_action_open_folder">Mở thư mục</string>
     <string name="tasks_action_open_archive">Mở tập tin lưu trữ</string>

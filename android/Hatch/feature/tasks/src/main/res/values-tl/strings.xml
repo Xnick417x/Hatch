@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">Alisin sa pila</string>
     <string name="tasks_action_continue">Magpatuloy</string>
     <string name="tasks_action_retry">Subukan ulit</string>
+    <string name="tasks_action_keep_both">Panatilihin pareho</string>
     <string name="tasks_action_restore">I-restore ang archive</string>
     <string name="tasks_action_open_folder">Buksan ang folder</string>
     <string name="tasks_action_open_archive">Buksan ang archive</string>

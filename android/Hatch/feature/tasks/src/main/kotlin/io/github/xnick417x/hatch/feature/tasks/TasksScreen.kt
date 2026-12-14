@@ -127,6 +127,7 @@ fun TasksScreen(
                     TaskAction.PAUSE -> if (pauseLosesWork(t)) pausing = t.id else vm.pause(t.id)
                     TaskAction.UNQUEUE -> vm.pause(t.id)
                     TaskAction.CONTINUE, TaskAction.RETRY -> vm.resume(t.id)
+                    TaskAction.KEEP_BOTH -> vm.keepCaseTwins(t.id)
                     TaskAction.RESTORE -> vm.requestRestore(t.id)
                     TaskAction.OPEN_FOLDER -> t.output?.let(vm::openFolder)
                     TaskAction.OPEN_ARCHIVE -> vm.openArchive(t.request.archive)

@@ -281,7 +281,7 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_start<
 ) -> jstring {
     let request = string(&mut env, &request);
     let started = (|| -> anyhow::Result<i64> {
-        let request = bridge::parse_request(&request)?;
+        let (request, twins) = bridge::parse_task(&request)?;
         let vm = env.get_java_vm()?;
         let target = env.new_global_ref(&listener)?;
         let (id, state) = bridge::task_new();
@@ -299,7 +299,7 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_start<
                     target,
                 };
                 let ran = catch_unwind(AssertUnwindSafe(|| {
-                    bridge::task_run(&request, &state, &mut listener)
+                    bridge::task_run_with(&request, twins, &state, &mut listener)
                 }));
                 if ran.is_err() {
                     state

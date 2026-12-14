@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">সারি থেকে সরান</string>
     <string name="tasks_action_continue">চালিয়ে যান</string>
     <string name="tasks_action_retry">আবার চেষ্টা করুন</string>
+    <string name="tasks_action_keep_both">দুটোই রাখুন</string>
     <string name="tasks_action_restore">আর্কাইভ রিস্টোর করুন</string>
     <string name="tasks_action_open_folder">ফোল্ডার খুলুন</string>
     <string name="tasks_action_open_archive">আর্কাইভ খুলুন</string>

@@ -71,6 +71,7 @@
     <string name="tasks_action_unqueue">कतार से हटाएँ</string>
     <string name="tasks_action_continue">जारी रखें</string>
     <string name="tasks_action_retry">फिर कोशिश करें</string>
+    <string name="tasks_action_keep_both">दोनों रखें</string>
     <string name="tasks_action_restore">आर्काइव रिस्टोर करें</string>
     <string name="tasks_action_open_folder">फ़ोल्डर खोलें</string>
     <string name="tasks_action_open_archive">आर्काइव खोलें</string>

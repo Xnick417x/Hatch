@@ -60,6 +60,9 @@ enum class TaskAction {
 
     // Starts again from the beginning: nothing was kept to continue from.
     RETRY,
+
+    // Extracts again with names that differ only in case numbered.
+    KEEP_BOTH,
     RESTORE,
     OPEN_FOLDER,
     OPEN_ARCHIVE,
@@ -84,6 +87,7 @@ fun taskActions(
     }
     if (engineAvailable && !phase.isActive) {
         when {
+            caseClash(task) && archiveExists -> actions += TaskAction.KEEP_BOTH
             task.canResume && phase == TaskPhase.FAILED && !task.resumable -> actions += TaskAction.RETRY
             task.canResume -> actions += TaskAction.CONTINUE
             // Taken off the queue before it started, so starting it again is all there is.
@@ -97,6 +101,10 @@ fun taskActions(
     if (!phase.isActive) actions += TaskAction.DISMISS
     return actions
 }
+
+// A refused extraction whose names differ only in case; nothing was changed.
+fun caseClash(task: TaskState): Boolean =
+    task.kind == TaskKind.EXTRACT && task.phase == TaskPhase.FAILED && task.detail?.code == "caseClash"
 
 // Whether the card shows speed and time left.
 fun showsSpeed(task: TaskState): Boolean = task.phase == TaskPhase.WORKING && task.speed > 0

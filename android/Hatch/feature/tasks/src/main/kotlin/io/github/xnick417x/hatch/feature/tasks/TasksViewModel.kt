@@ -117,6 +117,11 @@ class TasksViewModel(
         tasks.resume(id)
     }
 
+    fun keepCaseTwins(id: Long) {
+        if (engineError != null) return
+        tasks.keepCaseTwins(id)
+    }
+
     fun requestRestore(id: Long) {
         savedState[KEY_RESTORE] = id
     }

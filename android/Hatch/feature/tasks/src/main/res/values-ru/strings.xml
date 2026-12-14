@@ -77,6 +77,7 @@
     <string name="tasks_action_unqueue">Убрать из очереди</string>
     <string name="tasks_action_continue">Продолжить</string>
     <string name="tasks_action_retry">Повторить</string>
+    <string name="tasks_action_keep_both">Сохранить оба</string>
     <string name="tasks_action_restore">Восстановить архив</string>
     <string name="tasks_action_open_folder">Открыть папку</string>
     <string name="tasks_action_open_archive">Открыть архив</string>

@@ -68,6 +68,7 @@
     <string name="tasks_action_unqueue">นำออกจากคิว</string>
     <string name="tasks_action_continue">ทำต่อ</string>
     <string name="tasks_action_retry">ลองอีกครั้ง</string>
+    <string name="tasks_action_keep_both">เก็บทั้งสอง</string>
     <string name="tasks_action_restore">กู้คืนไฟล์บีบอัด</string>
     <string name="tasks_action_open_folder">เปิดโฟลเดอร์</string>
     <string name="tasks_action_open_archive">เปิดไฟล์บีบอัด</string>

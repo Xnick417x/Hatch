@@ -139,6 +139,8 @@ sealed interface ErrorDetail {
     data object Damaged : ErrorDetail
     data object RefusedName : ErrorDetail
     data object Unsupported : ErrorDetail
+    /** Restore refused: every entry is already out, and Continue finishes the run. */
+    data object AllExtracted : ErrorDetail
     /** The bridge sent a kind this app doesn't know: its English is shown alone. */
     data object UnknownKind : ErrorDetail
 }
@@ -183,10 +185,20 @@ data class SpacePlan(
      * needed is for every file.
      */
     val keptForOtherVolume: Boolean = false,
+    /**
+     * The archive can't be extracted in place, as a .tar.xz in one xz block
+     * can't: it is kept, and the space needed is for every file.
+     */
+    val keptNotInPlace: Boolean = false,
     /** How many names shared storage refuses and the run changes to ones it takes. */
     val renamedCount: Int = 0,
     /** The first of those, as the archive names them and as they come out. */
     val renamedNames: List<RenamedName> = emptyList(),
+    /**
+     * What another extractor would need free: room for every file, with the
+     * archive kept. 0 when the engine doesn't say (a run only finishing).
+     */
+    val normalNeedsBytes: Long = 0,
 ) {
     val fits: Boolean get() = refusedNames.isEmpty() && neededBytes <= freeBytes
 

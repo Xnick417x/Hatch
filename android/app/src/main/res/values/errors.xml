@@ -18,6 +18,7 @@
     <string name="error_damaged">This file is damaged, or it is not an archive.</string>
     <string name="error_refused_name">A name in this archive can\'t be used here.</string>
     <string name="error_unsupported">This archive uses something HatchZip can\'t extract.</string>
+    <string name="error_all_extracted">Everything is already extracted. Tap Continue to finish.</string>
     <string name="open_failed">The archive could not be opened.</string>
     <string name="open_not_archive">HatchZip can\'t open %1$s. It extracts zip, 7z and tar archives, including .tar.gz, .tar.bz2, .tar.xz and .tar.zst.</string>
     <string name="share_file_path">That app handed over a file path, which HatchZip can\'t open without a storage permission. Use Pick an archive instead.</string>
@@ -28,6 +29,7 @@
     <string name="home_progress_dropped">The progress of %1$s was dropped; the extracted folder is left in %2$s</string>
     <string name="home_unreadable_dropped">HatchZip can no longer read %1$s, so its progress was dropped; the extracted folder is left in %2$s</string>
     <string name="home_unreachable_kept">HatchZip can\'t reach %1$s. If it is on an SD card or USB drive, put it back and try again. The extraction is kept.</string>
+    <string name="home_pick_again">HatchZip no longer has access to %1$s, which happens when the phone restarts right after it was picked. Pick it again with Pick an archive to continue the extraction.</string>
     <string name="home_closed_before_start">HatchZip was closed before extracting %1$s began. Nothing was changed.</string>
     <string name="home_finished_while_closed">%1$s finished before HatchZip was closed. If an empty %1$s is still in its folder, delete it yourself.</string>
     <string name="home_try_again_kept">Try again; the extraction is kept.</string>

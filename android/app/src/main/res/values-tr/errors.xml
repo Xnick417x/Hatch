@@ -13,6 +13,7 @@
     <string name="error_damaged">Bu dosya hasarlı veya bir arşiv değil.</string>
     <string name="error_refused_name">Bu arşivdeki bir ad burada kullanılamıyor.</string>
     <string name="error_unsupported">Bu arşiv, HatchZip\'in çıkaramadığı bir şey kullanıyor.</string>
+    <string name="error_all_extracted">Her şey zaten çıkarıldı. Bitirmek için Devam et\'e dokunun.</string>
     <string name="open_failed">Arşiv açılamadı.</string>
     <string name="open_not_archive">HatchZip %1$s dosyasını açamıyor. zip, 7z ve tar arşivlerini çıkarır; .tar.gz, .tar.bz2, .tar.xz ve .tar.zst dahil.</string>
     <string name="share_file_path">Bu uygulama bir dosya yolu verdi; HatchZip bunu depolama izni olmadan açamaz. Bunun yerine Arşiv seç\'i kullanın.</string>
@@ -23,6 +24,7 @@
     <string name="home_progress_dropped">%1$s ilerlemesi silindi; çıkarılan klasör %2$s içinde kalıyor</string>
     <string name="home_unreadable_dropped">HatchZip artık %1$s dosyasını okuyamıyor, bu yüzden ilerlemesi silindi; çıkarılan klasör %2$s içinde kalıyor</string>
     <string name="home_unreachable_kept">HatchZip %1$s dosyasına erişemiyor. SD kartta veya USB bellekteyse yeniden takıp tekrar deneyin. Çıkarma işlemi korunuyor.</string>
+    <string name="home_pick_again">HatchZip artık %1$s dosyasına erişemiyor; telefon seçildikten hemen sonra yeniden başlarsa bu olur. Çıkarma işlemine devam etmek için Arşiv seç ile yeniden seçin.</string>
     <string name="home_closed_before_start">HatchZip, %1$s çıkarılmaya başlamadan önce kapatıldı. Hiçbir şey değiştirilmedi.</string>
     <string name="home_finished_while_closed">%1$s, HatchZip kapanmadan önce tamamlandı. Klasöründe hâlâ boş bir %1$s varsa kendiniz silin.</string>
     <string name="home_try_again_kept">Yeniden deneyin; çıkarma işlemi korunuyor.</string>

@@ -9,16 +9,17 @@ pub(crate) use super::unix::file_id;
 pub(crate) use super::unix::file_link_count;
 
 pub use super::unix::{
-    LINKS_COME_BACK, SYMLINKS, Uncached, allocated_bytes, apply_mode, create_new_no_follow,
-    create_symlink, create_symlink_new, device, file_identity, file_on_filesystem_of, flush_open,
-    flush_renamed, foreign_owner, hard_link_beneath, hold_exclusive, is_locked,
-    journal_save_orders_renames, link_count, local_parts, local_time, meta_identity, mode_hides,
-    name_len, name_problem, names, no_hard_links, open_exclusive, open_existing_no_follow,
-    open_folder_no_follow, open_read_no_follow, open_source, opened_for_writing, others_can_read,
-    path_identity, path_len, read_at, read_back_open, read_back_read, read_exact_at, remove_same,
-    rename_flushed, safe_name, same_file, same_filesystem, set_len_now, set_mode_no_follow,
-    shown_path, symlink_is_ours, sync_dir, unlock_file, unlock_file_no_follow, unlock_folder,
-    unread_cause, write_all_at, zip_link_target, zip_mode,
+    LINKS_COME_BACK, SYMLINKS, Uncached, allocated_bytes, allocation_unit, apply_mode,
+    create_new_no_follow, create_symlink, create_symlink_new, device, download_mark, file_identity,
+    file_on_filesystem_of, flush_open, flush_renamed, foreign_owner, hard_link_beneath,
+    hold_exclusive, is_locked, journal_save_orders_renames, link_count, local_parts, local_time,
+    mark_download, meta_identity, mode_hides, name_len, name_problem, names, no_hard_links,
+    open_exclusive, open_existing_no_follow, open_folder_no_follow, open_read_no_follow,
+    open_source, opened_for_writing, others_can_read, path_identity, path_len, read_at,
+    read_back_open, read_back_read, read_exact_at, remove_same, rename_flushed, safe_name,
+    same_file, same_filesystem, set_len_now, set_mode_no_follow, shown_path, symlink_is_ours,
+    sync_dir, unlock_file, unlock_file_no_follow, unlock_folder, unread_cause, write_all_at,
+    zip_link_target, zip_mode,
 };
 
 /// Renames `from` to `to`, failing with `AlreadyExists` instead of
@@ -260,6 +261,15 @@ pub const MAX_LINK_TARGET: usize = 1023;
 /// the drive on its own ([`stage_file`], [`stage_dir`]) before
 /// [`sync_batch`].
 pub const SYNC_EACH_FILE: bool = true;
+
+/// How much memory a compressed tar's walk may give to blocks decoded ahead
+/// on other threads: their output, their decoders' dictionaries and the
+/// block being handed out, all counted. A 32-bit build gets half.
+pub const DECODE_AHEAD_BYTES: u64 = if cfg!(target_pointer_width = "64") {
+    192 << 20
+} else {
+    96 << 20
+};
 
 /// Each file is flushed or staged as it is finished.
 pub const DEFER_FILE_SYNC: bool = false;

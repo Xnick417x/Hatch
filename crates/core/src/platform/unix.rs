@@ -3,7 +3,7 @@
 use std::fs::{self, File};
 use std::io;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 #[cfg(feature = "rar")]
@@ -389,6 +389,23 @@ pub fn allocated_bytes(path: &Path) -> io::Result<u64> {
     Ok(fs::metadata(path)?.blocks() * 512)
 }
 
+/// The unit the file system holding `dir` allocates file data in: a file of
+/// one byte takes this much. `statvfs` reports it as `f_frsize`; some file
+/// systems leave that zero and give `f_bsize` alone.
+pub fn allocation_unit(dir: &Path) -> io::Result<u64> {
+    let path = c_path(dir)?;
+    // SAFETY: all zeros is a valid `statvfs`, which the call fills, and the
+    // path outlives the call.
+    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statvfs(path.as_ptr(), &mut st) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    // Both are `c_ulong`, which is 32 bits on 32-bit Android.
+    #[allow(clippy::unnecessary_cast)]
+    let (frsize, bsize) = (st.f_frsize as u64, st.f_bsize as u64);
+    Ok(if frsize == 0 { bsize } else { frsize })
+}
+
 /// `ftruncate` gives the space back before it returns on the filesystems
 /// HatchZip runs on.
 pub fn set_len_now(file: &File, len: u64) -> io::Result<()> {
@@ -515,6 +532,40 @@ pub fn name_problem(name: &str) -> Option<&'static str> {
     None
 }
 
+/// The path on Android's shared storage FUSE mount,
+/// `/storage/emulated/<user>/...`, of a file a descriptor names by another
+/// of the paths the same storage is mounted under: `/data/media/<user>/...`
+/// (the disk under the mount, which an app can't look into) or
+/// `/mnt/<view>/<n>/emulated/<user>/...`. A path already on the mount comes
+/// back as it is; any other, such as an SD card's, gives `None`.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+pub fn android_fuse_path(named: &Path) -> Option<PathBuf> {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let named = named.to_str()?;
+    let rest = if let Some(rest) = named.strip_prefix("/storage/emulated/") {
+        rest
+    } else if let Some(rest) = named.strip_prefix("/data/media/") {
+        rest
+    } else {
+        let mut parts = named.strip_prefix("/mnt/")?.splitn(4, '/');
+        let view = parts.next()?;
+        let n = parts.next()?;
+        let known = matches!(
+            view,
+            "pass_through" | "user" | "installer" | "androidwritable"
+        );
+        if !known || !digits(n) || parts.next()? != "emulated" {
+            return None;
+        }
+        parts.next()?
+    };
+    let (user, path) = rest.split_once('/')?;
+    if !digits(user) || path.is_empty() {
+        return None;
+    }
+    Some(PathBuf::from(format!("/storage/emulated/{user}/{path}")))
+}
+
 /// The Unix rule plus what Android's shared storage refuses on top: the
 /// characters `: ? * " | \ < >` and control characters fail with `EPERM`,
 /// and a name ending in a dot is created and then can be neither listed nor
@@ -593,6 +644,16 @@ pub fn android_safe_name(name: &str, n: u32) -> String {
 /// on Android cannot hold one.
 #[cfg(not(target_os = "android"))]
 pub const SYMLINKS: bool = true;
+
+/// Only Windows marks downloaded files, in a stream these systems lack.
+pub fn download_mark(_archive: &Path) -> io::Result<Option<Vec<u8>>> {
+    Ok(None)
+}
+
+/// See [`download_mark`]: there is never a mark to give here.
+pub fn mark_download(_file: &File, _mark: &[u8]) -> io::Result<()> {
+    Ok(())
+}
 
 /// A path as messages show it, which here is the path itself.
 pub fn shown_path(path: &Path) -> String {
@@ -958,6 +1019,40 @@ mod tests {
         assert_eq!(name_len(OsStr::new(&"e".repeat(255))), 255);
     }
     use super::*;
+
+    #[test]
+    fn android_paths_of_shared_storage_map_to_its_fuse_mount() {
+        let mapped = |p: &str| android_fuse_path(Path::new(p)).map(|p| p.display().to_string());
+        let want = Some("/storage/emulated/0/Download/a.zip".to_string());
+        for p in [
+            "/storage/emulated/0/Download/a.zip",
+            "/data/media/0/Download/a.zip",
+            "/mnt/pass_through/0/emulated/0/Download/a.zip",
+            "/mnt/user/0/emulated/0/Download/a.zip",
+            "/mnt/installer/0/emulated/0/Download/a.zip",
+            "/mnt/androidwritable/0/emulated/0/Download/a.zip",
+        ] {
+            assert_eq!(mapped(p), want, "{p}");
+        }
+        assert_eq!(
+            mapped("/mnt/pass_through/10/emulated/10/x"),
+            Some("/storage/emulated/10/x".to_string())
+        );
+        for p in [
+            "/storage/1234-ABCD/Download/a.zip",
+            "/mnt/pass_through/0/1234-ABCD/a.zip",
+            "/mnt/media_rw/1234-ABCD/a.zip",
+            "/mnt/other/0/emulated/0/a.zip",
+            "/mnt/user/x/emulated/0/a.zip",
+            "/data/media/0",
+            "/data/media/obb/a.zip",
+            "/storage/emulated/0/",
+            "/sdcard/Download/a.zip",
+            "relative/a.zip",
+        ] {
+            assert_eq!(mapped(p), None, "{p}");
+        }
+    }
 
     #[test]
     fn android_refuses_what_its_storage_cannot_create() {

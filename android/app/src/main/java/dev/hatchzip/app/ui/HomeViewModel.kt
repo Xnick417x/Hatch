@@ -17,6 +17,7 @@ import dev.hatchzip.app.releaseUnlessARunHolds
 import dev.hatchzip.app.isMisnamedSplitZipPart
 import dev.hatchzip.app.engine.Engine
 import dev.hatchzip.app.engine.EngineResult
+import dev.hatchzip.app.engine.ErrorDetail
 import dev.hatchzip.app.engine.ErrorKind
 import dev.hatchzip.app.engine.Restored
 import dev.hatchzip.app.engine.RunId
@@ -254,6 +255,14 @@ class HomeViewModel(
      * is not mounted, so that can't tell a removed drive from a deleted file.
      */
     fun continueRun(run: UnfinishedRun) {
+        // Android writes a persisted grant down some seconds after it was
+        // taken, so a phone that restarted right after the pick has lost it,
+        // and nothing can open the document by its URI again. Picking the
+        // archive again finds this run (open), so that is what is asked.
+        if (run.inPlace && run.treeUri == null && !grants.holds(run.documentUri)) {
+            _state.update { it.copy(message = Message.Text(R.string.home_pick_again, listOf(run.displayName))) }
+            return
+        }
         // A split set is found again through its folder grant, as open does.
         if (run.inPlace || run.treeUri != null) return open(run.documentUri, takeGrant = false, continuing = true)
         openWith(onFail = {
@@ -447,6 +456,11 @@ class HomeViewModel(
         }
         try {
             val result = engine.restore(run.run)
+            // Every entry is out: nothing to put back, and nothing to drop
+            // either, since Continue finishes it.
+            if (result is EngineResult.Err && result.error.detail == ErrorDetail.AllExtracted) {
+                return RestoreAttempt.Failed(Message.Text(R.string.error_all_extracted))
+            }
             val refused = result is EngineResult.Err &&
                 result.error.kind in setOf(ErrorKind.Refused, ErrorKind.Mismatch, ErrorKind.NotInPlace)
             return if (refused) RestoreAttempt.Unrestorable(Message.Failed((result as EngineResult.Err).error)) else RestoreAttempt.Done(result)

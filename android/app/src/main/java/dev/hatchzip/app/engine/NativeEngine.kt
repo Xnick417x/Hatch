@@ -104,11 +104,13 @@ class NativeEngine internal constructor(private val calls: Calls) : Engine {
             SpacePlan(
                 outputDir = o.getString("outputDir"),
                 neededBytes = o.getLong("needed"),
+                normalNeedsBytes = o.optLong("normalNeeds", 0),
                 freeBytes = o.getLong("free"),
                 solidBlockBound = o.getBoolean("solidBlockBound"),
                 archiveKeptWhole = o.getBoolean("archiveKeptWhole"),
                 refusedNames = o.getJSONArray("refusedNames").strings(),
                 keptForOtherVolume = o.optBoolean("keptForOtherVolume", false),
+                keptNotInPlace = o.optBoolean("keptNotInPlace", false),
                 renamedCount = o.getInt("renamedCount"),
                 renamedNames = o.getJSONArray("renamedNames").objects().map {
                     RenamedName(it.getString("from"), it.getString("to"))
@@ -193,6 +195,7 @@ class NativeEngine internal constructor(private val calls: Calls) : Engine {
         "damaged" -> ErrorDetail.Damaged
         "refusedName" -> ErrorDetail.RefusedName
         "unsupported" -> ErrorDetail.Unsupported
+        "allExtracted" -> ErrorDetail.AllExtracted
         else -> null
     }
 

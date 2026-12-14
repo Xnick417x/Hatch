@@ -25,11 +25,12 @@
     <string name="check_renamed_name">%1$s 改为 %2$s</string>
     <string name="check_solid_block">此压缩包中有一个大块，只有将其完全解压后才能释放。</string>
     <string name="check_kept_whole">此压缩包会保持完整，直到解压结束。</string>
-    <string name="check_kept_shared">分享此压缩包的应用只允许 HatchZip 读取它，因此会保留压缩包。</string>
+    <string name="check_kept_shared">分享此压缩包的应用不允许 HatchZip 保留访问权限，因此中断的解压无法继续。会保留压缩包。</string>
     <string name="check_choose_folder">选择其他文件夹</string>
     <string name="check_default_folder">使用 Download/HatchZip</string>
     <string name="check_folder_unwritable">HatchZip 无法在该文件夹中创建文件，因此解压位置保持不变。请选择此手机或其 SD 卡上的文件夹，例如 Download 或 Documents 中的文件夹。</string>
     <string name="check_kept_other_volume">解压位置与压缩包不在同一存储上，在那里截短压缩包不会释放空间。因此会保留压缩包，所需空间可容纳所有文件。</string>
+    <string name="check_kept_not_in_place">此压缩包无法原地解压，因此会保留压缩包，所需空间可容纳所有文件。</string>
     <string name="check_output_grant_lost">HatchZip 已无法访问此次解压写入的文件夹。请重新选择该文件夹以继续，或返回并恢复压缩包。</string>
     <string name="check_choose_that_folder">此次解压写入 %1$s。请选择该文件夹以继续。</string>
     <string name="action_extract">解压</string>
@@ -41,6 +42,7 @@
     <string name="check_password_wrong">密码错误。</string>
     <string name="progress_title">正在解压</string>
     <string name="progress_bytes">%1$s，%2$s / %3$s</string>
+    <string name="progress_amount">%1$s / %2$s</string>
     <plurals name="progress_files">
         <item quantity="other">%1$d / %2$d 个文件</item>
     </plurals>
@@ -74,4 +76,28 @@
     <string name="split_folder_text">请选择包含其所有分卷的文件夹。HatchZip 通过该文件夹打开所有分卷，原地解压，并在每个分卷清空后将其删除。解压结束后会交还文件夹的访问权限。</string>
     <string name="split_folder_choose">选择文件夹</string>
     <string name="split_folder_cancel">取消</string>
+
+    <!-- Redesigned screens. -->
+    <string name="home_hero_title">解压无需额外空间</string>
+    <string name="home_hero_description">文件从压缩包移入文件夹，压缩包随之缩小，因此占用的空间几乎不变。</string>
+    <string name="home_how">工作原理</string>
+    <string name="home_step_pick">选择 zip、7z 或 tar 压缩包。</string>
+    <string name="home_step_check">在做出任何更改之前，先查看所需空间。</string>
+    <string name="home_step_extract">文件逐个解压出来，压缩包随之缩小，直到什么都不剩。</string>
+    <string name="check_compare_hatchzip">HatchZip 需要</string>
+    <string name="check_compare_other">其他应用需要</string>
+    <string name="check_free_up">释放空间</string>
+    <string name="details">详细信息</string>
+    <string name="progress_paused_title">已暂停</string>
+    <string name="label_archive">压缩包剩余</string>
+    <string name="label_files">已解压文件</string>
+    <string name="progress_got_back">收回的空间</string>
+    <string name="action_open_folder">打开文件夹</string>
+    <string name="check_archive_removed">压缩包会随着清空而被删除，因此它占用的空间会收回。</string>
+    <string name="check_archive_kept">压缩包将原样保留。</string>
+    <string name="progress_archive_removed">压缩包已删除。</string>
+    <string name="progress_archive_kept">压缩包已保留。</string>
+    <plurals name="progress_files_out">
+        <item quantity="other">%d 个文件</item>
+    </plurals>
 </resources>

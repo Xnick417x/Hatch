@@ -20,15 +20,35 @@ pub fn available_space(path: &Path) -> Result<u64> {
     // The same, read from a file each time, so a test can free space while
     // a run waits for it.
     if cfg!(debug_assertions)
-        && let Some(free) = std::env::var_os("HATCHZIP_FREE_FILE")
-            .and_then(|p| fs::read_to_string(p).ok())
-            .and_then(|v| v.trim().parse().ok())
+        && let Some(file) = std::env::var_os("HATCHZIP_FREE_FILE")
     {
-        return Ok(free);
+        return free_file(Path::new(&file));
     }
     let probe = existing_ancestor(path);
     platform::available_space(&probe)
         .with_context(|| format!("reading free space of {}", platform::shown_path(&probe)))
+}
+
+/// The free space a test wrote to `file`. A test rewrites it while a run
+/// waits, and a look that lands between the truncate and the write finds it
+/// empty. Taking the real disk's free space then let a waiting run go on,
+/// or a plan fit, at a random moment, so it reads again until the file
+/// holds a number.
+fn free_file(file: &Path) -> Result<u64> {
+    let mut tries = 0;
+    loop {
+        if let Some(free) = fs::read_to_string(file)
+            .ok()
+            .and_then(|v| v.trim().parse().ok())
+        {
+            return Ok(free);
+        }
+        tries += 1;
+        if tries == 1000 {
+            anyhow::bail!("no free space in {}", file.display());
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
 }
 
 /// The size of the disk holding `path`. With the test suite's free space
@@ -41,6 +61,23 @@ pub fn total_space(path: &Path) -> u64 {
         return available_space(path).unwrap_or(0);
     }
     fs4::total_space(existing_ancestor(path)).unwrap_or(0)
+}
+
+/// The unit the disk holding `path` allocates files in, which the space
+/// plan rounds every file up to. See [`plausible_unit`] for the range kept.
+pub fn allocation_unit(path: &Path) -> u64 {
+    plausible_unit(platform::allocation_unit(&existing_ancestor(path)).ok())
+}
+
+/// What the space plan takes for an allocation unit the system reported.
+/// Never below 4 KiB, what the plan assumed before it asked: a smaller unit
+/// is rare, and a file system that can't say, or says zero, is better
+/// counted too high than too low. Never above 1 MiB: exFAT's 128 KiB
+/// clusters on drives from 32 GB up are real, but a larger figure is more
+/// likely a transfer or record size than what a small file takes, and
+/// would plan every small file at that size and refuse runs that fit.
+fn plausible_unit(reported: Option<u64>) -> u64 {
+    reported.map_or(4096, |unit| unit.clamp(4096, 1 << 20))
 }
 
 pub fn same_filesystem(a: &Path, b: &Path) -> bool {
@@ -411,6 +448,21 @@ pub fn from_filetime(ticks: u64) -> Option<SystemTime> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn allocation_units_are_kept_between_4_kib_and_1_mib() {
+        use super::plausible_unit;
+        assert_eq!(plausible_unit(None), 4096);
+        assert_eq!(plausible_unit(Some(0)), 4096);
+        assert_eq!(plausible_unit(Some(512)), 4096);
+        assert_eq!(plausible_unit(Some(4096)), 4096);
+        // exFAT's default cluster on large drives.
+        assert_eq!(plausible_unit(Some(128 << 10)), 128 << 10);
+        assert_eq!(plausible_unit(Some(1 << 20)), 1 << 20);
+        // A record or transfer size, such as 16 MiB from a ZFS dataset.
+        assert_eq!(plausible_unit(Some(16 << 20)), 1 << 20);
+        assert_eq!(plausible_unit(Some(u64::MAX)), 1 << 20);
+    }
+
     use super::*;
 
     #[test]
@@ -720,5 +772,29 @@ mod tests {
             );
         }
         fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_test_free_space_is_never_the_real_disk_while_it_is_rewritten() {
+        let tmp = tempfile::tempdir().unwrap();
+        let file = tmp.path().join("free");
+        fs::write(&file, "0").unwrap();
+        let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let writer = {
+            let (file, done) = (file.clone(), done.clone());
+            std::thread::spawn(move || {
+                let mut n = 0u64;
+                while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                    fs::write(&file, (n % 2).to_string()).unwrap();
+                    n += 1;
+                }
+            })
+        };
+        for _ in 0..20_000 {
+            let free = free_file(&file).unwrap();
+            assert!(free <= 1, "{free}");
+        }
+        done.store(true, std::sync::atomic::Ordering::Relaxed);
+        writer.join().unwrap();
     }
 }

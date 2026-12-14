@@ -5,6 +5,7 @@ import dev.hatchzip.app.engine.ArchiveHandle
 import dev.hatchzip.app.engine.Engine
 import dev.hatchzip.app.engine.EngineError
 import dev.hatchzip.app.engine.EngineResult
+import dev.hatchzip.app.engine.ErrorDetail
 import dev.hatchzip.app.engine.ErrorKind
 import dev.hatchzip.app.engine.OpenedArchive
 import dev.hatchzip.app.engine.Progress
@@ -330,6 +331,31 @@ class RunControllerTest {
         }
     }
 
+    /** Every entry is out: the engine refuses to restore it, and Continue is what finishes it. */
+    private class AllOut(listed: List<UnfinishedRun>) : Finished(listed = listed) {
+        override fun restore(run: RunId): EngineResult<Restored> {
+            calls += "restore ${run.id}"
+            return EngineResult.Err(
+                EngineError(ErrorKind.Refused, "every entry is already extracted", ErrorDetail.AllExtracted),
+            )
+        }
+    }
+
+    @Test
+    fun restoringARunWhoseEntriesAreAllOutSaysContinueAndKeepsIt() {
+        val engine = AllOut(listOf(cut))
+        val grants = TestGrants(cut.documentUri)
+        home(engine, grants, Opener()) { home ->
+            home.restore(cut)
+            advanceUntilIdle()
+            assertNull("offered to forget a run Continue finishes", home.state.value.forgetting)
+            assertEquals(Message.Text(R.string.error_all_extracted), home.state.value.message)
+            assertEquals(listOf(cut), home.state.value.runs)
+            assertTrue(cut.documentUri in grants.held)
+            assertTrue(engine.calls.none { it.startsWith("forget") })
+        }
+    }
+
     @Test
     fun aCutRunWhoseDocumentIsAnotherFileIsOfferedToForget() {
         for (engine in listOf(Unopenable(listOf(cut)), Refusing(listOf(cut)))) {
@@ -417,7 +443,8 @@ class RunControllerTest {
     @Test
     fun continueOpensAKeptRunReadOnly() {
         val documents = Opener()
-        home(Finished(listed = listOf(kept, cut)), TestGrants(), documents) { home ->
+        // The in-place run holds its grant, as it does unless a restart lost it.
+        home(Finished(listed = listOf(kept, cut)), TestGrants(cut.documentUri), documents) { home ->
             home.continueRun(kept)
             advanceUntilIdle()
             val picked = checkNotNull(home.takeOpened())

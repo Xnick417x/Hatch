@@ -521,11 +521,6 @@ const FILE_ATTRIBUTE_HIDDEN: u32 = 0x2;
 const FILE_ATTRIBUTE_SYSTEM: u32 = 0x4;
 const FILE_ATTRIBUTE_ENCRYPTED: u32 = 0x4000;
 
-fn wide(path: &Path) -> Vec<u16> {
-    use std::os::windows::ffi::OsStrExt;
-    path.as_os_str().encode_wide().chain([0]).collect()
-}
-
 /// An alternate data stream of the item at `path`, by name, if it has any:
 /// the one the system lists ahead of the others. Every file's own data is
 /// the stream `::$DATA`.
@@ -538,7 +533,7 @@ fn alternate_stream(path: &Path) -> io::Result<Option<String>> {
         WIN32_FIND_STREAM_DATA,
     };
 
-    let name = wide(path);
+    let name = verbatim_wide(path)?;
     // SAFETY: all zeros is a valid `WIN32_FIND_STREAM_DATA`.
     let mut data: WIN32_FIND_STREAM_DATA = unsafe { std::mem::zeroed() };
     // SAFETY: `name` is NUL-terminated and `data` is a local the call fills.
@@ -590,7 +585,7 @@ fn own_permissions(path: &Path) -> io::Result<bool> {
     use windows_sys::Win32::Security::Authorization::{GetNamedSecurityInfoW, SE_FILE_OBJECT};
     use windows_sys::Win32::Security::{ACL, DACL_SECURITY_INFORMATION};
 
-    let name = wide(path);
+    let name = verbatim_wide(path)?;
     let mut dacl: *mut ACL = std::ptr::null_mut();
     let mut descriptor = std::ptr::null_mut();
     // SAFETY: `name` is NUL-terminated; the two pointers are locals the call
@@ -1003,6 +998,15 @@ pub fn shown_path(path: &Path) -> String {
 
 /// `FlushFileBuffers` per file is the only durable flush Windows offers.
 pub const SYNC_EACH_FILE: bool = true;
+
+/// How much memory a compressed tar's walk may give to blocks decoded ahead
+/// on other threads: their output, their decoders' dictionaries and the
+/// block being handed out, all counted. A 32-bit build gets half.
+pub const DECODE_AHEAD_BYTES: u64 = if cfg!(target_pointer_width = "64") {
+    192 << 20
+} else {
+    96 << 20
+};
 
 /// A batch's finished files are flushed together at its commit, on many
 /// threads, instead of one at a time as each is finished. Formats decoded
@@ -1417,6 +1421,156 @@ pub fn apply_mode(_file: &File, _mode: Option<u32>) -> io::Result<()> {
     Ok(())
 }
 
+/// The stream Windows keeps a downloaded file's origin in (the Mark of the
+/// Web), which SmartScreen and Office look at before opening the file.
+fn zone_stream(path: &Path) -> std::path::PathBuf {
+    let mut stream = path.as_os_str().to_owned();
+    stream.push(":Zone.Identifier");
+    stream.into()
+}
+
+/// Browsers write a few hundred bytes. Anything far past that is not a mark
+/// a browser wrote.
+const MAX_DOWNLOAD_MARK: usize = 16 * 1024;
+
+/// What a mark too large to copy is replaced with: the Internet zone alone,
+/// which is what SmartScreen goes by, without the addresses.
+const INTERNET_ZONE: &[u8] = b"[ZoneTransfer]\r\nZoneId=3\r\n";
+
+/// The download mark of the archive at `archive`, if it has one. Explorer
+/// and 7-Zip copy it to every file they extract, so Windows still asks
+/// before running a program that came out of a downloaded archive. An
+/// archive on a file system without streams, such as FAT32, has none.
+pub fn download_mark(archive: &Path) -> io::Result<Option<Vec<u8>>> {
+    use std::io::Read;
+
+    let stream = match File::open(zone_stream(archive)) {
+        Ok(stream) => stream,
+        Err(e) if e.kind() == io::ErrorKind::NotFound || streams_unsupported(&e) => {
+            return Ok(None);
+        }
+        Err(e) => return Err(e),
+    };
+    let mut mark = Vec::new();
+    stream
+        .take(MAX_DOWNLOAD_MARK as u64 + 1)
+        .read_to_end(&mut mark)?;
+    if mark.len() > MAX_DOWNLOAD_MARK {
+        return Ok(Some(INTERNET_ZONE.to_vec()));
+    }
+    Ok(Some(mark))
+}
+
+/// Gives `file`, open for writing, the download mark `mark`. The stream is
+/// opened relative to the file's own handle, never by name, so nothing put
+/// at the file's path in the meantime, such as a junction, can send it
+/// elsewhere. It is closed before this returns: the caller sets the file's
+/// modified time after it, since writing a stream changes the time. An
+/// output on a file system without streams can't take it, as with Explorer.
+pub fn mark_download(file: &File, mark: &[u8]) -> io::Result<()> {
+    use std::io::Write;
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows_sys::Win32::Foundation::HANDLE;
+    use windows_sys::Win32::System::IO::IO_STATUS_BLOCK;
+
+    #[repr(C)]
+    struct UnicodeString {
+        length: u16,
+        maximum_length: u16,
+        buffer: *const u16,
+    }
+    #[repr(C)]
+    struct ObjectAttributes {
+        length: u32,
+        root_directory: HANDLE,
+        object_name: *const UnicodeString,
+        attributes: u32,
+        security_descriptor: *const std::ffi::c_void,
+        security_quality_of_service: *const std::ffi::c_void,
+    }
+    #[link(name = "ntdll")]
+    unsafe extern "system" {
+        fn NtCreateFile(
+            handle: *mut HANDLE,
+            access: u32,
+            attributes: *const ObjectAttributes,
+            status: *mut IO_STATUS_BLOCK,
+            allocation: *const i64,
+            file_attributes: u32,
+            share: u32,
+            disposition: u32,
+            options: u32,
+            ea: *const std::ffi::c_void,
+            ea_len: u32,
+        ) -> i32;
+        fn RtlNtStatusToDosError(status: i32) -> u32;
+    }
+    const FILE_GENERIC_WRITE: u32 = 0x0012_0116;
+    const OBJ_CASE_INSENSITIVE: u32 = 0x40;
+    const FILE_OVERWRITE_IF: u32 = 5;
+    const FILE_SYNCHRONOUS_IO_NONALERT: u32 = 0x20;
+    const FILE_NON_DIRECTORY_FILE: u32 = 0x40;
+
+    let name: Vec<u16> = ":Zone.Identifier".encode_utf16().collect();
+    let name = UnicodeString {
+        length: (name.len() * 2) as u16,
+        maximum_length: (name.len() * 2) as u16,
+        buffer: name.as_ptr(),
+    };
+    let attributes = ObjectAttributes {
+        length: std::mem::size_of::<ObjectAttributes>() as u32,
+        root_directory: file.as_raw_handle(),
+        object_name: &name,
+        attributes: OBJ_CASE_INSENSITIVE,
+        security_descriptor: std::ptr::null(),
+        security_quality_of_service: std::ptr::null(),
+    };
+    let mut stream: HANDLE = std::ptr::null_mut();
+    let mut status = IO_STATUS_BLOCK::default();
+    // SAFETY: every pointer is to a value that outlives the call, `file`'s
+    // handle is open for as long as `file` is, and the handle written to
+    // `stream` on success is owned below and closed once.
+    let result = unsafe {
+        NtCreateFile(
+            &mut stream,
+            FILE_GENERIC_WRITE,
+            &attributes,
+            &mut status,
+            std::ptr::null(),
+            0,
+            0,
+            FILE_OVERWRITE_IF,
+            FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE,
+            std::ptr::null(),
+            0,
+        )
+    };
+    if result < 0 {
+        // SAFETY: only maps one number to another.
+        let e = io::Error::from_raw_os_error(unsafe { RtlNtStatusToDosError(result) } as i32);
+        return if streams_unsupported(&e) {
+            Ok(())
+        } else {
+            Err(e)
+        };
+    }
+    // SAFETY: the call succeeded, so `stream` is a handle this owns alone.
+    let stream = File::from(unsafe { OwnedHandle::from_raw_handle(stream) });
+    (&stream).write_all(mark)
+}
+
+/// What opening a `file:stream` name answers on a file system without
+/// alternate data streams.
+fn streams_unsupported(e: &io::Error) -> bool {
+    const ERROR_INVALID_FUNCTION: i32 = 1;
+    const ERROR_NOT_SUPPORTED: i32 = 50;
+    const ERROR_INVALID_NAME: i32 = 123;
+    matches!(
+        e.raw_os_error(),
+        Some(ERROR_INVALID_FUNCTION | ERROR_NOT_SUPPORTED | ERROR_INVALID_NAME)
+    )
+}
+
 /// Windows symlinks need admin rights or developer mode, so the target is
 /// stored in a small text file instead, the way Git does it.
 pub fn create_symlink(link: &Path, target: &Path) -> io::Result<()> {
@@ -1664,6 +1818,64 @@ pub fn allocated_bytes(path: &Path) -> io::Result<u64> {
         }
     }
     Ok((u64::from(high) << 32) | u64::from(low))
+}
+
+/// The cluster size of the volume holding `dir`: a file of one byte that
+/// NTFS doesn't keep inside its file record takes this much. It is the
+/// figure `GetDiskFreeSpaceW` gives, asked of an open handle instead of a
+/// volume root, which subst drives and mounted folders make hard to find.
+pub fn allocation_unit(dir: &Path) -> io::Result<u64> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::HANDLE;
+    use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
+    use windows_sys::Win32::System::IO::IO_STATUS_BLOCK;
+
+    // FILE_FS_SIZE_INFORMATION, which only the native call returns.
+    const FILE_FS_SIZE_INFORMATION: i32 = 3;
+    #[repr(C)]
+    #[derive(Default)]
+    struct FsSize {
+        total_units: i64,
+        available_units: i64,
+        sectors_per_unit: u32,
+        bytes_per_sector: u32,
+    }
+    #[link(name = "ntdll")]
+    unsafe extern "system" {
+        fn NtQueryVolumeInformationFile(
+            handle: HANDLE,
+            status: *mut IO_STATUS_BLOCK,
+            info: *mut std::ffi::c_void,
+            len: u32,
+            class: i32,
+        ) -> i32;
+    }
+    // No access rights are needed to ask about the volume, and a folder
+    // opens only with backup semantics.
+    let folder = fs::OpenOptions::new()
+        .access_mode(0)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(dir)?;
+    let mut status = IO_STATUS_BLOCK::default();
+    let mut size = FsSize::default();
+    // SAFETY: the handle is open for as long as `folder` is, and `size` has
+    // the layout and length this information class writes.
+    let result = unsafe {
+        NtQueryVolumeInformationFile(
+            folder.as_raw_handle(),
+            &mut status,
+            (&raw mut size).cast(),
+            std::mem::size_of::<FsSize>() as u32,
+            FILE_FS_SIZE_INFORMATION,
+        )
+    };
+    if result < 0 {
+        return Err(io::Error::other(format!(
+            "could not read the volume's cluster size (status {result:#x})"
+        )));
+    }
+    Ok(u64::from(size.sectors_per_unit) * u64::from(size.bytes_per_sector))
 }
 
 /// Whether this system can treat different names as one file on a case-sensitive
@@ -1920,11 +2132,10 @@ pub fn special_file(path: &Path, meta: &fs::Metadata) -> Option<&'static str> {
 
 /// The reparse tag of the item at `path`, which the directory entry holds.
 fn reparse_tag(path: &Path) -> Option<u32> {
-    use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE;
     use windows_sys::Win32::Storage::FileSystem::{FindClose, FindFirstFileW, WIN32_FIND_DATAW};
 
-    let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let wide = verbatim_wide(path).ok()?;
     // SAFETY: all zeros is a valid `WIN32_FIND_DATAW`.
     let mut data: WIN32_FIND_DATAW = unsafe { std::mem::zeroed() };
     // SAFETY: `wide` is NUL-terminated and `data` is a local the call fills.
@@ -1943,11 +2154,9 @@ fn reparse_tag(path: &Path) -> Option<u32> {
 /// `MOVEFILE_REPLACE_EXISTING`, this does not. The new name is flushed
 /// before the call returns, like [`rename_flushed`].
 pub fn rename_no_replace(from: &Path, to: &Path) -> io::Result<()> {
-    use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::MoveFileExW;
 
-    let wide = |p: &Path| -> Vec<u16> { p.as_os_str().encode_wide().chain([0]).collect() };
-    let (f, t) = (wide(from), wide(to));
+    let (f, t) = (verbatim_wide(from)?, verbatim_wide(to)?);
     // SAFETY: both strings are NUL-terminated and outlive the call.
     if unsafe { MoveFileExW(f.as_ptr(), t.as_ptr(), 0) } == 0 {
         return Err(io::Error::last_os_error());
@@ -2566,6 +2775,36 @@ mod tests {
                 "punching was off for an archive past MAX_PATH"
             );
         }
+
+        fs::remove_dir_all(verbatim(&dir)).unwrap();
+    }
+
+    #[test]
+    fn raw_win32_path_helpers_work_past_max_path() {
+        use std::path::{Path, PathBuf};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let mut dir = tmp.path().to_path_buf();
+        while super::path_len(&dir) <= 260 {
+            dir.push("long-path-section-0123456789");
+        }
+        let from = dir.join("from.bin");
+        let to = dir.join("to.bin");
+        let verbatim = |p: &Path| -> PathBuf { format!(r"\\?\{}", p.display()).into() };
+        fs::create_dir_all(verbatim(&dir)).unwrap();
+        fs::write(verbatim(&from), b"payload").unwrap();
+
+        super::rename_no_replace(&from, &to).unwrap();
+        assert_eq!(fs::read(verbatim(&to)).unwrap(), b"payload");
+        assert!(!verbatim(&from).exists());
+
+        fs::write(verbatim(&from), b"second").unwrap();
+        let err = super::rename_no_replace(&from, &to).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::AlreadyExists);
+
+        assert!(super::alternate_stream(&to).unwrap().is_none());
+        super::own_permissions(&to).unwrap();
+        assert!(super::reparse_tag(&to).is_some());
 
         fs::remove_dir_all(verbatim(&dir)).unwrap();
     }

@@ -726,7 +726,8 @@ fn a_writable_handed_over_archive_shrinks_and_is_emptied() {
     assert!(bridge::progress_of(&link).unwrap().is_null());
 }
 
-// Names that differ only in case are refused, or numbered when the app asks.
+// Names that differ only in case are refused, or numbered when the app asks; only phones fold case.
+#[cfg(target_os = "android")]
 #[test]
 fn case_twins_are_refused_or_kept_both() {
     let dir = tempfile::tempdir().unwrap();

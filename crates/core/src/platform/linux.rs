@@ -20,8 +20,9 @@ pub use super::unix::{
 };
 
 pub use super::unix::{
-    Uncached, allocated_bytes, apply_mode, create_new_no_follow, device, download_mark,
-    file_identity, flush_open, flush_renamed, foreign_owner, hard_link_beneath, is_locked,
+    MAX_ALLOCATION_UNIT, Uncached, allocated_bytes, apply_mode, create_new_no_follow, device,
+    download_mark, file_identity, flush_open, flush_renamed, foreign_owner, hard_link_beneath,
+    is_locked,
     journal_save_orders_renames, link_count, local_parts, local_time, mark_download, meta_identity,
     mode_hides, name_len, names, no_hard_links, open_existing_no_follow, open_folder_no_follow,
     open_read_no_follow, open_source, opened_for_writing, others_can_read, path_identity, path_len,

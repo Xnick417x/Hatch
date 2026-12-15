@@ -80,6 +80,7 @@ fun mimeTypeOf(name: String): String {
         "xz", "txz" -> "application/x-xz"
         "zst", "tzst" -> "application/zstd"
         "lz4", "tlz4" -> "application/x-lz4"
+        "ar" -> "application/x-archive"
         "deb" -> "application/vnd.debian.binary-package"
         "iso" -> "application/x-iso9660-image"
         "rpm" -> "application/x-rpm"

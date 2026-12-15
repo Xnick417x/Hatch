@@ -34,7 +34,7 @@ Unofficial Hatchzip for Android</h1>
 
 ## Features
 
-- **In-place archive extraction** — Checks free space up front, extracts from the end, truncates or deletes finished archive bytes as files land safely on disk (using per-file and per-directory `fsync` for Android FUSE safety), and supports crash-safe **pause, resume, and restore** (ZIP, 7z, RAR 4/5 in Full builds, TAR, `.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`, `.tar.lz4`, double-compressed streams, and split `.001` / `.z01` / `.partN.rar` volumes).
+- **In-place archive extraction** — Checks free space up front, extracts from the end, truncates or deletes finished archive bytes as files land safely on disk (using per-file and per-directory `fsync` for Android FUSE safety), and supports crash-safe **pause, resume, and restore** (ZIP, 7z, RAR 4/5 in Full builds, TAR, `.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`, `.tar.lz4`, double-compressed streams, `.ar` / `.deb` packages, `.iso` disc images (ISO 9660 and UDF), and split `.001` / `.z01` / `.partN.rar` volumes). `.rpm` packages extract with the archive kept.
 - **Separate extract modes** — **Extract here**, **Extract to folder**, and **Extract to…** folder picker, plus inspecting archives and extracting single files or folders directly.
 - **Multi-format archive creation** — Create `ZIP`, `7Z`, `TAR`, `TAR.GZ`, `TAR.BZ2`, `TAR.XZ`, `TAR.ZST`, `TAR.LZ4`, and single-stream compressed files with configurable compression levels and password encryption (`AES-256`, `AES-128`, `ZipCrypto`, and 7z encrypted filenames).
 - **Simultaneous tasks** — Run several compressions and extractions at once; each one can be paused or cancelled on its own, and tasks touching the same files wait their turn. Copies and moves keep running alongside them.

@@ -217,6 +217,7 @@
                 <data android:mimeType="application/x-zstd-compressed-tar" />
                 <data android:mimeType="application/vnd.debian.binary-package" />
                 <data android:mimeType="application/x-debian-package" />
+                <data android:mimeType="application/x-archive" />
                 <data android:mimeType="application/x-iso9660-image" />
                 <data android:mimeType="application/x-rpm" />
                 <data android:mimeType="application/x-redhat-package-manager" />
@@ -233,6 +234,7 @@
                 <data android:mimeType="application/gzip" />
                 <data android:mimeType="application/x-xz" />
                 <data android:mimeType="application/x-debian-package" />
+                <data android:mimeType="application/x-archive" />
                 <data android:mimeType="application/x-iso9660-image" />
                 <data android:mimeType="application/x-redhat-package-manager" />
             </intent-filter>
@@ -332,6 +334,7 @@
                 <data android:mimeType="application/x-zstd-compressed-tar" />
                 <data android:mimeType="application/vnd.debian.binary-package" />
                 <data android:mimeType="application/x-debian-package" />
+                <data android:mimeType="application/x-archive" />
                 <data android:mimeType="application/x-iso9660-image" />
                 <data android:mimeType="application/x-rpm" />
                 <data android:mimeType="application/x-redhat-package-manager" />
@@ -441,6 +444,7 @@
                 <data android:mimeType="application/gzip" />
                 <data android:mimeType="application/x-xz" />
                 <data android:mimeType="application/x-debian-package" />
+                <data android:mimeType="application/x-archive" />
                 <data android:mimeType="application/x-iso9660-image" />
                 <data android:mimeType="application/x-redhat-package-manager" />
             </intent-filter>

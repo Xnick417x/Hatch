@@ -312,8 +312,8 @@ fn dstring(name: &str) -> Vec<u8> {
 }
 
 /// A file identifier record lying in block `location`, pointing at the
-/// entry in `block`.
-fn fid(chars: u8, name: &[u8], block: u32, location: u32) -> Vec<u8> {
+/// entry in `block` of partition `part`.
+fn fid(chars: u8, name: &[u8], block: u32, part: u16, location: u32) -> Vec<u8> {
     let total = (38 + name.len()).next_multiple_of(4);
     let mut f = vec![0u8; total];
     f[16..18].copy_from_slice(&le16(1));
@@ -321,20 +321,58 @@ fn fid(chars: u8, name: &[u8], block: u32, location: u32) -> Vec<u8> {
     f[19] = name.len() as u8;
     f[20..24].copy_from_slice(&le32(SECTOR as u32));
     f[24..28].copy_from_slice(&le32(block));
+    f[28..30].copy_from_slice(&le16(part));
     f[38..38 + name.len()].copy_from_slice(name);
     tag(&mut f, 257, location, total - 16);
     f
 }
 
-/// A file entry: a folder (4) or file (5) whose data is one short extent.
-/// `embedded` data is kept in the entry itself instead.
+/// How a UDF image's entries are written.
+#[derive(Default, Clone, Copy)]
+struct Udf {
+    /// Each folder's records lie in its file entry.
+    embed: bool,
+    /// The files' data lies in the reverse order of their names, so the
+    /// records a restore takes out come first in their folder and the
+    /// rest move up.
+    reversed: bool,
+    /// Extended file entries with long allocation descriptors, as UDF 2.50
+    /// writes them.
+    extended: bool,
+    /// A folder of more than two blocks lists the rest of its extents in a
+    /// continuation (`AED`) of its own, counted among the blocks it records
+    /// when `extended`.
+    continued: bool,
+    /// A record in the root already marked deleted, named `old readme.txt`
+    /// and pointing at the entry of `readme.txt`, as an editor leaves one.
+    deleted: bool,
+    /// The file set, entries and folders lie in a UDF 2.50 metadata
+    /// partition with a mirror right behind, the data in the physical one.
+    /// Needs `extended`.
+    metadata: bool,
+}
+
+/// A file entry: a folder (4) or file (5) whose data is one extent, or a
+/// folder's one a block, so a restore has several to cut. `embedded` data
+/// is kept in the entry itself instead. With `aed`, the block for a
+/// continuation, returned with the entry.
 fn file_entry(
     kind: u8,
     size: usize,
     data_block: u32,
     block: u32,
     embedded: Option<&[u8]>,
-) -> Vec<u8> {
+    opts: Udf,
+    aed: Option<u32>,
+) -> (Vec<u8>, Option<Vec<u8>>) {
+    // A folder's extents lie in the metadata partition with it, a file's in
+    // the physical one.
+    let part = u16::from(kind == 4 && opts.metadata);
+    let (id, ea, mtime, recorded) = match opts.extended {
+        true => (266, 208, 92, 72),
+        false => (261, 168, 84, 64),
+    };
+    let ads_at = ea + 8;
     let mut e = vec![0u8; SECTOR];
     e[20..22].copy_from_slice(&le16(4));
     e[24..26].copy_from_slice(&le16(1));
@@ -344,44 +382,99 @@ fn file_entry(
     e[44..48].copy_from_slice(&le32(perms));
     e[48..50].copy_from_slice(&le16(1));
     e[56..64].copy_from_slice(&(size as u64).to_le_bytes());
-    e[64..72].copy_from_slice(&(size.div_ceil(SECTOR) as u64).to_le_bytes());
+    if opts.extended {
+        e[64..72].copy_from_slice(&(size as u64).to_le_bytes());
+    }
+    let blocks = if embedded.is_some() {
+        0
+    } else {
+        size.div_ceil(SECTOR) + usize::from(aed.is_some() && opts.extended)
+    };
+    e[recorded..recorded + 8].copy_from_slice(&(blocks as u64).to_le_bytes());
     let time = [0x00, 0x10, 0xE8, 0x07, 3, 1, 12, 0, 0, 0, 0, 0];
-    e[84..96].copy_from_slice(&time);
-    let ad = match embedded {
+    e[mtime..mtime + 12].copy_from_slice(&time);
+    let step = if opts.extended { 16 } else { 8 };
+    let ad = |n: u32, block: u32| {
+        let mut a = vec![0u8; step];
+        a[0..4].copy_from_slice(&le32(n));
+        a[4..8].copy_from_slice(&le32(block));
+        if step == 16 {
+            a[8..10].copy_from_slice(&le16(part));
+        }
+        a
+    };
+    let mut continuation = None;
+    let list = match embedded {
         Some(bytes) => {
             e[34] = 3;
-            e[176..176 + bytes.len()].copy_from_slice(bytes);
-            bytes.len()
+            bytes.to_vec()
         }
         None if size > 0 => {
-            e[176..180].copy_from_slice(&le32(size as u32));
-            e[180..184].copy_from_slice(&le32(data_block));
-            8
+            e[34] = u8::from(opts.extended);
+            let piece = if kind == 4 { SECTOR } else { size };
+            let all: Vec<Vec<u8>> = (0..size)
+                .step_by(piece)
+                .map(|start| {
+                    let n = piece.min(size - start) as u32;
+                    ad(n, data_block + (start / SECTOR) as u32)
+                })
+                .collect();
+            match aed {
+                Some(at) => {
+                    let mut c = vec![0u8; SECTOR];
+                    let rest = all[2..].concat();
+                    c[20..24].copy_from_slice(&le32(rest.len() as u32));
+                    c[24..24 + rest.len()].copy_from_slice(&rest);
+                    tag(&mut c, 258, at, 8 + rest.len());
+                    continuation = Some(c);
+                    let mut list = all[..2].concat();
+                    list.extend(ad((3 << 30) | SECTOR as u32, at));
+                    list
+                }
+                None => all.concat(),
+            }
         }
-        None => 0,
+        None => Vec::new(),
     };
-    e[172..176].copy_from_slice(&le32(ad as u32));
-    tag(&mut e, 261, block, 176 + ad - 16);
-    e
+    assert!(
+        ads_at + list.len() <= SECTOR,
+        "a folder too large for its entry"
+    );
+    e[ads_at..ads_at + list.len()].copy_from_slice(&list);
+    e[ea + 4..ea + 8].copy_from_slice(&le32(list.len() as u32));
+    tag(&mut e, id, block, ads_at + list.len() - 16);
+    (e, continuation)
 }
 
 /// A UDF image of `files`: the recognition sequence, an anchor at 256 and
 /// one physical partition holding the file set, the entries, the folders
 /// and then the data.
 fn udf_of(files: &Files) -> Vec<u8> {
-    udf_at(files, 260, &[], false)
+    udf_at(files, 260, &[], Udf::default())
 }
 
 /// [`udf_of`] with symbolic links, each a path and the bytes of its
 /// target. Their data lies after the files', as hdiutil writes it.
 fn udf_with_links(files: &Files, links: &[(&str, Vec<u8>)]) -> Vec<u8> {
-    udf_at(files, 260, links, false)
+    udf_at(files, 260, links, Udf::default())
 }
 
 /// [`udf_with_links`] with its partition at sector `partition`. One starting
-/// below 256 must end there too, past what the anchor needs. With `embed`,
-/// each folder's records lie in its file entry.
-fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: bool) -> Vec<u8> {
+/// below 256 must end there too, past what the anchor needs.
+fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], opts: Udf) -> Vec<u8> {
+    let Udf {
+        embed,
+        reversed,
+        metadata,
+        ..
+    } = opts;
+    assert!(
+        !metadata || opts.extended,
+        "metadata partitions take long extents"
+    );
+    // In a metadata partition, entries and folders are numbered from the
+    // metadata file's start, which lies behind its entry and its mirror's.
+    let (base, meta_part) = if metadata { (2, 1) } else { (0, 0) };
     let dirs: Vec<String> = folders_of(files).into_iter().collect();
     let entries: Vec<(String, bool)> = dirs
         .iter()
@@ -397,14 +490,19 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
     // A folder's records starting at block `start`; its size doesn't
     // depend on `start`, so a pass with 0 places every folder.
     let dir_bytes = |dir: &str, start: u32| -> Vec<u8> {
-        let mut out = fid(0x08, &[], entry_block[parent_of(dir)], start);
+        let mut out = fid(0x08, &[], entry_block[parent_of(dir)], meta_part, start);
+        let mut add = |chars: u8, name: &str, path: &str| {
+            let location = start + (out.len() / SECTOR) as u32;
+            let block = entry_block[path];
+            out.extend(fid(chars, &dstring(name), block, meta_part, location));
+        };
         for (path, is_dir) in &entries {
             if !path.is_empty() && parent_of(path) == dir {
-                let chars = if *is_dir { 0x02 } else { 0 };
-                let location = start + (out.len() / SECTOR) as u32;
-                let name = dstring(name_of(path));
-                out.extend(fid(chars, &name, entry_block[path.as_str()], location));
+                add(if *is_dir { 0x02 } else { 0 }, name_of(path), path);
             }
+        }
+        if opts.deleted && dir.is_empty() {
+            add(0x04, "old readme.txt", "readme.txt");
         }
         out
     };
@@ -412,9 +510,31 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
     let mut data_block = BTreeMap::new();
     let mut contents: Vec<(String, Vec<u8>)> =
         dirs.iter().map(|d| (d.clone(), dir_bytes(d, 0))).collect();
-    contents.extend(files.iter().map(|(p, d)| (p.clone(), d.clone())));
+    let mut file_contents: Vec<(String, Vec<u8>)> =
+        files.iter().map(|(p, d)| (p.clone(), d.clone())).collect();
+    if reversed {
+        file_contents.reverse();
+    }
+    contents.extend(file_contents);
     contents.extend(links.iter().map(|(p, d)| (p.to_string(), d.clone())));
+    // Continuations lie with the entries, in front of all data.
+    let mut aed_block = BTreeMap::new();
+    for (path, data) in contents.iter().take(dirs.len()) {
+        if opts.continued && !embed && data.len().div_ceil(SECTOR) > 2 {
+            aed_block.insert(path.clone(), next);
+            next += 1;
+        }
+    }
+    let mut meta_len = 0;
     for (n, (path, data)) in contents.iter().enumerate() {
+        if n == dirs.len() {
+            // Past the folders: the data's blocks are the physical
+            // partition's, behind the metadata file and its mirror.
+            meta_len = next;
+            if metadata {
+                next = base + 2 * meta_len;
+            }
+        }
         if embed && n < dirs.len() {
             data_block.insert(path.clone(), entry_block[path.as_str()]);
             continue;
@@ -425,10 +545,11 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
     for (path, data) in contents.iter_mut().take(dirs.len()) {
         *data = dir_bytes(path, data_block[path.as_str()]);
         assert!(
-            !embed || data.len() <= SECTOR - 176,
+            !embed || data.len() <= SECTOR - 216,
             "{path} doesn't fit its entry"
         );
     }
+
     let blocks = next as usize;
     assert!(
         partition > 256 || partition + blocks <= 256,
@@ -436,7 +557,8 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
     );
     let last = (partition + blocks).max(257);
     let mut image = vec![0u8; (last + 1) * SECTOR];
-    for (n, id) in [b"BEA01", b"NSR02", b"TEA01"].into_iter().enumerate() {
+    let nsr = if metadata { b"NSR03" } else { b"NSR02" };
+    for (n, id) in [b"BEA01", nsr, b"TEA01"].into_iter().enumerate() {
         put(&mut image, (16 + n) * SECTOR + 1, id);
         put(&mut image, (16 + n) * SECTOR + 6, &[1]);
     }
@@ -446,13 +568,28 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
     pd[192..196].copy_from_slice(&le32(blocks as u32));
     tag(&mut pd, 5, 32, 512 - 16);
     put(&mut image, 32 * SECTOR, &pd);
-    let mut lvd = vec![0u8; 446];
+    let mut maps = vec![1, 6, 1, 0, 0, 0];
+    if metadata {
+        let mut m = vec![0u8; 64];
+        m[0..2].copy_from_slice(&[2, 64]);
+        m[5..28].copy_from_slice(b"*UDF Metadata Partition");
+        m[36..38].copy_from_slice(&le16(1));
+        m[40..44].copy_from_slice(&le32(0));
+        m[44..48].copy_from_slice(&le32(1));
+        m[48..52].copy_from_slice(&le32(u32::MAX));
+        m[52..56].copy_from_slice(&le32(32));
+        m[56..58].copy_from_slice(&le16(1));
+        maps.extend(m);
+    }
+    let mut lvd = vec![0u8; 440 + maps.len()];
     lvd[212..216].copy_from_slice(&le32(SECTOR as u32));
     lvd[248..252].copy_from_slice(&le32(SECTOR as u32));
-    lvd[264..268].copy_from_slice(&le32(6));
-    lvd[268..272].copy_from_slice(&le32(1));
-    lvd[440..446].copy_from_slice(&[1, 6, 1, 0, 0, 0]);
-    tag(&mut lvd, 6, 33, 446 - 16);
+    lvd[256..258].copy_from_slice(&le16(meta_part));
+    lvd[264..268].copy_from_slice(&le32(maps.len() as u32));
+    lvd[268..272].copy_from_slice(&le32(1 + u32::from(metadata)));
+    lvd[440..].copy_from_slice(&maps);
+    let n = lvd.len();
+    tag(&mut lvd, 6, 33, n - 16);
     put(&mut image, 33 * SECTOR, &lvd);
     let mut td = vec![0u8; 512];
     tag(&mut td, 8, 34, 512 - 16);
@@ -470,8 +607,10 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
     let mut fsd = vec![0u8; 512];
     fsd[400..404].copy_from_slice(&le32(SECTOR as u32));
     fsd[404..408].copy_from_slice(&le32(entry_block[""]));
+    fsd[408..410].copy_from_slice(&le16(meta_part));
     tag(&mut fsd, 256, 0, 512 - 16);
-    put(&mut image, partition * SECTOR, &fsd);
+    let meta_at = |b: u32| (partition + (base + b) as usize) * SECTOR;
+    put(&mut image, meta_at(0), &fsd);
     for (path, data) in &contents {
         let is_dir = dirs.contains(path) && !files.contains_key(path);
         let block = entry_block[path.as_str()];
@@ -482,18 +621,260 @@ fn udf_at(files: &Files, partition: usize, links: &[(&str, Vec<u8>)], embed: boo
             _ => 5,
         };
         let embedded = (embed && is_dir).then_some(data.as_slice());
-        let entry = file_entry(kind, data.len(), data_block[path], block, embedded);
-        put(&mut image, (partition + block as usize) * SECTOR, &entry);
+        let aed = aed_block.get(path).copied();
+        let (entry, continuation) = file_entry(
+            kind,
+            data.len(),
+            data_block[path],
+            block,
+            embedded,
+            opts,
+            aed,
+        );
+        put(&mut image, meta_at(block), &entry);
+        if let (Some(at), Some(c)) = (aed, continuation) {
+            put(&mut image, meta_at(at), &c);
+        }
         if embedded.is_some() {
             continue;
         }
-        put(
-            &mut image,
-            (partition + data_block[path] as usize) * SECTOR,
-            data,
-        );
+        let at = match is_dir {
+            true => meta_at(data_block[path]),
+            false => (partition + data_block[path] as usize) * SECTOR,
+        };
+        put(&mut image, at, data);
+    }
+    if metadata {
+        // The metadata file (250) and its mirror (251), each one extent of
+        // the physical partition, the mirror a copy.
+        let size = meta_len as usize * SECTOR;
+        for (kind, block, start) in [(250, 0, base), (251, 1, base + meta_len)] {
+            let (entry, _) = file_entry(kind, size, start, block, None, opts, None);
+            put(&mut image, (partition + block as usize) * SECTOR, &entry);
+        }
+        let main = meta_at(0);
+        let copy = image[main..main + size].to_vec();
+        put(&mut image, meta_at(meta_len), &copy);
     }
     image
+}
+
+/// Checks a descriptor tag: its id, checksum, CRC and the block it says
+/// it lies in.
+fn check_tag(d: &[u8], id: u16, location: u32) {
+    assert_eq!(u16::from_le_bytes([d[0], d[1]]), id, "tag id");
+    let sum = d[..16]
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| i != 4)
+        .fold(0u8, |s, (_, &b)| s.wrapping_add(b));
+    assert_eq!(d[4], sum, "tag {id} checksum");
+    let crc_len = u16::from_le_bytes([d[10], d[11]]) as usize;
+    let crc = u16::from_le_bytes([d[8], d[9]]);
+    assert_eq!(crc_itu(&d[16..16 + crc_len]), crc, "tag {id} CRC");
+    let at = u32::from_le_bytes(d[12..16].try_into().unwrap());
+    assert_eq!(at, location, "tag {id} location");
+}
+
+fn u32_at(d: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes(d[at..at + 4].try_into().unwrap())
+}
+
+/// Every file a UDF reader that ignores the deleted mark lists, as 7-Zip
+/// before 23.01 and p7zip do, checking each descriptor on the way: tags,
+/// CRCs, locations, extents adding up to each folder's size and lying in
+/// the partition, the blocks each folder records, and a metadata file's
+/// mirror matching it.
+fn udf_files_for_old_readers(image: &[u8]) -> BTreeSet<String> {
+    let (pd, lvd) = udf_descriptors(image).expect("a UDF image");
+    let (start, blocks) = (u32_at(pd, 188) as usize, u32_at(pd, 192));
+    let physical = |b: u32| {
+        assert!(b < blocks, "block {b} is past the partition's {blocks}");
+        let at = (start + b as usize) * SECTOR;
+        &image[at..at + SECTOR]
+    };
+    // With a metadata partition, entries and folders are numbered from the
+    // start of the metadata file, one extent here, whose mirror must match.
+    let mut meta = 0;
+    if u32_at(lvd, 268) == 2 {
+        let extent = |b: u32| {
+            let e = physical(b);
+            check_tag(e, 266, b);
+            (u32_at(e, 216) as usize, u32_at(e, 220))
+        };
+        let ((n, main), (_, mirror)) =
+            (extent(u32_at(lvd, 446 + 40)), extent(u32_at(lvd, 446 + 44)));
+        meta = main;
+        let (m, c) = (
+            (start + main as usize) * SECTOR,
+            (start + mirror as usize) * SECTOR,
+        );
+        if c + n <= image.len() {
+            assert!(
+                image[m..m + n] == image[c..c + n],
+                "the metadata mirror differs"
+            );
+        }
+    }
+    let block = |b: u32| physical(meta + b);
+    let fsd = block(0);
+    check_tag(fsd, 256, 0);
+    let mut files = BTreeSet::new();
+    let mut stack = vec![(u32_at(fsd, 404), String::new())];
+    while let Some((at, prefix)) = stack.pop() {
+        let e = block(at);
+        let id = u16::from_le_bytes([e[0], e[1]]);
+        let (ea, recorded) = if id == 266 { (208, 72) } else { (168, 64) };
+        check_tag(e, id, at);
+        assert!(id == 261 || id == 266, "a folder's entry is tag {id}");
+        let size = u64::from_le_bytes(e[56..64].try_into().unwrap()) as usize;
+        if id == 266 {
+            let object = u64::from_le_bytes(e[64..72].try_into().unwrap()) as usize;
+            assert_eq!(object, size, "the object size");
+        }
+        let blocks_recorded = u64::from_le_bytes(e[recorded..recorded + 8].try_into().unwrap());
+        let (l_ea, l_ad) = (u32_at(e, ea) as usize, u32_at(e, ea + 4) as usize);
+        let ads_at = ea + 8 + l_ea;
+        let crc_len = u16::from_le_bytes([e[10], e[11]]) as usize;
+        assert_eq!(crc_len, ads_at + l_ad - 16, "the entry's CRC length");
+        // The data, and the block each of its sectors lies in.
+        let (data, sectors): (Vec<u8>, Vec<u32>) = if e[34] & 7 == 3 {
+            assert_eq!(l_ad, size, "embedded records and the folder's size");
+            assert_eq!(blocks_recorded, 0, "blocks recorded");
+            (e[ads_at..ads_at + l_ad].to_vec(), vec![at])
+        } else {
+            let step = if e[34] & 7 == 1 { 16 } else { 8 };
+            let mut list = e[ads_at..ads_at + l_ad].to_vec();
+            let mut data = Vec::new();
+            let mut sectors = Vec::new();
+            let mut continuations = 0;
+            let mut i = 0;
+            while i + step <= list.len() {
+                let (raw, b) = (u32_at(&list, i), u32_at(&list, i + 4));
+                i += step;
+                let n = (raw & 0x3FFF_FFFF) as usize;
+                if raw >> 30 == 3 {
+                    // A continuation: its own tag, and the list goes on there.
+                    let c = block(b);
+                    check_tag(c, 258, b);
+                    let l = u32_at(c, 20) as usize;
+                    assert_eq!(u16::from_le_bytes([c[10], c[11]]) as usize, 8 + l);
+                    list = c[24..24 + l].to_vec();
+                    continuations += 1;
+                    i = 0;
+                    continue;
+                }
+                for s in 0..n.div_ceil(SECTOR) as u32 {
+                    data.extend_from_slice(block(b + s));
+                    sectors.push(b + s);
+                }
+                data.truncate(data.len() - (n.next_multiple_of(SECTOR) - n));
+            }
+            assert_eq!(data.len(), size, "the extents add up to the folder");
+            // Writers count a continuation's block among those recorded or
+            // not; either way, none that is gone.
+            let data_blocks = sectors.len() as u64;
+            assert!(
+                blocks_recorded == data_blocks || blocks_recorded == data_blocks + continuations,
+                "{blocks_recorded} blocks recorded, {data_blocks} with data, {continuations} continued"
+            );
+            (data, sectors)
+        };
+        let mut off = 0;
+        while off < data.len() {
+            let r = &data[off..];
+            let (iu, fi) = (u16::from_le_bytes([r[36], r[37]]) as usize, r[19] as usize);
+            let total = (38 + iu + fi).next_multiple_of(4);
+            let location = sectors[(off / SECTOR).min(sectors.len() - 1)];
+            check_tag(&r[..total], 257, location);
+            let (chars, name) = (r[18], &r[38 + iu..38 + iu + fi]);
+            off += total;
+            if chars & 0x08 != 0 {
+                continue;
+            }
+            let name = match name[0] {
+                8 => name[1..].iter().map(|&b| b as char).collect(),
+                _ => String::from_utf16(
+                    &name[1..]
+                        .chunks(2)
+                        .map(|c| u16::from_be_bytes([c[0], c[1]]))
+                        .collect::<Vec<_>>(),
+                )
+                .unwrap(),
+            };
+            let path = if prefix.is_empty() {
+                name
+            } else {
+                format!("{prefix}/{name}")
+            };
+            if chars & 0x02 != 0 {
+                stack.push((u32_at(r, 24), path));
+            } else {
+                files.insert(path);
+            }
+        }
+    }
+    files
+}
+
+/// A UDF image's partition and logical volume descriptors, found through
+/// the anchor at sector 256, or `None` for an image without UDF.
+fn udf_descriptors(image: &[u8]) -> Option<(&[u8], &[u8])> {
+    let nsr = (16..32).any(|n| {
+        let at = n * SECTOR + 1;
+        image.get(at..at + 4) == Some(b"NSR0")
+    });
+    if !nsr {
+        return None;
+    }
+    let anchor = &image[256 * SECTOR..257 * SECTOR];
+    let vds = u32_at(anchor, 20) as usize;
+    let sector = |n: usize| &image[(vds + n) * SECTOR..(vds + n + 1) * SECTOR];
+    let find = |id: u8| (0..16).map(sector).find(|d| d[0] == id && d[1] == 0);
+    Some((find(5)?, find(6)?))
+}
+
+/// The files `z` lists in the ISO 9660 side of an image, reading it as
+/// ISO 9660 only.
+fn iso_files_by(z: &str, image: &Path) -> BTreeSet<String> {
+    let out = Command::new(z)
+        .args(["l", "-tiso", "-slt"])
+        .arg(image)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{z} l -tiso failed");
+    // Windows 7-Zip ends lines with CRLF and separates folders with a
+    // backslash.
+    let text = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
+    let (_, items) = text.split_once("----------").expect("a listing");
+    items
+        .split("\n\n")
+        .filter_map(|item| {
+            let field = |k: &str| {
+                item.lines()
+                    .find_map(|l| l.strip_prefix(k))
+                    .map(str::to_string)
+            };
+            let path = field("Path = ")?.replace('\\', "/");
+            let folder = field("Folder = ").as_deref() == Some("+")
+                || field("Attributes = ").is_some_and(|a| a.starts_with('D'));
+            (!folder).then_some(path)
+        })
+        .collect()
+}
+
+/// The `7z` on the path and, when `HATCHZIP_P7ZIP` names one, an older
+/// p7zip, which ignores what a UDF reader is told to skip.
+fn sevenzips() -> Vec<String> {
+    let mut all = vec!["7z".to_string()];
+    all.extend(
+        std::env::var("HATCHZIP_P7ZIP")
+            .ok()
+            .filter(|p| !p.is_empty()),
+    );
+    all.into_iter()
+        .filter(|z| Command::new(z).output().is_ok())
+        .collect()
 }
 
 /// A GNU ar archive of flat names.
@@ -555,6 +936,21 @@ fn files_in(dir: &Path) -> Files {
 /// restores the archive, then extracts what the restored archive holds into
 /// a second folder: together the two hold every file, each once.
 fn crash_restore_extract(archive: &Path, files: &Files, after: u32) {
+    crash_restore_extract_by(archive, files, after, Readers::All);
+}
+
+/// Which 7-Zips can read an image even before any restore.
+#[derive(Clone, Copy, PartialEq)]
+enum Readers {
+    All,
+    /// p7zip 17.05 reads no extended file entries.
+    NotP7zip,
+    /// No 7-Zip reads a UDF folder whose extents go on in a continuation.
+    None,
+}
+
+/// [`crash_restore_extract`], with the 7-Zip checks `readers` allows.
+fn crash_restore_extract_by(archive: &Path, files: &Files, after: u32, readers: Readers) {
     let out = archive.parent().unwrap().join("out");
     let after = after.to_string();
     let crashed = extract(
@@ -568,7 +964,8 @@ fn crash_restore_extract(archive: &Path, files: &Files, after: u32) {
     );
     assert!(
         aborted(&crashed),
-        "after-journal#{after} should have crashed"
+        "after-journal#{after} should have crashed: {}",
+        String::from_utf8_lossy(&crashed.stderr)
     );
     let (a, o) = (archive.to_str().unwrap(), out.to_str().unwrap());
     assert_ok(&hatchzip(&["restore", a, "-o", o], &[]));
@@ -578,8 +975,7 @@ fn crash_restore_extract(archive: &Path, files: &Files, after: u32) {
     // A UDF partition ends inside the restored image, or older 7-Zip
     // finds the image cut short.
     let image = fs::read(archive).unwrap();
-    let pd = &image[32 * SECTOR..33 * SECTOR];
-    if image[16 * SECTOR + 1..16 * SECTOR + 6] == *b"BEA01" && pd[0] == 5 {
+    if let Some((pd, _)) = udf_descriptors(&image) {
         let start = u32::from_le_bytes(pd[188..192].try_into().unwrap()) as usize;
         let blocks = u32::from_le_bytes(pd[192..196].try_into().unwrap()) as usize;
         assert!(
@@ -587,17 +983,81 @@ fn crash_restore_extract(archive: &Path, files: &Files, after: u32) {
             "after {after}: the partition runs past the restored image"
         );
     }
-    // 7-Zip, where installed, reads the restored archive as a whole one.
-    if let Ok(t) = Command::new("7z").args(["t", a]).output() {
+    let archive_copy = archive.with_extension("restored");
+    fs::write(&archive_copy, &image).unwrap();
+    // 7-Zip, where installed, reads the restored archive as a whole one,
+    // and extracting it next to the files already out leaves them alone.
+    let done = files_in(&out);
+    let zs = match readers {
+        Readers::All => sevenzips(),
+        Readers::NotP7zip => vec!["7z".to_string()],
+        Readers::None => Vec::new(),
+    };
+    for z in zs.into_iter().filter(|z| Command::new(z).output().is_ok()) {
+        let t = Command::new(&z).args(["t", a]).output().unwrap();
         assert!(
             t.status.success(),
-            "7z t: {}",
+            "{z} t: {}",
             String::from_utf8_lossy(&t.stdout)
+        );
+        let next = archive.parent().unwrap().join("next");
+        let _ = fs::remove_dir_all(&next);
+        for (name, bytes) in &done {
+            let path = next.join(name);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, bytes).unwrap();
+        }
+        let x = Command::new(&z)
+            .args(["x", "-y", a])
+            .arg(format!("-o{}", next.display()))
+            .output()
+            .unwrap();
+        assert!(
+            x.status.success(),
+            "{z} x: {}",
+            String::from_utf8_lossy(&x.stdout)
+        );
+        let got = files_in(&next);
+        for (name, bytes) in &done {
+            assert!(
+                got.get(name) == Some(bytes),
+                "after {after}: {z} x changed {name}, which was already out"
+            );
+        }
+        // p7zip on macOS writes names decomposed, so the rest is compared
+        // by contents.
+        let mut contents: Vec<&Vec<u8>> = got.values().collect();
+        let mut expected: Vec<&Vec<u8>> = files.values().collect();
+        contents.sort();
+        expected.sort();
+        assert!(
+            contents == expected,
+            "after {after}: {z} x next to the files already out is not the archive's files"
         );
     }
     let rest = archive.parent().unwrap().join("rest");
     assert_ok(&extract(archive, &rest, &[]));
-    let (done, left) = (files_in(&out), files_in(&rest));
+    let left = files_in(&rest);
+    // A reader that lists deleted records too finds only what is left, and
+    // so does one reading only the ISO 9660 tree of an image with both.
+    if udf_descriptors(&image).is_some() {
+        let listed = udf_files_for_old_readers(&image);
+        let left_names: BTreeSet<String> = left.keys().cloned().collect();
+        assert!(
+            listed == left_names,
+            "after {after}: an old reader lists {listed:?}, but {left_names:?} are left"
+        );
+    }
+    if image[16 * SECTOR + 1..16 * SECTOR + 6] == *b"CD001" {
+        let left_names: BTreeSet<String> = left.keys().cloned().collect();
+        for z in sevenzips() {
+            let listed = iso_files_by(&z, archive_copy.as_path());
+            assert!(
+                listed == left_names,
+                "after {after}: {z} -tiso lists {listed:?}, but {left_names:?} are left"
+            );
+        }
+    }
     assert!(
         !done.is_empty() && !left.is_empty(),
         "after {after}: nothing was cut or kept"
@@ -671,9 +1131,235 @@ fn a_udf_image_with_folders_is_restored_at_every_kill_point() {
 #[test]
 fn a_udf_image_with_folders_in_their_entries_is_restored() {
     let files = disc_files();
+    // Reversed, the records kept move inside the entry, under its CRC.
+    for reversed in [false, true] {
+        for after in 1..4 {
+            let tmp = TempDir::new().unwrap();
+            let image = udf_at(
+                &files,
+                260,
+                &[],
+                Udf {
+                    embed: true,
+                    reversed,
+                    ..Udf::default()
+                },
+            );
+            let archive = write(tmp.path(), "game.iso", &image);
+            crash_restore_extract(&archive, &files, after);
+        }
+    }
+}
+
+/// Enough files that a folder takes several blocks, with their data in the
+/// reverse order of their names: a restore takes records from the front of
+/// the folder, and the ones kept move into other blocks.
+#[test]
+fn a_udf_folder_restored_from_its_front_keeps_its_records_whole() {
+    let files = many_files();
+    for after in [1, 40, 100] {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(
+            tmp.path(),
+            "game.iso",
+            &udf_at(
+                &files,
+                260,
+                &[],
+                Udf {
+                    reversed: true,
+                    ..Udf::default()
+                },
+            ),
+        );
+        crash_restore_extract(&archive, &files, after);
+    }
+}
+
+fn many_files() -> Files {
+    let mut files = Files::new();
+    for n in 0..120 {
+        let name = format!("many/a file with a long name to fill blocks {n:03}.bin");
+        files.insert(name, noise(3_000, n));
+    }
+    files.insert("readme.txt".into(), b"read me\n".to_vec());
+    files
+}
+
+/// The same with extended file entries and long extents, as UDF 2.50
+/// writes them, the records in their entries as well.
+#[test]
+fn a_udf_image_of_extended_entries_is_restored() {
+    let extended = Udf {
+        reversed: true,
+        extended: true,
+        ..Udf::default()
+    };
+    let files = many_files();
+    for after in [1, 40, 100] {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], extended));
+        crash_restore_extract_by(&archive, &files, after, Readers::NotP7zip);
+    }
+    let embedded = Udf {
+        embed: true,
+        ..extended
+    };
+    let files = disc_files();
     for after in 1..4 {
         let tmp = TempDir::new().unwrap();
-        let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], true));
+        let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], embedded));
+        crash_restore_extract_by(&archive, &files, after, Readers::NotP7zip);
+    }
+}
+
+/// A folder whose later extents are in a continuation, which a restore
+/// cuts in the entry (after 100) or inside the continuation (after 1 and
+/// 40), in plain and extended entries.
+#[test]
+fn a_udf_folder_continued_in_a_second_list_is_restored() {
+    let files = many_files();
+    for extended in [false, true] {
+        let opts = Udf {
+            reversed: true,
+            extended,
+            continued: true,
+            ..Udf::default()
+        };
+        for after in [1, 40, 100] {
+            let tmp = TempDir::new().unwrap();
+            let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], opts));
+            crash_restore_extract_by(&archive, &files, after, Readers::None);
+        }
+    }
+}
+
+/// A record already marked deleted, naming a file whose data a restore
+/// cuts away, goes from its folder too: readers that ignore the mark
+/// would list it.
+#[test]
+fn a_udf_record_already_deleted_goes_with_the_rest() {
+    let files = disc_files();
+    let opts = Udf {
+        deleted: true,
+        ..Udf::default()
+    };
+    for after in 1..4 {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], opts));
+        crash_restore_extract(&archive, &files, after);
+    }
+}
+
+/// Entries and folders in a UDF 2.50 metadata partition: a restore
+/// rewrites its metadata file and the mirror alike.
+#[test]
+fn a_udf_metadata_partition_and_its_mirror_are_restored_alike() {
+    let opts = Udf {
+        reversed: true,
+        extended: true,
+        metadata: true,
+        ..Udf::default()
+    };
+    let files = many_files();
+    for after in [1, 40, 100] {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], opts));
+        crash_restore_extract_by(&archive, &files, after, Readers::NotP7zip);
+    }
+    let embedded = Udf {
+        embed: true,
+        ..opts
+    };
+    let files = disc_files();
+    for after in 1..4 {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(tmp.path(), "game.iso", &udf_at(&files, 260, &[], embedded));
+        crash_restore_extract_by(&archive, &files, after, Readers::NotP7zip);
+    }
+}
+
+/// A metadata partition whose mirror entry points at the data of files
+/// still in the image, as a damaged or crafted image can: a restore must
+/// not write folder records into them.
+#[test]
+fn a_restore_never_writes_a_mirror_over_a_file_left() {
+    let opts = Udf {
+        reversed: true,
+        extended: true,
+        metadata: true,
+        ..Udf::default()
+    };
+    let files = many_files();
+    let mut image = udf_at(&files, 260, &[], opts);
+    // The mirror's entry at block 1 of the partition, its one long extent
+    // moved to the first file's data, behind the metadata file (block 0)
+    // and the mirror it had.
+    let at = |b: usize| (260 + b) * SECTOR;
+    let meta_len = u32_at(&image[at(0)..], 216) as usize / SECTOR;
+    let first_data = (2 + 2 * meta_len) as u32;
+    let mut entry = image[at(1)..at(2)].to_vec();
+    entry[220..224].copy_from_slice(&le32(first_data));
+    let crc_len = u16::from_le_bytes([entry[10], entry[11]]) as usize;
+    tag(&mut entry, 266, 1, crc_len);
+    put(&mut image, at(1), &entry);
+    for after in [1, 40] {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(tmp.path(), "game.iso", &image);
+        let out = tmp.path().join("out");
+        let after = after.to_string();
+        let crashed = extract(
+            &archive,
+            &out,
+            &[
+                ("HATCHZIP_BATCH_ENTRIES", "1"),
+                ("HATCHZIP_CRASH_AT", "after-journal"),
+                ("HATCHZIP_CRASH_AFTER", &after),
+            ],
+        );
+        assert!(
+            aborted(&crashed),
+            "after-journal#{after} should have crashed"
+        );
+        let (a, o) = (archive.to_str().unwrap(), out.to_str().unwrap());
+        assert_ok(&hatchzip(&["restore", a, "-o", o], &[]));
+        let rest = tmp.path().join("rest");
+        assert_ok(&extract(&archive, &rest, &[]));
+        let mut all = files_in(&out);
+        all.extend(files_in(&rest));
+        assert!(
+            all == files,
+            "after {after}: a file left changed in the restore"
+        );
+    }
+}
+
+/// An image with both a UDF and an ISO 9660 tree, as `hdiutil makehybrid`
+/// writes it: a reader of either tree finds only what is left. Runs where
+/// hdiutil is.
+#[test]
+fn both_trees_of_a_bridge_image_are_restored() {
+    let mut files = disc_files();
+    files.retain(|name, _| name.is_ascii());
+    for after in [1, 2] {
+        let tmp = TempDir::new().unwrap();
+        let src = tmp.path().join("src");
+        for (name, bytes) in &files {
+            let path = src.join(name);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, bytes).unwrap();
+        }
+        let archive = tmp.path().join("game.iso");
+        let made = Command::new("hdiutil")
+            .args(["makehybrid", "-iso", "-joliet", "-udf", "-quiet", "-o"])
+            .arg(&archive)
+            .arg(&src)
+            .status();
+        let Ok(made) = made else {
+            return;
+        };
+        assert!(made.success(), "hdiutil makehybrid failed");
+        fs::remove_dir_all(&src).unwrap();
         crash_restore_extract(&archive, &files, after);
     }
 }
@@ -896,7 +1582,7 @@ fn a_udf_partition_around_the_anchor_is_refused_in_place() {
     files.insert("a.bin".into(), noise(60_000, 4));
     files.insert("b.bin".into(), noise(50_000, 5));
     let tmp = TempDir::new().unwrap();
-    let bytes = udf_at(&files, 40, &[], false);
+    let bytes = udf_at(&files, 40, &[], Udf::default());
     let archive = write(tmp.path(), "game.iso", &bytes);
     let out = tmp.path().join("out");
     let refused = extract(&archive, &out, &[]);

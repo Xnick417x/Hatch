@@ -21,6 +21,7 @@ Unofficial Hatchzip for Android</h1>
   <a href="#screenshots">Screenshots</a> ·
   <a href="#languages">Languages</a> ·
   <a href="#building-from-source">Build from Source</a> ·
+  <a href="#support-hatch">Support</a> ·
   <a href="#license-and-attribution">Licenses &amp; Upstream</a>
 </p>
 
@@ -116,6 +117,14 @@ With JDK 21+, the Android SDK and NDK, Rust and `cargo-ndk` installed, run this 
 ## Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/android-architecture.md](docs/android-architecture.md) for architecture details and project conventions.
+
+## Support Hatch
+
+Thank you to everyone who uses Hatch, reports bugs, shares ideas, and helps improve it. It means a lot.
+
+Hatch is free and has no ads. If it has been useful to you and you feel like supporting its development, you can leave a tip on Ko-fi. It's completely optional and always appreciated.
+
+**[Support Hatch on Ko-fi](https://ko-fi.com/xnick417)**
 
 ## License and Attribution
 

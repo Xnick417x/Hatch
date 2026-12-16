@@ -682,6 +682,7 @@ class NetworkRepository {
         }
     }
 
+    // A name the folder already has becomes "name (2)"; nothing there is replaced.
     suspend fun uploadLocalPaths(
         server: NetworkServer,
         destDir: String,
@@ -693,20 +694,22 @@ class NetworkRepository {
             var count = 0
             when (server.protocol) {
                 NetworkProtocol.SFTP -> withSftp(server) { sftp ->
+                    val taken = takenNames(listSftp(sftp, remoteRoot, showHidden = true))
                     for (srcPath in localPaths) {
                         val src = File(srcPath)
                         if (!src.exists()) continue
-                        val target = RemotePaths.join(remoteRoot, src.name)
+                        val target = RemotePaths.join(remoteRoot, freeRemoteName(src.name, src.isDirectory, taken))
                         uploadSftpItem(sftp, src, target)
                         if (move) src.deleteRecursively()
                         count++
                     }
                 }
                 NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
+                    val taken = takenNames(listFtp(ftp, remoteRoot, showHidden = true))
                     for (srcPath in localPaths) {
                         val src = File(srcPath)
                         if (!src.exists()) continue
-                        val target = RemotePaths.join(remoteRoot, src.name)
+                        val target = RemotePaths.join(remoteRoot, freeRemoteName(src.name, src.isDirectory, taken))
                         uploadFtpItem(ftp, src, target)
                         if (move) src.deleteRecursively()
                         count++
@@ -829,17 +832,19 @@ class NetworkRepository {
                 var moved = 0
                 when (srcServer.protocol) {
                     NetworkProtocol.SFTP -> withSftp(srcServer) { sftp ->
+                        val taken = takenNames(listSftp(sftp, destNorm, showHidden = true))
                         for (item in items) {
-                            val target = RemotePaths.join(destNorm, item.name)
-                            if (target == RemotePaths.normalize(item.path)) continue
+                            if (RemotePaths.join(destNorm, item.name) == RemotePaths.normalize(item.path)) continue
+                            val target = RemotePaths.join(destNorm, freeRemoteName(item.name, item.isDirectory, taken))
                             sftp.rename(item.path, target)
                             moved++
                         }
                     }
                     NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(srcServer) { ftp ->
+                        val taken = takenNames(listFtp(ftp, destNorm, showHidden = true))
                         for (item in items) {
-                            val target = RemotePaths.join(destNorm, item.name)
-                            if (target == RemotePaths.normalize(item.path)) continue
+                            if (RemotePaths.join(destNorm, item.name) == RemotePaths.normalize(item.path)) continue
+                            val target = RemotePaths.join(destNorm, freeRemoteName(item.name, item.isDirectory, taken))
                             if (!ftp.rename(item.path, target)) {
                                 throw java.io.IOException(ftp.replyString?.trim() ?: "Could not move ${item.name}.")
                             }
@@ -1327,4 +1332,18 @@ internal fun safeRemoteName(name: String): String {
         throw java.io.IOException("The server sent an unsafe file name: $name")
     }
     return name
+}
+
+private fun takenNames(items: List<RemoteFileItem>): MutableSet<String> =
+    items.mapTo(HashSet()) { it.name.lowercase(java.util.Locale.ROOT) }
+
+// A name not in [taken], ignoring case; it is added there for the next item.
+internal fun freeRemoteName(name: String, isDirectory: Boolean, taken: MutableSet<String>): String {
+    val dot = if (isDirectory) -1 else name.lastIndexOf('.')
+    val stem = if (dot > 0) name.substring(0, dot) else name
+    val ext = name.substring(stem.length)
+    var free = name
+    var n = 2
+    while (!taken.add(free.lowercase(java.util.Locale.ROOT))) free = "$stem (${n++})$ext"
+    return free
 }

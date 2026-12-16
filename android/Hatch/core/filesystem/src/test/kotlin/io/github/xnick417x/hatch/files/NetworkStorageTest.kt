@@ -145,6 +145,26 @@ class NetworkStorageTest {
             repo.uploadLocalPaths(profile, "/uploads", listOf(localUpload.path), move = false).getOrThrow()
             assertEquals("uploaded-body", File(root, "uploads/note.txt").readText())
 
+            // The same names again: both are kept, files and folders alike.
+            localUpload.writeText("second")
+            val folder = temp.newFolder("game.v1").also { File(it, "a.txt").writeText("one") }
+            repeat(2) { repo.uploadLocalPaths(profile, "/uploads", listOf(folder.path), move = false).getOrThrow() }
+            repo.uploadLocalPaths(profile, "/uploads", listOf(localUpload.path), move = false).getOrThrow()
+            assertEquals("uploaded-body", File(root, "uploads/note.txt").readText())
+            assertEquals("second", File(root, "uploads/note (2).txt").readText())
+            assertEquals("one", File(root, "uploads/game.v1 (2)/a.txt").readText())
+
+            // A move on the server keeps both too.
+            File(root, "note.txt").writeText("moved")
+            val moving = repo.list(profile, "/", showHidden = true).getOrThrow().filter { it.name == "note.txt" }
+            repo.transferRemoteItems(profile, moving, profile, "/uploads", move = true, cacheDir = temp.newFolder("stage")).getOrThrow()
+            assertEquals("uploaded-body", File(root, "uploads/note.txt").readText())
+            assertEquals("moved", File(root, "uploads/note (3).txt").readText())
+
+            // Saving an edited file still replaces it.
+            repo.uploadLocalFileOverwrite(profile, "/uploads/note.txt", localUpload).getOrThrow()
+            assertEquals("second", File(root, "uploads/note.txt").readText())
+
             val downloadDir = temp.newFolder("downloads")
             repo.downloadToLocal(profile, listOf(listed[0]), downloadDir.path, move = false).getOrThrow()
             assertEquals("hatchzip-network", File(downloadDir, "hello.txt").readText())

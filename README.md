@@ -124,7 +124,7 @@ Thank you to everyone who uses Hatch, reports bugs, shares ideas, and helps impr
 
 Hatch is free and has no ads. If it has been useful to you and you feel like supporting its development, you can leave a tip on Ko-fi. It's completely optional and always appreciated.
 
-**[Support Hatch on Ko-fi](https://ko-fi.com/xnick417)**
+**[Support Hatch on Ko-fi](https://ko-fi.com/xnick417x)**
 
 ## License and Attribution
 

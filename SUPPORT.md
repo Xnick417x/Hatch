@@ -33,4 +33,4 @@ Hatch is maintained by one person in their own time, so answers can take a few d
 
 ## Supporting the project
 
-Hatch is free. If you feel like supporting its development, you can leave a tip on [Ko-fi](https://ko-fi.com/xnick417). It's optional and always appreciated.
+Hatch is free. If you feel like supporting its development, you can leave a tip on [Ko-fi](https://ko-fi.com/xnick417x). It's optional and always appreciated.

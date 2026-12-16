@@ -187,4 +187,33 @@
     <string name="archive_recover">Recover files</string>
     <string name="archive_recover_help">Hatch can still get back every file that is complete in it, into a new folder. The archive itself is not changed.</string>
     <string name="archive_names">Names: %1$s</string>
+    <string name="archive_select_all">Select all</string>
+    <string name="archive_close_selection">Close selection</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="archive_props_name">Name</string>
+    <string name="archive_props_location">Location</string>
+    <string name="archive_props_type">Type</string>
+    <string name="archive_props_size">Size</string>
+    <string name="archive_props_contains">Contains</string>
+    <string name="archive_props_modified">Modified</string>
+    <string name="archive_props_folder">Folder</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s bytes</string>
+    <string name="archive_properties">Properties</string>
+    <string name="archive_more">More options</string>
+    <string name="archive_copy">Copy</string>
+    <string name="archive_cut">Cut</string>
+    <string name="archive_delete">Delete</string>
+    <string name="archive_share">Share</string>
+    <string name="archive_invert_selection">Invert selection</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">Copied %1$d item</item>
+        <item quantity="other">Copied %1$d items</item>
+    </plurals>
 </resources>

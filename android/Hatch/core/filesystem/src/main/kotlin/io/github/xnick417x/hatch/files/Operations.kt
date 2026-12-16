@@ -139,8 +139,14 @@ sealed interface FileOperation {
         val splitBytes: Long? = null,
     ) : FileOperation
 
-    // Streams and .tar.lz4 (`layer`: inner file only); `salvage`: damaged ZIP.
-    data class ExtractExtra(val archivePath: String, val outputDir: String, val layer: Boolean = false, val salvage: Boolean = false) : FileOperation
+    // Streams and .tar.lz4; `layer`: inner file, `salvage`: damaged ZIP, `picks`: only those.
+    data class ExtractExtra(
+        val archivePath: String,
+        val outputDir: String,
+        val layer: Boolean = false,
+        val salvage: Boolean = false,
+        val picks: ArchivePicks? = null,
+    ) : FileOperation
 }
 
 enum class ConflictChoice { REPLACE, SKIP, KEEP_BOTH }
@@ -245,6 +251,7 @@ class LocalOperationsRepository(
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private val activeTempFiles = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private val activeNativeOps = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+    private val activeReads = java.util.concurrent.ConcurrentHashMap<Long, Long>()
     private val jobs = mutableMapOf<Long, Job>()
     private val cancelledIds = mutableSetOf<Long>()
     private val answers = java.util.concurrent.ConcurrentHashMap<Long, CompletableDeferred<Pair<ConflictChoice, Boolean>>>()
@@ -284,6 +291,7 @@ class LocalOperationsRepository(
             }
         }
         activeNativeOps[id]?.let { backend?.compressStop(it) }
+        activeReads[id]?.let { backend?.readsStop(it) }
         answers.remove(id)?.cancel()
         if (cancelledQueued) {
             wake.trySend(Unit)
@@ -363,7 +371,14 @@ class LocalOperationsRepository(
         is FileOperation.Compress -> op.sources + op.zipPath
         is FileOperation.ExtractExtra -> {
             val parent = File(op.archivePath).parent
-            if (parent != null && samePath(op.outputDir, parent)) listOf(op.archivePath) else listOf(op.archivePath, op.outputDir)
+            val picks = op.picks
+            if (picks != null) {
+                listOf(op.archivePath) + picks.items.map { File(op.outputDir, safeEntryName(it.name)).path }
+            } else if (parent != null && samePath(op.outputDir, parent)) {
+                listOf(op.archivePath)
+            } else {
+                listOf(op.archivePath, op.outputDir)
+            }
         }
     }
 
@@ -952,6 +967,11 @@ class LocalOperationsRepository(
             update(ctx.id) { it.copy(itemsDone = (got.files + got.already).toInt(), itemsTotal = (got.files + got.already).toInt(), errors = lost.take(MAX_ERRORS)) }
             return@coroutineScope
         }
+        val picks = op.picks
+        if (picks != null) {
+            extractPicks(ctx, op, picks, native)
+            return@coroutineScope
+        }
         val opId = native.compressNew()
         activeNativeOps[ctx.id] = opId
         if (!currentCoroutineContext().isActive || synchronized(schedulerLock) { ctx.id in cancelledIds }) {
@@ -978,6 +998,40 @@ class LocalOperationsRepository(
         } finally {
             activeNativeOps.remove(ctx.id)
             poller.cancel()
+            native.compressFree(opId)
+        }
+    }
+
+    // Items copied out of an archive: it is read again, then they are written.
+    private suspend fun extractPicks(ctx: RunContext, op: FileOperation.ExtractExtra, picks: ArchivePicks, native: EngineBackend) = coroutineScope {
+        val opId = native.compressNew()
+        val reads = native.readsNew()
+        activeNativeOps[ctx.id] = opId
+        activeReads[ctx.id] = reads
+        val name = File(op.archivePath).name
+        val poller = launch {
+            while (isActive) {
+                delay(200)
+                val written = native.compressProgress(opId).first
+                // Until something is written, how much of the archive was read.
+                val (done, total) = if (written > 0) written to picks.totalBytes else native.readsGet(reads)
+                update(ctx.id) { it.copy(bytesDone = minOf(done, total), bytesTotal = total, currentName = name) }
+            }
+        }
+        val cancelled = { synchronized(schedulerLock) { ctx.id in cancelledIds } }
+        try {
+            currentCoroutineContext().ensureActive()
+            if (cancelled()) throw CancellationException()
+            val result = picks.extractInto(native, File(op.outputDir), opId, reads)
+            currentCoroutineContext().ensureActive()
+            if (cancelled()) throw CancellationException()
+            result.getOrThrow()
+            update(ctx.id) { it.copy(bytesDone = picks.totalBytes, bytesTotal = picks.totalBytes) }
+        } finally {
+            activeNativeOps.remove(ctx.id)
+            activeReads.remove(ctx.id)
+            poller.cancel()
+            native.readsFree(reads)
             native.compressFree(opId)
         }
     }

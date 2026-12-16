@@ -149,6 +149,10 @@ data class ArchiveEntry(
     val mtime: Long? = null,
 )
 
+// An item to extract and the full path it gets.
+@Serializable
+data class ArchivePick(val path: String, val dest: String)
+
 // Whether an extraction fits, in the engine's numbers.
 @Serializable
 data class SpacePlan(

@@ -62,7 +62,8 @@ internal data class BrowserUiState(
 internal sealed interface BrowserDialog {
     // A free suggested name, so the dialog can confirm at once.
     data class NewItem(val folder: Boolean, val suggested: String) : BrowserDialog
-    data class Rename(val item: FileItem) : BrowserDialog
+    data class Rename(val item: FileItem, val suggested: String = item.name) : BrowserDialog
+    data class ConfirmRenameOverwrite(val item: FileItem, val name: String) : BrowserDialog
     data class Compress(
         val sources: List<String>,
         val suggested: String,
@@ -125,7 +126,7 @@ internal val FileOperation.kind: OperationKind
         is FileOperation.Restore -> OperationKind.RESTORE
         is FileOperation.EmptyTrash -> OperationKind.EMPTY_TRASH
         is FileOperation.Compress -> OperationKind.COMPRESS
-        is FileOperation.ExtractExtra -> OperationKind.EXTRACT
+        is FileOperation.ExtractExtra -> if (picks != null) OperationKind.COPY else OperationKind.EXTRACT
     }
 
 internal val FileOperation.itemCount: Int
@@ -137,7 +138,7 @@ internal val FileOperation.itemCount: Int
         is FileOperation.Restore -> items.size
         is FileOperation.EmptyTrash -> items.size
         is FileOperation.Compress -> sources.size
-        is FileOperation.ExtractExtra -> 1
+        is FileOperation.ExtractExtra -> picks?.items?.size ?: 1
     }
 
 // Returns true when the file operation touches the displayed folder.

@@ -49,6 +49,9 @@ interface ArchiveRepository {
 
     // The compressed layer path holds, by its contents; null when none.
     suspend fun sniffLayer(path: String): StreamLayer? = null
+
+    // Whether path opens as an archive whatever its name, such as a renamed tar.
+    suspend fun holdsArchive(path: String): Boolean = false
 }
 
 // An open archive; close it on leaving and before extracting.
@@ -68,6 +71,10 @@ interface ArchiveSession : AutoCloseable {
     // Extracts one folder subtree from the open archive session into destDir.
     suspend fun extractFolder(folderPath: String, destDir: String): Result<Long> =
         Result.failure(UnsupportedOperationException("folder extraction unavailable"))
+
+    // Extracts several files and folders in one pass over the archive.
+    suspend fun extractSelected(picks: List<ArchivePick>): Result<Long> =
+        Result.failure(UnsupportedOperationException("extraction unavailable"))
 }
 
 class EngineArchiveRepository(
@@ -133,6 +140,9 @@ class EngineArchiveRepository(
 
     override suspend fun sniffLayer(path: String): StreamLayer? =
         withContext(io) { backend.sniffLayer(path).getOrNull() }
+
+    override suspend fun holdsArchive(path: String): Boolean =
+        withContext(io) { backend.holdsArchive(path).getOrDefault(false) }
 }
 
 private class EngineArchiveSession(
@@ -155,6 +165,9 @@ private class EngineArchiveSession(
 
     override suspend fun extractFolder(folderPath: String, destDir: String) =
         withContext(io) { backend.extractFolder(info.handle, folderPath, destDir) }
+
+    override suspend fun extractSelected(picks: List<ArchivePick>) =
+        withContext(io) { backend.extractSelected(info.handle, picks) }
 
     override fun close() {
         if (!closed) {

@@ -129,12 +129,13 @@ class FakeFiles : FileRepository {
 
     var renameError: String? = null
 
-    override suspend fun rename(path: String, newName: String): Result<FileItem> {
+    override suspend fun rename(path: String, newName: String, overwrite: Boolean): Result<FileItem> {
         renameError?.let { return Result.failure(java.io.IOException(it)) }
         val parent = parentOf(path)!!
         val list = tree[parent]!!
         val old = list.first { it.path == path }
         list.remove(old)
+        if (overwrite) list.removeAll { it.name == newName }
         val renamed = old.copy(path = "$parent/$newName", name = newName)
         list.add(renamed)
         return Result.success(renamed)

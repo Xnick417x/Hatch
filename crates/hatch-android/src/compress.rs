@@ -47,6 +47,15 @@ pub struct CompressState {
     pub stop: AtomicBool,
 }
 
+impl CompressState {
+    // Counts bytes written; an error once the operation was stopped.
+    pub(crate) fn advance(&self, n: u64) -> io::Result<()> {
+        check_stop(self)?;
+        self.done.fetch_add(n, Ordering::Relaxed);
+        Ok(())
+    }
+}
+
 static OPS: LazyLock<Mutex<HashMap<i64, Arc<CompressState>>>> = LazyLock::new(Default::default);
 
 pub fn op_new() -> i64 {
@@ -80,7 +89,7 @@ pub fn op_free(id: i64) {
     OPS.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
 }
 
-fn state_for(id: i64) -> Arc<CompressState> {
+pub(crate) fn state_for(id: i64) -> Arc<CompressState> {
     OPS.lock()
         .unwrap_or_else(|e| e.into_inner())
         .get(&id)
@@ -895,6 +904,11 @@ pub fn sniff_layer(path: &str) -> Result<Option<Layer>> {
         inner_name: layer_name(&name),
         inner_is_tar: looks_like_tar(&inner[..got]),
     }))
+}
+
+// Whether a file opens as an archive, told by its contents, not its name.
+pub fn holds_archive(path: &str) -> Result<bool> {
+    Ok(hatchzip_core::archive::detect(Path::new(path)).is_some() || sniff_layer(path)?.is_some())
 }
 
 struct CounterReader<R> {

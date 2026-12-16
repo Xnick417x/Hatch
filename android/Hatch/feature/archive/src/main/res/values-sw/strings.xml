@@ -166,4 +166,33 @@
     <string name="archive_recover">Rejesha faili</string>
     <string name="archive_recover_help">Hatch bado inaweza kurejesha kila faili kamili iliyomo kwenye folda mpya. Kumbukumbu yenyewe haibadilishwi.</string>
     <string name="archive_names">Majina: %1$s</string>
+    <string name="archive_select_all">Chagua zote</string>
+    <string name="archive_close_selection">Funga uteuzi</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d imechaguliwa</item>
+        <item quantity="other">%1$d zimechaguliwa</item>
+    </plurals>
+    <string name="archive_props_name">Jina</string>
+    <string name="archive_props_location">Mahali</string>
+    <string name="archive_props_type">Aina</string>
+    <string name="archive_props_size">Ukubwa</string>
+    <string name="archive_props_contains">Ina</string>
+    <string name="archive_props_modified">Ilibadilishwa</string>
+    <string name="archive_props_folder">Folda</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">Faili %1$d</item>
+        <item quantity="other">Faili %1$d</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">baiti %1$s</string>
+    <string name="archive_properties">Sifa</string>
+    <string name="archive_more">Chaguo zaidi</string>
+    <string name="archive_copy">Nakili</string>
+    <string name="archive_cut">Kata</string>
+    <string name="archive_delete">Futa</string>
+    <string name="archive_share">Shiriki</string>
+    <string name="archive_invert_selection">Geuza uteuzi</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">Kipengee %1$d kimenakiliwa</item>
+        <item quantity="other">Vipengee %1$d vimenakiliwa</item>
+    </plurals>
 </resources>

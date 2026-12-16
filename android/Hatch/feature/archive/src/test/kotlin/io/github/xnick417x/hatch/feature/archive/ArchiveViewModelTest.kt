@@ -14,6 +14,8 @@ import io.github.xnick417x.hatch.engine.OpenResult
 import io.github.xnick417x.hatch.engine.StreamLayer
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskRequest
+import io.github.xnick417x.hatch.files.freeTargets
+import io.github.xnick417x.hatch.files.outermost
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -107,6 +109,44 @@ class ArchiveViewModelTest {
         val vm = viewModel(path = "/sdcard/Download/x.tar.xz")
         advanceUntilIdle()
         assertEquals(ArchiveStatus.Ready, vm.state.value.status)
+    }
+
+    @Test
+    fun `picked items are extracted together and the selection ends`() = runVm {
+        val session = opened(FakeSession(info()))
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.openDir("photos")
+        advanceUntilIdle()
+        val (a, b) = vm.state.value.contents.entries!!
+        vm.toggleSelected(a)
+        vm.toggleSelected(a)
+        assertFalse(vm.state.value.selecting)
+        vm.toggleSelected(a)
+        vm.invertSelection()
+        assertEquals(listOf(b.path), vm.state.value.selection.map { it.path })
+        val picks = vm.picksOf(vm.state.value.selection)!!
+        assertEquals(ARCHIVE to listOf(b), picks.archive to picks.items)
+        vm.selectAll()
+        assertEquals(2, vm.state.value.selection.size)
+        vm.extractTo(vm.state.value.selection, "/nowhere")
+        advanceUntilIdle()
+        assertEquals(listOf(a.path to "/nowhere/a.jpg", b.path to "/nowhere/b.jpg"), session.picked.map { it.path to it.dest })
+        assertFalse(vm.state.value.selecting)
+        vm.selectAll()
+        vm.up()
+        assertFalse("a new folder starts unselected", vm.state.value.selecting)
+    }
+
+    @Test
+    fun `items inside a picked folder are dropped and names stay apart`() {
+        val folder = entry("photos", dir = true)
+        val inside = entry("a.jpg", parent = "photos")
+        val one = entry("a.jpg", parent = "x")
+        val two = entry("A.jpg", parent = "y")
+        val items = outermost(listOf(inside, folder, one, two))
+        assertEquals(listOf(folder, one, two), items)
+        assertEquals(listOf("photos", "a.jpg", "A (2).jpg"), freeTargets(items, java.io.File("/nowhere")).map { it.name })
     }
 
     @Test

@@ -80,6 +80,7 @@ import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.data.DualPane
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.feature.archive.ArchiveScreen
+import io.github.xnick417x.hatch.engine.EngineGraph
 import io.github.xnick417x.hatch.feature.browser.AppStorageScreen
 import io.github.xnick417x.hatch.feature.browser.BookmarkReturn
 import io.github.xnick417x.hatch.feature.browser.BrowseStart
@@ -100,6 +101,7 @@ import io.github.xnick417x.hatch.feature.tasks.TaskPromptHost
 import io.github.xnick417x.hatch.feature.tasks.TasksScreen
 import io.github.xnick417x.hatch.feature.tasks.rememberActiveWorkCount
 import io.github.xnick417x.hatch.files.StorageAccess
+import io.github.xnick417x.hatch.files.mimeTypeOf
 import io.github.xnick417x.hatch.ui.components.WidthClass
 import io.github.xnick417x.hatch.ui.components.rememberWindowLayout
 import io.github.xnick417x.hatch.ui.components.showFastSnackbar
@@ -445,10 +447,19 @@ private fun AppNavHost(
                     }
                 },
                 onOpenLocalFile = { path ->
-                    // Opened over Home in the viewers; apps need their installer.
-                    if (!FileViewers.openLocal(context, path)) {
-                        BrowseStart.localFile(path, returnHome = true)
-                        openFolder(path.substringBeforeLast('/'))
+                    scope.launch {
+                        // A renamed archive opens as one, as it does in its folder.
+                        val engine = EngineGraph.get(context)
+                        val unknown = mimeTypeOf(path.substringAfterLast('/')) == "application/octet-stream"
+                        if (unknown && engine.loadError == null && engine.archives.holdsArchive(path)) {
+                            nav.navigate(ArchiveRoute(path))
+                            return@launch
+                        }
+                        // Opened over Home in the viewers; apps need their installer.
+                        if (!FileViewers.openLocal(context, path)) {
+                            BrowseStart.localFile(path, returnHome = true)
+                            openFolder(path.substringBeforeLast('/'))
+                        }
                     }
                 },
                 onRevealLocal = { path ->

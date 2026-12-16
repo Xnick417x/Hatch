@@ -160,4 +160,30 @@
     <string name="archive_recover">Pulihkan file</string>
     <string name="archive_recover_help">Hatch masih bisa memulihkan setiap file yang utuh di dalamnya ke folder baru. Arsipnya sendiri tidak diubah.</string>
     <string name="archive_names">Nama: %1$s</string>
+    <string name="archive_select_all">Pilih semua</string>
+    <string name="archive_close_selection">Tutup pilihan</string>
+    <plurals name="archive_selected_count">
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <string name="archive_props_name">Nama</string>
+    <string name="archive_props_location">Lokasi</string>
+    <string name="archive_props_type">Jenis</string>
+    <string name="archive_props_size">Ukuran</string>
+    <string name="archive_props_contains">Berisi</string>
+    <string name="archive_props_modified">Diubah</string>
+    <string name="archive_props_folder">Folder</string>
+    <plurals name="archive_props_files">
+        <item quantity="other">%1$d file</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s byte</string>
+    <string name="archive_properties">Properti</string>
+    <string name="archive_more">Opsi lainnya</string>
+    <string name="archive_copy">Salin</string>
+    <string name="archive_cut">Potong</string>
+    <string name="archive_delete">Hapus</string>
+    <string name="archive_share">Bagikan</string>
+    <string name="archive_invert_selection">Balikkan pilihan</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="other">%1$d item disalin</item>
+    </plurals>
 </resources>

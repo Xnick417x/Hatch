@@ -38,7 +38,8 @@ internal sealed interface PaneEvent {
     data object DismissDialog : PaneEvent
     data class ConfirmDelete(val permanent: Boolean = false) : PaneEvent
     data class Create(val name: String, val folder: Boolean) : PaneEvent
-    data class Rename(val item: FileItem, val name: String) : PaneEvent
+    data class Rename(val item: FileItem, val name: String, val overwrite: Boolean = false) : PaneEvent
+    data class EditRename(val item: FileItem, val name: String) : PaneEvent
     data class Compress(
         val sources: List<String>,
         val name: String,

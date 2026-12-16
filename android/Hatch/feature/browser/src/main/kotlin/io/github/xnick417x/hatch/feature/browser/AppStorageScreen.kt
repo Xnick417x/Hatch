@@ -115,6 +115,7 @@ import io.github.xnick417x.hatch.data.SafCrumb
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.engine.Archives
+import io.github.xnick417x.hatch.engine.EngineGraph
 import io.github.xnick417x.hatch.files.ClipMode
 import io.github.xnick417x.hatch.files.ClipSource
 import io.github.xnick417x.hatch.files.FileKind
@@ -1067,6 +1068,10 @@ internal fun AppStoragePane(
                                 try {
                                     val result = when (val src = activeClip.source) {
                                         is ClipSource.Local -> LocalTransfers.holding(src.paths) { repo.importLocalPaths(treeUri, parentId, src.paths, move) }
+                                        is ClipSource.Archive ->
+                                            src.picks.throughCache(EngineGraph.get(context).backend, context.cacheDir) { paths ->
+                                                repo.importLocalPaths(treeUri, parentId, paths, move = true)
+                                            }
                                         is ClipSource.AppStorage -> {
                                             if (move && src.treeUri == treeUri && src.parentDocId == parentId) {
                                                 Result.failure(IllegalArgumentException("Already in this folder."))

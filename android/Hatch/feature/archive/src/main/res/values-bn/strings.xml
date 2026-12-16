@@ -166,4 +166,33 @@
     <string name="archive_recover">ফাইল পুনরুদ্ধার করুন</string>
     <string name="archive_recover_help">Hatch এখনও এর প্রতিটি সম্পূর্ণ ফাইল একটি নতুন ফোল্ডারে ফিরিয়ে আনতে পারে। আর্কাইভটি নিজে বদলায় না।</string>
     <string name="archive_names">নাম: %1$s</string>
+    <string name="archive_select_all">সব বেছে নিন</string>
+    <string name="archive_close_selection">বাছাই বন্ধ করুন</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$dটি বেছে নেওয়া হয়েছে</item>
+        <item quantity="other">%1$dটি বেছে নেওয়া হয়েছে</item>
+    </plurals>
+    <string name="archive_props_name">নাম</string>
+    <string name="archive_props_location">লোকেশন</string>
+    <string name="archive_props_type">ধরন</string>
+    <string name="archive_props_size">আকার</string>
+    <string name="archive_props_contains">যা আছে</string>
+    <string name="archive_props_modified">পরিবর্তিত</string>
+    <string name="archive_props_folder">ফোল্ডার</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$dটি ফাইল</item>
+        <item quantity="other">%1$dটি ফাইল</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s বাইট</string>
+    <string name="archive_properties">বৈশিষ্ট্য</string>
+    <string name="archive_more">আরও বিকল্প</string>
+    <string name="archive_copy">কপি করুন</string>
+    <string name="archive_cut">কাট করুন</string>
+    <string name="archive_delete">মুছুন</string>
+    <string name="archive_share">শেয়ার করুন</string>
+    <string name="archive_invert_selection">বাছাই উল্টে দিন</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$dটি আইটেম কপি করা হয়েছে</item>
+        <item quantity="other">%1$dটি আইটেম কপি করা হয়েছে</item>
+    </plurals>
 </resources>

@@ -159,6 +159,13 @@ pub fn reads_get(id: i64) -> [i64; 2] {
     }
 }
 
+// Ends the open that counts into `id`; it fails with an error.
+pub fn reads_stop(id: i64) {
+    if let Some(r) = lock(&READS).get(&id) {
+        r.stop();
+    }
+}
+
 pub fn reads_free(id: i64) {
     lock(&READS).remove(&id);
 }
@@ -334,6 +341,25 @@ pub fn extract_folder(handle: i64, folder_path: &str, dest_dir: &str) -> Result<
         .as_ref()
         .ok_or_else(|| anyhow!("this archive has no remaining entries to extract"))?;
     job.extract_folder(folder_path, Path::new(dest_dir))
+}
+
+#[derive(Deserialize)]
+struct Pick {
+    path: String,
+    dest: PathBuf,
+}
+
+// Extracts several files and folders in one pass; picks is JSON `[{path, dest}]`.
+pub fn extract_selected(handle: i64, picks: &str, op_id: i64) -> Result<u64> {
+    let op = crate::compress::state_for(op_id);
+    let picks: Vec<Pick> = serde_json::from_str(picks)?;
+    let picks: Vec<(String, PathBuf)> = picks.into_iter().map(|p| (p.path, p.dest)).collect();
+    let opened = opened(handle)?;
+    let guard = lock(&opened.job);
+    let job = guard
+        .as_ref()
+        .ok_or_else(|| anyhow!("this archive has no remaining entries to extract"))?;
+    job.extract_selected(&picks, &|n| op.advance(n))
 }
 
 // Closes the archive's files before an extract.

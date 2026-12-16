@@ -166,4 +166,33 @@
     <string name="archive_recover">फाइल्स परत मिळवा</string>
     <string name="archive_recover_help">Hatch अजूनही यातील प्रत्येक पूर्ण फाइल नव्या फोल्डरमध्ये परत मिळवू शकते. आर्काइव्ह स्वतः बदलत नाही.</string>
     <string name="archive_names">नावे: %1$s</string>
+    <string name="archive_select_all">सर्व निवडा</string>
+    <string name="archive_close_selection">निवड बंद करा</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d निवडले</item>
+        <item quantity="other">%1$d निवडले</item>
+    </plurals>
+    <string name="archive_props_name">नाव</string>
+    <string name="archive_props_location">लोकेशन</string>
+    <string name="archive_props_type">प्रकार</string>
+    <string name="archive_props_size">आकार</string>
+    <string name="archive_props_contains">यामध्ये आहे</string>
+    <string name="archive_props_modified">बदललेले</string>
+    <string name="archive_props_folder">फोल्डर</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d फाइल</item>
+        <item quantity="other">%1$d फाइल्स</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s बाइट</string>
+    <string name="archive_properties">गुणधर्म</string>
+    <string name="archive_more">आणखी पर्याय</string>
+    <string name="archive_copy">कॉपी करा</string>
+    <string name="archive_cut">कट करा</string>
+    <string name="archive_delete">हटवा</string>
+    <string name="archive_share">शेअर करा</string>
+    <string name="archive_invert_selection">निवड उलट करा</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d आयटम कॉपी केला</item>
+        <item quantity="other">%1$d आयटम कॉपी केले</item>
+    </plurals>
 </resources>

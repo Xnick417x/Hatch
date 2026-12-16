@@ -190,4 +190,45 @@
     <string name="archive_recover">استرداد الملفات</string>
     <string name="archive_recover_help">لا يزال بإمكان Hatch استرداد كل ملف مكتمل فيه إلى مجلد جديد. لا يتغير الأرشيف نفسه.</string>
     <string name="archive_names">الأسماء: %1$s</string>
+    <string name="archive_select_all">تحديد الكل</string>
+    <string name="archive_close_selection">إغلاق التحديد</string>
+    <plurals name="archive_selected_count">
+        <item quantity="zero">لم يتم تحديد أي عنصر (%1$d)</item>
+        <item quantity="one">تم تحديد عنصر واحد (%1$d)</item>
+        <item quantity="two">تم تحديد %1$d عنصرين</item>
+        <item quantity="few">تم تحديد %1$d عناصر</item>
+        <item quantity="many">تم تحديد %1$d عنصرًا</item>
+        <item quantity="other">تم تحديد %1$d عنصر</item>
+    </plurals>
+    <string name="archive_props_name">الاسم</string>
+    <string name="archive_props_location">الموقع</string>
+    <string name="archive_props_type">النوع</string>
+    <string name="archive_props_size">الحجم</string>
+    <string name="archive_props_contains">يحتوي على</string>
+    <string name="archive_props_modified">تاريخ التعديل</string>
+    <string name="archive_props_folder">مجلد</string>
+    <plurals name="archive_props_files">
+        <item quantity="zero">%1$d ملف</item>
+        <item quantity="one">ملف واحد (%1$d)</item>
+        <item quantity="two">%1$d ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفًا</item>
+        <item quantity="other">%1$d ملف</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s بايت</string>
+    <string name="archive_properties">الخصائص</string>
+    <string name="archive_more">خيارات إضافية</string>
+    <string name="archive_copy">نسخ</string>
+    <string name="archive_cut">قص</string>
+    <string name="archive_delete">حذف</string>
+    <string name="archive_share">مشاركة</string>
+    <string name="archive_invert_selection">عكس التحديد</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="zero">تم نسخ %1$d عنصر</item>
+        <item quantity="one">تم نسخ عنصر واحد (%1$d)</item>
+        <item quantity="two">تم نسخ %1$d عنصرين</item>
+        <item quantity="few">تم نسخ %1$d عناصر</item>
+        <item quantity="many">تم نسخ %1$d عنصرًا</item>
+        <item quantity="other">تم نسخ %1$d عنصر</item>
+    </plurals>
 </resources>

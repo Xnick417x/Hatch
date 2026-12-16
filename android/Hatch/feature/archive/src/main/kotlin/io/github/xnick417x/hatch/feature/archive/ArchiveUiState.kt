@@ -130,12 +130,16 @@ data class ArchiveUiState(
     val hasAccess: Boolean = true,
     val starting: Boolean = false,
     val extractingEntry: String? = null,
+    // Items picked in the list, to extract only those.
+    val selection: List<ArchiveEntry> = emptyList(),
     // Inside a compressed file's tar: Back at its top returns to the layer.
     val layerBack: Boolean = false,
     // How the last Test of this archive went, shown on the Test button.
     val testResult: TestResult? = null,
 ) {
     val archiveState: ArchiveState? get() = info?.state
+
+    val selecting: Boolean get() = status == ArchiveStatus.Ready && selection.isNotEmpty()
 
     val verdict: SpaceVerdict?
         get() = plan.plan?.let { spaceVerdict(it, inPlaceAllowed = options?.keepForced != true) }
@@ -179,5 +183,6 @@ sealed interface ArchiveEffect {
     // After starting: the output folder, not the task list.
     data class OpenFolder(val path: String) : ArchiveEffect
     data class OpenFile(val path: String, val name: String, val openAsText: Boolean = false) : ArchiveEffect
+    data class Share(val paths: List<String>) : ArchiveEffect
     data class Message(val text: String) : ArchiveEffect
 }

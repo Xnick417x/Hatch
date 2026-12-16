@@ -16,20 +16,24 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -102,7 +106,7 @@ fun ContentsPane(
                     item(key = "access") { AllFilesAccessCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
                 }
                 if (searching) {
-                    searchItems(search, actions)
+                    searchItems(state, actions)
                 } else {
                     folderItems(state, actions)
                 }
@@ -117,6 +121,7 @@ fun ContentsPane(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.folderItems(state: ArchiveUiState, actions: ArchiveActions) {
     val contents = state.contents
+    val selected = state.selection.mapTo(HashSet()) { it.path }
     val entries = contents.entries
     when {
         contents.error != null -> item(key = "error") {
@@ -155,6 +160,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.folderItems(state: Ar
             itemsIndexed(entries, key = { i, it -> "e:$i:" + it.path }) { _, entry ->
                 EntryRow(
                     entry = entry,
+                    archiveName = state.info?.shownName ?: state.title,
                     location = null,
                     onClick = when {
                         entry.dir -> ({ actions.openDir(entry.path) })
@@ -163,15 +169,22 @@ private fun androidx.compose.foundation.lazy.LazyListScope.folderItems(state: Ar
                     },
                     onViewAsText = if (!entry.dir && !entry.link) ({ actions.openEntryAsText(entry) }) else null,
                     onOpenEntry = if (!entry.dir && !entry.link) ({ actions.openEntry(entry) }) else null,
-                    onExtractEntry = if (!entry.link) ({ actions.extractEntry(entry) }) else null,
-                    onExtractHere = if (!entry.link) ({ actions.extractEntryHere(entry) }) else null,
+                    onExtractEntry = if (!entry.link) ({ actions.extractEntries(listOf(entry)) }) else null,
+                    onExtractHere = if (!entry.link) ({ actions.extractHere(listOf(entry)) }) else null,
+                    onCopy = if (!entry.link) ({ actions.copy(listOf(entry)) }) else null,
+                    onShare = if (!entry.link && !entry.dir) ({ actions.share(listOf(entry)) }) else null,
+                    selecting = state.selecting,
+                    selected = entry.path in selected,
+                    onSelect = if (!entry.link) ({ actions.toggleSelected(entry) }) else null,
                 )
             }
         }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.searchItems(search: SearchState, actions: ArchiveActions) {
+private fun androidx.compose.foundation.lazy.LazyListScope.searchItems(state: ArchiveUiState, actions: ArchiveActions) {
+    val search = state.search
+    val selected = state.selection.mapTo(HashSet()) { it.path }
     val results = search.results
     when {
         search.error != null -> item(key = "search-error") {
@@ -198,6 +211,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchItems(search: S
                 val parent = entry.path.substringBeforeLast('/', "")
                 EntryRow(
                     entry = entry,
+                    archiveName = state.info?.shownName ?: state.title,
                     location = if (parent.isEmpty()) {
                         stringResource(R.string.archive_search_top)
                     } else {
@@ -206,8 +220,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchItems(search: S
                     onClick = { actions.openResult(entry) },
                     onViewAsText = if (!entry.dir && !entry.link) ({ actions.openEntryAsText(entry) }) else null,
                     onOpenEntry = if (!entry.dir && !entry.link) ({ actions.openEntry(entry) }) else null,
-                    onExtractEntry = if (!entry.link) ({ actions.extractEntry(entry) }) else null,
-                    onExtractHere = if (!entry.link) ({ actions.extractEntryHere(entry) }) else null,
+                    onExtractEntry = if (!entry.link) ({ actions.extractEntries(listOf(entry)) }) else null,
+                    onExtractHere = if (!entry.link) ({ actions.extractHere(listOf(entry)) }) else null,
+                    onCopy = if (!entry.link) ({ actions.copy(listOf(entry)) }) else null,
+                    onShare = if (!entry.link && !entry.dir) ({ actions.share(listOf(entry)) }) else null,
+                    selecting = state.selecting,
+                    selected = entry.path in selected,
+                    onSelect = if (!entry.link) ({ actions.toggleSelected(entry) }) else null,
                 )
             }
         }
@@ -218,6 +237,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchItems(search: S
 @Composable
 private fun EntryRow(
     entry: ArchiveEntry,
+    archiveName: String,
     location: String?,
     onClick: (() -> Unit)?,
     onViewAsText: (() -> Unit)? = null,
@@ -225,10 +245,17 @@ private fun EntryRow(
     onExtractEntry: (() -> Unit)? = null,
     // Extract straight into the folder that holds the archive.
     onExtractHere: (() -> Unit)? = null,
+    onCopy: (() -> Unit)? = null,
+    onShare: (() -> Unit)? = null,
+    selecting: Boolean = false,
+    selected: Boolean = false,
+    // Picks or unpicks the item; null for what can't be extracted.
+    onSelect: (() -> Unit)? = null,
 ) {
     val formats = rememberFormats()
     var menu by remember { mutableStateOf(false) }
-    val hasMenu = onViewAsText != null || onOpenEntry != null || onExtractEntry != null
+    var properties by remember { mutableStateOf(false) }
+    if (properties) EntryPropertiesDialog(entry, archiveName, onDismiss = { properties = false })
     val isApk = !entry.dir && entry.name.endsWith(".apk", ignoreCase = true)
     val details = if (entry.dir) {
         pluralStringResource(R.plurals.archive_folder_files, entry.files.toPluralCount(), entry.files, formats.size(entry.size))
@@ -236,7 +263,9 @@ private fun EntryRow(
         formats.size(entry.size)
     }
     val rowModifier = when {
-        onClick != null && hasMenu -> Modifier.combinedClickable(onClick = onClick, onLongClick = { menu = true })
+        selecting && onSelect != null -> Modifier.selectable(selected = selected, onClick = onSelect)
+        selecting -> Modifier
+        onClick != null && onSelect != null -> Modifier.combinedClickable(onClick = onClick, onLongClick = onSelect)
         onClick != null -> Modifier.clickable(onClick = onClick)
         else -> Modifier
     }
@@ -248,7 +277,7 @@ private fun EntryRow(
                 if (location != null) Text(location, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
             }
         },
-        leadingContent = { FileIcon(FileKind.of(entry.name, entry.dir)) },
+        leadingContent = { FileIcon(FileKind.of(entry.name, entry.dir), selected = selected) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (entry.link) {
@@ -258,10 +287,10 @@ private fun EntryRow(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (entry.dir && onClick != null) {
+                if (entry.dir && onClick != null && !selecting) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (hasMenu) {
+                if (!selecting) {
                     Box {
                         IconButton(onClick = { menu = true }) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.archive_entry_options, entry.name))
@@ -307,12 +336,42 @@ private fun EntryRow(
                                     },
                                 )
                             }
+                            if (onCopy != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.archive_copy)) },
+                                    leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        onCopy()
+                                    },
+                                )
+                            }
+                            if (onShare != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.archive_share)) },
+                                    leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        onShare()
+                                    },
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.archive_properties)) },
+                                leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    properties = true
+                                },
+                            )
                         }
                     }
                 }
             }
         },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = ListItemDefaults.colors(
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+        ),
         modifier = rowModifier,
     )
 }

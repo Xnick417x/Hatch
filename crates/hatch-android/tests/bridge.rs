@@ -762,3 +762,102 @@ fn case_twins_are_refused_or_kept_both() {
     assert_eq!(std::fs::read(out.join("d/a (2).txt")).unwrap(), b"lower");
     assert!(!archive.exists());
 }
+
+#[test]
+fn a_renamed_archive_is_told_by_its_contents_and_opens() {
+    let dir = tempfile::tempdir().unwrap();
+    let (zip, _) = make_zip(dir.path(), "z.zip", None);
+    let renamed_zip = dir.path().join("z.wcp");
+    std::fs::rename(zip, &renamed_zip).unwrap();
+    let tar = dir.path().join("t.wcp");
+    let mut w = tar::Builder::new(std::fs::File::create(&tar).unwrap());
+    let mut head = tar::Header::new_gnu();
+    head.set_size(5);
+    head.set_mode(0o644);
+    head.set_cksum();
+    w.append_data(&mut head, "bin/a.txt", &b"hello"[..]).unwrap();
+    w.finish().unwrap();
+    drop(w);
+    let other = dir.path().join("plain.wcp");
+    std::fs::write(&other, b"not an archive at all").unwrap();
+    let holds = |p: &Path| hatch_android::compress::holds_archive(p.to_str().unwrap()).unwrap();
+    assert!(holds(&renamed_zip) && holds(&tar));
+    assert!(!holds(&other));
+    let opened = ok(bridge::reply(bridge::open(tar.to_str().unwrap(), None, 0)));
+    let handle = opened["handle"].as_i64().unwrap();
+    assert_eq!(bridge::list(handle, "bin").unwrap()[0].name, "a.txt");
+    bridge::close(handle);
+}
+
+#[test]
+fn several_picked_items_come_out_together_and_the_archive_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let (zip, files) = make_zip(dir.path(), "pick.zip", None);
+    // The same files as a solid stream, which is read front to back.
+    let targz = dir.path().join("pick.tar.gz");
+    let gz = flate2::write::GzEncoder::new(
+        std::fs::File::create(&targz).unwrap(),
+        flate2::Compression::fast(),
+    );
+    let mut w = tar::Builder::new(gz);
+    for (name, data) in &files {
+        let mut head = tar::Header::new_gnu();
+        head.set_size(data.len() as u64);
+        head.set_mode(0o644);
+        head.set_cksum();
+        w.append_data(&mut head, name, &data[..]).unwrap();
+    }
+    w.into_inner().unwrap().finish().unwrap();
+
+    for archive in [&zip, &targz] {
+        let before = std::fs::read(archive).unwrap();
+        // An open that was stopped fails, and the archive opens again after it.
+        let reads = bridge::reads_new();
+        bridge::reads_stop(reads);
+        assert!(bridge::open(archive.to_str().unwrap(), None, reads).is_err());
+        bridge::reads_free(reads);
+        let out = dir.path().join(format!(
+            "out-{}",
+            archive.extension().unwrap().to_str().unwrap()
+        ));
+        std::fs::create_dir(&out).unwrap();
+        let opened = ok(bridge::reply(bridge::open(
+            archive.to_str().unwrap(),
+            None,
+            0,
+        )));
+        let handle = opened["handle"].as_i64().unwrap();
+        let picks = serde_json::json!([
+            { "path": "game/levels", "dest": out.join("levels (2)") },
+            { "path": "game/file1.bin", "dest": out.join("file1.bin") },
+        ]);
+        let op = hatch_android::compress::op_new();
+        let count = bridge::extract_selected(handle, &picks.to_string(), op).unwrap();
+        assert_eq!(count, 5);
+        let picked: usize = files
+            .iter()
+            .filter(|(n, _)| n.contains("levels/") || n.ends_with("file1.bin"))
+            .map(|(_, d)| d.len())
+            .sum();
+        assert_eq!(hatch_android::compress::op_progress(op)[0], picked as i64);
+        // A stopped one leaves no half-written file behind.
+        hatch_android::compress::op_stop(op);
+        let stopped = serde_json::json!([{ "path": "game/file2.bin", "dest": out.join("no.bin") }]);
+        assert!(bridge::extract_selected(handle, &stopped.to_string(), op).is_err());
+        assert!(!out.join("no.bin").exists());
+        hatch_android::compress::op_free(op);
+        bridge::close(handle);
+        for (name, data) in &files {
+            let at = match name.strip_prefix("game/levels/") {
+                Some(rest) => out.join("levels (2)").join(rest),
+                None => out.join(name.strip_prefix("game/").unwrap()),
+            };
+            let picked = name.contains("levels/") || name.ends_with("file1.bin");
+            assert_eq!(at.exists(), picked, "{name}");
+            if picked {
+                assert_eq!(&std::fs::read(at).unwrap(), data);
+            }
+        }
+        assert_eq!(std::fs::read(archive).unwrap(), before);
+    }
+}

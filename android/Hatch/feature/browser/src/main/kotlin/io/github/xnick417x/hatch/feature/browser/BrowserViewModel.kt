@@ -12,7 +12,6 @@ import io.github.xnick417x.hatch.data.SettingsRepository
 import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.engine.EngineGraph
-import io.github.xnick417x.hatch.engine.StreamLayer
 import io.github.xnick417x.hatch.engine.TaskEvent
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskRepository
@@ -76,8 +75,8 @@ internal class BrowserDeps(
     val compute: CoroutineDispatcher = Dispatchers.Default,
     val appStorage: AndroidAppStorageRepository? = null,
     val network: NetworkRepository? = null,
-    // The compressed layer a file holds by its contents, for unknown names.
-    val sniffLayer: suspend (String) -> StreamLayer? = { null },
+    // Whether a file with an unknown name opens as an archive, by its contents.
+    val holdsArchive: suspend (String) -> Boolean = { false },
 ) {
     companion object {
         fun from(context: Context): BrowserDeps {
@@ -98,7 +97,7 @@ internal class BrowserDeps(
                 engineAvailable = engine.loadError == null,
                 appStorage = filesGraph.appStorage,
                 network = filesGraph.network,
-                sniffLayer = { p -> if (engine.loadError == null) engine.archives.sniffLayer(p) else null },
+                holdsArchive = { p -> engine.loadError == null && engine.archives.holdsArchive(p) },
             )
         }
     }
@@ -489,10 +488,10 @@ internal class BrowserViewModel(
         }
     }
 
-    // An unknown name may be a renamed compressed file, like a `.wcp` tar.xz.
+    // An unknown name may be a renamed archive, like a `.wcp` tar or tar.xz.
     private fun openUnknown(p: String) {
         viewModelScope.launch {
-            if (runCatching { deps.sniffLayer(p) }.getOrNull() != null) openArchive(p) else launch(p)
+            if (runCatching { deps.holdsArchive(p) }.getOrDefault(false)) openArchive(p) else launch(p)
         }
     }
 
@@ -666,6 +665,7 @@ internal class BrowserViewModel(
                     )
                 }
             }
+            is ClipSource.Archive -> enqueue(FileOperation.ExtractExtra(source.picks.archive, s.path, picks = source.picks))
             is ClipSource.Local -> {
                 // Cut and pasted into its own folder makes a "(2)" copy.
                 if (move && clip.paths.isNotEmpty() && clip.paths.all { parentOf(it) == s.path }) {
@@ -899,13 +899,39 @@ internal class BrowserViewModel(
         // Same name, or a case change, is always allowed.
         if (trimmed.isNotEmpty() && trimmed.equals(item.name, ignoreCase = true)) return null
         val parent = parentOf(item.path) ?: return null
-        return files.nameProblem(parent, trimmed, namesIn(parent))
+        val problem = files.nameProblem(parent, trimmed, namesIn(parent))
+        // A file may take another file's place; rename() asks about it.
+        return problem.takeUnless { it == NameProblem.EXISTS && fileInTheWay(item, trimmed) != null }
     }
 
-    fun rename(item: FileItem, name: String) {
+    // The file that already has [name] beside [item], when it may be replaced.
+    private fun fileInTheWay(item: FileItem, name: String): FileItem? {
+        if (item.isDirectory || name.equals(item.name, ignoreCase = true)) return null
+        val parent = parentOf(item.path) ?: return null
+        val shown = _state.value.items.firstOrNull { parentOf(it.path) == parent && it.name.equals(name, ignoreCase = true) }
+        val found = shown ?: java.io.File(parent, name).takeIf { it.exists() }?.let { FileItem.from(it) }
+        return found?.takeUnless { it.isDirectory }
+    }
+
+    // Back from the overwrite question, with the typed name kept.
+    fun editRename(item: FileItem, name: String) {
+        _state.update { it.copy(dialog = BrowserDialog.Rename(item, name)) }
+    }
+
+    fun rename(item: FileItem, name: String, overwrite: Boolean = false) {
+        val target = fileInTheWay(item, name.trim())
+        if (target != null && anyBusy(listOf(target.path))) {
+            dismissDialog()
+            show(BrowserMessage.InUse)
+            return
+        }
+        if (target != null && !overwrite) {
+            _state.update { it.copy(dialog = BrowserDialog.ConfirmRenameOverwrite(item, target.name)) }
+            return
+        }
         dismissDialog()
         viewModelScope.launch {
-            files.rename(item.path, name).fold(
+            files.rename(item.path, name, overwrite).fold(
                 onSuccess = { renamed ->
                     clearSelection()
                     _state.update { it.copy(reveal = renamed.path) }

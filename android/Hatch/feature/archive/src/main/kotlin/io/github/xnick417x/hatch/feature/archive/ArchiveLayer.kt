@@ -98,9 +98,9 @@ fun LayerPane(path: String, layer: StreamLayer, onOpen: () -> Unit) {
     }
 }
 
-// Extract the inner file, laid out like the archive's Extract bar.
+// Extracts the inner file or the picked items, like the archive's Extract bar.
 @Composable
-fun LayerBar(onExtractHere: () -> Unit, onExtractTo: () -> Unit) {
+fun LayerBar(onExtractHere: () -> Unit, onExtractTo: () -> Unit, enabled: Boolean = true) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
         Row(
             Modifier
@@ -109,10 +109,10 @@ fun LayerBar(onExtractHere: () -> Unit, onExtractTo: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedButton(onClick = onExtractTo, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            OutlinedButton(onClick = onExtractTo, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.archive_dest_choose), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Button(onClick = onExtractHere, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+            Button(onClick = onExtractHere, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.archive_dest_here), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

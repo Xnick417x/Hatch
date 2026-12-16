@@ -422,10 +422,26 @@ class BrowserViewModelTest {
         val effects = effectsOf(vm)
         val item = vm.state.value.items.first { it.name == "a.txt" }
         assertNull(vm.renameProblem(item, "A.TXT"))
-        assertEquals(io.github.xnick417x.hatch.files.NameProblem.EXISTS, vm.renameProblem(item, "c.bin"))
+        assertNull(vm.renameProblem(item, "c.bin"))
+        val dir = vm.state.value.items.first { it.isDirectory }
+        assertEquals(io.github.xnick417x.hatch.files.NameProblem.EXISTS, vm.renameProblem(item, dir.name))
         files.renameError = "a.txt is half extracted."
         vm.rename(item, "new.txt")
         assertEquals(BrowserEffect.Show(BrowserMessage.Error("a.txt is half extracted.")), effects.single())
+    }
+
+    @Test
+    fun renameOntoAnotherFileAsksBeforeOverwriting() = runTest(dispatcher) {
+        val vm = vm()
+        val item = vm.state.value.items.first { it.name == "a.txt" }
+        vm.rename(item, "c.bin")
+        assertEquals(BrowserDialog.ConfirmRenameOverwrite(item, "c.bin"), vm.state.value.dialog)
+        assertTrue("a.txt" in vm.names)
+        vm.rename(item, "c.bin", overwrite = true)
+        advanceUntilIdle()
+        assertNull(vm.state.value.dialog)
+        assertEquals(1, vm.names.count { it == "c.bin" })
+        assertTrue("a.txt" !in vm.names)
     }
 
     @Test

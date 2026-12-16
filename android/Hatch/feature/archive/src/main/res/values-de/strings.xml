@@ -166,4 +166,33 @@
     <string name="archive_recover">Dateien wiederherstellen</string>
     <string name="archive_recover_help">Hatch kann trotzdem jede vollständige Datei daraus in einen neuen Ordner holen. Das Archiv selbst bleibt unverändert.</string>
     <string name="archive_names">Namen: %1$s</string>
+    <string name="archive_select_all">Alle auswählen</string>
+    <string name="archive_close_selection">Auswahl schließen</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="archive_props_name">Name</string>
+    <string name="archive_props_location">Speicherort</string>
+    <string name="archive_props_type">Typ</string>
+    <string name="archive_props_size">Größe</string>
+    <string name="archive_props_contains">Enthält</string>
+    <string name="archive_props_modified">Geändert</string>
+    <string name="archive_props_folder">Ordner</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s Byte</string>
+    <string name="archive_properties">Eigenschaften</string>
+    <string name="archive_more">Weitere Optionen</string>
+    <string name="archive_copy">Kopieren</string>
+    <string name="archive_cut">Ausschneiden</string>
+    <string name="archive_delete">Löschen</string>
+    <string name="archive_share">Teilen</string>
+    <string name="archive_invert_selection">Auswahl umkehren</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d Element kopiert</item>
+        <item quantity="other">%1$d Elemente kopiert</item>
+    </plurals>
 </resources>

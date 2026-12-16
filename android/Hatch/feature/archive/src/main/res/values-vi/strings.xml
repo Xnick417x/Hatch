@@ -160,4 +160,30 @@
     <string name="archive_recover">Khôi phục tệp</string>
     <string name="archive_recover_help">Hatch vẫn có thể lấy lại mọi tệp còn nguyên vẹn trong đó vào một thư mục mới. Bản thân tệp nén không bị thay đổi.</string>
     <string name="archive_names">Tên: %1$s</string>
+    <string name="archive_select_all">Chọn tất cả</string>
+    <string name="archive_close_selection">Đóng lựa chọn</string>
+    <plurals name="archive_selected_count">
+        <item quantity="other">Đã chọn %1$d</item>
+    </plurals>
+    <string name="archive_props_name">Tên</string>
+    <string name="archive_props_location">Vị trí</string>
+    <string name="archive_props_type">Loại</string>
+    <string name="archive_props_size">Kích thước</string>
+    <string name="archive_props_contains">Chứa</string>
+    <string name="archive_props_modified">Sửa đổi</string>
+    <string name="archive_props_folder">Thư mục</string>
+    <plurals name="archive_props_files">
+        <item quantity="other">%1$d tệp</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s byte</string>
+    <string name="archive_properties">Thuộc tính</string>
+    <string name="archive_more">Tùy chọn khác</string>
+    <string name="archive_copy">Sao chép</string>
+    <string name="archive_cut">Cắt</string>
+    <string name="archive_delete">Xóa</string>
+    <string name="archive_share">Chia sẻ</string>
+    <string name="archive_invert_selection">Đảo ngược lựa chọn</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="other">Đã sao chép %1$d mục</item>
+    </plurals>
 </resources>

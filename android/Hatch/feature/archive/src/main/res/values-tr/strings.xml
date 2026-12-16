@@ -166,4 +166,33 @@
     <string name="archive_recover">Dosyaları kurtar</string>
     <string name="archive_recover_help">Hatch yine de içindeki tam dosyaların hepsini yeni bir klasöre çıkarabilir. Arşivin kendisi değişmez.</string>
     <string name="archive_names">Adlar: %1$s</string>
+    <string name="archive_select_all">Tümünü seç</string>
+    <string name="archive_close_selection">Seçimi kapat</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d seçildi</item>
+        <item quantity="other">%1$d seçildi</item>
+    </plurals>
+    <string name="archive_props_name">Ad</string>
+    <string name="archive_props_location">Konum</string>
+    <string name="archive_props_type">Tür</string>
+    <string name="archive_props_size">Boyut</string>
+    <string name="archive_props_contains">İçerik</string>
+    <string name="archive_props_modified">Değiştirilme</string>
+    <string name="archive_props_folder">Klasör</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d dosya</item>
+        <item quantity="other">%1$d dosya</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s bayt</string>
+    <string name="archive_properties">Özellikler</string>
+    <string name="archive_more">Diğer seçenekler</string>
+    <string name="archive_copy">Kopyala</string>
+    <string name="archive_cut">Kes</string>
+    <string name="archive_delete">Sil</string>
+    <string name="archive_share">Paylaş</string>
+    <string name="archive_invert_selection">Seçimi tersine çevir</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d öğe kopyalandı</item>
+        <item quantity="other">%1$d öğe kopyalandı</item>
+    </plurals>
 </resources>

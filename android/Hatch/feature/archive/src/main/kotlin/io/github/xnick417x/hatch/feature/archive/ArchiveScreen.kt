@@ -128,8 +128,9 @@ fun ArchiveScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val noAppMsg = stringResource(R.string.archive_entry_no_app)
+    val resources = LocalContext.current.resources
     val filesGraph = remember(app) { FilesGraph.get(app) }
-    var entryToExtract by remember { mutableStateOf<ArchiveEntry?>(null) }
+    var entriesToExtract by remember { mutableStateOf<List<ArchiveEntry>>(emptyList()) }
     var editorTarget by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
 
     LaunchedEffect(vm) {
@@ -147,12 +148,13 @@ fun ArchiveScreen(
                         if (!opened) snackbar.showFastSnackbar(noAppMsg)
                     }
                 }
+                is ArchiveEffect.Share -> if (!filesGraph.opener.share(effect.paths)) snackbar.showFastSnackbar(noAppMsg)
                 is ArchiveEffect.Message -> snackbar.showFastSnackbar(effect.text)
             }
         }
     }
 
-    val actions = remember(vm, app) {
+    val actions = remember(vm, app, resources) {
         ArchiveActions(
             retry = vm::retry,
             setNameEncoding = vm::setNameEncoding,
@@ -167,8 +169,21 @@ fun ArchiveScreen(
             openResult = vm::openResult,
             openEntry = { entry -> vm.openEntry(entry, app.cacheDir) },
             openEntryAsText = { entry -> vm.openEntry(entry, app.cacheDir, openAsText = true) },
-            extractEntry = { entry -> entryToExtract = entry },
-            extractEntryHere = vm::extractEntryHere,
+            extractEntries = { entries -> entriesToExtract = entries },
+            extractHere = vm::extractHere,
+            toggleSelected = vm::toggleSelected,
+            selectAll = vm::selectAll,
+            invertSelection = vm::invertSelection,
+            copy = { entries ->
+                vm.picksOf(entries)?.let { picks ->
+                    filesGraph.clipboard.copyArchive(picks)
+                    vm.clearSelection()
+                    val n = picks.items.size
+                    scope.launch { snackbar.showFastSnackbar(resources.getQuantityString(R.plurals.archive_msg_copied, n, n)) }
+                }
+            },
+            share = { entries -> vm.share(entries, app.cacheDir) },
+            clearSelection = vm::clearSelection,
             setDestination = vm::setDestination,
             chooseFolder = vm::chooseFolder,
             setKeepArchive = vm::setKeepArchive,
@@ -208,30 +223,31 @@ fun ArchiveScreen(
         modifier = modifier,
         snackbar = snackbar,
     )
-    val pendingEntry = entryToExtract
-    if (pendingEntry != null) {
+    val pending = entriesToExtract
+    if (pending.isNotEmpty()) {
         val startDir = state.info?.primary?.let { File(it).parent } ?: StorageAccess.internalRoot
         FolderPickerDialog(
-            title = stringResource(R.string.archive_entry_extract_title, pendingEntry.name),
+            title = pending.singleOrNull()?.let { stringResource(R.string.archive_entry_extract_title, it.name) }
+                ?: stringResource(R.string.archive_pick_title),
             startPath = startDir,
             confirmLabel = stringResource(R.string.archive_entry_extract_confirm),
             onPick = { folder ->
-                entryToExtract = null
-                vm.extractEntryTo(pendingEntry, folder)
+                entriesToExtract = emptyList()
+                vm.extractTo(pending, folder)
             },
             onPickDestination = { dest ->
-                entryToExtract = null
+                entriesToExtract = emptyList()
                 when (dest) {
-                    is StorageDestination.Local -> vm.extractEntryTo(pendingEntry, dest.path)
-                    is StorageDestination.AppStorage -> vm.extractEntryToAppStorage(
-                        pendingEntry,
+                    is StorageDestination.Local -> vm.extractTo(pending, dest.path)
+                    is StorageDestination.AppStorage -> vm.extractToAppStorage(
+                        pending,
                         dest.treeUri,
                         dest.documentId,
                         app.cacheDir,
                         filesGraph.appStorage,
                     )
-                    is StorageDestination.Network -> vm.extractEntryToNetwork(
-                        pendingEntry,
+                    is StorageDestination.Network -> vm.extractToNetwork(
+                        pending,
                         dest.serverId,
                         dest.path,
                         app.cacheDir,
@@ -239,7 +255,7 @@ fun ArchiveScreen(
                     )
                 }
             },
-            onDismiss = { entryToExtract = null },
+            onDismiss = { entriesToExtract = emptyList() },
         )
     }
     editorTarget?.let { (filePath, displayName, htmlPreview) ->
@@ -272,8 +288,16 @@ class ArchiveActions(
     val openResult: (io.github.xnick417x.hatch.engine.ArchiveEntry) -> Unit = {},
     val openEntry: (ArchiveEntry) -> Unit = {},
     val openEntryAsText: (ArchiveEntry) -> Unit = {},
-    val extractEntry: (ArchiveEntry) -> Unit = {},
-    val extractEntryHere: (ArchiveEntry) -> Unit = {},
+    // Asks for a folder, then extracts the items into it.
+    val extractEntries: (List<ArchiveEntry>) -> Unit = {},
+    val extractHere: (List<ArchiveEntry>) -> Unit = {},
+    val toggleSelected: (ArchiveEntry) -> Unit = {},
+    val selectAll: () -> Unit = {},
+    val invertSelection: () -> Unit = {},
+    // Puts the items on the app's clipboard, to paste in any folder.
+    val copy: (List<ArchiveEntry>) -> Unit = {},
+    val share: (List<ArchiveEntry>) -> Unit = {},
+    val clearSelection: () -> Unit = {},
     val setDestination: (Destination) -> Unit = {},
     val chooseFolder: (String) -> Unit = {},
     val setKeepArchive: (Boolean) -> Unit = {},
@@ -314,6 +338,8 @@ fun ArchiveContent(
     BackHandler(enabled = ready && !state.search.active && state.contents.atTop && state.layerBack) {
         actions.backToLayer()
     }
+    // Declared last, so Back ends a selection before anything else.
+    BackHandler(enabled = state.selecting) { actions.clearSelection() }
     var pickingLayer by rememberSaveable { mutableStateOf(false) }
 
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -331,9 +357,10 @@ fun ArchiveContent(
         val twoPanes = useTwoPanes(maxWidth, layout.isCompact, embedded)
         val sideWidth = panelWidth(maxWidth)
         val showSummary = ready && !twoPanes
+        val wide = maxWidth >= 600.dp
         Scaffold(
             topBar = {
-                ArchiveTopBar(
+                if (state.selecting) SelectionTopBar(state, actions, wide) else ArchiveTopBar(
                     title = state.title,
                     search = state.search,
                     searchable = ready && state.archiveState != ArchiveState.ORPHAN,
@@ -344,7 +371,9 @@ fun ArchiveContent(
                 )
             },
             bottomBar = {
-                if (showSummary) SummaryBar(state = state, onOpen = { if (!actions.extractRemembered()) sheetOpen = true })
+                if (state.selecting) {
+                    SelectionBottomBar(state, actions, wide)
+                } else if (showSummary) SummaryBar(state = state, onOpen = { if (!actions.extractRemembered()) sheetOpen = true })
                 if (state.status is ArchiveStatus.Layer) {
                     LayerBar(
                         onExtractHere = { File(state.path).parent?.let(actions.extractLayer) },

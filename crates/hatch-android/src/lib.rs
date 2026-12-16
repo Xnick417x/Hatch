@@ -116,6 +116,15 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_readsF
 }
 
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_readsStop<'l>(
+    _: JNIEnv<'l>,
+    _: JClass<'l>,
+    id: jlong,
+) {
+    bridge::reads_stop(id);
+}
+
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_open<'l>(
     mut env: JNIEnv<'l>,
     _: JClass<'l>,
@@ -439,6 +448,17 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_sniffL
 }
 
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_holdsArchive<'l>(
+    mut env: JNIEnv<'l>,
+    _: JClass<'l>,
+    path: JString<'l>,
+) -> jstring {
+    let path = string(&mut env, &path);
+    let out = guarded(|| bridge::reply(compress::holds_archive(&path)));
+    give(&mut env, out)
+}
+
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extractEntry<'l>(
     mut env: JNIEnv<'l>,
     _: JClass<'l>,
@@ -463,5 +483,18 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extrac
     let folder = string(&mut env, &folder_path);
     let dest = string(&mut env, &dest_dir);
     let out = guarded(|| bridge::reply(bridge::extract_folder(handle, &folder, &dest)));
+    give(&mut env, out)
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extractSelected<'l>(
+    mut env: JNIEnv<'l>,
+    _: JClass<'l>,
+    handle: jlong,
+    picks: JString<'l>,
+    op_id: jlong,
+) -> jstring {
+    let picks = string(&mut env, &picks);
+    let out = guarded(|| bridge::reply(bridge::extract_selected(handle, &picks, op_id)));
     give(&mut env, out)
 }

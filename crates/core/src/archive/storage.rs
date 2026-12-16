@@ -181,6 +181,8 @@ pub struct Reads {
     /// Reads made while [`Self::from_disk`] held that the cache may have
     /// answered all the same: see [`Self::cache_answered`].
     cache_answered: AtomicU64,
+    // Set from another thread to end an open: every later read fails.
+    stopped: AtomicBool,
 }
 
 /// Reads go to the disk until this drops: see [`Reads::from_disk`].
@@ -247,6 +249,11 @@ impl Reads {
     #[cfg(feature = "rar")]
     pub(super) fn count_cache_answered(&self) {
         self.cache_answered.fetch_add(1, Ordering::Relaxed);
+    }
+
+    // Makes every later read fail, which ends an open under way.
+    pub fn stop(&self) {
+        self.stopped.store(true, Ordering::Relaxed);
     }
 
     pub fn reset(&self) {
@@ -1996,6 +2003,9 @@ pub struct Reader {
 
 impl Read for Reader {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if self.reads.stopped.load(Ordering::Relaxed) {
+            return Err(io::Error::other("stopped"));
+        }
         let from = self.pos;
         let disk = self.reads.from_disk.load(Ordering::Relaxed) > 0;
         let (n, cached) = self.read_at_pos(buf, disk).inspect_err(|_| {

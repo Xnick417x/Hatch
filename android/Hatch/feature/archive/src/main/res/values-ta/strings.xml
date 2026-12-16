@@ -166,4 +166,33 @@
     <string name="archive_recover">கோப்புகளை மீட்கவும்</string>
     <string name="archive_recover_help">இதில் முழுமையாக உள்ள ஒவ்வொரு கோப்பையும் Hatch புதிய கோப்புறையில் இன்னும் மீட்க முடியும். காப்பகம் மாறாது.</string>
     <string name="archive_names">பெயர்கள்: %1$s</string>
+    <string name="archive_select_all">அனைத்தையும் தேர்ந்தெடு</string>
+    <string name="archive_close_selection">தேர்வை மூடு</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <string name="archive_props_name">பெயர்</string>
+    <string name="archive_props_location">இருப்பிடம்</string>
+    <string name="archive_props_type">வகை</string>
+    <string name="archive_props_size">அளவு</string>
+    <string name="archive_props_contains">உள்ளடக்கம்</string>
+    <string name="archive_props_modified">மாற்றப்பட்டது</string>
+    <string name="archive_props_folder">கோப்புறை</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d கோப்பு</item>
+        <item quantity="other">%1$d கோப்புகள்</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s பைட்டுகள்</string>
+    <string name="archive_properties">பண்புகள்</string>
+    <string name="archive_more">மேலும் விருப்பங்கள்</string>
+    <string name="archive_copy">நகலெடு</string>
+    <string name="archive_cut">வெட்டு</string>
+    <string name="archive_delete">நீக்கு</string>
+    <string name="archive_share">பகிர்</string>
+    <string name="archive_invert_selection">தேர்வைத் தலைகீழாக்கு</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d உருப்படி நகலெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d உருப்படிகள் நகலெடுக்கப்பட்டன</item>
+    </plurals>
 </resources>

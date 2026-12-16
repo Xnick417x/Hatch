@@ -166,4 +166,33 @@
     <string name="archive_recover">بازیابی فایل‌ها</string>
     <string name="archive_recover_help">Hatch هنوز می‌تواند هر فایل کاملِ داخل آن را در یک پوشه جدید بازیابی کند. خود آرشیو تغییری نمی‌کند.</string>
     <string name="archive_names">نام‌ها: %1$s</string>
+    <string name="archive_select_all">انتخاب همه</string>
+    <string name="archive_close_selection">بستن انتخاب</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d مورد انتخاب شد</item>
+        <item quantity="other">%1$d مورد انتخاب شد</item>
+    </plurals>
+    <string name="archive_props_name">نام</string>
+    <string name="archive_props_location">مکان</string>
+    <string name="archive_props_type">نوع</string>
+    <string name="archive_props_size">اندازه</string>
+    <string name="archive_props_contains">شامل</string>
+    <string name="archive_props_modified">تاریخ تغییر</string>
+    <string name="archive_props_folder">پوشه</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d فایل</item>
+        <item quantity="other">%1$d فایل</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s بایت</string>
+    <string name="archive_properties">ویژگی‌ها</string>
+    <string name="archive_more">گزینه‌های بیشتر</string>
+    <string name="archive_copy">کپی</string>
+    <string name="archive_cut">برش</string>
+    <string name="archive_delete">حذف</string>
+    <string name="archive_share">هم‌رسانی</string>
+    <string name="archive_invert_selection">معکوس کردن انتخاب</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d مورد کپی شد</item>
+        <item quantity="other">%1$d مورد کپی شد</item>
+    </plurals>
 </resources>

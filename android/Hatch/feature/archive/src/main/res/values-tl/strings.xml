@@ -166,4 +166,33 @@
     <string name="archive_recover">Bawiin ang mga file</string>
     <string name="archive_recover_help">Kaya pa ring bawiin ng Hatch ang bawat buong file dito, sa bagong folder. Hindi binabago ang archive mismo.</string>
     <string name="archive_names">Mga pangalan: %1$s</string>
+    <string name="archive_select_all">Piliin lahat</string>
+    <string name="archive_close_selection">Isara ang pagpili</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d ang napili</item>
+        <item quantity="other">%1$d ang napili</item>
+    </plurals>
+    <string name="archive_props_name">Pangalan</string>
+    <string name="archive_props_location">Lokasyon</string>
+    <string name="archive_props_type">Uri</string>
+    <string name="archive_props_size">Laki</string>
+    <string name="archive_props_contains">Naglalaman ng</string>
+    <string name="archive_props_modified">Binago</string>
+    <string name="archive_props_folder">Folder</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d file</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s byte</string>
+    <string name="archive_properties">Mga property</string>
+    <string name="archive_more">Higit pang opsyon</string>
+    <string name="archive_copy">Kopyahin</string>
+    <string name="archive_cut">I-cut</string>
+    <string name="archive_delete">I-delete</string>
+    <string name="archive_share">I-share</string>
+    <string name="archive_invert_selection">Baligtarin ang pagpili</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">Nakopya ang %1$d item</item>
+        <item quantity="other">Nakopya ang %1$d item</item>
+    </plurals>
 </resources>

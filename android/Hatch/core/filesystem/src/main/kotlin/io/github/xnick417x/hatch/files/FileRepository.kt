@@ -59,7 +59,8 @@ interface FileRepository {
     fun invalidateFolderSizes(parentPath: String? = null) = Unit
     suspend fun createFolder(parent: String, name: String): Result<FileItem>
     suspend fun createFile(parent: String, name: String): Result<FileItem>
-    suspend fun rename(path: String, newName: String): Result<FileItem>
+    // [overwrite] replaces a file that has the new name; never a folder.
+    suspend fun rename(path: String, newName: String, overwrite: Boolean = false): Result<FileItem>
     suspend fun sha256(path: String, onProgress: (Long, Long) -> Unit = { _, _ -> }): Result<String>
     fun space(path: String): Space?
 
@@ -269,7 +270,7 @@ class LocalFileRepository(
         }
     }
 
-    override suspend fun rename(path: String, newName: String): Result<FileItem> = withContext(io) {
+    override suspend fun rename(path: String, newName: String, overwrite: Boolean): Result<FileItem> = withContext(io) {
         runCatching {
             val from = File(path)
             val parent = from.parentFile ?: throw IOException("This can't be renamed.")
@@ -279,7 +280,15 @@ class LocalFileRepository(
             val other = File(parent, trimmed)
             val caseOnly = trimmed.equals(from.name, ignoreCase = true) &&
                 (!other.exists() || runCatching { Files.isSameFile(other.toPath(), from.toPath()) }.getOrDefault(false))
-            if (!caseOnly) nameProblem(parent.path, trimmed)?.let { throw IllegalArgumentException(describe(it)) }
+            val replaces = overwrite && !caseOnly && from.isFile && other.isFile
+            if (!caseOnly) {
+                nameProblem(parent.path, trimmed)
+                    ?.takeUnless { replaces && it == NameProblem.EXISTS }
+                    ?.let { throw IllegalArgumentException(describe(it)) }
+            }
+            if (replaces && HalfExtracted.isArchive(other)) {
+                throw IOException("${other.name} is half extracted. Finish or restore the extraction before replacing it.")
+            }
             if (from.isDirectory && HalfExtracted.within(from)) {
                 throw IOException("${from.name} holds a half-extracted archive. Finish or restore that extraction before renaming the folder.")
             }

@@ -172,4 +172,36 @@
     <string name="archive_recover">Récupérer les fichiers</string>
     <string name="archive_recover_help">Hatch peut quand même récupérer chaque fichier complet qu\'elle contient, dans un nouveau dossier. L\'archive elle-même n\'est pas modifiée.</string>
     <string name="archive_names">Noms : %1$s</string>
+    <string name="archive_select_all">Tout sélectionner</string>
+    <string name="archive_close_selection">Fermer la sélection</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d sélectionné</item>
+        <item quantity="many">%1$d sélectionnés</item>
+        <item quantity="other">%1$d sélectionnés</item>
+    </plurals>
+    <string name="archive_props_name">Nom</string>
+    <string name="archive_props_location">Emplacement</string>
+    <string name="archive_props_type">Type</string>
+    <string name="archive_props_size">Taille</string>
+    <string name="archive_props_contains">Contient</string>
+    <string name="archive_props_modified">Modifié</string>
+    <string name="archive_props_folder">Dossier</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d fichier</item>
+        <item quantity="many">%1$d fichiers</item>
+        <item quantity="other">%1$d fichiers</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s octets</string>
+    <string name="archive_properties">Propriétés</string>
+    <string name="archive_more">Plus d\'options</string>
+    <string name="archive_copy">Copier</string>
+    <string name="archive_cut">Couper</string>
+    <string name="archive_delete">Supprimer</string>
+    <string name="archive_share">Partager</string>
+    <string name="archive_invert_selection">Inverser la sélection</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d élément copié</item>
+        <item quantity="many">%1$d éléments copiés</item>
+        <item quantity="other">%1$d éléments copiés</item>
+    </plurals>
 </resources>

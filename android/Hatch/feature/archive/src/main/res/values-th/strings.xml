@@ -160,4 +160,30 @@
     <string name="archive_recover">กู้ไฟล์</string>
     <string name="archive_recover_help">Hatch ยังกู้ทุกไฟล์ที่สมบูรณ์ในนั้นไปไว้ในโฟลเดอร์ใหม่ได้ ไฟล์บีบอัดเองจะไม่ถูกเปลี่ยน</string>
     <string name="archive_names">ชื่อ: %1$s</string>
+    <string name="archive_select_all">เลือกทั้งหมด</string>
+    <string name="archive_close_selection">ปิดการเลือก</string>
+    <plurals name="archive_selected_count">
+        <item quantity="other">เลือกแล้ว %1$d</item>
+    </plurals>
+    <string name="archive_props_name">ชื่อ</string>
+    <string name="archive_props_location">ตำแหน่ง</string>
+    <string name="archive_props_type">ประเภท</string>
+    <string name="archive_props_size">ขนาด</string>
+    <string name="archive_props_contains">มีอยู่</string>
+    <string name="archive_props_modified">แก้ไขเมื่อ</string>
+    <string name="archive_props_folder">โฟลเดอร์</string>
+    <plurals name="archive_props_files">
+        <item quantity="other">%1$d ไฟล์</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s ไบต์</string>
+    <string name="archive_properties">คุณสมบัติ</string>
+    <string name="archive_more">ตัวเลือกเพิ่มเติม</string>
+    <string name="archive_copy">คัดลอก</string>
+    <string name="archive_cut">ตัด</string>
+    <string name="archive_delete">ลบ</string>
+    <string name="archive_share">แชร์</string>
+    <string name="archive_invert_selection">กลับการเลือก</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="other">คัดลอกแล้ว %1$d รายการ</item>
+    </plurals>
 </resources>

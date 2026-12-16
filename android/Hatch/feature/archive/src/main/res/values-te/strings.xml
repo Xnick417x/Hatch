@@ -166,4 +166,33 @@
     <string name="archive_recover">ఫైల్‌లను తిరిగి పొందండి</string>
     <string name="archive_recover_help">Hatch ఇప్పటికీ ఇందులోని ప్రతి పూర్తి ఫైల్‌ను కొత్త ఫోల్డర్‌లోకి తిరిగి పొందగలదు. ఆర్కైవ్ మారదు.</string>
     <string name="archive_names">పేర్లు: %1$s</string>
+    <string name="archive_select_all">అన్నీ ఎంచుకోండి</string>
+    <string name="archive_close_selection">ఎంపికను మూసివేయండి</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">%1$d ఎంచుకున్నారు</item>
+        <item quantity="other">%1$d ఎంచుకున్నారు</item>
+    </plurals>
+    <string name="archive_props_name">పేరు</string>
+    <string name="archive_props_location">లొకేషన్</string>
+    <string name="archive_props_type">రకం</string>
+    <string name="archive_props_size">పరిమాణం</string>
+    <string name="archive_props_contains">కలిగి ఉన్నవి</string>
+    <string name="archive_props_modified">మార్చబడింది</string>
+    <string name="archive_props_folder">ఫోల్డర్</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d ఫైల్</item>
+        <item quantity="other">%1$d ఫైళ్లు</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s బైట్‌లు</string>
+    <string name="archive_properties">ప్రాపర్టీలు</string>
+    <string name="archive_more">మరిన్ని ఎంపికలు</string>
+    <string name="archive_copy">కాపీ చేయండి</string>
+    <string name="archive_cut">కట్ చేయండి</string>
+    <string name="archive_delete">తొలగించండి</string>
+    <string name="archive_share">షేర్ చేయండి</string>
+    <string name="archive_invert_selection">ఎంపికను తిప్పండి</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">%1$d అంశం కాపీ అయింది</item>
+        <item quantity="other">%1$d అంశాలు కాపీ అయ్యాయి</item>
+    </plurals>
 </resources>

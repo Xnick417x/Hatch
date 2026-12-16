@@ -25,6 +25,8 @@ interface EngineBackend {
     fun readsNew(): Long
     fun readsGet(id: Long): Pair<Long, Long>
     fun readsFree(id: Long)
+    // Ends the open that counts into [id]; it fails.
+    fun readsStop(id: Long) = Unit
     fun open(path: String, password: String?, reads: Long): Result<ArchiveInfo>
 
     // Reads a ZIP's names not marked UTF-8 as [names]; null lets the engine guess.
@@ -48,8 +50,12 @@ interface EngineBackend {
     fun salvageZip(archive: String, outputDir: String): Result<Recovered> = Result.failure(UnsupportedOperationException("recovery unavailable"))
     // The compressed layer a file holds, by its contents; null when none.
     fun sniffLayer(path: String): Result<StreamLayer?> = Result.success(null)
+    // Whether a file opens as an archive, by its contents.
+    fun holdsArchive(path: String): Result<Boolean> = Result.success(false)
     fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> = Result.failure(UnsupportedOperationException("single-entry extraction unavailable"))
     fun extractFolder(handle: Long, folderPath: String, destDir: String): Result<Long> = Result.failure(UnsupportedOperationException("folder extraction unavailable"))
+    // [opId] from compressNew() counts the bytes written and can stop it.
+    fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long = 0L): Result<Long> = Result.failure(UnsupportedOperationException("extraction unavailable"))
 }
 
 // Reads `{"ok": ...}` or `{"error": {...}}`.
@@ -88,6 +94,8 @@ class NativeEngineBackend : EngineBackend {
     }
 
     override fun readsFree(id: Long) = NativeBridge.readsFree(id)
+
+    override fun readsStop(id: Long) = NativeBridge.readsStop(id)
 
     override fun open(path: String, password: String?, reads: Long) = openNamed(path, password, null, reads)
 
@@ -145,6 +153,9 @@ class NativeEngineBackend : EngineBackend {
             if (it is JsonNull) null else EngineJson.decodeFromJsonElement(StreamLayer.serializer(), it)
         }
 
+    override fun holdsArchive(path: String): Result<Boolean> =
+        decodeReply(NativeBridge.holdsArchive(path)) { it.jsonPrimitive.content == "true" }
+
     override fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> =
         decodeReply(NativeBridge.extractEntry(handle, entryPath, destPath)) {
             it.jsonPrimitive.content
@@ -154,4 +165,9 @@ class NativeEngineBackend : EngineBackend {
         decodeReply(NativeBridge.extractFolder(handle, folderPath, destDir)) {
             it.jsonPrimitive.longOrNull ?: 0L
         }
+
+    override fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long): Result<Long> {
+        val json = EngineJson.encodeToString(ListSerializer(ArchivePick.serializer()), picks)
+        return decodeReply(NativeBridge.extractSelected(handle, json, opId)) { it.jsonPrimitive.longOrNull ?: 0L }
+    }
 }

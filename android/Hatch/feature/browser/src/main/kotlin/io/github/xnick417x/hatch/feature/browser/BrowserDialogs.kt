@@ -106,7 +106,7 @@ internal fun PaneDialogs(
         )
         is BrowserDialog.Rename -> NameDialog(
             title = stringResource(R.string.browser_rename),
-            initial = d.item.name,
+            initial = d.suggested,
             confirm = stringResource(R.string.browser_rename),
             onConfirm = { onEvent(PaneEvent.Rename(d.item, it)) },
             onDismiss = dismiss,
@@ -114,6 +114,13 @@ internal fun PaneDialogs(
             label = label,
             dismiss = cancel,
             selectExtension = d.item.isDirectory,
+        )
+        is BrowserDialog.ConfirmRenameOverwrite -> OverwriteDialog(
+            title = stringResource(R.string.browser_name_exists),
+            body = stringResource(R.string.browser_compress_overwrite_body_one, d.name),
+            onOverwrite = { onEvent(PaneEvent.Rename(d.item, d.name, overwrite = true)) },
+            onRename = { onEvent(PaneEvent.EditRename(d.item, d.name)) },
+            onDismiss = dismiss,
         )
         is BrowserDialog.Compress -> CompressDialog(
             dialog = d,
@@ -501,10 +508,21 @@ private fun CompressOverwriteDialog(
     } else {
         stringResource(R.string.browser_compress_overwrite_body_many, dialog.existingNames.size)
     }
+    OverwriteDialog(stringResource(R.string.browser_compress_overwrite_title), body, onOverwrite, onRename, onDismiss)
+}
+
+@Composable
+private fun OverwriteDialog(
+    title: String,
+    body: String,
+    onOverwrite: () -> Unit,
+    onRename: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Warning, contentDescription = null) },
-        title = { Text(stringResource(R.string.browser_compress_overwrite_title)) },
+        title = { Text(title) },
         text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

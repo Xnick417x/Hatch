@@ -110,6 +110,7 @@ import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.engine.Archives
+import io.github.xnick417x.hatch.engine.EngineGraph
 import io.github.xnick417x.hatch.files.ClipMode
 import io.github.xnick417x.hatch.files.ClipSource
 import io.github.xnick417x.hatch.files.FileKind
@@ -929,6 +930,10 @@ internal fun RemoteBrowserPane(
                                     val res = when (val src = activeClip.source) {
                                         // Phone files stay locked while they upload, as from the file list.
                                         is ClipSource.Local -> LocalTransfers.holding(src.paths) { files.network.uploadLocalPaths(srv, activePath, src.paths, move) }
+                                        is ClipSource.Archive ->
+                                            src.picks.throughCache(EngineGraph.get(context).backend, context.cacheDir) { paths ->
+                                                files.network.uploadLocalPaths(srv, activePath, paths, move = true)
+                                            }
                                         is ClipSource.AppStorage -> files.network.importFromAppStorage(
                                             srv,
                                             activePath,

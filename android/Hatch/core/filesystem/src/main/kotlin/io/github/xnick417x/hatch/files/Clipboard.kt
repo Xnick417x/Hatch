@@ -12,6 +12,7 @@ sealed interface ClipSource {
     data class Local(val paths: List<String>) : ClipSource
     data class AppStorage(val treeUri: String, val parentDocId: String, val items: List<SafItem>) : ClipSource
     data class Network(val serverId: String, val parentPath: String, val items: List<RemoteFileItem>) : ClipSource
+    data class Archive(val picks: ArchivePicks) : ClipSource
 }
 
 data class ClipContent(
@@ -25,6 +26,7 @@ data class ClipContent(
             is ClipSource.Local -> s.paths.size
             is ClipSource.AppStorage -> s.items.size
             is ClipSource.Network -> s.items.size
+            is ClipSource.Archive -> s.picks.items.size
         }
 }
 
@@ -48,6 +50,10 @@ class Clipboard {
 
     fun cutNetwork(serverId: String, parentPath: String, items: List<RemoteFileItem>) =
         setNetwork(serverId, parentPath, items, ClipMode.CUT)
+
+    fun copyArchive(picks: ArchivePicks) {
+        _content.value = ClipContent(picks.items.map { it.path }, ClipMode.COPY, sourceDir = null, ClipSource.Archive(picks))
+    }
 
     private fun set(paths: List<String>, mode: ClipMode) {
         if (paths.isEmpty()) return

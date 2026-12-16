@@ -12,6 +12,7 @@ internal object NativeBridge {
     @JvmStatic external fun readsNew(): Long
     @JvmStatic external fun readsGet(id: Long): LongArray
     @JvmStatic external fun readsFree(id: Long)
+    @JvmStatic external fun readsStop(id: Long)
     @JvmStatic external fun open(path: String, password: String?, names: String?, reads: Long): String
     @JvmStatic external fun list(handle: Long, dir: String): String
     @JvmStatic external fun search(handle: Long, query: String, limit: Int): String
@@ -28,9 +29,11 @@ internal object NativeBridge {
     @JvmStatic external fun compressRun(request: String, opId: Long): String
     @JvmStatic external fun extractExtra(archive: String, outputDir: String, opId: Long, layer: Boolean): String
     @JvmStatic external fun sniffLayer(path: String): String
+    @JvmStatic external fun holdsArchive(path: String): String
     @JvmStatic external fun salvageZip(archive: String, outputDir: String): String
     @JvmStatic external fun extractEntry(handle: Long, entryPath: String, destPath: String): String
     @JvmStatic external fun extractFolder(handle: Long, folderPath: String, destDir: String): String
+    @JvmStatic external fun extractSelected(handle: Long, picks: String, opId: Long): String
 }
 
 // Called on the task's thread; may block for an answer.

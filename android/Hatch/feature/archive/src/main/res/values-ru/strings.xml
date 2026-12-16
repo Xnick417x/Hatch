@@ -178,4 +178,39 @@
     <string name="archive_recover">Восстановить файлы</string>
     <string name="archive_recover_help">Hatch всё же может достать из него все целые файлы в новую папку. Сам архив не изменится.</string>
     <string name="archive_names">Имена: %1$s</string>
+    <string name="archive_select_all">Выбрать все</string>
+    <string name="archive_close_selection">Отменить выбор</string>
+    <plurals name="archive_selected_count">
+        <item quantity="one">Выбран %1$d</item>
+        <item quantity="few">Выбрано %1$d</item>
+        <item quantity="many">Выбрано %1$d</item>
+        <item quantity="other">Выбрано %1$d</item>
+    </plurals>
+    <string name="archive_props_name">Название</string>
+    <string name="archive_props_location">Расположение</string>
+    <string name="archive_props_type">Тип</string>
+    <string name="archive_props_size">Размер</string>
+    <string name="archive_props_contains">Содержимое</string>
+    <string name="archive_props_modified">Изменено</string>
+    <string name="archive_props_folder">Папка</string>
+    <plurals name="archive_props_files">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файла</item>
+        <item quantity="many">%1$d файлов</item>
+        <item quantity="other">%1$d файлов</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s байт</string>
+    <string name="archive_properties">Свойства</string>
+    <string name="archive_more">Ещё</string>
+    <string name="archive_copy">Копировать</string>
+    <string name="archive_cut">Вырезать</string>
+    <string name="archive_delete">Удалить</string>
+    <string name="archive_share">Поделиться</string>
+    <string name="archive_invert_selection">Инвертировать выбор</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="one">Скопирован %1$d объект</item>
+        <item quantity="few">Скопировано %1$d объекта</item>
+        <item quantity="many">Скопировано %1$d объектов</item>
+        <item quantity="other">Скопировано %1$d объектов</item>
+    </plurals>
 </resources>

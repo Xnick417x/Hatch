@@ -1314,133 +1314,150 @@ impl Job {
 
     // Extracts a folder into dest_dir without changing the archive.
     pub fn extract_folder(&self, folder_path: &str, dest_dir: &Path) -> Result<u64> {
-        let prefix = normalize_entry_path(folder_path);
-        if prefix.is_empty() {
-            bail!("invalid folder path");
-        }
-        let prefix_slash = format!("{prefix}/");
         fs::create_dir_all(dest_dir)?;
-        let mut extracted = 0u64;
+        self.extract_selected(
+            &[(folder_path.to_string(), dest_dir.to_path_buf())],
+            &|_| Ok(()),
+        )
+    }
 
-        let safe_target = |rel: &str| -> Result<PathBuf> {
-            let mut out = dest_dir.to_path_buf();
-            for part in rel.split('/').filter(|p| !p.is_empty() && *p != ".") {
-                if part == ".." {
-                    bail!("unsafe path inside archive: {rel}");
-                }
-                out.push(part);
+    // Extracts files and folders, each to its own path; on_bytes may stop it.
+    pub fn extract_selected(
+        &self,
+        picks: &[(String, PathBuf)],
+        on_bytes: &dyn Fn(u64) -> io::Result<()>,
+    ) -> Result<u64> {
+        let mut wanted: HashMap<String, &Path> = HashMap::new();
+        for (path, dest) in picks {
+            let path = normalize_entry_path(path);
+            if path.is_empty() {
+                bail!("invalid entry path");
             }
-            Ok(out)
-        };
-
-        if let Some(solid) = self.format.solid() {
-            let mut walker = solid.walk(None)?;
-            let mut out: Option<io::BufWriter<File>> = None;
+            wanted.insert(path, dest);
+        }
+        // Where an entry goes: its own target, or its place below a picked folder.
+        let target_of = |path: &Path| -> Result<Option<PathBuf>> {
+            let norm = normalize_entry_path(&path.to_string_lossy());
+            let mut cut = norm.len();
             loop {
-                match walker.next(64 * 1024)? {
-                    Event::Entry { item, .. } => {
-                        let norm = normalize_entry_path(&item.path.to_string_lossy());
-                        if let Some(rel) = norm.strip_prefix(&prefix_slash) {
-                            let target = safe_target(rel)?;
-                            match item.kind {
-                                Kind::Dir => {
-                                    fs::create_dir_all(&target)?;
-                                }
-                                Kind::File => {
-                                    if let Some(parent) = target.parent() {
-                                        fs::create_dir_all(parent)?;
-                                    }
-                                    out = Some(io::BufWriter::with_capacity(
-                                        BUF_SIZE,
-                                        File::create(&target)?,
-                                    ));
-                                    extracted += 1;
-                                }
-                                _ => {}
-                            }
-                        }
-                    }
-                    Event::Data(chunk) => {
-                        if let Some(w) = out.as_mut() {
-                            w.write_all(chunk)?;
-                        }
-                    }
-                    Event::FileEnd => {
-                        if let Some(mut w) = out.take() {
-                            w.flush()?;
-                        }
-                    }
-                    Event::Point => {}
-                    Event::End => break,
-                }
-            }
-            return Ok(extracted);
-        }
-
-        let matching: Vec<&Unit> = self
-            .units
-            .iter()
-            .rev()
-            .filter(|u| {
-                u.items.iter().any(|i| {
-                    let norm = normalize_entry_path(&i.path.to_string_lossy());
-                    norm == prefix || norm.starts_with(&prefix_slash)
-                })
-            })
-            .collect();
-
-        struct FolderSink<'a> {
-            prefix_slash: &'a str,
-            dest_dir: &'a Path,
-            extracted: u64,
-        }
-        impl Sink for FolderSink<'_> {
-            fn item(&mut self, item: &Item, data: &mut dyn Read) -> Result<()> {
-                let norm = normalize_entry_path(&item.path.to_string_lossy());
-                if let Some(rel) = norm.strip_prefix(self.prefix_slash) {
-                    let mut target = self.dest_dir.to_path_buf();
-                    for part in rel.split('/').filter(|p| !p.is_empty() && *p != ".") {
+                if let Some(dest) = wanted.get(&norm[..cut]) {
+                    let mut target = dest.to_path_buf();
+                    for part in norm[cut..].split('/').filter(|p| !p.is_empty()) {
                         if part == ".." {
-                            bail!("unsafe path inside archive: {rel}");
+                            bail!("unsafe path inside archive: {norm}");
                         }
                         target.push(part);
                     }
-                    match item.kind {
-                        Kind::Dir => {
-                            fs::create_dir_all(&target)?;
-                            io::copy(data, &mut io::sink())?;
-                        }
-                        Kind::File => {
-                            if let Some(parent) = target.parent() {
-                                fs::create_dir_all(parent)?;
+                    return Ok(Some(target));
+                }
+                match norm[..cut].rfind('/') {
+                    Some(i) => cut = i,
+                    None => return Ok(None),
+                }
+            }
+        };
+        let create = |target: &Path| -> Result<io::BufWriter<File>> {
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            Ok(io::BufWriter::with_capacity(
+                BUF_SIZE,
+                File::create(target)?,
+            ))
+        };
+
+        // The file being written, removed when the extraction fails in it.
+        let mut half: Option<PathBuf> = None;
+        let mut extracted = 0u64;
+        let res = (|| -> Result<()> {
+            if let Some(solid) = self.format.solid() {
+                let mut walker = solid.walk(None)?;
+                let mut out: Option<io::BufWriter<File>> = None;
+                loop {
+                    match walker.next(64 * 1024)? {
+                        Event::Entry { item, .. } => match (&item.kind, target_of(&item.path)?) {
+                            (Kind::Dir, Some(target)) => fs::create_dir_all(&target)?,
+                            (Kind::File, Some(target)) => {
+                                out = Some(create(&target)?);
+                                half = Some(target);
                             }
-                            let mut out =
-                                io::BufWriter::with_capacity(BUF_SIZE, File::create(&target)?);
-                            copy_buffered(data, &mut out)?;
-                            out.flush()?;
-                            self.extracted += 1;
+                            _ => {}
+                        },
+                        Event::Data(chunk) => {
+                            // Also called for skipped data, so a stop is seen there too.
+                            on_bytes(if out.is_some() { chunk.len() as u64 } else { 0 })?;
+                            if let Some(w) = out.as_mut() {
+                                w.write_all(chunk)?;
+                            }
                         }
-                        _ => {
+                        Event::FileEnd => {
+                            if let Some(mut w) = out.take() {
+                                w.flush()?;
+                                half = None;
+                                extracted += 1;
+                            }
+                        }
+                        Event::Point => {}
+                        Event::End => return Ok(()),
+                    }
+                }
+            }
+
+            struct SelectedSink<'a> {
+                target_of: &'a dyn Fn(&Path) -> Result<Option<PathBuf>>,
+                create: &'a dyn Fn(&Path) -> Result<io::BufWriter<File>>,
+                on_bytes: &'a dyn Fn(u64) -> io::Result<()>,
+                half: &'a mut Option<PathBuf>,
+                extracted: &'a mut u64,
+            }
+            impl Sink for SelectedSink<'_> {
+                fn item(&mut self, item: &Item, data: &mut dyn Read) -> Result<()> {
+                    match (&item.kind, (self.target_of)(&item.path)?) {
+                        (Kind::File, Some(target)) => {
+                            let mut out = (self.create)(&target)?;
+                            *self.half = Some(target);
+                            let mut data = Counted {
+                                inner: data,
+                                on_bytes: self.on_bytes,
+                            };
+                            copy_buffered(&mut data, &mut out)?;
+                            out.flush()?;
+                            *self.half = None;
+                            *self.extracted += 1;
+                        }
+                        (kind, target) => {
+                            if let (Kind::Dir, Some(target)) = (kind, target) {
+                                fs::create_dir_all(&target)?;
+                            }
                             io::copy(data, &mut io::sink())?;
                         }
                     }
-                } else {
-                    io::copy(data, &mut io::sink())?;
+                    Ok(())
                 }
-                Ok(())
             }
+            let mut worker = self.format.worker(1)?;
+            let mut sink = SelectedSink {
+                target_of: &target_of,
+                create: &create,
+                on_bytes,
+                half: &mut half,
+                extracted: &mut extracted,
+            };
+            for unit in self.units.iter().rev() {
+                let mut hit = false;
+                for item in &unit.items {
+                    hit = hit || target_of(&item.path)?.is_some();
+                }
+                if hit {
+                    worker.extract(unit, &mut sink)?;
+                }
+            }
+            Ok(())
+        })();
+        if let (Err(_), Some(half)) = (&res, &half) {
+            let _ = fs::remove_file(half);
         }
-
-        let mut worker = self.format.worker(1)?;
-        let mut sink = FolderSink {
-            prefix_slash: &prefix_slash,
-            dest_dir,
-            extracted: 0,
-        };
-        for unit in matching {
-            worker.extract(unit, &mut sink)?;
-        }
-        Ok(sink.extracted)
+        res.map(|()| extracted)
     }
 
     /// Reopens an archive a previous run already started on. A read-only
@@ -4029,6 +4046,20 @@ fn copy_in_chunks(from: &mut File, to: &mut File) -> io::Result<()> {
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
             Err(e) => return Err(e),
         }
+    }
+}
+
+// Reports each read; an error from the report ends the copy.
+struct Counted<'a> {
+    inner: &'a mut dyn Read,
+    on_bytes: &'a dyn Fn(u64) -> io::Result<()>,
+}
+
+impl Read for Counted<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        (self.on_bytes)(n as u64)?;
+        Ok(n)
     }
 }
 

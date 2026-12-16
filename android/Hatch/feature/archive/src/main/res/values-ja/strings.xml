@@ -160,4 +160,30 @@
     <string name="archive_recover">ファイルを復元</string>
     <string name="archive_recover_help">Hatch は、この中の完全なファイルをすべて新しいフォルダーに取り出せます。アーカイブ自体は変更されません。</string>
     <string name="archive_names">名前: %1$s</string>
+    <string name="archive_select_all">すべて選択</string>
+    <string name="archive_close_selection">選択を閉じる</string>
+    <plurals name="archive_selected_count">
+        <item quantity="other">%1$d 件選択中</item>
+    </plurals>
+    <string name="archive_props_name">名前</string>
+    <string name="archive_props_location">場所</string>
+    <string name="archive_props_type">種類</string>
+    <string name="archive_props_size">サイズ</string>
+    <string name="archive_props_contains">内容</string>
+    <string name="archive_props_modified">更新日時</string>
+    <string name="archive_props_folder">フォルダ</string>
+    <plurals name="archive_props_files">
+        <item quantity="other">%1$d 個のファイル</item>
+    </plurals>
+    <string name="archive_props_exact_bytes">%1$s バイト</string>
+    <string name="archive_properties">プロパティ</string>
+    <string name="archive_more">その他のオプション</string>
+    <string name="archive_copy">コピー</string>
+    <string name="archive_cut">切り取り</string>
+    <string name="archive_delete">削除</string>
+    <string name="archive_share">共有</string>
+    <string name="archive_invert_selection">選択を反転</string>
+    <plurals name="archive_msg_copied">
+        <item quantity="other">%1$d 件をコピーしました</item>
+    </plurals>
 </resources>

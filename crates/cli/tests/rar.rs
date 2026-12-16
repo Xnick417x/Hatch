@@ -2385,21 +2385,25 @@ fn restore_with_the_password_closes_encrypted_file_names() {
             // the others, so nothing can be read without the password.
             let listed = hatchzip(&["list", a], &[]);
             assert_eq!(listed.status.code(), Some(5), "{set}: {}", stderr(&listed));
-            match std::process::Command::new("unrar")
-                .args(["t", "-idq", &format!("-p{PW}"), a])
-                .output()
-            {
-                Ok(unrar) => {
-                    assert!(unrar.status.success(), "unrar t {set}: {}", stderr(&unrar))
-                }
-                // Not a pass: say so, so a run without UnRAR is not read as
-                // one that checked the end header with it.
-                Err(e) => eprintln!("SKIPPED: unrar t {set}: UnRAR not run ({e})"),
-            }
+            assert_unrar_reads(&archive, set);
             assert_ok(&extract_with(&archive, &out, Some(PW)));
             assert_tree(&out, &small());
             assert_consumed(&archive);
         }
+    }
+}
+
+/// `unrar t` on a restored archive finds nothing to report.
+fn assert_unrar_reads(archive: &Path, set: &str) {
+    match std::process::Command::new("unrar")
+        .args(["t", "-idq", &format!("-p{PW}")])
+        .arg(archive)
+        .output()
+    {
+        Ok(unrar) => assert!(unrar.status.success(), "unrar t {set}: {}", stderr(&unrar)),
+        // Not a pass: say so, so a run without UnRAR is not read as one that
+        // checked the archive with it.
+        Err(e) => eprintln!("SKIPPED: unrar t {set}: UnRAR not run ({e})"),
     }
 }
 
@@ -2991,6 +2995,7 @@ fn restore_gives_back_a_set_holding_the_rest() {
         ));
         assert_no_side_files(&archive);
         assert_ok(&hatchzip(&["test", archive.to_str().unwrap()], &[]));
+        assert_unrar_reads(&archive, set);
 
         let more = tmp.path().join("more");
         assert_ok(&extract(&archive, &more, &[]));
@@ -3004,6 +3009,60 @@ fn restore_gives_back_a_set_holding_the_rest() {
             );
             assert_eq!(a.or(b).as_ref(), Some(data), "{set}: {name}");
         }
+    }
+}
+
+/// The quick open record lies behind the files, so it is cut off with the
+/// last of them. Restore clears the main header's offset to it, which UnRAR
+/// would follow past the end, and changes nothing else in front of the cut.
+/// A restore killed after that is undone, the offset included.
+#[test]
+fn restore_clears_the_offset_of_a_quick_open_record_that_is_gone() {
+    for killed in [false, true] {
+        let tmp = TempDir::new().unwrap();
+        let (files, entries) = two_files();
+        let archive = rar5_with_quick_open(tmp.path(), &entries, |_, h| h);
+        let original = fs::read(&archive).unwrap();
+        let out = tmp.path().join("out");
+        let crashed = extract(
+            &archive,
+            &out,
+            &[
+                ("HATCHZIP_BATCH_ENTRIES", "1"),
+                ("HATCHZIP_CRASH_AT", "after-extract"),
+                ("HATCHZIP_CRASH_AFTER", "1"),
+            ],
+        );
+        assert!(aborted(&crashed), "{}", stderr(&crashed));
+        let args = [
+            "restore",
+            archive.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+        ];
+        // After the signature: the CRC-32, five numbers of one byte each, the
+        // locator's size, type and flags, and the offset's three bytes.
+        let (crc, body, offset) = (8..12, 12..23, 20..23);
+        if killed {
+            let r = hatchzip(&args, &[("HATCHZIP_CRASH_AT", "restore-appended")]);
+            assert!(aborted(&r), "{}", stderr(&r));
+            assert_ne!(fs::read(&archive).unwrap()[body], original[12..23]);
+            assert_ok(&extract(&archive, &out, &[]));
+            for (name, data) in &files {
+                assert_eq!(&fs::read(out.join(name)).unwrap(), data, "{name}");
+            }
+            assert_consumed(&archive);
+            continue;
+        }
+        assert_ok(&hatchzip(&args, &[]));
+        let restored = fs::read(&archive).unwrap();
+        assert_ne!(original[offset.clone()], [0x80, 0x80, 0]);
+        assert_eq!(restored[offset], [0x80, 0x80, 0]);
+        let sum = crc32fast::hash(&restored[body.clone()]);
+        assert_eq!(restored[crc], sum.to_le_bytes());
+        let end = restored.len() - 8;
+        assert_eq!(restored[body.end..end], original[body.end..end]);
+        assert_unrar_reads(&archive, "quick open");
     }
 }
 

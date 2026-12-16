@@ -4552,7 +4552,7 @@ impl Run<'_> {
         } = extracted;
         let batch = &self.job.units[start..end];
         let damaged = self.job.take_found();
-        // Skip per-batch fsync barriers when keeping the archive intact.
+        // A kept archive skips the flush per file; one sync covers the batch.
         if !self.journal.keep {
             // The journal must never claim a file that a power cut could still
             // take back, since its archive bytes are about to be truncated.
@@ -4623,6 +4623,8 @@ impl Run<'_> {
             } else {
                 sync_written(out, folders.iter().map(PathBuf::as_path))?;
             }
+        } else {
+            sync_kept(out);
         }
         crash_point("after-extract");
 
@@ -5643,6 +5645,8 @@ impl Run<'_> {
             }
             // After the folders, as in `commit`.
             sync_written(out, dirs.iter().map(PathBuf::as_path))?;
+        } else {
+            sync_kept(out);
         }
         dirs.clear();
         crash_point("stream-after-sync");
@@ -7173,6 +7177,13 @@ fn flush_folder_elsewhere(dir: &Path) -> Result<()> {
         bail!("simulated flush failure of {}", dir.display());
     }
     fsutil::sync_dir(dir)
+}
+
+// Makes what a kept run wrote durable before the journal claims it.
+fn sync_kept(out: &Path) {
+    #[cfg(target_os = "android")]
+    platform::sync_everything();
+    fsutil::log_step("sync-kept", out);
 }
 
 /// Makes what a batch or resume point wrote durable: `platform::sync_batch`

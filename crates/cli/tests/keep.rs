@@ -550,3 +550,46 @@ fn an_absurd_keep_free_is_refused_as_a_value() {
         assert!(text.contains("too large"), "{absurd}: {text}");
     }
 }
+
+// Kept runs skip the flush per file, so every journal save follows a sync.
+#[test]
+fn a_kept_run_syncs_before_every_progress_save() {
+    let files = sample_files();
+    for (name, build) in cases() {
+        let tmp = TempDir::new().unwrap();
+        let archive = build(tmp.path(), &files);
+        let out = tmp.path().join("out");
+        let log = tmp.path().join("steps.log");
+        let run = hatchzip(
+            &[
+                "extract",
+                archive.to_str().unwrap(),
+                "-o",
+                out.to_str().unwrap(),
+                "--keep-archive",
+            ],
+            &[
+                STEP,
+                ("HATCHZIP_BATCH_ENTRIES", "8"),
+                ("HATCHZIP_STEP_LOG", log.to_str().unwrap()),
+            ],
+        );
+        assert_ok(&run);
+        assert_tree(&out, &files);
+        let text = fs::read_to_string(&log).unwrap();
+        // Whether a sync came since the save before, for each save in order.
+        let (mut saves, mut synced) = (Vec::new(), false);
+        for line in text.lines() {
+            if line.starts_with("sync-kept ") {
+                synced = true;
+            } else if line.starts_with("rename ") && line.ends_with(".hatchzip") {
+                saves.push(synced);
+                synced = false;
+            }
+        }
+        // The save that begins the run and the one that ends it claim no file.
+        let claims = saves.len() - 1 - usize::from(saves.last() == Some(&false));
+        assert!(claims > 0, "{name}: {text}");
+        assert!(saves[1..=claims].iter().all(|s| *s), "{name}: {text}");
+    }
+}

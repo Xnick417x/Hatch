@@ -157,9 +157,11 @@
     <string name="settings_lib_coil" translatable="false">Coil</string>
     <string name="settings_lib_commons_net" translatable="false">Apache Commons Net</string>
     <string name="settings_lib_jsch" translatable="false">JSch (mwiede)</string>
+    <string name="settings_lib_bouncycastle" translatable="false">Bouncy Castle</string>
     <string name="settings_lib_symbols" translatable="false">Material Symbols icons</string>
 
     <string name="settings_spdx_mit_apache" translatable="false">MIT OR Apache-2.0</string>
+    <string name="settings_spdx_mit" translatable="false">MIT</string>
     <string name="settings_spdx_apache" translatable="false">Apache-2.0</string>
     <string name="settings_spdx_zlib" translatable="false">Zlib</string>
     <string name="settings_spdx_bsd3" translatable="false">BSD-3-Clause</string>

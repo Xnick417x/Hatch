@@ -24,6 +24,7 @@ coil = "3.6.3"
 profileinstaller = "1.4.1"
 commonsNet = "3.11.1"
 jsch = "0.2.21"
+bouncycastle = "1.87"
 
 junit = "4.13.2"
 turbine = "1.2.1"
@@ -73,6 +74,7 @@ coil-video = { module = "io.coil-kt.coil3:coil-video", version.ref = "coil" }
 coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 commons-net = { module = "commons-net:commons-net", version.ref = "commonsNet" }
 jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
+bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }

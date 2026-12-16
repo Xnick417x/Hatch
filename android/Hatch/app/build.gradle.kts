@@ -87,7 +87,7 @@ android {
             useLegacyPackaging = false
         }
         resources {
-            excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.kotlin_module", "DebugProbesKt.bin")
+            excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.kotlin_module", "DebugProbesKt.bin", "/org/bouncycastle/**")
         }
     }
 

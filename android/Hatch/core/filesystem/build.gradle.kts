@@ -12,4 +12,6 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.commons.net)
     implementation(libs.jsch)
+    // JSch finds it by name: Ed25519 keys and X25519 key exchange on Android.
+    runtimeOnly(libs.bouncycastle)
 }

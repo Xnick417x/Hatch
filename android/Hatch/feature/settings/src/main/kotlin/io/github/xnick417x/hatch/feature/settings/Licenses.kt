@@ -83,6 +83,10 @@ object Licenses {
             "jsch", R.string.settings_lib_jsch, R.string.settings_spdx_bsd3,
             "https://github.com/mwiede/jsch", listOf(LicenseText.BSD3),
         ),
+        LicenseEntry(
+            "bouncycastle", R.string.settings_lib_bouncycastle, R.string.settings_spdx_mit,
+            "https://www.bouncycastle.org", listOf(LicenseText.MIT), holder = "Legion of the Bouncy Castle",
+        ),
         apache("material-symbols", R.string.settings_lib_symbols, "https://github.com/google/material-design-icons"),
     )
 

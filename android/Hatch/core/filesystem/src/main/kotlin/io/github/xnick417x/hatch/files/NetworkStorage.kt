@@ -1031,6 +1031,7 @@ class NetworkRepository {
             }
             // Key checked before login, so a wrong server never sees passwords.
             setConfig("StrictHostKeyChecking", "yes")
+            setConfig("server_host_key", HOST_KEY_TYPES)
             setConfig("PreferredAuthentications", if (keyPath.isNotEmpty()) "publickey" else "password,keyboard-interactive")
             timeout = IO_TIMEOUT_MS
             runCatching { serverAliveInterval = 30_000 }
@@ -1298,6 +1299,9 @@ class NetworkRepository {
     }
 
     private companion object {
+        // Ed25519 last: a server trusted by another key must not seem changed.
+        const val HOST_KEY_TYPES =
+            "ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-ed25519"
         const val CONNECT_TIMEOUT_MS = 15_000
         const val FILE_CACHE_BYTES = 1024L * 1024 * 1024
         const val IO_TIMEOUT_MS = 30_000

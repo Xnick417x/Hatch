@@ -128,7 +128,7 @@ at your option. See [NOTICE](NOTICE) for full upstream attribution.
 
 - **Upstream Engine:** Built on **[HatchZip](https://github.com/xevrion/hatchzip)** by [Yash Bavadiya](https://github.com/xevrion) ([hatchzip.dev](https://hatchzip.dev)), dual-licensed under `MIT OR Apache-2.0`.
 - **UnRAR (`full` flavor only):** Builds compiled with `-Phatchzip.rar=true` include UnRAR source code under the **[UnRAR License](LICENSE-UNRAR)**. Builds compiled with `-Phatchzip.rar=false` (`foss` flavor) exclude UnRAR completely and contain only open-source software.
-- **Networking (`core:filesystem`):** Uses [Apache Commons Net](https://commons.apache.org/proper/commons-net/) (`Apache-2.0`) and [mwiede/jsch](https://github.com/mwiede/jsch) (`BSD-3-Clause`).
+- **Networking (`core:filesystem`):** Uses [Apache Commons Net](https://commons.apache.org/proper/commons-net/) (`Apache-2.0`), [mwiede/jsch](https://github.com/mwiede/jsch) (`BSD-3-Clause`) and [Bouncy Castle](https://www.bouncycastle.org) (`MIT`).
 - **Hatch Mode graphics (`hatch-extraction.webp`, `hatch-info.webp`):** By [biplov13b](https://github.com/biplov13b) / [KaiHatch](https://github.com/biplov13b/KaiHatch).
 - **Helped start this journey** - [Biosprite](https://github.com/biosprite) Helped with the ui and design flow during initial development. 
 

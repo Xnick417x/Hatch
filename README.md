@@ -8,8 +8,8 @@ Unofficial Hatchzip for Android</h1>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Xnick417x/hatchzip-android/actions/workflows/hatch.yml"><img src="https://github.com/Xnick417x/hatchzip-android/actions/workflows/hatch.yml/badge.svg" alt="Android CI" /></a>
-  <a href="https://github.com/Xnick417x/hatchzip-android/releases/latest"><img src="https://img.shields.io/github/v/release/Xnick417x/hatchzip-android?display_name=tag" alt="Latest Release" /></a>
+  <a href="https://github.com/Xnick417x/Hatch/actions/workflows/hatch.yml"><img src="https://github.com/Xnick417x/Hatch/actions/workflows/hatch.yml/badge.svg" alt="Android CI" /></a>
+  <a href="https://github.com/Xnick417x/Hatch/releases/latest"><img src="https://img.shields.io/github/v/release/Xnick417x/Hatch?display_name=tag" alt="Latest Release" /></a>
   <a href="#license-and-attribution"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="MIT or Apache-2.0 licensed" /></a>
   <img src="https://img.shields.io/badge/Android-11%2B%20(API%2030%2B)-3DDC84?logo=android&logoColor=white" alt="Android 11+" />
 </p>
@@ -55,7 +55,7 @@ Unofficial Hatchzip for Android</h1>
 The official website for **Hatch for Android** is **[hatchapp.pages.dev](https://hatchapp.pages.dev)** — static, ad-free, and zero telemetry, with direct links to releases, [download verification](https://hatchapp.pages.dev/verify), and the [privacy policy](https://hatchapp.pages.dev/privacy).
 
 > [!IMPORTANT]
-> **Official sources only:** Hatch is distributed **only** through **[github.com/Xnick417x/hatchzip-android/releases](https://github.com/Xnick417x/hatchzip-android/releases)** and **[hatchapp.pages.dev](https://hatchapp.pages.dev)** (and official store channels once published). Any other website claiming to be Hatch or offering Hatch APKs is **not affiliated with this project** and should not be trusted. Always verify downloaded APKs against `SHA256SUMS.txt`.
+> **Official sources only:** Hatch is distributed **only** through **[github.com/Xnick417x/Hatch/releases](https://github.com/Xnick417x/Hatch/releases)** and **[hatchapp.pages.dev](https://hatchapp.pages.dev)** (and official store channels once published). Any other website claiming to be Hatch or offering Hatch APKs is **not affiliated with this project** and should not be trusted. Always verify downloaded APKs against `SHA256SUMS.txt`.
 >
 > *(Upstream HatchZip's official website is [hatchzip.dev](https://hatchzip.dev). Hatch is an independent, unofficial Android app built on HatchZip.)*
 
@@ -64,7 +64,7 @@ The official website for **Hatch for Android** is **[hatchapp.pages.dev](https:/
 
 ## Downloads
 
-Download signed release APKs with verified `SHA256SUMS.txt` checksums directly from the **[GitHub Releases](https://github.com/Xnick417x/hatchzip-android/releases)** page.
+Download signed release APKs with verified `SHA256SUMS.txt` checksums directly from the **[GitHub Releases](https://github.com/Xnick417x/Hatch/releases)** page.
 
 ### Flavors
 

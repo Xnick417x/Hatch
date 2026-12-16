@@ -2,73 +2,16 @@
 
 ## Supported versions
 
-Security fixes go into the latest release, and into `main` until the next one. Older releases are not patched; update to the latest from the [releases page](https://github.com/xevrion/hatchzip/releases/latest).
-
-| Version | Supported |
-|---|---|
-| Latest release | Yes |
-| Older releases | No |
+Security fixes go into the latest release. Older releases are not patched; update from the [releases page](https://github.com/Xnick417x/Hatch/releases/latest).
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately through GitHub's [private vulnerability reporting](https://github.com/xevrion/hatchzip/security/advisories/new) (the Security tab, then "Report a vulnerability"). Do not open a public issue.
-
-You can expect an initial response within seven days. Once the issue is confirmed, a fix is prepared privately and published together with an advisory. Reporters are credited unless they prefer otherwise.
-
-When reporting, attach a minimal crafted archive that reproduces the problem rather than a real download.
-
-Findings from automated scanners are accepted only when they have been confirmed to be real and reachable in HatchZip.
-
-## What HatchZip does and does not do
-
-- It works only with local files: it reads the archive it is given, writes the extracted files, and shrinks or deletes the archive as it goes.
-- It makes no network connections. It has no networking code and no networking library; CI runs `cargo deny` against a ban list of HTTP, TLS and socket crates ([deny.toml](deny.toml)), so one entering the dependency tree fails the build. The desktop app's two links, to the GitHub repository in the About window and to the latest release page under Help, Check for updates, are handed to your web browser when you click them.
-- It has no telemetry and no accounts, and it never checks for updates itself. It collects nothing and sends nothing.
-- It never saves archive passwords.
-- It decrypts, and encrypts in one place only: `hatchzip restore` on a RAR with encrypted file names writes the archive's end header back encrypted like the rest, with the password given, as the format requires (AES-256-CBC for RAR 5, AES-128-CBC for RAR 4). The IV (RAR 5) or salt (RAR 4) in front of that header comes fresh from the operating system's random source; the key is derived as the format specifies, for RAR 5 with the archive's own salt and iteration count. The password is never stored. `pack` writes no encrypted archives. An encrypted archive uses the cipher its creator chose. ZIP's legacy ZipCrypto is broken: with about 12 known bytes of one file, tools such as bkcrack recover the contents without the password. HatchZip opens ZipCrypto archives so that old archives stay usable; do not count on one to keep data private, and use ZIP AES-256 or 7z AES-256 instead. RAR 4 derives its key with SHA-1 and ZIP AES with PBKDF2-HMAC-SHA1, as those formats specify. An `.sfv` check uses CRC32 and detects damage, not tampering; use `--sha256` for that.
-- The Windows setup installs per user, without administrator rights, and its changes (program files, right-click menu, "Open with" entries, `PATH`) are removed by the uninstaller.
+[Open an issue](https://github.com/Xnick417x/Hatch/issues/new/choose) with the bug report form. Issues are public, so leave out passwords, server addresses and private files. If an archive is needed to show the problem, attach a small one made for the report.
 
 ## Verifying a download
 
-From 0.1.12 the macOS app, dmg and command line tool are signed with a Developer ID ("Developer ID Application: Yash Bavadiya (YUM7LHFL47)") and notarized by Apple; `spctl -a -t open --context context:primary-signature -vv HatchZip-aarch64.dmg` shows `source=Notarized Developer ID`. The Windows files are not code-signed yet (signing through the SignPath Foundation is in progress), so Windows SmartScreen and a few antivirus engines that score unknown programs can warn about them. To check that any file is genuine:
+Hatch is distributed only through [GitHub Releases](https://github.com/Xnick417x/Hatch/releases), [hatchapp.pages.dev](https://hatchapp.pages.dev) and official store channels once published. Every GitHub release includes `SHA256SUMS.txt`; compare it with the SHA-256 of the APK before installing.
 
-- **Checksum:** every program and package in a release has a `.sha256` file next to it. Compare with `Get-FileHash <file>` in PowerShell, `sha256sum -c <file>.sha256` on Linux or `shasum -a 256 -c <file>.sha256` on macOS.
-- **Build provenance:** every release file from 0.1.3 on has a signed attestation that it was built by this repository's release workflow from the release tag. Check it with `gh attestation verify <file> --repo xevrion/hatchzip`, and add `--signer-workflow xevrion/hatchzip/.github/workflows/release.yml --source-ref refs/tags/v<version>` to also require that workflow and that tag.
-- **Software bill of materials:** from 0.2.1, each release has a CycloneDX SBOM of the command-line tool (`hatchzip-cli.cdx.json`) and of the desktop app (`hatchzip-gui.cdx.json`), listing every crate in it with its version and license, and covered by the same attestation.
-- **No networking in the programs:** before a release is published, its Windows and macOS programs are checked to import no networking library or socket function ([no-network.py](.github/scripts/no-network.py)).
-- **From source:** `cargo install hatchzip` builds the command-line tool from the published source.
+## Privacy
 
-[Verify your download](https://hatchzip.dev/verify.html) has the commands in full and the SHA-256 of every file in the latest release, each with a link to its VirusTotal report.
-
-Dependencies are checked in CI against the RustSec advisory database, an allow list of licenses, and crates.io as the only source. The repository's practices are scored by [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/xevrion/hatchzip).
-
-## Threat model
-
-HatchZip opens archives downloaded from anywhere and writes their contents to disk, and it deletes the archive as it goes. A crafted archive is the main attack vector.
-
-| Component | Exposure |
-|---|---|
-| Archive parsing and decompression | The `zip`, `sevenz-rust2` and `tar` crates, zlib-rs and UnRAR process untrusted input. |
-| Output paths | Entry names decide where files are written. |
-| Symlinks and permissions | Entries can carry symlinks and Unix mode bits. |
-| Journal and saved tail | Plain files next to the archive, so they can arrive with a download. A resume uses them only when the user's profile records that archive and output folder; an output folder named again must also match the journal's. It acts only on the archive's own volumes and the output folder. |
-| Files HatchZip creates | Each extracted file is first written as `<name>.hatchzip-part`, and the journal and saved tail through `<name>.tmp`. These are created only where nothing exists, never through a link. |
-| Network | None. No telemetry, accounts or update checks. |
-
-### In scope
-
-- Writing any file outside the output folder, through `..` paths, absolute paths, symlinks or anything else.
-- Writing through a link, or over an existing file, at a name HatchZip creates: a file's `.hatchzip-part` name, or the temporary file of the journal or the saved tail.
-- Restoring setuid, setgid or sticky bits.
-- An archive that makes HatchZip delete or truncate data it has not extracted and verified, including overlapping-entry tricks.
-- An archive whose declared sizes let it write far more than the space check accounted for.
-- Memory safety issues or code execution triggered by a crafted archive.
-- A journal or saved tail delivered next to an archive that makes a resume touch anything outside the archive's own volumes and the output folder, or delete or replace a file in the output folder that the extraction did not write.
-- A release file whose checksum or attestation does not match, or a dependency that opens network connections.
-
-### Out of scope
-
-- Attacks that require running code as the same user, including editing the journal, the saved tail or the record of output folders in the user's profile while HatchZip runs.
-- Disk exhaustion that the space check reports correctly before starting.
-- Bugs in third-party decoders that do not affect HatchZip's own behavior; report those upstream.
-- Antivirus detections of the unsigned release files on their own; see [Verify your download](https://hatchzip.dev/verify.html).
+What Hatch does with files, permissions and network access is described in [PRIVACY.md](PRIVACY.md).

@@ -7,7 +7,7 @@ body:
     attributes:
       label: Problem
       description: |
-        The task you were trying to accomplish and where HatchZip fell short.
+        The task you were trying to accomplish and where Hatch fell short.
         A concrete example is more useful than a general description.
     validations:
       required: true

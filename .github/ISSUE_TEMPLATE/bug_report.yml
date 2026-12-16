@@ -1,17 +1,16 @@
 name: Bug report
-description: Report a crash, a failed or wrong extraction, or a resume that didn't work
-labels: ['bug', 'triage']
+description: Report a crash, a failed or wrong extraction, a security problem, or anything else that doesn't work
+labels: ['bug']
 body:
   - type: markdown
     attributes:
       value: |
         > [!IMPORTANT]
-        > If an extraction failed or was interrupted midway, do **not** delete the
-        > `.hatchzip`, `.hatchzip-tail` and `.hatchzip-folders` files next to the
-        > archive. The archive has already been partly truncated, and those files are
-        > what lets HatchZip resume and finish it. Rerunning the same command resumes.
+        > If an extraction failed or stopped partway, do **not** delete the archive
+        > or the `.hatchzip` files next to it. Hatch needs them to continue the
+        > extraction or restore the archive.
 
-        Do not attach archives that contain private information. A small archive
+        Do not attach files that contain private information. A small archive
         that shows the same problem is equally useful.
 
   - type: textarea
@@ -22,97 +21,72 @@ body:
     validations:
       required: true
 
-  - type: dropdown
-    id: app
+  - type: textarea
+    id: steps
     attributes:
-      label: Which app
-      options:
-        - Command line
-        - Desktop app
-        - Android app
-        - Right-click menu
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the archive
+        2. Tap Extract
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: HatchZip version
-      description: Output of `hatchzip --version`.
-      placeholder: hatchzip 0.1.0
-    validations:
-      required: true
-
-  - type: input
-    id: os
-    attributes:
-      label: Operating system and version
-      placeholder: Ubuntu 24.04, Windows 11 24H2, macOS 15.3
+      label: Hatch version
+      description: App version in Settings › About.
+      placeholder: 0.2.0
     validations:
       required: true
 
   - type: dropdown
-    id: filesystem
+    id: flavor
     attributes:
-      label: Filesystem of the disk the archive is on
-      description: On Linux, `df -T path/to/archive.zip` prints it.
+      label: Full or FOSS
+      description: RAR support in Settings › About is included in Full and not included in FOSS.
       options:
-        - ext4
-        - btrfs
-        - NTFS
-        - APFS
-        - exFAT
-        - FAT32
-        - Other (say which in additional context)
+        - Full
+        - FOSS
+        - Not sure
     validations:
       required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 16
+    validations:
+      required: true
+
+  - type: dropdown
+    id: storage
+    attributes:
+      label: Where the files are
+      options:
+        - Internal storage
+        - SD card
+        - USB drive
+        - App Storage
+        - Network server
+        - Not about files
 
   - type: input
     id: format
     attributes:
-      label: Archive format
-      description: Plain zip, zip64, split or multi-part, encrypted, and the tool that made it if known.
-      placeholder: zip64, made by 7-Zip
-    validations:
-      required: true
-
-  - type: input
-    id: size
-    attributes:
-      label: Approximate archive size and file count
-      placeholder: 120 GB, about 40000 files
-
-  - type: input
-    id: command
-    attributes:
-      label: The exact command or steps
-      description: The command you ran, or the steps you clicked in the app or menu.
-      placeholder: hatchzip extract backup.zip -o /mnt/data/backup
-    validations:
-      required: true
+      label: Archive format and size
+      description: For archive problems. Say if it is split or has a password, and which tool made it if known.
+      placeholder: 7z in 3 parts, 12 GB, made by 7-Zip
 
   - type: textarea
-    id: output
+    id: error
     attributes:
-      label: Full output
-      description: Everything the command printed, from the start of the run.
-      render: text
-    validations:
-      required: true
-
-  - type: dropdown
-    id: interrupted
-    attributes:
-      label: Was the run interrupted or resumed?
-      options:
-        - No, it ran in one go
-        - It was interrupted (crash, Ctrl+C, power loss, disk full) and not resumed yet
-        - It was interrupted and then resumed
-    validations:
-      required: true
+      label: Error message
+      description: The full text Hatch showed, or a screenshot.
 
   - type: textarea
     id: extra
     attributes:
       label: Additional context
-      description: Anything else, such as how much free space the disk had before starting.
+      description: Anything else, such as how much free space there was before starting.

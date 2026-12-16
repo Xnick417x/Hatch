@@ -119,7 +119,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal const val READING_WIDTH_DP = 720
-internal const val ANDROID_REPO_URL = "https://github.com/Xnick417x/hatchzip-android"
+internal const val ANDROID_REPO_URL = "https://github.com/Xnick417x/Hatch"
 internal const val WEBSITE_URL = "https://hatchzip.dev"
 internal const val SOURCE_URL = "https://github.com/xevrion/hatchzip"
 

@@ -49,7 +49,7 @@ jobs:
   build:
     name: build, lint, unit tests
     # The private mirror of this branch would pay for it; the public repo runs it free.
-    if: github.repository == 'Xnick417x/hatchzip-android'
+    if: github.repository == 'Xnick417x/Hatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

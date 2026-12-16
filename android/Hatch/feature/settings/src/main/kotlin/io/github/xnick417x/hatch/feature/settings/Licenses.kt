@@ -40,7 +40,7 @@ object Licenses {
     val ALL: List<LicenseEntry> = listOf(
         LicenseEntry(
             "hatchzip-android", R.string.settings_lib_hatchzip_android, R.string.settings_spdx_mit_apache,
-            "https://github.com/Xnick417x/hatchzip-android", dual, holder = "HatchZip Android",
+            "https://github.com/Xnick417x/Hatch", dual, holder = "HatchZip Android",
         ),
         LicenseEntry(
             "hatchzip", R.string.settings_lib_hatchzip, R.string.settings_spdx_mit_apache,

@@ -45,7 +45,7 @@ jobs:
   walk:
     name: emulator walk (API 35)
     # The private mirror of this branch would pay for it; the public repo runs it free.
-    if: github.repository == 'Xnick417x/hatchzip-android'
+    if: github.repository == 'Xnick417x/Hatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:

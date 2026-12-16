@@ -1,5 +1,5 @@
 name: Format request
-description: Ask for HatchZip to support another archive format
+description: Ask for Hatch to support another archive format
 labels: ['enhancement']
 body:
   - type: markdown

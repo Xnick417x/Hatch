@@ -29,4 +29,4 @@ Private & free software:
 Zero ads, zero analytics, zero telemetry, and zero non-free UnRAR code. Network permissions are used strictly for user-configured FTP/SFTP servers and the optional local Wi-Fi FTP server.
 
 Unofficial community Android app — built on HatchZip (https://github.com/xevrion/hatchzip).
-Source code & releases: https://github.com/Xnick417x/hatchzip-android/releases
+Source code & releases: https://github.com/Xnick417x/Hatch/releases

@@ -2,7 +2,7 @@
 
 **Effective date:** November 28, 2026
 **Package ID:** `io.github.xnick417x.hatch`
-**Source code:** https://github.com/Xnick417x/hatchzip-android
+**Source code:** https://github.com/Xnick417x/Hatch
 **Upstream engine:** https://github.com/xevrion/hatchzip
 
 ## Summary
@@ -36,4 +36,4 @@ Updates to this policy will be published at this URL in the public repository wi
 ## Contact
 
 If you have questions about this privacy policy, please open an issue at:
-https://github.com/Xnick417x/hatchzip-android/issues
+https://github.com/Xnick417x/Hatch/issues

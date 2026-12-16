@@ -60,7 +60,7 @@ Private by design
 Hatch contains no ads, analytics, or telemetry. It collects nothing and shares nothing. All Files Access is required for core file management and to shrink archive files in place during extraction. Network permissions are used strictly when you connect to your own FTP/FTPS/SFTP servers or start the optional local Wi-Fi FTP server.
 
 Unofficial community Android app — built on HatchZip: https://github.com/xevrion/hatchzip
-Source code & releases (with SHA-256 checksums): https://github.com/Xnick417x/hatchzip-android/releases
+Source code & releases (with SHA-256 checksums): https://github.com/Xnick417x/Hatch/releases
 
 ## Category and tags
 
@@ -68,9 +68,9 @@ Category: Tools. Tags: File manager, Utilities.
 
 ## Contact and policies
 
-- Website: https://github.com/Xnick417x/hatchzip-android
-- Privacy policy: https://github.com/Xnick417x/hatchzip-android/blob/android/PRIVACY.md
-- Support / issues: https://github.com/Xnick417x/hatchzip-android/issues
+- Website: https://github.com/Xnick417x/Hatch
+- Privacy policy: https://github.com/Xnick417x/Hatch/blob/android/PRIVACY.md
+- Support / issues: https://github.com/Xnick417x/Hatch/issues
 
 ## Data safety form
 

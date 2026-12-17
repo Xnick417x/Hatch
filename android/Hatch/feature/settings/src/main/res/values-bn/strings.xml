@@ -95,9 +95,10 @@
     <string name="settings_rar_not_included">এই বিল্ডে অন্তর্ভুক্ত নয়</string>
     <string name="settings_privacy">গোপনীয়তা</string>
     <string name="settings_privacy_body">Hatch-এ কোনো অ্যানালিটিক্স, বিজ্ঞাপন বা টেলিমেট্রি নেই। নেটওয়ার্ক শুধু আপনার কনফিগার করা FTP/SFTP সার্ভার বা আপনার চালু করা লোকাল Wi-Fi FTP সার্ভারের জন্য ব্যবহৃত হয়; ক্রেডেনশিয়াল এই ডিভাইসেই থাকে।</string>
-    <string name="settings_android_repo">Android-এর জন্য Hatch রিপোজিটরি</string>
-    <string name="settings_website">HatchZip ওয়েবসাইট</string>
+    <string name="settings_android_repo">Android-এ Hatch</string>
+    <string name="settings_website">Hatch ওয়েবসাইট</string>
     <string name="settings_source_code">HatchZip-এর উপর ভিত্তি করে তৈরি (আপস্ট্রিম)</string>
+    <string name="settings_support">Ko-fi-তে Hatch-কে সহায়তা করুন</string>
     <string name="settings_licenses">ওপেন সোর্স লাইসেন্স</string>
     <string name="settings_licenses_summary">যে সফটওয়্যার দিয়ে Hatch তৈরি</string>
     <string name="settings_show_intro">পরিচিতি আবার দেখান</string>

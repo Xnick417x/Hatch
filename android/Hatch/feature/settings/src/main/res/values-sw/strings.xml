@@ -95,9 +95,10 @@
     <string name="settings_rar_not_included">Haujajumuishwa katika toleo hili</string>
     <string name="settings_privacy">Faragha</string>
     <string name="settings_privacy_body">Hatch haina uchanganuzi, matangazo wala ufuatiliaji wa data. Ufikiaji wa mtandao hutumika tu kwa seva za FTP/SFTP unazosanidi au seva ya FTP ya Wi-Fi ya ndani unayoanzisha; vitambulisho vinabaki kwenye kifaa hiki.</string>
-    <string name="settings_android_repo">Hazina ya Hatch kwa Android</string>
-    <string name="settings_website">Tovuti ya HatchZip</string>
+    <string name="settings_android_repo">Hatch kwenye Android</string>
+    <string name="settings_website">Tovuti ya Hatch</string>
     <string name="settings_source_code">Imejengwa juu ya HatchZip (asili)</string>
+    <string name="settings_support">Saidia Hatch kwenye Ko-fi</string>
     <string name="settings_licenses">Leseni za chanzo huria</string>
     <string name="settings_licenses_summary">Programu ambazo Hatch imejengwa nazo</string>
     <string name="settings_show_intro">Onyesha utangulizi tena</string>

@@ -94,9 +94,10 @@
     <string name="settings_rar_not_included">此版本未包含</string>
     <string name="settings_privacy">隱私權</string>
     <string name="settings_privacy_body">Hatch 沒有分析、廣告或遙測功能。網路存取僅用於你設定的 FTP/SFTP 伺服器，或你啟動的區域 Wi-Fi FTP 伺服器；憑證只會保留在這部裝置上。</string>
-    <string name="settings_android_repo">Hatch for Android 程式碼庫</string>
-    <string name="settings_website">HatchZip 網站</string>
+    <string name="settings_android_repo">Android 版 Hatch</string>
+    <string name="settings_website">Hatch 網站</string>
     <string name="settings_source_code">以 HatchZip（上游）為基礎打造</string>
+    <string name="settings_support">在 Ko-fi 上支持 Hatch</string>
     <string name="settings_licenses">開放原始碼授權</string>
     <string name="settings_licenses_summary">建構 Hatch 所使用的軟體</string>
     <string name="settings_show_intro">再次顯示簡介</string>

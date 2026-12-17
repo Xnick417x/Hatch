@@ -95,9 +95,10 @@
     <string name="settings_rar_not_included">या बिल्डमध्ये समाविष्ट नाही</string>
     <string name="settings_privacy">गोपनीयता</string>
     <string name="settings_privacy_body">Hatch मध्ये कोणतेही अ‍ॅनालिटिक्स, जाहिराती किंवा टेलिमेट्री नाही. नेटवर्कचा वापर फक्त तुम्ही कॉन्फिगर केलेल्या FTP/SFTP सर्व्हरसाठी किंवा तुम्ही सुरू केलेल्या लोकल Wi-Fi FTP सर्व्हरसाठी होतो; क्रेडेन्शियल्स याच डिव्हाइसवर राहतात.</string>
-    <string name="settings_android_repo">Android साठी Hatch रेपॉझिटरी</string>
-    <string name="settings_website">HatchZip वेबसाइट</string>
+    <string name="settings_android_repo">Android वर Hatch</string>
+    <string name="settings_website">Hatch वेबसाइट</string>
     <string name="settings_source_code">HatchZip वर आधारित (अपस्ट्रीम)</string>
+    <string name="settings_support">Ko-fi वर Hatch ला पाठिंबा द्या</string>
     <string name="settings_licenses">ओपन सोर्स परवाने</string>
     <string name="settings_licenses_summary">Hatch ज्या सॉफ्टवेअरवर बनले आहे</string>
     <string name="settings_show_intro">परिचय पुन्हा दाखवा</string>

@@ -95,9 +95,10 @@
     <string name="settings_rar_not_included">இந்த உருவாக்கத்தில் இல்லை</string>
     <string name="settings_privacy">தனியுரிமை</string>
     <string name="settings_privacy_body">Hatch இல் பகுப்பாய்வு, விளம்பரங்கள், தொலைமானி எதுவும் இல்லை. நீங்கள் அமைக்கும் FTP/SFTP சேவையகங்களுக்கும் நீங்கள் தொடங்கும் உள்ளூர் Wi-Fi FTP சேவையகத்திற்கும் மட்டுமே நெட்வொர்க் அணுகல் பயன்படுத்தப்படுகிறது; சான்றுகள் இந்தச் சாதனத்திலேயே இருக்கும்.</string>
-    <string name="settings_android_repo">Android க்கான Hatch களஞ்சியம்</string>
-    <string name="settings_website">HatchZip இணையதளம்</string>
+    <string name="settings_android_repo">Android இல் Hatch</string>
+    <string name="settings_website">Hatch இணையதளம்</string>
     <string name="settings_source_code">HatchZip அடிப்படையில் உருவாக்கப்பட்டது (மூலம்)</string>
+    <string name="settings_support">Ko-fi இல் Hatch-ஐ ஆதரிக்கவும்</string>
     <string name="settings_licenses">திறந்த மூல உரிமங்கள்</string>
     <string name="settings_licenses_summary">Hatch உருவாக்கப்பட்ட மென்பொருள்</string>
     <string name="settings_show_intro">அறிமுகத்தை மீண்டும் காட்டு</string>

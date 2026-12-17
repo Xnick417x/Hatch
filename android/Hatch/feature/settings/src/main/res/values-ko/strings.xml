@@ -94,9 +94,10 @@
     <string name="settings_rar_not_included">이 빌드에 포함되지 않음</string>
     <string name="settings_privacy">개인정보 보호</string>
     <string name="settings_privacy_body">Hatch에는 분석, 광고, 원격 분석 기능이 없습니다. 네트워크는 설정한 FTP/SFTP 서버 또는 직접 시작한 로컬 Wi-Fi FTP 서버에만 사용되며, 인증 정보는 이 기기에만 보관됩니다.</string>
-    <string name="settings_android_repo">Hatch for Android 저장소</string>
-    <string name="settings_website">HatchZip 웹사이트</string>
+    <string name="settings_android_repo">Android용 Hatch</string>
+    <string name="settings_website">Hatch 웹사이트</string>
     <string name="settings_source_code">HatchZip(업스트림) 기반</string>
+    <string name="settings_support">Ko-fi에서 Hatch 후원하기</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="settings_licenses_summary">Hatch를 만드는 데 사용된 소프트웨어</string>
     <string name="settings_show_intro">소개 다시 보기</string>

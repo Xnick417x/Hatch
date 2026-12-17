@@ -95,9 +95,10 @@
     <string name="settings_rar_not_included">Bu sürümde yok</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_privacy_body">Hatch\'te analiz, reklam veya telemetri yoktur. Ağ erişimi yalnızca yapılandırdığınız FTP/SFTP sunucuları veya başlattığınız yerel Wi-Fi FTP sunucusu için kullanılır; kimlik bilgileri bu cihazda kalır.</string>
-    <string name="settings_android_repo">Android için Hatch deposu</string>
-    <string name="settings_website">HatchZip web sitesi</string>
+    <string name="settings_android_repo">Android\'de Hatch</string>
+    <string name="settings_website">Hatch web sitesi</string>
     <string name="settings_source_code">HatchZip üzerine kurulu (orijinal)</string>
+    <string name="settings_support">Hatch\'i Ko-fi\'de destekle</string>
     <string name="settings_licenses">Açık kaynak lisansları</string>
     <string name="settings_licenses_summary">Hatch\'in üzerine kurulduğu yazılımlar</string>
     <string name="settings_show_intro">Tanıtımı yeniden göster</string>

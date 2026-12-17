@@ -94,9 +94,10 @@
     <string name="settings_rar_not_included">このビルドには含まれていません</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_privacy_body">Hatch には分析、広告、テレメトリがありません。ネットワークは、設定した FTP/SFTP サーバー、または自分で起動したローカルの Wi-Fi FTP サーバーにのみ使用され、認証情報はこのデバイスから外に出ません。</string>
-    <string name="settings_android_repo">Hatch for Android リポジトリ</string>
-    <string name="settings_website">HatchZip ウェブサイト</string>
+    <string name="settings_android_repo">Android 版 Hatch</string>
+    <string name="settings_website">Hatch ウェブサイト</string>
     <string name="settings_source_code">HatchZip（上流）をベースに構築</string>
+    <string name="settings_support">Ko-fi で Hatch を支援</string>
     <string name="settings_licenses">オープンソース ライセンス</string>
     <string name="settings_licenses_summary">Hatch の構築に使われているソフトウェア</string>
     <string name="settings_show_intro">紹介をもう一度表示</string>

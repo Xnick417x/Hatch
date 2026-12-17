@@ -107,9 +107,10 @@
     <string name="settings_rar_not_included">Not included in this build</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_body">Hatch has no analytics, ads or telemetry. Network access is used only for FTP/SFTP servers you configure or the local Wi-Fi FTP server you start; credentials stay on this device.</string>
-    <string name="settings_android_repo">Hatch for Android repository</string>
-    <string name="settings_website">HatchZip website</string>
+    <string name="settings_android_repo">Hatch on Android</string>
+    <string name="settings_website">Hatch website</string>
     <string name="settings_source_code">Built on HatchZip (upstream)</string>
+    <string name="settings_support">Support Hatch on Ko-fi</string>
     <string name="settings_licenses">Open source licenses</string>
     <string name="settings_licenses_summary">The software Hatch is built with</string>
     <string name="settings_show_intro">Show the introduction again</string>

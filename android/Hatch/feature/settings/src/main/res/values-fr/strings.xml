@@ -96,9 +96,10 @@
     <string name="settings_rar_not_included">Non incluse dans cette version</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_privacy_body">Hatch n\'a ni statistiques, ni publicité, ni télémétrie. L\'accès réseau sert uniquement aux serveurs FTP/SFTP que vous configurez ou au serveur FTP Wi-Fi local que vous démarrez ; les identifiants restent sur cet appareil.</string>
-    <string name="settings_android_repo">Dépôt de Hatch pour Android</string>
-    <string name="settings_website">Site web de HatchZip</string>
+    <string name="settings_android_repo">Hatch sur Android</string>
+    <string name="settings_website">Site web de Hatch</string>
     <string name="settings_source_code">Basé sur HatchZip (d\'origine)</string>
+    <string name="settings_support">Soutenir Hatch sur Ko-fi</string>
     <string name="settings_licenses">Licences open source</string>
     <string name="settings_licenses_summary">Les logiciels avec lesquels Hatch est conçu</string>
     <string name="settings_show_intro">Afficher à nouveau l\'introduction</string>

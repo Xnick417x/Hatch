@@ -94,9 +94,10 @@
     <string name="settings_rar_not_included">Không có trong bản dựng này</string>
     <string name="settings_privacy">Quyền riêng tư</string>
     <string name="settings_privacy_body">Hatch không có phân tích, quảng cáo hay đo từ xa. Quyền truy cập mạng chỉ dùng cho máy chủ FTP/SFTP bạn thiết lập hoặc máy chủ FTP Wi-Fi cục bộ bạn khởi chạy; thông tin xác thực luôn nằm trên thiết bị này.</string>
-    <string name="settings_android_repo">Kho mã Hatch cho Android</string>
-    <string name="settings_website">Trang web HatchZip</string>
+    <string name="settings_android_repo">Hatch trên Android</string>
+    <string name="settings_website">Trang web Hatch</string>
     <string name="settings_source_code">Xây dựng trên HatchZip (gốc)</string>
+    <string name="settings_support">Ủng hộ Hatch trên Ko-fi</string>
     <string name="settings_licenses">Giấy phép nguồn mở</string>
     <string name="settings_licenses_summary">Phần mềm mà Hatch được xây dựng cùng</string>
     <string name="settings_show_intro">Hiện lại phần giới thiệu</string>

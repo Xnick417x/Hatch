@@ -94,9 +94,10 @@
     <string name="settings_rar_not_included">Tidak disertakan dalam build ini</string>
     <string name="settings_privacy">Privasi</string>
     <string name="settings_privacy_body">Hatch tidak memiliki analitik, iklan, atau telemetri. Akses jaringan hanya digunakan untuk server FTP/SFTP yang Anda atur atau server FTP Wi-Fi lokal yang Anda mulai; kredensial tetap di perangkat ini.</string>
-    <string name="settings_android_repo">Repositori Hatch untuk Android</string>
-    <string name="settings_website">Situs web HatchZip</string>
+    <string name="settings_android_repo">Hatch di Android</string>
+    <string name="settings_website">Situs web Hatch</string>
     <string name="settings_source_code">Dibangun di atas HatchZip (upstream)</string>
+    <string name="settings_support">Dukung Hatch di Ko-fi</string>
     <string name="settings_licenses">Lisensi sumber terbuka</string>
     <string name="settings_licenses_summary">Perangkat lunak yang menjadi dasar Hatch</string>
     <string name="settings_show_intro">Tampilkan pengantar lagi</string>

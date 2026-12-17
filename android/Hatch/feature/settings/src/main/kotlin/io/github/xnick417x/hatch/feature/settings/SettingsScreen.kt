@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
@@ -120,8 +121,9 @@ import kotlinx.coroutines.withContext
 
 internal const val READING_WIDTH_DP = 720
 internal const val ANDROID_REPO_URL = "https://github.com/Xnick417x/Hatch"
-internal const val WEBSITE_URL = "https://hatchzip.dev"
+internal const val WEBSITE_URL = "https://hatchapp.pages.dev"
 internal const val SOURCE_URL = "https://github.com/xevrion/hatchzip"
+internal const val SUPPORT_URL = "https://ko-fi.com/xnick417x"
 
 // Permission state, read by the wrapper for testability.
 @Immutable
@@ -167,6 +169,7 @@ class SettingsActions(
     val openAndroidRepo: () -> Unit,
     val openWebsite: () -> Unit,
     val openSource: () -> Unit,
+    val openSupport: () -> Unit,
     val openLicenses: () -> Unit,
     val openOnboarding: () -> Unit,
     val openTrash: () -> Unit,
@@ -263,6 +266,7 @@ fun SettingsScreen(
             openAndroidRepo = { launch(webIntent(ANDROID_REPO_URL)) },
             openWebsite = { launch(webIntent(WEBSITE_URL)) },
             openSource = { launch(webIntent(SOURCE_URL)) },
+            openSupport = { launch(webIntent(SUPPORT_URL)) },
             openLicenses = onOpenLicenses,
             openOnboarding = onOpenOnboarding,
             openTrash = onOpenTrash,
@@ -800,13 +804,6 @@ private fun AboutSection(state: SettingsUiState, actions: SettingsActions) {
             icon = Icons.Outlined.PrivacyTip,
         )
         LinkRow(
-            title = stringResource(R.string.settings_android_repo),
-            summary = ANDROID_REPO_URL,
-            onClick = actions.openAndroidRepo,
-            icon = Icons.Outlined.Code,
-            external = true,
-        )
-        LinkRow(
             title = stringResource(R.string.settings_website),
             summary = WEBSITE_URL,
             onClick = actions.openWebsite,
@@ -814,10 +811,24 @@ private fun AboutSection(state: SettingsUiState, actions: SettingsActions) {
             external = true,
         )
         LinkRow(
+            title = stringResource(R.string.settings_android_repo),
+            summary = ANDROID_REPO_URL,
+            onClick = actions.openAndroidRepo,
+            icon = Icons.Outlined.Code,
+            external = true,
+        )
+        LinkRow(
             title = stringResource(R.string.settings_source_code),
             summary = SOURCE_URL,
             onClick = actions.openSource,
             icon = Icons.Outlined.Code,
+            external = true,
+        )
+        LinkRow(
+            title = stringResource(R.string.settings_support),
+            summary = SUPPORT_URL,
+            onClick = actions.openSupport,
+            icon = Icons.Outlined.LocalCafe,
             external = true,
         )
         LinkRow(

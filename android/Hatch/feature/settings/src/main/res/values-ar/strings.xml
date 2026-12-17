@@ -99,9 +99,10 @@
     <string name="settings_rar_not_included">غير مضمّن في هذا الإصدار</string>
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_privacy_body">لا يحتوي Hatch على تحليلات أو إعلانات أو قياس عن بُعد. يُستخدم الوصول إلى الشبكة فقط لخوادم FTP/SFTP التي تُعدّها أو لخادم Wi-Fi FTP المحلي الذي تبدأ تشغيله؛ وتبقى بيانات الاعتماد على هذا الجهاز.</string>
-    <string name="settings_android_repo">مستودع Hatch لنظام Android</string>
-    <string name="settings_website">موقع HatchZip</string>
+    <string name="settings_android_repo">Hatch على Android</string>
+    <string name="settings_website">موقع Hatch</string>
     <string name="settings_source_code">مبني على HatchZip (المصدر الأصلي)</string>
+    <string name="settings_support">ادعم Hatch على Ko-fi</string>
     <string name="settings_licenses">تراخيص المصدر المفتوح</string>
     <string name="settings_licenses_summary">البرامج التي بُني بها Hatch</string>
     <string name="settings_show_intro">إظهار المقدمة مرة أخرى</string>

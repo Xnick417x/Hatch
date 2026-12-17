@@ -95,9 +95,10 @@
     <string name="settings_rar_not_included">Hindi kasama sa build na ito</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_body">Walang analytics, ads o telemetry ang Hatch. Ginagamit lang ang network access para sa mga FTP/SFTP server na iko-configure mo o sa lokal na Wi-Fi FTP server na sisimulan mo; nananatili sa device na ito ang mga kredensyal.</string>
-    <string name="settings_android_repo">Repository ng Hatch para sa Android</string>
-    <string name="settings_website">Website ng HatchZip</string>
+    <string name="settings_android_repo">Hatch sa Android</string>
+    <string name="settings_website">Website ng Hatch</string>
     <string name="settings_source_code">Binuo sa HatchZip (upstream)</string>
+    <string name="settings_support">Suportahan ang Hatch sa Ko-fi</string>
     <string name="settings_licenses">Mga lisensya ng open source</string>
     <string name="settings_licenses_summary">Ang software na ginamit sa pagbuo ng Hatch</string>
     <string name="settings_show_intro">Ipakitang muli ang pagpapakilala</string>

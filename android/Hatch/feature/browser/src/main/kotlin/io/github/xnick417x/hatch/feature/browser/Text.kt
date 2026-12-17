@@ -86,6 +86,7 @@ internal fun messageText(res: Resources, message: BrowserMessage): SnackText = w
         },
     )
     BrowserMessage.InUse -> SnackText(res.getString(R.string.browser_msg_in_use))
+    is BrowserMessage.Renaming -> SnackText(res.getString(R.string.browser_msg_renaming, message.name))
     BrowserMessage.ReadOnly -> SnackText(res.getString(R.string.browser_msg_read_only))
     BrowserMessage.NothingToShare -> SnackText(res.getString(R.string.browser_msg_nothing_to_share))
     is BrowserMessage.Bookmarked -> SnackText(res.getString(R.string.browser_msg_bookmarked, message.label))

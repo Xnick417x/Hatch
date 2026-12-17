@@ -353,6 +353,7 @@
         <item quantity="other">Они уже находятся в этой папке.</item>
     </plurals>
     <string name="browser_msg_in_use">Этот объект используется при распаковке. Дождитесь её завершения или сначала приостановите её.</string>
+    <string name="browser_msg_renaming">Переименование «%1$s»…</string>
     <string name="browser_msg_read_only">В этой папке ничего нельзя изменить.</string>
     <string name="browser_msg_nothing_to_share">Поделиться можно только файлами, но не папками.</string>
     <string name="browser_msg_bookmarked">Добавлено в закладки: %1$s</string>

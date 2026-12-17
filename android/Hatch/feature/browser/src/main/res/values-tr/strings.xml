@@ -299,6 +299,7 @@
         <item quantity="other">Zaten bu klasörde.</item>
     </plurals>
     <string name="browser_msg_in_use">Bir çıkarma bunu kullanıyor. Bitmesini bekleyin veya önce duraklatın.</string>
+    <string name="browser_msg_renaming">“%1$s” yeniden adlandırılıyor…</string>
     <string name="browser_msg_read_only">Bu klasördeki hiçbir şey değiştirilemez.</string>
     <string name="browser_msg_nothing_to_share">Yalnızca dosyalar paylaşılabilir, klasörler paylaşılamaz.</string>
     <string name="browser_msg_bookmarked">%1$s yer imlerine eklendi</string>

@@ -299,6 +299,7 @@
         <item quantity="other">ते आधीच या फोल्डरमध्ये आहेत.</item>
     </plurals>
     <string name="browser_msg_in_use">एक एक्स्ट्रॅक्शन हे वापरत आहे. ते पूर्ण होईपर्यंत थांबा किंवा आधी ते थांबवा.</string>
+    <string name="browser_msg_renaming">“%1$s” चे नाव बदलत आहे…</string>
     <string name="browser_msg_read_only">या फोल्डरमधील काहीही बदलता येत नाही.</string>
     <string name="browser_msg_nothing_to_share">फक्त फाइल्स शेअर करता येतात, फोल्डर नाही.</string>
     <string name="browser_msg_bookmarked">%1$s बुकमार्क केला</string>

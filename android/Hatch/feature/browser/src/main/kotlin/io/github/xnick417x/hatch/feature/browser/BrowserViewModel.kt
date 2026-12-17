@@ -136,6 +136,9 @@ internal class BrowserViewModel(
     // Operations this pane started; only those get a snackbar here.
     private val mine = HashSet<Long>()
 
+    // Being renamed now; a big folder can take Android many seconds.
+    private val renaming: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
     // Extractions this pane started, so only those announce themselves when done.
     private val mineTasks = HashSet<Long>()
 
@@ -325,7 +328,7 @@ internal class BrowserViewModel(
 
     private fun busyOf(items: List<FileItem>): Set<String> {
         val check = operations.busy
-        return items.asSequence().filter { check(it.path) }.mapTo(HashSet()) { it.path }
+        return items.asSequence().filter { check(it.path) || it.path in renaming }.mapTo(HashSet()) { it.path }
     }
 
     private fun recomputeBusy() {
@@ -475,6 +478,10 @@ internal class BrowserViewModel(
             toggle(item.path)
             return
         }
+        if (item.path in renaming) {
+            show(BrowserMessage.Renaming(item.name))
+            return
+        }
         if (!item.isDirectory && !(item.isArchive && deps.engineAvailable)) recordFile(item.path)
         when {
             item.isDirectory -> navigate(item.path)
@@ -603,20 +610,33 @@ internal class BrowserViewModel(
         return paths.any { it in _state.value.busy || check(it) || LocalTransfers.touches(it) }
     }
 
+    // Marked In use here: part of an extraction, or being renamed.
+    private fun inUse(path: String): Boolean =
+        path in _state.value.busy || operations.busy(path) || renamingAt(path) != null
+
+    private fun renamingAt(path: String): String? =
+        renaming.firstOrNull { it == path || it.startsWith("$path/") || path.startsWith("$it/") }
+
+    // Says why nothing happens; a copy may still read what another transfer reads.
+    private fun refusedInUse(paths: Collection<String>, move: Boolean): Boolean {
+        if (paths.none(::inUse) && !(move && anyBusy(paths))) return false
+        val renamed = paths.firstNotNullOfOrNull(::renamingAt)
+        show(if (renamed != null) BrowserMessage.Renaming(nameOf(renamed)) else BrowserMessage.InUse)
+        return true
+    }
+
     // Clipboard.
 
     fun copyToClipboard(paths: List<String>) {
         if (paths.isEmpty()) return
+        if (refusedInUse(paths, move = false)) return
         clipboard.copy(paths)
         clearSelection()
     }
 
     fun cutToClipboard(paths: List<String>) {
         if (paths.isEmpty()) return
-        if (anyBusy(paths)) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(paths, move = true)) return
         clipboard.cut(paths)
         clearSelection()
     }
@@ -677,10 +697,7 @@ internal class BrowserViewModel(
                     show(BrowserMessage.CantPaste(it))
                     return
                 }
-                if (move && anyBusy(clip.paths)) {
-                    show(BrowserMessage.InUse)
-                    return
-                }
+                if (refusedInUse(clip.paths, move)) return
                 enqueue(if (move) FileOperation.Move(clip.paths, s.path) else FileOperation.Copy(clip.paths, s.path))
                 clipboard.pasted()
             }
@@ -691,10 +708,7 @@ internal class BrowserViewModel(
     fun transferToAppStorage(paths: List<String>, treeUri: String, documentId: String, move: Boolean, onDone: () -> Unit = {}) {
         dismissDialog()
         if (paths.isEmpty()) return
-        if (move && anyBusy(paths)) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(paths, move)) return
         val repo = deps.appStorage ?: return
         val kind = if (move) OperationKind.MOVE else OperationKind.COPY
         clearSelection()
@@ -714,10 +728,7 @@ internal class BrowserViewModel(
     fun transferToNetwork(paths: List<String>, serverId: String, destPath: String, move: Boolean, onDone: () -> Unit = {}) {
         dismissDialog()
         if (paths.isEmpty()) return
-        if (move && anyBusy(paths)) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(paths, move)) return
         val net = deps.network ?: return
         val server = net.findServer(serverId) ?: run {
             show(BrowserMessage.Failed(if (move) OperationKind.MOVE else OperationKind.COPY, "Server not found."))
@@ -741,10 +752,7 @@ internal class BrowserViewModel(
 
     fun requestTransfer(paths: List<String>, move: Boolean, start: String?) {
         if (paths.isEmpty()) return
-        if (move && anyBusy(paths)) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(paths, move)) return
         val folders = itemsFor(paths).filter { it.isDirectory }.mapTo(HashSet()) { it.path }
         _state.update {
             it.copy(dialog = BrowserDialog.PickDestination(paths, move, start ?: it.path, folders))
@@ -763,10 +771,7 @@ internal class BrowserViewModel(
             show(BrowserMessage.CantPaste(it))
             return
         }
-        if (move && anyBusy(paths)) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(paths, move)) return
         enqueue(if (move) FileOperation.Move(paths, destination) else FileOperation.Copy(paths, destination))
         clearSelection()
     }
@@ -775,10 +780,7 @@ internal class BrowserViewModel(
 
     fun requestDelete(paths: List<String>) {
         if (paths.isEmpty()) return
-        if (anyBusy(paths)) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(paths, move = true)) return
         val s = _state.value.settings
         val toTrash = s.useTrash && paths.all { deps.trash.supports(it) }
         val half = itemsFor(paths).filter { it.halfExtracted }.map { it.name }
@@ -886,10 +888,7 @@ internal class BrowserViewModel(
     }
 
     fun requestRename(p: String) {
-        if (anyBusy(listOf(p))) {
-            show(BrowserMessage.InUse)
-            return
-        }
+        if (refusedInUse(listOf(p), move = true)) return
         val item = itemsFor(listOf(p)).firstOrNull() ?: return
         _state.update { it.copy(dialog = BrowserDialog.Rename(item)) }
     }
@@ -930,14 +929,33 @@ internal class BrowserViewModel(
             return
         }
         dismissDialog()
+        if (!renaming.add(item.path)) return
+        clearSelection()
         viewModelScope.launch {
-            files.rename(item.path, name, overwrite).fold(
+            // Quick renames end before this shows.
+            val slow = launch {
+                delay(RENAME_NOTICE_MS)
+                recomputeBusy()
+                show(BrowserMessage.Renaming(item.name))
+            }
+            val result = try {
+                LocalTransfers.holding(listOf(item.path)) { files.rename(item.path, name, overwrite) }
+            } finally {
+                slow.cancel()
+                renaming.remove(item.path)
+            }
+            result.fold(
                 onSuccess = { renamed ->
-                    clearSelection()
-                    _state.update { it.copy(reveal = renamed.path) }
-                    refresh(silent = true)
+                    // Another folder may be open by now.
+                    if (parentOf(renamed.path) == _state.value.path) {
+                        _state.update { it.copy(reveal = renamed.path) }
+                        refresh(silent = true)
+                    }
                 },
-                onFailure = { show(BrowserMessage.Error(it.message)) },
+                onFailure = {
+                    recomputeBusy()
+                    show(BrowserMessage.Error(it.message))
+                },
             )
         }
     }
@@ -949,6 +967,7 @@ internal class BrowserViewModel(
             show(BrowserMessage.ReadOnly)
             return
         }
+        if (refusedInUse(paths, move = false)) return
         val selected = itemsFor(paths)
         val picked = selected.map { it.name to it.isDirectory }
         val singleRegularFile = selected.size == 1 && !selected[0].isDirectory
@@ -1382,3 +1401,6 @@ internal class BrowserViewModel(
 
 // How long an item found by Go to location stays tinted.
 private const val HIGHLIGHT_MILLIS = 1_500L
+
+// A rename still running after this says so.
+private const val RENAME_NOTICE_MS = 400L

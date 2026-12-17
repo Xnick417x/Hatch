@@ -272,6 +272,7 @@
         <item quantity="other">Đã ở trong thư mục này rồi.</item>
     </plurals>
     <string name="browser_msg_in_use">Một tác vụ giải nén đang dùng mục này. Hãy đợi nó xong hoặc tạm dừng trước.</string>
+    <string name="browser_msg_renaming">Đang đổi tên “%1$s”…</string>
     <string name="browser_msg_read_only">Không thể thay đổi gì trong thư mục này.</string>
     <string name="browser_msg_nothing_to_share">Chỉ có thể chia sẻ tệp, không phải thư mục.</string>
     <string name="browser_msg_bookmarked">Đã đánh dấu %1$s</string>

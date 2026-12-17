@@ -299,6 +299,7 @@
         <item quantity="other">Sie befinden sich bereits in diesem Ordner.</item>
     </plurals>
     <string name="browser_msg_in_use">Ein Entpackvorgang verwendet dies. Warte, bis er fertig ist, oder pausiere ihn zuerst.</string>
+    <string name="browser_msg_renaming">„%1$s“ wird umbenannt…</string>
     <string name="browser_msg_read_only">In diesem Ordner lässt sich nichts ändern.</string>
     <string name="browser_msg_nothing_to_share">Nur Dateien können geteilt werden, keine Ordner.</string>
     <string name="browser_msg_bookmarked">Lesezeichen für %1$s gesetzt</string>

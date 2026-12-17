@@ -272,6 +272,7 @@
         <item quantity="other">Sudah ada di folder ini.</item>
     </plurals>
     <string name="browser_msg_in_use">Sebuah ekstraksi sedang menggunakannya. Tunggu hingga selesai atau jeda terlebih dahulu.</string>
+    <string name="browser_msg_renaming">Mengganti nama “%1$s”…</string>
     <string name="browser_msg_read_only">Tidak ada yang dapat diubah di folder ini.</string>
     <string name="browser_msg_nothing_to_share">Hanya file yang dapat dibagikan, bukan folder.</string>
     <string name="browser_msg_bookmarked">%1$s diberi bookmark</string>

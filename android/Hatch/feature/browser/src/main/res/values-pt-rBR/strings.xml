@@ -326,6 +326,7 @@
         <item quantity="other">Eles já estão nesta pasta.</item>
     </plurals>
     <string name="browser_msg_in_use">Uma extração está usando isto. Aguarde o fim dela ou pause-a primeiro.</string>
+    <string name="browser_msg_renaming">Renomeando “%1$s”…</string>
     <string name="browser_msg_read_only">Nada nesta pasta pode ser alterado.</string>
     <string name="browser_msg_nothing_to_share">Só é possível compartilhar arquivos, não pastas.</string>
     <string name="browser_msg_bookmarked">%1$s adicionado aos favoritos</string>

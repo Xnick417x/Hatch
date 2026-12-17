@@ -206,16 +206,41 @@ class BrowserViewModelTest {
     }
 
     @Test
-    fun busyItemsCantBeCutOrDeleted() = runTest(dispatcher) {
+    fun busyItemsCantBeCopiedMovedCompressedOrDeleted() = runTest(dispatcher) {
         operations.busy = { it == "$ROOT/game.zip" }
         val vm = vm()
         val effects = effectsOf(vm)
         assertEquals(setOf("$ROOT/game.zip"), vm.state.value.busy)
-        vm.cutToClipboard(listOf("$ROOT/game.zip"))
-        vm.requestDelete(listOf("$ROOT/game.zip"))
+        val paths = listOf("$ROOT/game.zip")
+        vm.copyToClipboard(paths)
+        vm.cutToClipboard(paths)
+        vm.requestDelete(paths)
+        vm.requestTransfer(paths, move = false, start = null)
+        vm.transfer(paths, "$ROOT/b", move = false)
+        vm.requestCompress(paths, fallback = "Archive")
         assertNull(clipboard.content.value)
+        assertNull(vm.state.value.dialog)
         assertTrue(operations.enqueued.isEmpty())
-        assertEquals(listOf(BrowserEffect.Show(BrowserMessage.InUse), BrowserEffect.Show(BrowserMessage.InUse)), effects)
+        assertEquals(List(6) { BrowserEffect.Show(BrowserMessage.InUse) }, effects)
+    }
+
+    @Test
+    fun aSlowRenameLocksTheItemUntilItEnds() = runTest(dispatcher) {
+        val vm = vm()
+        val effects = effectsOf(vm)
+        val item = vm.state.value.items.first { it.path == "$ROOT/game.zip" }
+        files.renameMillis = 5_000
+        vm.rename(item, "new.zip")
+        testScheduler.advanceTimeBy(1_000)
+        assertEquals(setOf(item.path), vm.state.value.busy)
+        vm.requestRename(item.path)
+        assertNull(vm.state.value.dialog)
+        vm.rename(item, "other.zip")
+        testScheduler.advanceUntilIdle()
+        assertTrue(vm.state.value.items.any { it.name == "new.zip" })
+        assertTrue(vm.state.value.items.none { it.name == "other.zip" || it.name == "game.zip" })
+        assertTrue(vm.state.value.busy.isEmpty())
+        assertEquals(List(2) { BrowserEffect.Show(BrowserMessage.Renaming("game.zip")) }, effects)
     }
 
     @Test

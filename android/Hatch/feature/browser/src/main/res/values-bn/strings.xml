@@ -299,6 +299,7 @@
         <item quantity="other">এগুলি ইতিমধ্যে এই ফোল্ডারে আছে।</item>
     </plurals>
     <string name="browser_msg_in_use">একটি এক্সট্র্যাকশন এটি ব্যবহার করছে। এটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, বা আগে এটিতে বিরতি দিন।</string>
+    <string name="browser_msg_renaming">“%1$s”-এর নাম বদলানো হচ্ছে…</string>
     <string name="browser_msg_read_only">এই ফোল্ডারের কিছুই বদলানো যাবে না।</string>
     <string name="browser_msg_nothing_to_share">শুধু ফাইল শেয়ার করা যায়, ফোল্ডার নয়।</string>
     <string name="browser_msg_bookmarked">%1$s বুকমার্ক করা হয়েছে</string>

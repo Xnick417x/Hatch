@@ -299,6 +299,7 @@
         <item quantity="other">از قبل در این پوشه هستند.</item>
     </plurals>
     <string name="browser_msg_in_use">یک استخراج از این استفاده می‌کند. صبر کنید تمام شود یا ابتدا آن را متوقف کنید.</string>
+    <string name="browser_msg_renaming">در حال تغییر نام «%1$s»…</string>
     <string name="browser_msg_read_only">هیچ چیز در این پوشه قابل تغییر نیست.</string>
     <string name="browser_msg_nothing_to_share">فقط فایل‌ها قابل هم‌رسانی هستند، نه پوشه‌ها.</string>
     <string name="browser_msg_bookmarked">%1$s نشانک‌گذاری شد</string>

@@ -68,21 +68,21 @@ internal fun availableActions(
             if (canOfferTextEdit(single)) add(AvailableAction(ItemAction.EDIT_TEXT))
             add(AvailableAction(ItemAction.OPEN_WITH))
         }
-        add(AvailableAction(ItemAction.COPY))
+        add(AvailableAction(ItemAction.COPY, !anyBusy))
         add(AvailableAction(ItemAction.CUT, canChange))
         add(AvailableAction(ItemAction.DELETE, canChange))
         if (anyFile) add(AvailableAction(ItemAction.SHARE))
         if (single != null) add(AvailableAction(ItemAction.RENAME, canChange))
-        add(AvailableAction(ItemAction.COPY_TO))
+        add(AvailableAction(ItemAction.COPY_TO, !anyBusy))
         add(AvailableAction(ItemAction.MOVE_TO, canChange))
         if (dualPane) {
             if (!directDualPane) {
-                add(AvailableAction(ItemAction.COPY_TO_OTHER_PANE))
+                add(AvailableAction(ItemAction.COPY_TO_OTHER_PANE, !anyBusy))
                 add(AvailableAction(ItemAction.MOVE_TO_OTHER_PANE, canChange))
             }
             if (single != null && single.isDirectory) add(AvailableAction(ItemAction.OPEN_IN_OTHER_PANE))
         }
-        add(AvailableAction(ItemAction.COMPRESS, writable))
+        add(AvailableAction(ItemAction.COMPRESS, canChange))
         if (items.all { !it.isDirectory && (isApkFile(it.name) || isObbFile(it.name)) } && items.any { isApkFile(it.name) }) {
             add(AvailableAction(ItemAction.PACK_XAPK, canChange))
         }

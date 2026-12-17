@@ -272,6 +272,7 @@
         <item quantity="other">이미 이 폴더에 있습니다.</item>
     </plurals>
     <string name="browser_msg_in_use">압축 해제 작업에서 사용 중입니다. 끝날 때까지 기다리거나 먼저 일시중지하세요.</string>
+    <string name="browser_msg_renaming">“%1$s” 이름 변경 중…</string>
     <string name="browser_msg_read_only">이 폴더에서는 아무것도 변경할 수 없습니다.</string>
     <string name="browser_msg_nothing_to_share">파일만 공유할 수 있으며 폴더는 공유할 수 없습니다.</string>
     <string name="browser_msg_bookmarked">%1$s을(를) 북마크했습니다</string>

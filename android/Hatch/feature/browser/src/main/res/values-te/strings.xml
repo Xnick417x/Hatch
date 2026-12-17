@@ -299,6 +299,7 @@
         <item quantity="other">ఇవి ఇప్పటికే ఈ ఫోల్డర్‌లో ఉన్నాయి.</item>
     </plurals>
     <string name="browser_msg_in_use">ఒక ఎక్స్‌ట్రాక్షన్ దీన్ని వాడుతోంది. అది పూర్తయ్యే వరకు వేచి ఉండండి లేదా ముందు దాన్ని పాజ్ చేయండి.</string>
+    <string name="browser_msg_renaming">“%1$s” పేరు మారుస్తోంది…</string>
     <string name="browser_msg_read_only">ఈ ఫోల్డర్‌లో ఏదీ మార్చలేరు.</string>
     <string name="browser_msg_nothing_to_share">ఫైళ్లను మాత్రమే షేర్ చేయగలరు, ఫోల్డర్‌లను కాదు.</string>
     <string name="browser_msg_bookmarked">%1$s బుక్‌మార్క్ చేయబడింది</string>

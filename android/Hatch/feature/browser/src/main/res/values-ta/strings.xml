@@ -299,6 +299,7 @@
         <item quantity="other">இவை ஏற்கெனவே இந்தக் கோப்புறையில் உள்ளன.</item>
     </plurals>
     <string name="browser_msg_in_use">ஒரு பிரித்தெடுத்தல் இதைப் பயன்படுத்துகிறது. அது முடியும் வரை காத்திருக்கவும் அல்லது முதலில் அதை இடைநிறுத்தவும்.</string>
+    <string name="browser_msg_renaming">“%1$s” பெயர் மாற்றப்படுகிறது…</string>
     <string name="browser_msg_read_only">இந்தக் கோப்புறையில் எதையும் மாற்ற முடியாது.</string>
     <string name="browser_msg_nothing_to_share">கோப்புகளை மட்டுமே பகிர முடியும், கோப்புறைகளை அல்ல.</string>
     <string name="browser_msg_bookmarked">%1$s புக்மார்க் செய்யப்பட்டது</string>

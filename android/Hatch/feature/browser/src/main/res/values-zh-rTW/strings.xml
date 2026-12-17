@@ -272,6 +272,7 @@
         <item quantity="other">它們已在這個資料夾中。</item>
     </plurals>
     <string name="browser_msg_in_use">有解壓縮作業正在使用這個項目。請等待完成，或先將其暫停。</string>
+    <string name="browser_msg_renaming">正在重新命名「%1$s」…</string>
     <string name="browser_msg_read_only">這個資料夾中的任何內容都無法變更。</string>
     <string name="browser_msg_nothing_to_share">只能分享檔案，無法分享資料夾。</string>
     <string name="browser_msg_bookmarked">已將 %1$s 加入書籤</string>

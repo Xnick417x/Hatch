@@ -326,6 +326,7 @@
         <item quantity="other">Ils se trouvent déjà dans ce dossier.</item>
     </plurals>
     <string name="browser_msg_in_use">Une extraction utilise cet élément. Attendez qu\'elle se termine ou mettez-la d\'abord en pause.</string>
+    <string name="browser_msg_renaming">Renommage de « %1$s »…</string>
     <string name="browser_msg_read_only">Rien ne peut être modifié dans ce dossier.</string>
     <string name="browser_msg_nothing_to_share">Seuls les fichiers peuvent être partagés, pas les dossiers.</string>
     <string name="browser_msg_bookmarked">%1$s ajouté aux favoris</string>

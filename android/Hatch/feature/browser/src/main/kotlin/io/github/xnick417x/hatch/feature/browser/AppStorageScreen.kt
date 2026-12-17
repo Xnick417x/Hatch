@@ -248,6 +248,8 @@ internal fun AppStoragePane(
     var showNewFolder by remember { mutableStateOf(false) }
     var showNewFile by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<SafItem?>(null) }
+    // Being renamed now, so it can't be changed again meanwhile.
+    var renaming by remember { mutableStateOf<Set<String>>(emptySet()) }
     var deleteTargets by remember { mutableStateOf<List<SafItem>>(emptyList()) }
     var transferTargets by remember { mutableStateOf<Pair<List<SafItem>, Boolean>?>(null) }
     var pendingMoveTargets by remember { mutableStateOf<List<SafItem>?>(null) }
@@ -1329,6 +1331,7 @@ internal fun AppStoragePane(
                                                         onMoveTo = { transferTargets = listOf(item) to true },
                                                         onProperties = { propertiesTargets = listOf(item) },
                                                         onBookmark = { bookmarkSaf(stack + (item.documentId to item.name), !item.isDirectory) },
+                                                        locked = item.documentId in renaming,
                                                         onRename = { renameTarget = item },
                                                         onDelete = { deleteTargets = listOf(item) },
                                                     )
@@ -1391,6 +1394,7 @@ internal fun AppStoragePane(
                                                         onMoveTo = { transferTargets = listOf(item) to true },
                                                         onProperties = { propertiesTargets = listOf(item) },
                                                         onBookmark = { bookmarkSaf(stack + (item.documentId to item.name), !item.isDirectory) },
+                                                        locked = item.documentId in renaming,
                                                         onRename = { renameTarget = item },
                                                         onDelete = { deleteTargets = listOf(item) },
                                                     )
@@ -1468,6 +1472,7 @@ internal fun AppStoragePane(
             confirm = stringResource(R.string.browser_rename),
             onConfirm = { newName ->
                 renameTarget = null
+                renaming = renaming + target.documentId
                 scope.launch {
                     busy = true
                     repo.rename(treeUri, target.documentId, newName, parentDocId = current?.first, item = target).fold(
@@ -1475,8 +1480,9 @@ internal fun AppStoragePane(
                             selection = emptySet()
                             reloadKey++
                         },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not rename.") },
+                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Could not rename.") } },
                     )
+                    renaming = renaming - target.documentId
                     busy = false
                 }
             },
@@ -1793,6 +1799,7 @@ private fun SafRowMenu(
     onMoveTo: () -> Unit,
     onProperties: () -> Unit,
     onBookmark: (() -> Unit)? = null,
+    locked: Boolean,
     onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -1840,6 +1847,7 @@ private fun SafRowMenu(
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browser_copy)) },
+                enabled = !locked,
                 leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                 onClick = {
                     menu = false
@@ -1849,6 +1857,7 @@ private fun SafRowMenu(
             if (item.canWrite) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (directDualPane) R.string.browser_move else R.string.browser_cut)) },
+                    enabled = !locked,
                     leadingIcon = {
                         Icon(
                             if (directDualPane) Icons.AutoMirrored.Outlined.DriveFileMove else Icons.Outlined.ContentCut,
@@ -1863,6 +1872,7 @@ private fun SafRowMenu(
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browser_copy_to)) },
+                enabled = !locked,
                 leadingIcon = { Icon(Icons.Outlined.FileCopy, contentDescription = null) },
                 onClick = {
                     menu = false
@@ -1872,6 +1882,7 @@ private fun SafRowMenu(
             if (item.canWrite) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.browser_move_to)) },
+                    enabled = !locked,
                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = null) },
                     onClick = {
                         menu = false
@@ -1900,6 +1911,7 @@ private fun SafRowMenu(
             if (item.canWrite) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.browser_rename)) },
+                    enabled = !locked,
                     leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, contentDescription = null) },
                     onClick = {
                         menu = false
@@ -1908,6 +1920,7 @@ private fun SafRowMenu(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.browser_delete)) },
+                    enabled = !locked,
                     leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                     onClick = {
                         menu = false

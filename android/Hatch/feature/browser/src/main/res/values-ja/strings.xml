@@ -272,6 +272,7 @@
         <item quantity="other">すでにこのフォルダにあります。</item>
     </plurals>
     <string name="browser_msg_in_use">展開処理がこれを使用中です。完了を待つか、先に一時停止してください。</string>
+    <string name="browser_msg_renaming">「%1$s」の名前を変更中…</string>
     <string name="browser_msg_read_only">このフォルダ内では何も変更できません。</string>
     <string name="browser_msg_nothing_to_share">共有できるのはファイルのみで、フォルダは共有できません。</string>
     <string name="browser_msg_bookmarked">%1$s をブックマークしました</string>

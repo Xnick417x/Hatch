@@ -314,6 +314,7 @@
         <item quantity="other">They are already in this folder.</item>
     </plurals>
     <string name="browser_msg_in_use">An extraction is using this. Wait for it to finish or pause it first.</string>
+    <string name="browser_msg_renaming">Renaming “%1$s”…</string>
     <string name="browser_msg_read_only">Nothing in this folder can be changed.</string>
     <string name="browser_msg_nothing_to_share">Only files can be shared, not folders.</string>
     <string name="browser_msg_bookmarked">Bookmarked %1$s</string>

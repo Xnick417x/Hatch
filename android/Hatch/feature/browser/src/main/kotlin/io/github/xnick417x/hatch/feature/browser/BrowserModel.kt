@@ -177,6 +177,7 @@ internal sealed interface BrowserMessage {
     data class Error(val text: String?) : BrowserMessage
     data class CantPaste(val problem: PasteProblem) : BrowserMessage
     data object InUse : BrowserMessage
+    data class Renaming(val name: String) : BrowserMessage
     data object ReadOnly : BrowserMessage
     data object NothingToShare : BrowserMessage
 

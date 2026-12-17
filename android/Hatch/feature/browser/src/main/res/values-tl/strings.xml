@@ -299,6 +299,7 @@
         <item quantity="other">Nasa folder na ito na ang mga ito.</item>
     </plurals>
     <string name="browser_msg_in_use">Ginagamit ito ng isang extraction. Hintaying matapos ito o i-pause muna.</string>
+    <string name="browser_msg_renaming">Pinapalitan ang pangalan ng “%1$s”…</string>
     <string name="browser_msg_read_only">Walang mababago sa folder na ito.</string>
     <string name="browser_msg_nothing_to_share">Mga file lang ang maibabahagi, hindi mga folder.</string>
     <string name="browser_msg_bookmarked">Na-bookmark ang %1$s</string>

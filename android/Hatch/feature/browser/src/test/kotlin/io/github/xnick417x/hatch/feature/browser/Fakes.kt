@@ -26,6 +26,7 @@ import io.github.xnick417x.hatch.files.TrashItem
 import io.github.xnick417x.hatch.files.Volume
 import io.github.xnick417x.hatch.files.VolumeKind
 import io.github.xnick417x.hatch.files.VolumeRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,8 +129,10 @@ class FakeFiles : FileRepository {
     }
 
     var renameError: String? = null
+    var renameMillis = 0L
 
     override suspend fun rename(path: String, newName: String, overwrite: Boolean): Result<FileItem> {
+        delay(renameMillis)
         renameError?.let { return Result.failure(java.io.IOException(it)) }
         val parent = parentOf(path)!!
         val list = tree[parent]!!

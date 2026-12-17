@@ -272,6 +272,7 @@
         <item quantity="other">อยู่ในโฟลเดอร์นี้แล้ว</item>
     </plurals>
     <string name="browser_msg_in_use">มีการแตกไฟล์ที่ใช้รายการนี้อยู่ รอให้เสร็จหรือหยุดชั่วคราวก่อน</string>
+    <string name="browser_msg_renaming">กำลังเปลี่ยนชื่อ “%1$s”…</string>
     <string name="browser_msg_read_only">ไม่สามารถเปลี่ยนแปลงอะไรในโฟลเดอร์นี้ได้</string>
     <string name="browser_msg_nothing_to_share">แชร์ได้เฉพาะไฟล์ ไม่สามารถแชร์โฟลเดอร์ได้</string>
     <string name="browser_msg_bookmarked">บุ๊กมาร์ก %1$s แล้ว</string>

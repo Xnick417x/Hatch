@@ -55,12 +55,12 @@ class ActionsTest {
     }
 
     @Test
-    fun busyOrReadOnlyItemsCanBeCopiedButNotChanged() {
-        val busy = actions(file("/x/a.zip", kind = FileKind.ARCHIVE), busy = setOf("/x/a.zip"))
-        assertEquals(true, busy[ItemAction.COPY])
-        assertEquals(false, busy[ItemAction.DELETE])
-        assertEquals(false, busy[ItemAction.CUT])
-        assertEquals(false, busy[ItemAction.RENAME])
+    fun busyItemsAreLockedAndReadOnlyOnesCanOnlyBeCopied() {
+        val busy = actions(file("/x/a.zip", kind = FileKind.ARCHIVE), busy = setOf("/x/a.zip"), dual = true)
+        listOf(
+            ItemAction.COPY, ItemAction.CUT, ItemAction.DELETE, ItemAction.RENAME, ItemAction.COPY_TO, ItemAction.MOVE_TO,
+            ItemAction.COPY_TO_OTHER_PANE, ItemAction.MOVE_TO_OTHER_PANE, ItemAction.COMPRESS,
+        ).forEach { assertEquals(it.name, false, busy[it]) }
         val readOnly = actions(file("/x/a.txt"), writable = false)
         assertEquals(false, readOnly[ItemAction.DELETE])
         assertEquals(false, readOnly[ItemAction.COMPRESS])

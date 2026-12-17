@@ -272,6 +272,7 @@
         <item quantity="other">它们已在此文件夹中。</item>
     </plurals>
     <string name="browser_msg_in_use">有解压任务正在使用此项目。请等待其完成或先将其暂停。</string>
+    <string name="browser_msg_renaming">正在重命名“%1$s”…</string>
     <string name="browser_msg_read_only">此文件夹中的任何内容都无法更改。</string>
     <string name="browser_msg_nothing_to_share">只能分享文件，不能分享文件夹。</string>
     <string name="browser_msg_bookmarked">已为 %1$s 添加书签</string>

@@ -255,6 +255,8 @@ internal fun RemoteBrowserPane(
 
     var showNewFolder by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<RemoteFileItem?>(null) }
+    // Being renamed now, so it can't be changed again meanwhile.
+    var renaming by remember { mutableStateOf<Set<String>>(emptySet()) }
     var deleteTarget by remember { mutableStateOf<RemoteFileItem?>(null) }
     var transferTarget by remember { mutableStateOf<Pair<RemoteFileItem, Boolean>?>(null) }
     var pendingMoveTarget by remember { mutableStateOf<List<RemoteFileItem>?>(null) }
@@ -1186,6 +1188,7 @@ internal fun RemoteBrowserPane(
                                                     onMoveTo = { transferTarget = item to true },
                                                     onProperties = { propertiesTarget = item },
                                                     onBookmark = { bookmarkRemote(item.path, !item.isDirectory) },
+                                                    locked = item.path in renaming,
                                                     onRename = { renameTarget = item },
                                                     onDelete = { deleteTarget = item },
                                                 )
@@ -1260,6 +1263,7 @@ internal fun RemoteBrowserPane(
                                                             onMoveTo = { transferTarget = item to true },
                                                             onProperties = { propertiesTarget = item },
                                                             onBookmark = { bookmarkRemote(item.path, !item.isDirectory) },
+                                                            locked = item.path in renaming,
                                                             onRename = { renameTarget = item },
                                                             onDelete = { deleteTarget = item },
                                                         )
@@ -1332,6 +1336,7 @@ internal fun RemoteBrowserPane(
                                                             onMoveTo = { transferTarget = item to true },
                                                             onProperties = { propertiesTarget = item },
                                                             onBookmark = { bookmarkRemote(item.path, !item.isDirectory) },
+                                                            locked = item.path in renaming,
                                                             onRename = { renameTarget = item },
                                                             onDelete = { deleteTarget = item },
                                                         )
@@ -1388,12 +1393,14 @@ internal fun RemoteBrowserPane(
             confirm = stringResource(R.string.browser_rename),
             onConfirm = { newName ->
                 renameTarget = null
+                renaming = renaming + target.path
                 transferScope.launch {
                     busyJobs++
                     files.network.rename(srv, target.path, newName).fold(
                         onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not rename.") },
+                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Could not rename.") } },
                     )
+                    renaming = renaming - target.path
                     busyJobs--
                 }
             },
@@ -1721,6 +1728,7 @@ private fun RemoteItemDropdown(
     onCopyTo: () -> Unit,
     onMoveTo: () -> Unit,
     onProperties: () -> Unit,
+    locked: Boolean,
     onRename: () -> Unit,
     onDelete: () -> Unit,
     onBookmark: (() -> Unit)? = null,
@@ -1764,6 +1772,7 @@ private fun RemoteItemDropdown(
         }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.browser_copy)) },
+            enabled = !locked,
             leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
             onClick = {
                 onDismiss()
@@ -1772,6 +1781,7 @@ private fun RemoteItemDropdown(
         )
         DropdownMenuItem(
             text = { Text(stringResource(if (directDualPane) R.string.browser_move else R.string.browser_cut)) },
+            enabled = !locked,
             leadingIcon = {
                 Icon(
                     if (directDualPane) Icons.AutoMirrored.Outlined.DriveFileMove else Icons.Outlined.ContentCut,
@@ -1785,6 +1795,7 @@ private fun RemoteItemDropdown(
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.browser_copy_to)) },
+            enabled = !locked,
             leadingIcon = { Icon(Icons.Outlined.FileCopy, contentDescription = null) },
             onClick = {
                 onDismiss()
@@ -1793,6 +1804,7 @@ private fun RemoteItemDropdown(
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.browser_move_to)) },
+            enabled = !locked,
             leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = null) },
             onClick = {
                 onDismiss()
@@ -1819,6 +1831,7 @@ private fun RemoteItemDropdown(
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.browser_rename)) },
+            enabled = !locked,
             leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, contentDescription = null) },
             onClick = {
                 onDismiss()
@@ -1827,6 +1840,7 @@ private fun RemoteItemDropdown(
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.browser_delete)) },
+            enabled = !locked,
             leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
             onClick = {
                 onDismiss()

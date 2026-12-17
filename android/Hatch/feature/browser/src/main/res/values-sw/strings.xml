@@ -299,6 +299,7 @@
         <item quantity="other">Tayari ziko katika folda hii.</item>
     </plurals>
     <string name="browser_msg_in_use">Utoaji unaitumia. Subiri ikamilike au isitishe kwanza.</string>
+    <string name="browser_msg_renaming">Inabadilisha jina la “%1$s”…</string>
     <string name="browser_msg_read_only">Hakuna kitu katika folda hii kinachoweza kubadilishwa.</string>
     <string name="browser_msg_nothing_to_share">Faili pekee ndizo zinazoweza kushirikiwa, si folda.</string>
     <string name="browser_msg_bookmarked">%1$s imealamishwa</string>

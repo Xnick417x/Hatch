@@ -32,7 +32,6 @@ internal object NativeBridge {
     @JvmStatic external fun holdsArchive(path: String): String
     @JvmStatic external fun salvageZip(archive: String, outputDir: String): String
     @JvmStatic external fun extractEntry(handle: Long, entryPath: String, destPath: String): String
-    @JvmStatic external fun extractFolder(handle: Long, folderPath: String, destDir: String): String
     @JvmStatic external fun extractSelected(handle: Long, picks: String, opId: Long): String
 }
 

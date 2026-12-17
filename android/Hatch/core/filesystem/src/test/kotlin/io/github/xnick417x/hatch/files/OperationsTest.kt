@@ -2,6 +2,7 @@ package io.github.xnick417x.hatch.files
 
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveInfo
+import io.github.xnick417x.hatch.engine.ArchivePick
 import io.github.xnick417x.hatch.engine.EngineBackend
 import io.github.xnick417x.hatch.engine.EngineInfo
 import io.github.xnick417x.hatch.engine.JournalRecord
@@ -369,6 +370,66 @@ class OperationsTest {
         override fun free(id: Long) = Unit
         override fun compressNew() = opIds.getAndIncrement()
         override fun compressRun(requestJson: String, opId: Long): Result<Boolean> = onCompress(requestJson)
+    }
+
+    // Writes each pick as a file holding its path inside the archive.
+    private class FakePicksBackend : EngineBackend by FakeCompressBackend({ Result.success(true) }) {
+        override fun openNamed(path: String, password: String?, names: String?, reads: Long) = Result.success(
+            ArchiveInfo(
+                handle = 1, primary = path, name = File(path).name, parts = listOf(path), format = "ZIP", stateName = "fresh",
+                encrypted = false, keepsArchive = false, output = path, hereOutput = path, singleRoot = true,
+                archiveSize = 1, totalSize = 1, remainingSize = 1, itemCount = 1, fileCount = 1,
+            ),
+        )
+
+        override fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long): Result<Long> {
+            picks.forEach { File(it.dest).writeText(it.path) }
+            return Result.success(picks.size.toLong())
+        }
+    }
+
+    private fun pick(archive: File) = ArchivePicks(
+        archive.path,
+        null,
+        null,
+        listOf(ArchiveEntry(name = "a.txt", path = "in/a.txt", dir = false, link = false, size = 8, files = 1)),
+    )
+
+    @Test
+    fun archiveItemsAreExtractedAsATask() = runBlocking<Unit> {
+        ops = LocalOperationsRepository(trash, freeSpace = { free }, backend = FakePicksBackend())
+        val zip = file("a.zip")
+        val out = dir("out")
+        val done = run(FileOperation.ExtractExtra(zip.path, out.path, picks = pick(zip)))
+        assertEquals(done.message, OperationStatus.DONE, done.status)
+        assertEquals(out.path, done.destination)
+        assertEquals("in/a.txt", File(out, "a.txt").readText())
+        assertTrue(zip.exists())
+    }
+
+    @Test
+    fun archiveItemsForOtherStorageAreSentAndTheCacheIsCleared() = runBlocking<Unit> {
+        ops = LocalOperationsRepository(trash, freeSpace = { free }, backend = FakePicksBackend())
+        val zip = file("a.zip")
+        val cache = File(root, "cache")
+        var got = emptyList<String>()
+        val send: suspend (List<String>) -> Result<*> = { paths ->
+            got = paths.map { File(it).readText() }
+            Result.success(Unit)
+        }
+        val task = pick(zip).sendTask(cache, send)
+        val done = run(task)
+        assertEquals(done.message, OperationStatus.DONE, done.status)
+        assertEquals(listOf("in/a.txt"), got)
+        assertEquals(null, done.destination)
+        assertFalse(File(task.outputDir).exists())
+
+        val broken: suspend (List<String>) -> Result<*> = { Result.failure<Unit>(IllegalStateException("no connection")) }
+        val failing = pick(zip).sendTask(cache, broken)
+        val failed = run(failing)
+        assertEquals(OperationStatus.FAILED, failed.status)
+        assertEquals("no connection", failed.message)
+        assertFalse(File(failing.outputDir).exists())
     }
 
     @Test

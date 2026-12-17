@@ -6,8 +6,6 @@ import io.github.xnick417x.hatch.engine.EngineBackend
 import java.io.File
 import java.util.Locale
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 // Items copied out of an archive; read again from it when they are pasted.
 data class ArchivePicks(
@@ -35,18 +33,13 @@ data class ArchivePicks(
         }
     }
 
-    // Extracts into the cache and hands the files to [send], for storage without paths.
-    suspend fun <T> throughCache(backend: EngineBackend, cacheDir: File, send: suspend (List<String>) -> Result<T>): Result<T> {
-        val dir = File(cacheDir, "archive_paste/${UUID.randomUUID()}")
-        return try {
-            withContext(Dispatchers.IO) {
-                dir.mkdirs()
-                extractInto(backend, dir)
-            }.fold(onSuccess = { made -> send(made.map { it.path }) }, onFailure = { Result.failure(it) })
-        } finally {
-            runCatching { dir.deleteRecursively() }
-        }
-    }
+    // A task that extracts into the cache and hands the files to [send], for storage without paths.
+    fun sendTask(cacheDir: File, send: suspend (List<String>) -> Result<*>) = FileOperation.ExtractExtra(
+        archivePath = archive,
+        outputDir = File(cacheDir, "archive_export/${UUID.randomUUID()}").path,
+        picks = this,
+        sendTo = send,
+    )
 }
 
 // One plain name, so "/" or ".." can't escape the folder.

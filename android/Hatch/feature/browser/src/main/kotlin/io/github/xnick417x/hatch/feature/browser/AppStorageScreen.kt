@@ -115,12 +115,12 @@ import io.github.xnick417x.hatch.data.SafCrumb
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.engine.Archives
-import io.github.xnick417x.hatch.engine.EngineGraph
 import io.github.xnick417x.hatch.files.ClipMode
 import io.github.xnick417x.hatch.files.ClipSource
 import io.github.xnick417x.hatch.files.FileKind
 import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.files.FolderStats
+import io.github.xnick417x.hatch.files.R as FilesR
 import io.github.xnick417x.hatch.files.SafItem
 import io.github.xnick417x.hatch.files.SafRealPath
 import io.github.xnick417x.hatch.files.SortField
@@ -140,6 +140,7 @@ import io.github.xnick417x.hatch.ui.components.StorageDestination
 import io.github.xnick417x.hatch.ui.components.apkIconViaCopy
 import io.github.xnick417x.hatch.ui.components.rememberFormats
 import io.github.xnick417x.hatch.ui.components.showFastSnackbar
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -288,6 +289,8 @@ internal fun AppStoragePane(
     val msgCopied = stringResource(R.string.browser_app_storage_copied)
     val msgMoved = stringResource(R.string.browser_app_storage_moved)
     val msgNoApp = stringResource(R.string.browser_msg_no_app)
+
+    OnArchiveSent(filesGraph.operations, snackbar) { reloadKey++ }
 
     LaunchedEffect(refreshSignal) {
         if (refreshSignal > 0) {
@@ -1068,10 +1071,15 @@ internal fun AppStoragePane(
                                 try {
                                     val result = when (val src = activeClip.source) {
                                         is ClipSource.Local -> LocalTransfers.holding(src.paths) { repo.importLocalPaths(treeUri, parentId, src.paths, move) }
-                                        is ClipSource.Archive ->
-                                            src.picks.throughCache(EngineGraph.get(context).backend, context.cacheDir) { paths ->
+                                        is ClipSource.Archive -> {
+                                            val task = src.picks.sendTask(context.cacheDir) { paths ->
                                                 repo.importLocalPaths(treeUri, parentId, paths, move = true)
                                             }
+                                            filesGraph.operations.enqueue(task)
+                                            val title = context.getString(FilesR.string.files_op_extracting, File(src.picks.archive).name)
+                                            scope.launch { snackbar.showFastSnackbar(title) }
+                                            return@launch
+                                        }
                                         is ClipSource.AppStorage -> {
                                             if (move && src.treeUri == treeUri && src.parentDocId == parentId) {
                                                 Result.failure(IllegalArgumentException("Already in this folder."))

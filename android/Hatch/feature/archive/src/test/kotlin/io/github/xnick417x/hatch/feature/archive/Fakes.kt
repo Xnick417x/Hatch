@@ -7,7 +7,6 @@ import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.SettingsRepository
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveInfo
-import io.github.xnick417x.hatch.engine.ArchivePick
 import io.github.xnick417x.hatch.engine.ArchiveRepository
 import io.github.xnick417x.hatch.engine.ArchiveSession
 import io.github.xnick417x.hatch.engine.EngineInfo
@@ -117,13 +116,6 @@ class FakeSession(
     override suspend fun search(query: String, limit: Int): Result<List<ArchiveEntry>> {
         searches += query
         return Result.success(folders.values.flatten().filter { it.name.contains(query, ignoreCase = true) })
-    }
-
-    val picked = mutableListOf<ArchivePick>()
-
-    override suspend fun extractSelected(picks: List<ArchivePick>): Result<Long> {
-        picked += picks
-        return Result.success(picks.size.toLong())
     }
 
     override suspend fun plan(output: String, keepArchive: Boolean, keepFree: Long): Result<SpacePlan> {

@@ -1312,15 +1312,6 @@ impl Job {
         Ok(())
     }
 
-    // Extracts a folder into dest_dir without changing the archive.
-    pub fn extract_folder(&self, folder_path: &str, dest_dir: &Path) -> Result<u64> {
-        fs::create_dir_all(dest_dir)?;
-        self.extract_selected(
-            &[(folder_path.to_string(), dest_dir.to_path_buf())],
-            &|_| Ok(()),
-        )
-    }
-
     // Extracts files and folders, each to its own path; on_bytes may stop it.
     pub fn extract_selected(
         &self,

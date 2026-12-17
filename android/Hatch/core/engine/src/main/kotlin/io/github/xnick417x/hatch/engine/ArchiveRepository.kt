@@ -68,10 +68,6 @@ interface ArchiveSession : AutoCloseable {
     suspend fun extractEntry(entryPath: String, destPath: String): Result<String> =
         Result.failure(UnsupportedOperationException("single-entry extraction unavailable"))
 
-    // Extracts one folder subtree from the open archive session into destDir.
-    suspend fun extractFolder(folderPath: String, destDir: String): Result<Long> =
-        Result.failure(UnsupportedOperationException("folder extraction unavailable"))
-
     // Extracts several files and folders in one pass over the archive.
     suspend fun extractSelected(picks: List<ArchivePick>): Result<Long> =
         Result.failure(UnsupportedOperationException("extraction unavailable"))
@@ -162,9 +158,6 @@ private class EngineArchiveSession(
 
     override suspend fun extractEntry(entryPath: String, destPath: String) =
         withContext(io) { backend.extractEntry(info.handle, entryPath, destPath) }
-
-    override suspend fun extractFolder(folderPath: String, destDir: String) =
-        withContext(io) { backend.extractFolder(info.handle, folderPath, destDir) }
 
     override suspend fun extractSelected(picks: List<ArchivePick>) =
         withContext(io) { backend.extractSelected(info.handle, picks) }

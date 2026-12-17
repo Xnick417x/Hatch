@@ -112,8 +112,8 @@ class ArchiveViewModelTest {
     }
 
     @Test
-    fun `picked items are extracted together and the selection ends`() = runVm {
-        val session = opened(FakeSession(info()))
+    fun `picked items are handed over together and the selection ends`() = runVm {
+        opened(FakeSession(info()))
         val vm = viewModel()
         advanceUntilIdle()
         vm.openDir("photos")
@@ -129,9 +129,8 @@ class ArchiveViewModelTest {
         assertEquals(ARCHIVE to listOf(b), picks.archive to picks.items)
         vm.selectAll()
         assertEquals(2, vm.state.value.selection.size)
-        vm.extractTo(vm.state.value.selection, "/nowhere")
-        advanceUntilIdle()
-        assertEquals(listOf(a.path to "/nowhere/a.jpg", b.path to "/nowhere/b.jpg"), session.picked.map { it.path to it.dest })
+        assertEquals(listOf(a, b), vm.picksOf(vm.state.value.selection)!!.items)
+        vm.clearSelection()
         assertFalse(vm.state.value.selecting)
         vm.selectAll()
         vm.up()

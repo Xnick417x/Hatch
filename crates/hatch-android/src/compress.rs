@@ -1143,12 +1143,10 @@ mod tests {
         )
         .unwrap();
         let out_folder = tmp.path().join("extracted-sub");
-        let count = crate::bridge::extract_folder(
-            opened.handle,
-            "sample/sub",
-            &out_folder.to_string_lossy(),
-        )
-        .unwrap();
+        let picks = serde_json::json!([{"path": "sample/sub", "dest": out_folder}]).to_string();
+        let id = op_new();
+        let count = crate::bridge::extract_selected(opened.handle, &picks, id).unwrap();
+        op_free(id);
         crate::bridge::close(opened.handle);
         assert_eq!(fs::read(out_file).unwrap(), b"hello hatchzip world");
         assert_eq!(count, 1);

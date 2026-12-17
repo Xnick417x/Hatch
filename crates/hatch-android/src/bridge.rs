@@ -333,16 +333,6 @@ pub fn extract_entry(handle: i64, entry_path: &str, dest_path: &str) -> Result<S
     Ok(dest_path.to_string())
 }
 
-// Extracts one folder without changing the archive.
-pub fn extract_folder(handle: i64, folder_path: &str, dest_dir: &str) -> Result<u64> {
-    let opened = opened(handle)?;
-    let guard = lock(&opened.job);
-    let job = guard
-        .as_ref()
-        .ok_or_else(|| anyhow!("this archive has no remaining entries to extract"))?;
-    job.extract_folder(folder_path, Path::new(dest_dir))
-}
-
 #[derive(Deserialize)]
 struct Pick {
     path: String,

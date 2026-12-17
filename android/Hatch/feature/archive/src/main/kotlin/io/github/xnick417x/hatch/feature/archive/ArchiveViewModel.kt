@@ -7,7 +7,6 @@ import io.github.xnick417x.hatch.data.PlacesRepository
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.SettingsRepository
 import io.github.xnick417x.hatch.engine.ArchiveEntry
-import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ArchivePick
 import io.github.xnick417x.hatch.engine.ArchiveRepository
 import io.github.xnick417x.hatch.engine.ArchiveSession
@@ -20,7 +19,6 @@ import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskRepository
 import io.github.xnick417x.hatch.engine.TaskRequest
 import io.github.xnick417x.hatch.engine.TaskState
-import io.github.xnick417x.hatch.files.AndroidAppStorageRepository
 import io.github.xnick417x.hatch.files.ArchivePicks
 import io.github.xnick417x.hatch.files.NaturalOrder
 import io.github.xnick417x.hatch.files.freeTargets
@@ -417,7 +415,7 @@ class ArchiveViewModel(
         st.copy(selection = selectable(st).filter { it.path !in picked })
     }
 
-    // The items for the clipboard; the archive is read again when they are pasted.
+    // The items to copy or extract; a task reads the archive again for them.
     fun picksOf(entries: List<ArchiveEntry>): ArchivePicks? {
         val items = outermost(entries.filter { !it.link })
         val info = _state.value.info ?: return null
@@ -436,7 +434,7 @@ class ArchiveViewModel(
             val result = withContext(Dispatchers.IO) {
                 root.deleteRecursively()
                 dir.mkdirs()
-                writeItems(s, files, dir)
+                writeFiles(s, files, dir)
             }
             _state.update { it.copy(extractingEntry = null) }
             result.fold(
@@ -448,97 +446,16 @@ class ArchiveViewModel(
 
     fun clearSelection() = _state.update { if (it.selection.isEmpty()) it else it.copy(selection = emptyList()) }
 
-    // Extracts the items into the folder that holds the archive.
-    fun extractHere(entries: List<ArchiveEntry>) {
-        val home = File(_state.value.info?.primary ?: path).parent ?: return
-        extractTo(entries, home)
-    }
-
-    fun extractTo(entries: List<ArchiveEntry>, destDir: String) = extractItems(entries) { s, items ->
-        writeItems(s, items, File(destDir))
-    }
-
-    // Extracts straight into an App Storage folder.
-    fun extractToAppStorage(
-        entries: List<ArchiveEntry>,
-        treeUri: String,
-        parentDocId: String,
-        cacheDir: File,
-        appStorage: AndroidAppStorageRepository,
-    ) = extractItems(entries) { s, items ->
-        throughCache(s, items, File(cacheDir, "archive_export")) { paths ->
-            appStorage.importLocalPaths(treeUri, parentDocId, paths, move = true)
-        }
-    }
-
-    // Extracts straight onto a saved server.
-    fun extractToNetwork(
-        entries: List<ArchiveEntry>,
-        serverId: String,
-        destPath: String,
-        cacheDir: File,
-        network: io.github.xnick417x.hatch.files.NetworkRepository,
-    ) {
-        val server = network.findServer(serverId) ?: run {
-            _effects.trySend(ArchiveEffect.Message("Server not found."))
-            return
-        }
-        extractItems(entries) { s, items ->
-            throughCache(s, items, File(cacheDir, "archive_net_export")) { paths ->
-                network.uploadLocalPaths(server, destPath, paths, move = true)
-            }
-        }
-    }
-
-    private fun extractItems(
-        entries: List<ArchiveEntry>,
-        write: suspend (ArchiveSession, List<ArchiveEntry>) -> Result<List<File>>,
-    ) {
-        val items = outermost(entries.filter { !it.link })
-        val s = session ?: return
-        if (items.isEmpty() || _state.value.extractingEntry != null) return
-        viewModelScope.launch {
-            _state.update { it.copy(extractingEntry = items.first().name, selection = emptyList()) }
-            val result = write(s, items)
-            _state.update { it.copy(extractingEntry = null) }
-            val what = items.singleOrNull()?.name ?: "${items.size} items"
-            result.fold(
-                onSuccess = { made ->
-                    _effects.send(ArchiveEffect.Message("Extracted ${made.singleOrNull()?.name ?: what}"))
-                },
-                onFailure = { _effects.send(ArchiveEffect.Message(it.message ?: "Could not extract $what.")) },
-            )
-        }
-    }
-
-    // Writes the items into [dir], each under a name nothing there has.
-    private suspend fun writeItems(s: ArchiveSession, items: List<ArchiveEntry>, dir: File): Result<List<File>> {
-        val targets = freeTargets(items, dir)
-        val only = items.singleOrNull()
-        val result = when {
-            only == null -> s.extractSelected(items.mapIndexed { i, it -> ArchivePick(it.path, targets[i].path) })
-            only.dir -> s.extractFolder(only.path, targets[0].path)
-            else -> s.extractEntry(only.path, targets[0].path)
+    // Writes the files into [dir], each under a name nothing there has.
+    private suspend fun writeFiles(s: ArchiveSession, files: List<ArchiveEntry>, dir: File): Result<List<File>> {
+        val targets = freeTargets(files, dir)
+        val only = files.singleOrNull()
+        val result = if (only == null) {
+            s.extractSelected(files.mapIndexed { i, it -> ArchivePick(it.path, targets[i].path) })
+        } else {
+            s.extractEntry(only.path, targets[0].path)
         }
         return result.map { targets }
-    }
-
-    // Extracts into a folder of its own in the cache, then hands the items on.
-    private suspend fun throughCache(
-        s: ArchiveSession,
-        items: List<ArchiveEntry>,
-        cache: File,
-        send: suspend (List<String>) -> Result<*>,
-    ): Result<List<File>> {
-        val dir = File(cache, java.util.UUID.randomUUID().toString()).apply { mkdirs() }
-        return try {
-            writeItems(s, items, dir).fold(
-                onSuccess = { made -> send(made.map { it.path }).map { made } },
-                onFailure = { Result.failure(it) },
-            )
-        } finally {
-            runCatching { dir.deleteRecursively() }
-        }
     }
 
     // Extract options

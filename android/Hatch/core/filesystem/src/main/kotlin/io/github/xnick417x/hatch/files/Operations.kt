@@ -146,6 +146,8 @@ sealed interface FileOperation {
         val layer: Boolean = false,
         val salvage: Boolean = false,
         val picks: ArchivePicks? = null,
+        // For storage without paths: gets the picks from outputDir, a cache folder.
+        val sendTo: (suspend (List<String>) -> Result<*>)? = null,
     ) : FileOperation
 }
 
@@ -200,7 +202,7 @@ data class OperationState(
             is FileOperation.Copy -> o.destination
             is FileOperation.Move -> o.destination
             is FileOperation.Compress -> o.zipPath
-            is FileOperation.ExtractExtra -> o.outputDir
+            is FileOperation.ExtractExtra -> o.outputDir.takeIf { o.sendTo == null }
             else -> null
         }
 }
@@ -1009,6 +1011,7 @@ class LocalOperationsRepository(
         activeNativeOps[ctx.id] = opId
         activeReads[ctx.id] = reads
         val name = File(op.archivePath).name
+        val out = File(op.outputDir)
         val poller = launch {
             while (isActive) {
                 delay(200)
@@ -1022,10 +1025,20 @@ class LocalOperationsRepository(
         try {
             currentCoroutineContext().ensureActive()
             if (cancelled()) throw CancellationException()
-            val result = picks.extractInto(native, File(op.outputDir), opId, reads)
+            if (op.sendTo != null) out.mkdirs()
+            val result = picks.extractInto(native, out, opId, reads)
             currentCoroutineContext().ensureActive()
             if (cancelled()) throw CancellationException()
-            result.getOrThrow()
+            val made = result.getOrThrow()
+            if (op.sendTo != null) {
+                poller.cancel()
+                poller.join()
+                // Sending reports no progress, so the bar runs without a number.
+                update(ctx.id) { it.copy(bytesDone = 0, bytesTotal = 0) }
+                val sent = op.sendTo.invoke(made.map { it.path })
+                currentCoroutineContext().ensureActive()
+                sent.getOrThrow()
+            }
             update(ctx.id) { it.copy(bytesDone = picks.totalBytes, bytesTotal = picks.totalBytes) }
         } finally {
             activeNativeOps.remove(ctx.id)
@@ -1033,6 +1046,7 @@ class LocalOperationsRepository(
             poller.cancel()
             native.readsFree(reads)
             native.compressFree(opId)
+            if (op.sendTo != null) runCatching { out.deleteRecursively() }
         }
     }
 

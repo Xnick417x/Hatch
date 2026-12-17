@@ -92,6 +92,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -110,13 +111,17 @@ import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.engine.Archives
-import io.github.xnick417x.hatch.engine.EngineGraph
 import io.github.xnick417x.hatch.files.ClipMode
 import io.github.xnick417x.hatch.files.ClipSource
 import io.github.xnick417x.hatch.files.FileKind
+import io.github.xnick417x.hatch.files.FileOperation
+import io.github.xnick417x.hatch.files.FileOperationService
 import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.files.FolderStats
 import io.github.xnick417x.hatch.files.NetworkServer
+import io.github.xnick417x.hatch.files.OperationStatus
+import io.github.xnick417x.hatch.files.OperationsRepository
+import io.github.xnick417x.hatch.files.R as FilesR
 import io.github.xnick417x.hatch.files.RemoteFileItem
 import io.github.xnick417x.hatch.files.RemoteFolderSummary
 import io.github.xnick417x.hatch.files.RemotePaths
@@ -274,6 +279,8 @@ internal fun RemoteBrowserPane(
     val msgCopied = stringResource(R.string.browser_app_storage_copied)
     val msgMoved = stringResource(R.string.browser_app_storage_moved)
     val msgNoApp = stringResource(R.string.browser_msg_no_app)
+
+    OnArchiveSent(files.operations, snackbar) { reloadKey++ }
 
     LaunchedEffect(refreshSignal) {
         if (refreshSignal > 0) {
@@ -930,10 +937,15 @@ internal fun RemoteBrowserPane(
                                     val res = when (val src = activeClip.source) {
                                         // Phone files stay locked while they upload, as from the file list.
                                         is ClipSource.Local -> LocalTransfers.holding(src.paths) { files.network.uploadLocalPaths(srv, activePath, src.paths, move) }
-                                        is ClipSource.Archive ->
-                                            src.picks.throughCache(EngineGraph.get(context).backend, context.cacheDir) { paths ->
+                                        is ClipSource.Archive -> {
+                                            val task = src.picks.sendTask(context.cacheDir) { paths ->
                                                 files.network.uploadLocalPaths(srv, activePath, paths, move = true)
                                             }
+                                            files.operations.enqueue(task)
+                                            val title = context.getString(FilesR.string.files_op_extracting, File(src.picks.archive).name)
+                                            scope.launch { snackbar.showFastSnackbar(title) }
+                                            return@launch
+                                        }
                                         is ClipSource.AppStorage -> files.network.importFromAppStorage(
                                             srv,
                                             activePath,
@@ -1888,6 +1900,26 @@ internal object NetworkJobs {
     val scope = kotlinx.coroutines.CoroutineScope(
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate + kotlinx.coroutines.CoroutineExceptionHandler { _, _ -> },
     )
+}
+
+// Relists the folder and says how it went once archive items have been sent.
+@Composable
+internal fun OnArchiveSent(operations: OperationsRepository, snackbar: SnackbarHostState, reload: () -> Unit) {
+    val context = LocalContext.current
+    val currentReload by rememberUpdatedState(reload)
+    LaunchedEffect(operations, snackbar) {
+        operations.finished.collect { op ->
+            if ((op.operation as? FileOperation.ExtractExtra)?.sendTo == null) return@collect
+            currentReload()
+            val title = FileOperationService.title(context, op)
+            when (op.status) {
+                OperationStatus.DONE -> snackbar.showFastSnackbar(context.getString(FilesR.string.files_op_finished, title))
+                OperationStatus.FAILED ->
+                    snackbar.showFastSnackbar(op.message ?: context.getString(FilesR.string.files_op_failed, title))
+                else -> Unit
+            }
+        }
+    }
 }
 
 // Copies to App Storage or a server, with phone files locked.

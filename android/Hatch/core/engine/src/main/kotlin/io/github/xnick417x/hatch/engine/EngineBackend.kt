@@ -53,7 +53,6 @@ interface EngineBackend {
     // Whether a file opens as an archive, by its contents.
     fun holdsArchive(path: String): Result<Boolean> = Result.success(false)
     fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> = Result.failure(UnsupportedOperationException("single-entry extraction unavailable"))
-    fun extractFolder(handle: Long, folderPath: String, destDir: String): Result<Long> = Result.failure(UnsupportedOperationException("folder extraction unavailable"))
     // [opId] from compressNew() counts the bytes written and can stop it.
     fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long = 0L): Result<Long> = Result.failure(UnsupportedOperationException("extraction unavailable"))
 }
@@ -159,11 +158,6 @@ class NativeEngineBackend : EngineBackend {
     override fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> =
         decodeReply(NativeBridge.extractEntry(handle, entryPath, destPath)) {
             it.jsonPrimitive.content
-        }
-
-    override fun extractFolder(handle: Long, folderPath: String, destDir: String): Result<Long> =
-        decodeReply(NativeBridge.extractFolder(handle, folderPath, destDir)) {
-            it.jsonPrimitive.longOrNull ?: 0L
         }
 
     override fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long): Result<Long> {

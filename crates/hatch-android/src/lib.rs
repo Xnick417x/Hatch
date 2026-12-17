@@ -473,20 +473,6 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extrac
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extractFolder<'l>(
-    mut env: JNIEnv<'l>,
-    _: JClass<'l>,
-    handle: jlong,
-    folder_path: JString<'l>,
-    dest_dir: JString<'l>,
-) -> jstring {
-    let folder = string(&mut env, &folder_path);
-    let dest = string(&mut env, &dest_dir);
-    let out = guarded(|| bridge::reply(bridge::extract_folder(handle, &folder, &dest)));
-    give(&mut env, out)
-}
-
-#[unsafe(no_mangle)]
 pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_extractSelected<'l>(
     mut env: JNIEnv<'l>,
     _: JClass<'l>,

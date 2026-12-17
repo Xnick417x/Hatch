@@ -69,8 +69,12 @@ import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveState
 import io.github.xnick417x.hatch.engine.EngineGraph
+import io.github.xnick417x.hatch.files.ArchivePicks
 import io.github.xnick417x.hatch.files.FileOperation
+import io.github.xnick417x.hatch.files.FileOperationService
 import io.github.xnick417x.hatch.files.FilesGraph
+import io.github.xnick417x.hatch.files.OperationStatus
+import io.github.xnick417x.hatch.files.R as FilesR
 import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.ConfirmDialog
 import io.github.xnick417x.hatch.ui.components.EditorSource
@@ -133,6 +137,36 @@ fun ArchiveScreen(
     var entriesToExtract by remember { mutableStateOf<List<ArchiveEntry>>(emptyList()) }
     var editorTarget by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
 
+    // Extractions started here, to say how they ended while this screen is open.
+    val started = remember(vm) { mutableSetOf<Long>() }
+    LaunchedEffect(vm) {
+        filesGraph.operations.finished.collect { op ->
+            if (!started.remove(op.id)) return@collect
+            val title = FileOperationService.title(app, op)
+            when (op.status) {
+                OperationStatus.DONE -> snackbar.showFastSnackbar(resources.getString(FilesR.string.files_op_finished, title))
+                OperationStatus.FAILED ->
+                    snackbar.showFastSnackbar(op.message ?: resources.getString(FilesR.string.files_op_failed, title))
+                else -> Unit
+            }
+        }
+    }
+
+    // Runs as a task, so leaving the archive doesn't stop it.
+    fun extract(entries: List<ArchiveEntry>, task: (ArchivePicks) -> FileOperation) {
+        val picks = vm.picksOf(entries) ?: return
+        started += filesGraph.operations.enqueue(task(picks))
+        vm.clearSelection()
+        val name = File(picks.archive).name
+        scope.launch { snackbar.showFastSnackbar(resources.getString(FilesR.string.files_op_extracting, name)) }
+    }
+
+    fun extractTo(entries: List<ArchiveEntry>, folder: String) =
+        extract(entries) { FileOperation.ExtractExtra(it.archive, folder, picks = it) }
+
+    fun sendTo(entries: List<ArchiveEntry>, send: suspend (List<String>) -> Result<*>) =
+        extract(entries) { it.sendTask(app.cacheDir, send) }
+
     LaunchedEffect(vm) {
         vm.effects.collect { effect ->
             when (effect) {
@@ -170,7 +204,7 @@ fun ArchiveScreen(
             openEntry = { entry -> vm.openEntry(entry, app.cacheDir) },
             openEntryAsText = { entry -> vm.openEntry(entry, app.cacheDir, openAsText = true) },
             extractEntries = { entries -> entriesToExtract = entries },
-            extractHere = vm::extractHere,
+            extractHere = { entries -> File(vm.state.value.info?.primary ?: path).parent?.let { extractTo(entries, it) } },
             toggleSelected = vm::toggleSelected,
             selectAll = vm::selectAll,
             invertSelection = vm::invertSelection,
@@ -233,26 +267,23 @@ fun ArchiveScreen(
             confirmLabel = stringResource(R.string.archive_entry_extract_confirm),
             onPick = { folder ->
                 entriesToExtract = emptyList()
-                vm.extractTo(pending, folder)
+                extractTo(pending, folder)
             },
             onPickDestination = { dest ->
                 entriesToExtract = emptyList()
                 when (dest) {
-                    is StorageDestination.Local -> vm.extractTo(pending, dest.path)
-                    is StorageDestination.AppStorage -> vm.extractToAppStorage(
-                        pending,
-                        dest.treeUri,
-                        dest.documentId,
-                        app.cacheDir,
-                        filesGraph.appStorage,
-                    )
-                    is StorageDestination.Network -> vm.extractToNetwork(
-                        pending,
-                        dest.serverId,
-                        dest.path,
-                        app.cacheDir,
-                        filesGraph.network,
-                    )
+                    is StorageDestination.Local -> extractTo(pending, dest.path)
+                    is StorageDestination.AppStorage -> sendTo(pending) { paths ->
+                        filesGraph.appStorage.importLocalPaths(dest.treeUri, dest.documentId, paths, move = true)
+                    }
+                    is StorageDestination.Network -> sendTo(pending) { paths ->
+                        val server = filesGraph.network.findServer(dest.serverId)
+                        if (server == null) {
+                            Result.failure<Unit>(IllegalArgumentException("Server not found."))
+                        } else {
+                            filesGraph.network.uploadLocalPaths(server, dest.path, paths, move = true)
+                        }
+                    }
                 }
             },
             onDismiss = { entriesToExtract = emptyList() },

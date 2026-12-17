@@ -31,7 +31,8 @@ use crate::text::{self, gb_text, parse_gb, plan_view};
 use crate::work::{Request, sentence};
 use crate::{
     AboutWindow, MainWindow, Messages, Mode, PackPhase, PackView, Palette, Phase, PlanView, Screen,
-    SettingsWindow, TaskView, Theme, locale, pack, platform, shell,
+    SettingsWindow, TaskView, Theme, UpdateCommandWindow, WhatsNewWindow, locale, pack, platform,
+    shell, updates,
 };
 
 const REPO: &str = "https://github.com/xevrion/hatchzip";
@@ -95,14 +96,18 @@ impl PartSelection {
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
+        let mut asker = crate::password::Asker::new(&name);
         if paths.exists() {
             if let Some(state) = session::preview_relocated_volumes(
                 &paths,
                 &self.selected,
                 &mut self.password,
                 reads,
-                |wrong| crate::password::ask(&name, wrong),
+                |wrong| asker.ask(wrong),
             )? {
+                if let Some(p) = &self.password {
+                    asker.proven(p);
+                }
                 return Ok(loaded_state(state, name, self.password.clone()));
             }
             return load(&self.archive, &mut self.password, None, reads);
@@ -116,8 +121,11 @@ impl PartSelection {
             &mut self.password,
             self.names,
             reads,
-            |wrong| crate::password::ask(&name, wrong),
+            |wrong| asker.ask(wrong),
         )?;
+        if let Some(p) = &self.password {
+            asker.proven(p);
+        }
         Ok(loaded_state(state, name, self.password.clone()))
     }
 
@@ -189,6 +197,7 @@ fn load(
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
+    let mut asker = crate::password::Asker::new(&file_name);
     let (state, used_password) = session::open_encrypted_noting(
         &primary,
         &paths,
@@ -200,12 +209,15 @@ fn load(
         session::Volumes::default(),
         reads,
         |wrong| {
-            let entered = crate::password::ask(&file_name, wrong);
+            let entered = asker.ask(wrong);
             *password = entered.clone();
             entered
         },
         |_, _| {},
     )?;
+    if let Some(p) = &used_password {
+        asker.proven(p);
+    }
     Ok(loaded_state(state, file_name, used_password))
 }
 
@@ -272,6 +284,14 @@ fn names_index(names: Option<NameEncoding>) -> i32 {
 /// one, so it never waits on them.
 type SharedJob = Arc<Mutex<Option<Job>>>;
 
+/// The pack screen's password, when it is asked for, is typed and typed
+/// again the same, as the Pack button needs. Checked again here.
+fn password_ok(ui: &MainWindow) -> bool {
+    !ui.get_pack_protect()
+        || (!ui.get_pack_password().is_empty()
+            && ui.get_pack_password() == ui.get_pack_password_again())
+}
+
 // Slint's plural selector is an int; the formatted count is passed separately.
 fn plural_count(n: usize) -> i32 {
     i32::try_from(n).unwrap_or(i32::MAX)
@@ -325,6 +345,11 @@ struct App {
     /// for a plan, and that must not throw the load away.
     plan_generation: Cell<u64>,
     about: RefCell<Option<AboutWindow>>,
+    whats_new: RefCell<Option<WhatsNewWindow>>,
+    update_command: RefCell<Option<UpdateCommandWindow>>,
+    /// How old this build is in months while the start screen's reminder
+    /// shows, to word it again in another language.
+    old_version_months: Cell<Option<u64>>,
     settings_window: RefCell<Option<SettingsWindow>>,
     /// The password that opened the current archive, for this process only.
     password: RefCell<Option<String>>,
@@ -483,8 +508,10 @@ fn post(f: impl FnOnce(&Rc<App>) + Send + 'static) {
 /// With `pick_pack`, the window opens asking for a folder to pack.
 pub fn run(archive: Option<PathBuf>, pick_pack: bool, drops: Rc<Drops>) -> Result<()> {
     let file = settings::file();
+    let had_settings = file.as_deref().is_some_and(Path::exists);
     let saved = file.as_deref().map(Settings::load_from).unwrap_or_default();
     let ui = build(archive, &drops, saved, file)?;
+    startup_notices(had_settings, updates::source_date(), updates::now());
     if pick_pack {
         Timer::single_shot(Duration::ZERO, || {
             with_app(|app| app.pick_pack_folder());
@@ -514,6 +541,7 @@ pub fn build(
     settings_file: Option<PathBuf>,
 ) -> Result<MainWindow> {
     let ui = MainWindow::new()?;
+    crate::password::set_try_saved(settings.saved_passwords);
     locale::apply(settings.language.as_deref());
     locale::style(ui.global::<Theme>());
     ui.set_keep_free(gb_text(settings.keep_free).into());
@@ -573,6 +601,9 @@ pub fn build(
         generation: Cell::new(0),
         plan_generation: Cell::new(0),
         about: RefCell::new(None),
+        whats_new: RefCell::new(None),
+        update_command: RefCell::new(None),
+        old_version_months: Cell::new(None),
         settings_window: RefCell::new(None),
         password: RefCell::new(None),
         names: Cell::new(None),
@@ -658,6 +689,24 @@ pub fn build(
     }
     ui.show()?;
     Ok(ui)
+}
+
+/// After the window is built: the What's new window when this version is
+/// newer than the last one that ran, and the reminder on the start screen
+/// when this build, from `source_date`, is old at `now`. `had_settings`
+/// tells an update from a version that didn't save its own number yet
+/// apart from a first install.
+pub fn startup_notices(had_settings: bool, source_date: Option<u64>, now: u64) {
+    with_app(|app| app.startup_notices(had_settings, source_date, now));
+}
+
+/// The What's new window, once it has been opened.
+pub fn whats_new_window() -> Option<WhatsNewWindow> {
+    APP.with(|a| {
+        a.borrow()
+            .as_ref()
+            .and_then(|app| app.whats_new.borrow().as_ref().map(|w| w.clone_strong()))
+    })
 }
 
 /// The About window, once it has been opened.
@@ -782,11 +831,10 @@ fn wire(ui: &MainWindow, app: &Rc<App>) {
     ui.on_back(move || a.back());
     let a = app.clone();
     ui.on_about(move || a.show_about());
-    // The latest release carries the newer build; the app itself never
-    // connects to the network.
-    ui.on_check_for_updates(|| {
-        let _ = open::that_detached(platform::update_url());
-    });
+    let a = app.clone();
+    ui.on_check_for_updates(move || a.check_for_updates());
+    let a = app.clone();
+    ui.on_hide_old_version(move || a.show_old_version(None));
     let a = app.clone();
     ui.on_verify_first_toggled(move || {
         let on = a.ui().get_verify_first();
@@ -1357,6 +1405,13 @@ impl App {
         if let Some(w) = self.about.borrow().as_ref() {
             locale::style(w.global::<Theme>());
         }
+        if let Some(w) = self.whats_new.borrow().as_ref() {
+            locale::style(w.global::<Theme>());
+        }
+        if let Some(w) = self.update_command.borrow().as_ref() {
+            locale::style(w.global::<Theme>());
+        }
+        self.show_old_version(self.old_version_months.get());
         // Text bound to @tr in the .slint files follows by itself; these were
         // worded once from Rust and would stay in the old language.
         show_shell_menu_label(&ui);
@@ -1525,6 +1580,12 @@ impl App {
         if let Some(w) = self.about.borrow().as_ref() {
             w.global::<Palette>().set_color_scheme(scheme);
         }
+        if let Some(w) = self.whats_new.borrow().as_ref() {
+            w.global::<Palette>().set_color_scheme(scheme);
+        }
+        if let Some(w) = self.update_command.borrow().as_ref() {
+            w.global::<Palette>().set_color_scheme(scheme);
+        }
         self.show_choices();
     }
 
@@ -1623,7 +1684,15 @@ impl App {
     /// setting, so it stays as it is.
     fn reset_settings(&self) {
         self.pick_wanted.set(false);
-        self.change_settings(|s| *s = Settings::default());
+        // The version records are not choices, so Reset keeps them: the
+        // notes of this version must not come back.
+        self.change_settings(|s| {
+            *s = Settings {
+                last_version: s.last_version.take(),
+                old_version_shown: s.old_version_shown,
+                ..Settings::default()
+            }
+        });
         let defaults = Settings::default();
         let ui = self.ui();
         ui.set_keep_free(gb_text(defaults.keep_free).into());
@@ -1685,6 +1754,9 @@ impl App {
                 );
                 wire_settings(&w);
                 *self.settings_window.borrow_mut() = Some(w.clone_strong());
+                if settings.saved_passwords {
+                    self.passwords(sw::PasswordAction::Count);
+                }
                 w
             }
         };
@@ -1697,9 +1769,38 @@ impl App {
         let mut settings = self.settings.borrow_mut();
         let before = settings.clone();
         f(&mut settings);
+        crate::password::set_try_saved(settings.saved_passwords);
         if let Some(file) = &self.settings_file {
             settings.save(&before, file);
         }
+    }
+
+    fn saved_passwords_toggled(&self, on: bool) {
+        self.change_settings(|s| s.saved_passwords = on);
+        if on {
+            self.passwords(sw::PasswordAction::Count);
+        } else if let Some(w) = self.settings_window.borrow().as_ref() {
+            // The list stays in the store, unused, until it is cleared or
+            // the setting is turned on again.
+            w.set_password_notice(crate::PasswordNotice::None);
+        }
+    }
+
+    /// Changes or counts the saved passwords off the UI thread, and shows
+    /// the outcome in the Settings window.
+    fn passwords(&self, action: sw::PasswordAction) {
+        if let Some(w) = self.settings_window.borrow().as_ref() {
+            w.set_passwords_busy(true);
+            w.set_password_notice(crate::PasswordNotice::None);
+        }
+        std::thread::spawn(move || {
+            let (notice, count) = sw::password_action(action, None);
+            post(move |app| {
+                if let Some(w) = app.settings_window.borrow().as_ref() {
+                    sw::show_password_outcome(w, notice, count);
+                }
+            });
+        });
     }
 
     /// The right-click switch, flipped in the main window or, with
@@ -1842,6 +1943,9 @@ impl App {
         *self.packing.folder.borrow_mut() = Some(folder);
         *self.packing.chosen.borrow_mut() = None;
         ui.set_pack_remove(false);
+        ui.set_pack_protect(false);
+        ui.set_pack_password("".into());
+        ui.set_pack_password_again("".into());
         ui.set_pack_confirm_shown(false);
         ui.set_screen(Screen::Pack);
         self.plan_pack();
@@ -1986,7 +2090,7 @@ impl App {
                 p.keep_fits()
             }
         });
-        if self.packing.phase.get() != PackPhase::Idle || !fits {
+        if self.packing.phase.get() != PackPhase::Idle || !fits || !password_ok(&ui) {
             return;
         }
         if ui.get_pack_remove() {
@@ -2042,8 +2146,19 @@ impl App {
                 with_app(|app| app.show_pack());
             });
         let keep_free = self.keep_free.get();
+        // Only a new pack takes the password typed on screen; going on with
+        // one asks for the password it began with. Cleared from the screen
+        // once the run has it.
+        let ui = self.ui();
+        let password = (how != pack::How::Continue && ui.get_pack_protect())
+            .then(|| ui.get_pack_password().to_string());
+        ui.set_pack_password("".into());
+        ui.set_pack_password_again("".into());
+        ui.set_pack_protect(false);
         std::thread::spawn(move || {
-            let ran = pack::run(&folder, shown, &archive, how, keep_free, &counters);
+            let ran = pack::run(
+                &folder, shown, &archive, how, keep_free, password, &counters,
+            );
             post(move |app| app.pack_ended(ran));
         });
     }
@@ -2068,7 +2183,8 @@ impl App {
                 ran @ (pack::Ran::NothingToContinue
                 | pack::Ran::FolderChanged
                 | pack::Ran::NothingToPutBack
-                | pack::Ran::RestorePaused),
+                | pack::Ran::RestorePaused
+                | pack::Ran::NoPassword),
             ) => {
                 if p.quit_when_stopped.get() {
                     let _ = slint::quit_event_loop();
@@ -2856,6 +2972,102 @@ impl App {
         }
     }
 
+    fn startup_notices(&self, had_settings: bool, source_date: Option<u64>, now: u64) {
+        let s = self.settings.borrow().clone();
+        let start = updates::start(s.last_version.as_deref(), had_settings, updates::VERSION);
+        if updates::should_save(s.last_version.as_deref(), updates::VERSION) {
+            self.change_settings(|s| s.last_version = Some(updates::VERSION.to_string()));
+        }
+        if start == updates::Start::Upgraded && s.whats_new && !updates::highlights().is_empty() {
+            self.show_whats_new();
+        }
+        // The reminder lives on the start screen. Started with an archive,
+        // the window never shows it, so it isn't counted as shown either.
+        if s.old_version_reminder
+            && self.ui().get_screen() == Screen::Empty
+            && !platform::update_channel().updates_itself()
+            && let Some(months) = updates::old_version_months(source_date, s.old_version_shown, now)
+        {
+            self.change_settings(|s| s.old_version_shown = Some(now));
+            self.show_old_version(Some(months));
+        }
+    }
+
+    /// The start screen's reminder, `None` to hide it.
+    fn show_old_version(&self, months: Option<u64>) {
+        self.old_version_months.set(months);
+        let ui = self.ui();
+        let text = months.map_or_else(Default::default, |n| {
+            let n = i32::try_from(n).unwrap_or(i32::MAX);
+            ui.global::<Messages>().invoke_old_version(n)
+        });
+        ui.set_old_version_text(text);
+    }
+
+    /// A package manager's install shows its command; anything else opens
+    /// the download, or the Store page, in the browser. The app itself never
+    /// connects to the network.
+    fn check_for_updates(&self) {
+        let platform::Channel::Manager { name, command, .. } = platform::update_channel() else {
+            let _ = open::that_detached(platform::update_url());
+            return;
+        };
+        let mut window = self.update_command.borrow_mut();
+        if window.is_none() {
+            let Ok(w) = UpdateCommandWindow::new() else {
+                return;
+            };
+            self.style_window(w.global::<Theme>(), w.global::<Palette>());
+            let weak = w.as_weak();
+            w.on_dismiss(move || {
+                if let Some(w) = weak.upgrade() {
+                    let _ = w.hide();
+                }
+            });
+            *window = Some(w);
+        }
+        if let Some(w) = window.as_ref() {
+            w.set_manager(name.into());
+            w.set_command(command.into());
+            let _ = w.show();
+        }
+    }
+
+    fn show_whats_new(&self) {
+        let mut window = self.whats_new.borrow_mut();
+        if window.is_none() {
+            let Ok(w) = WhatsNewWindow::new() else { return };
+            self.style_window(w.global::<Theme>(), w.global::<Palette>());
+            w.set_version(updates::VERSION.into());
+            let lines: Vec<slint::SharedString> =
+                updates::highlights().into_iter().map(Into::into).collect();
+            w.set_highlights(ModelRc::new(slint::VecModel::from(lines)));
+            w.on_release_notes(|| {
+                let _ = open::that_detached(updates::release_notes_url());
+            });
+            let weak = w.as_weak();
+            w.on_dismiss(move || {
+                if let Some(w) = weak.upgrade() {
+                    let _ = w.hide();
+                }
+            });
+            *window = Some(w);
+        }
+        if let Some(w) = window.as_ref() {
+            let _ = w.show();
+        }
+    }
+
+    /// The language's font and the chosen appearance, for a window opened
+    /// after the main one.
+    fn style_window(&self, theme: Theme<'_>, palette: Palette<'_>) {
+        locale::style(theme);
+        let appearance = self.settings.borrow().appearance;
+        if appearance != Appearance::System {
+            palette.set_color_scheme(sw::color_scheme(appearance));
+        }
+    }
+
     fn show_about(&self) {
         let mut about = self.about.borrow_mut();
         if about.is_none() {
@@ -2920,6 +3132,25 @@ fn wire_settings(w: &SettingsWindow) {
         });
     });
     let weak = w.as_weak();
+    w.on_whats_new_toggled(move || {
+        let on = weak.upgrade().is_some_and(|w| w.get_whats_new());
+        with_app(|app| {
+            app.change_settings(|s| s.whats_new = on);
+            app.show_choices();
+        });
+    });
+    let weak = w.as_weak();
+    w.on_old_version_reminder_toggled(move || {
+        let on = weak.upgrade().is_some_and(|w| w.get_old_version_reminder());
+        with_app(|app| {
+            app.change_settings(|s| s.old_version_reminder = on);
+            if !on {
+                app.show_old_version(None);
+            }
+            app.show_choices();
+        });
+    });
+    let weak = w.as_weak();
     w.on_remove_archive_toggled(move || {
         let keep = !weak.upgrade().is_some_and(|w| w.get_remove_archive());
         with_app(|app| app.set_keep_archive(keep));
@@ -2943,6 +3174,18 @@ fn wire_settings(w: &SettingsWindow) {
         let on = weak.upgrade().is_some_and(|w| w.get_shell_menu_on());
         with_app(|app| app.shell_menu_toggled(on, true));
     });
+    let weak = w.as_weak();
+    w.on_saved_passwords_toggled(move || {
+        let on = weak.upgrade().is_some_and(|w| w.get_saved_passwords());
+        with_app(|app| app.saved_passwords_toggled(on));
+    });
+    w.on_add_password(|p| {
+        with_app(|app| app.passwords(sw::PasswordAction::Add(p.to_string())));
+    });
+    w.on_remove_password(|p| {
+        with_app(|app| app.passwords(sw::PasswordAction::Remove(p.to_string())));
+    });
+    w.on_clear_passwords(|| with_app(|app| app.passwords(sw::PasswordAction::Clear)));
     w.on_show_settings_file(|| with_app(|app| app.show_settings_file()));
     w.on_reset(|| with_app(|app| app.reset_settings()));
     let weak = w.as_weak();

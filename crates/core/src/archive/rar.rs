@@ -1168,6 +1168,10 @@ fn quick_open_offset(extra: &[u8]) -> Option<u64> {
 const QUICK_OPEN: u64 = 1;
 const RECOVERY: u64 = 2;
 
+/// The archive flag of a RAR 5 main header that says the volume has a
+/// recovery record.
+const HAS_RECOVERY: u64 = 8;
+
 /// The offsets other than 0 in the locator records of a RAR 5 main header's
 /// extra area, each with its flag and the bytes it takes there. Read as
 /// UnRAR's `ProcessExtra50` reads them, so both find the same ones.
@@ -1863,15 +1867,27 @@ pub fn closing(storage: &Storage, keep: u64, password: Option<&str>) -> Result<(
 /// UnRAR follows the offset of a quick open record that is gone and reports
 /// "Unexpected end of archive", although every file is there. This is the
 /// patch that writes 0, no record, over each offset past the end of what is
-/// left, in as many bytes as it had, so that no header moves. `pos` is where
-/// the main header is, and `key` its key if it is encrypted.
+/// left, in as many bytes as it had, so that no header moves. A volume cut
+/// anywhere has lost its recovery record, so the flag that says it has one
+/// is cleared too. `pos` is where the main header is, and `key` its key if
+/// it is encrypted.
 fn clear_locator(vol: &mut Volume, pos: u64, key: Option<&[u8; 32]>) -> Result<Patches> {
     let (mut block, at, _) = read5(vol, pos, key)?;
     let mut p = at;
-    if vint(&block, &mut p)? != 1 || vint(&block, &mut p)? & 1 == 0 {
+    if vint(&block, &mut p)? != 1 {
         return Ok(Vec::new());
     }
-    let extra_at = usize::try_from(vint(&block, &mut p)?)
+    let flags = vint(&block, &mut p)?;
+    let extra = match flags & 1 {
+        0 => 0,
+        _ => vint(&block, &mut p)?,
+    };
+    if flags & 2 != 0 {
+        vint(&block, &mut p)?;
+    }
+    let archive_flags_at = p;
+    let archive_flags = vint(&block, &mut p)?;
+    let extra_at = usize::try_from(extra)
         .ok()
         .and_then(|e| block.len().checked_sub(e))
         .filter(|&e| e >= p)
@@ -1880,8 +1896,14 @@ fn clear_locator(vol: &mut Volume, pos: u64, key: Option<&[u8; 32]>) -> Result<P
         .into_iter()
         .filter(|(_, _, offset)| pos.saturating_add(*offset) >= vol.live)
         .collect();
-    if stale.is_empty() {
+    let no_recovery = archive_flags & HAS_RECOVERY != 0 && vol.live < vol.len;
+    if stale.is_empty() && !no_recovery {
         return Ok(Vec::new());
+    }
+    if no_recovery {
+        // The flag is in the lowest seven bits, so in the number's lowest
+        // byte, which stays as long as it was.
+        block[archive_flags_at] &= !(HAS_RECOVERY as u8);
     }
     for (_, bytes, _) in stale {
         let field = &mut block[extra_at + bytes.start..extra_at + bytes.end];

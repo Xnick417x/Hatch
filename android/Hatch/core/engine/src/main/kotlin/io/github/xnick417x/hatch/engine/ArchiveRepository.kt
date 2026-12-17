@@ -217,7 +217,8 @@ object Archives {
     fun isVolume(name: String): Boolean {
         val lower = name.lowercase(Locale.ROOT)
         val ext = lower.substringAfterLast('.', "")
-        if (ext.length >= 3 && ext.all(Char::isDigit)) return true
+        // `x.zip.001` is a part; `report.2024` has no inner name, so it isn't.
+        if (ext.length >= 3 && ext.all(Char::isDigit) && '.' in lower.substringBeforeLast('.')) return true
         if (ext.length == 3 && ext[0] == 'r' && ext.drop(1).all(Char::isDigit)) return true
         if (ext.length == 3 && ext[0] == 'z' && ext.drop(1).all(Char::isDigit)) return true
         return false

@@ -730,8 +730,18 @@ class AndroidAppStorageRepository(
     ): Result<Int> = withContext(io) {
         runCatching {
             var count = 0
+            // Moving into the folder it is already in changes nothing.
+            val here = if (move && srcTreeUri == dstTreeUri) {
+                list(dstTreeUri, dstParentDocId, showHidden = true).getOrDefault(emptyList()).map { it.documentId }.toSet()
+            } else {
+                emptySet()
+            }
             for (item in items) {
                 currentCoroutineContext().ensureActive()
+                if (item.documentId in here) {
+                    count++
+                    continue
+                }
                 if (srcTreeUri == dstTreeUri && item.isDirectory &&
                     (dstParentDocId == item.documentId || dstParentDocId.startsWith("${item.documentId}/"))
                 ) {
@@ -770,9 +780,15 @@ class AndroidAppStorageRepository(
                 targetName,
             ) ?: throw IOException("Could not create folder $targetName.")
             val newParentId = DocumentsContract.getDocumentId(dirUri)
-            val children = list(srcTreeUri, item.documentId, showHidden = true).getOrThrow()
-            for (child in children) {
-                copySafRecursive(srcTreeUri, child, dstTreeUri, newParentId)
+            // A folder copy that fails partway is removed, not left half full.
+            try {
+                val children = list(srcTreeUri, item.documentId, showHidden = true).getOrThrow()
+                for (child in children) {
+                    copySafRecursive(srcTreeUri, child, dstTreeUri, newParentId)
+                }
+            } catch (e: Throwable) {
+                runCatching { DocumentsContract.deleteDocument(app.contentResolver, dirUri) }
+                throw e
             }
             return
         }

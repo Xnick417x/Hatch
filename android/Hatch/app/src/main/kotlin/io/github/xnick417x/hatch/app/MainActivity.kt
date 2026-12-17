@@ -164,6 +164,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         lifecycleScope.launch {
+            var unknownType = false
             if (view) {
                 // Another app asking to show a folder.
                 val folder = withContext(Dispatchers.IO) { UriResolver.folderOf(this@MainActivity, uri) }
@@ -179,9 +180,15 @@ class MainActivity : ComponentActivity() {
                     destinations.tryEmit(AppRequest.Message(getString(R.string.app_open_folder_failed)))
                     return@launch
                 }
+                unknownType = type == "application/octet-stream"
             }
             // Copying a stream takes time; the provider lookup stays off main.
             val direct = withContext(Dispatchers.IO) { UriResolver.pathOf(this@MainActivity, uri) }
+            // A file of unknown type is copied only when it is an archive.
+            if (unknownType && direct == null && !withContext(Dispatchers.IO) { opensAsArchive(uri) }) {
+                destinations.tryEmit(AppRequest.Message(getString(R.string.app_open_failed)))
+                return@launch
+            }
             if (direct == null) destinations.tryEmit(AppRequest.Message(getString(R.string.app_open_copying)))
             when (val r = UriResolver.resolve(this@MainActivity, uri)) {
                 is UriResolver.Resolved.Path -> {
@@ -205,6 +212,35 @@ class MainActivity : ComponentActivity() {
         destinations.tryEmit(
             if (Archives.canOpenAsArchive(name)) AppRequest.OpenArchive(path) else AppRequest.OpenFolder(path.substringBeforeLast('/')),
         )
+    }
+
+    // By name, or by the first bytes when the name says nothing.
+    private fun opensAsArchive(uri: Uri): Boolean {
+        val name = UriResolver.nameOf(this, uri)
+        if (name != null && Archives.canOpenAsArchive(name)) return true
+        val head = runCatching {
+            contentResolver.openInputStream(uri)?.use { s ->
+                val b = ByteArray(8)
+                var n = 0
+                while (n < b.size) {
+                    val r = s.read(b, n, b.size - n)
+                    if (r < 0) break
+                    n += r
+                }
+                b.copyOf(n)
+            }
+        }.getOrNull() ?: return false
+        val magics = listOf(
+            byteArrayOf(0x50, 0x4B, 0x03, 0x04),
+            byteArrayOf(0x37, 0x7A, 0xBC.toByte(), 0xAF.toByte()),
+            byteArrayOf(0x52, 0x61, 0x72, 0x21),
+            byteArrayOf(0x1F, 0x8B.toByte()),
+            byteArrayOf(0xFD.toByte(), 0x37, 0x7A, 0x58, 0x5A),
+            byteArrayOf(0x42, 0x5A, 0x68),
+            byteArrayOf(0x28, 0xB5.toByte(), 0x2F, 0xFD.toByte()),
+            byteArrayOf(0x04, 0x22, 0x4D, 0x18),
+        )
+        return magics.any { m -> head.size >= m.size && m.indices.all { head[it] == m[it] } }
     }
 
     // Explains once how to make HatchZip the default for a file kind.

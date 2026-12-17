@@ -528,10 +528,25 @@ pub fn parse_request(json: &str) -> Result<Request> {
     parse_task(json).map(|(request, _)| request)
 }
 
+// The app gave this file number up, so an unread request must still close it.
+fn close_stray_fd(json: &str) {
+    let fd = serde_json::from_str::<serde_json::Value>(json)
+        .ok()
+        .and_then(|v| v.get("heldFd")?.as_i64())
+        .and_then(|fd| i32::try_from(fd).ok())
+        .filter(|fd| *fd > 2);
+    if let Some(fd) = fd {
+        // SAFETY: the app detached this number for the engine, which now owns it.
+        drop(unsafe { <std::fs::File as std::os::fd::FromRawFd>::from_raw_fd(fd) });
+    }
+}
+
 // A request and whether it keeps names that differ only in case.
 pub fn parse_task(json: &str) -> Result<(Request, bool)> {
-    let r: TaskRequest = serde_json::from_str(json)
-        .map_err(|e| anyhow!("the app sent a request the engine can't read: {e}"))?;
+    let r: TaskRequest = serde_json::from_str(json).map_err(|e| {
+        close_stray_fd(json);
+        anyhow!("the app sent a request the engine can't read: {e}")
+    })?;
     let twins = matches!(r, TaskRequest::Extract { keep_case_twins: true, .. });
     let given = match &r {
         TaskRequest::Extract {

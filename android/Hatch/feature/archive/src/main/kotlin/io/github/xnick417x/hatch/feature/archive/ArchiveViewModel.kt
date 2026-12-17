@@ -28,6 +28,7 @@ import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -84,12 +85,15 @@ class ArchiveViewModel(
 
     // The task this screen saw running, to know how it ended.
     private var watchedTask: Long? = null
+    private var watchedSeen = false
 
     // Off screen but kept: the session reopens when it returns.
     private var visible = true
     private var reopenWhenShown = false
 
     private var openJob: Job? = null
+    // Asked to open while an open runs: once it ends, open again with new inputs.
+    private var reopenAfter = false
     private var listJob: Job? = null
     private var searchJob: Job? = null
     private var planJob: Job? = null
@@ -124,7 +128,12 @@ class ArchiveViewModel(
     // Opening
 
     private fun open() {
-        if (engineUnavailable || openJob?.isActive == true) return
+        if (engineUnavailable) return
+        if (openJob?.isActive == true) {
+            reopenAfter = true
+            return
+        }
+        reopenAfter = false
         openJob = viewModelScope.launch {
             closeSession()
             // While a task runs the screen keeps showing it; the check below decides.
@@ -180,6 +189,9 @@ class ArchiveViewModel(
                     )
                 }
             }
+        }
+        openJob?.invokeOnCompletion { cause ->
+            if (cause == null) viewModelScope.launch { if (reopenAfter) open() }
         }
     }
 
@@ -245,6 +257,8 @@ class ArchiveViewModel(
     // A known one-file name goes to the engine, which can pause and shrink it; false if not.
     fun extractSingle(folder: String): Boolean {
         if (!Archives.isSingleStream(File(path).name)) return false
+        // A second tap while the first starts is ignored, not queued twice.
+        if (_state.value.starting) return true
         val s = currentSettings ?: return false
         val request = TaskRequest.Extract(
             archive = path,
@@ -432,7 +446,9 @@ class ArchiveViewModel(
             val root = File(cacheDir, "archive_share")
             val dir = File(root, java.util.UUID.randomUUID().toString())
             val result = withContext(Dispatchers.IO) {
-                root.deleteRecursively()
+                // Older shares go after an hour; a recent one may still be read.
+                val old = System.currentTimeMillis() - 3_600_000
+                root.listFiles()?.filter { it.lastModified() < old }?.forEach { it.deleteRecursively() }
                 dir.mkdirs()
                 writeFiles(s, files, dir)
             }
@@ -680,10 +696,14 @@ class ArchiveViewModel(
         // This screen's handle must close before the task opens it.
         closeSession()
         viewModelScope.launch {
-            if (recordRecent) runCatching { places.recordRecent(path, true) }
-            val id = tasks.submit(request, name)
+            // Leaving the screen at once must not drop the task.
+            val id = withContext(NonCancellable) {
+                if (recordRecent) runCatching { places.recordRecent(path, true) }
+                tasks.submit(request, name)
+            }
             // Followed from the start, so a quick task still reports.
             watchedTask = id
+            watchedSeen = false
             onTasks(tasks.tasks.value)
             // Extraction returns to the folder; test or restore shows tasks.
             when {
@@ -716,14 +736,16 @@ class ArchiveViewModel(
         val active = activeTask(list)
         if (active != null) {
             watchedTask = active.id
+            watchedSeen = true
             if (session != null) closeSession()
             _state.update { it.copy(status = ArchiveStatus.Busy(active), starting = false) }
             return
         }
         val watched = watchedTask ?: return
         val ended = list.firstOrNull { it.id == watched }
-        // Queued but not yet in the list this update came from: keep waiting for it.
-        if (ended == null || ended.phase.isActive) return
+        if (ended != null) watchedSeen = true
+        // Not listed yet: wait for it. Listed once and gone: it was dismissed, so it ended.
+        if ((ended == null && !watchedSeen) || ended?.phase?.isActive == true) return
         watchedTask = null
         _state.update { it.copy(starting = false) }
         if (ended != null && ended.request is TaskRequest.Test) {

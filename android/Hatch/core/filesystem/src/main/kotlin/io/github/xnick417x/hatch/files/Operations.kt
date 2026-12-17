@@ -884,7 +884,9 @@ class LocalOperationsRepository(
         try {
             ZipOutputStream(FileOutputStream(tmp).buffered(1 shl 18)).use { out ->
                 out.setLevel(op.level)
-                for (s in sources) addToZip(ctx, out, s, s.name)
+                // Folders being walked must not pack the archive being written.
+                val skip = setOf(tmp.canonicalPath, target.canonicalPath)
+                for (s in sources) addToZip(ctx, out, s, s.name, skip)
             }
             val replaced = runCatching {
                 Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
@@ -1050,7 +1052,7 @@ class LocalOperationsRepository(
         }
     }
 
-    private suspend fun addToZip(ctx: RunContext, out: ZipOutputStream, f: File, name: String) {
+    private suspend fun addToZip(ctx: RunContext, out: ZipOutputStream, f: File, name: String, skip: Set<String>) {
         ctx.checkCancelled()
         if (isLink(f)) {
             ctx.skipped()
@@ -1060,7 +1062,7 @@ class LocalOperationsRepository(
             out.putNextEntry(ZipEntry("$name/").apply { time = f.lastModified() })
             out.closeEntry()
             ctx.itemDone(f.name)
-            f.listFiles()?.sortedBy { it.name }?.forEach { addToZip(ctx, out, it, "$name/${it.name}") }
+            f.listFiles()?.filter { it.canonicalPath !in skip }?.sortedBy { it.name }?.forEach { addToZip(ctx, out, it, "$name/${it.name}", skip) }
             return
         }
         try {

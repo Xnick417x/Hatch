@@ -40,6 +40,15 @@ class HatchZipApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         // Debug builds keep the last freeze or crash report in Download.
         Thread { DebugExitLog.saveNewReports(this) }.start()
+        // Previews may hold decrypted files; none outlive the process that made them.
+        Thread {
+            File(cacheDir, "archive_preview").deleteRecursively()
+            val old = System.currentTimeMillis() - 3_600_000
+            File(cacheDir, "archive_share").listFiles()?.filter { it.lastModified() < old }?.forEach { it.deleteRecursively() }
+            // Copies from other apps cut off when the app was killed.
+            val copies = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "Hatch")
+            copies.listFiles { f -> f.name.endsWith(".hatch-copy") && f.lastModified() < old }?.forEach { it.delete() }
+        }.start()
         // Media from other apps shows its real location in details.
         io.github.xnick417x.hatch.feature.browser.MediaViewerLauncher.realPathOf = { ctx, uri ->
             UriResolver.pathOf(ctx, uri)?.takeIf { UriResolver.isSharedPath(it) }
@@ -85,6 +94,8 @@ class HatchZipApp : Application(), SingletonImageLoader.Factory {
                         withContext(Dispatchers.IO) { io.github.xnick417x.hatch.engine.HeldFiles.deleteEmptied(this@HatchZipApp, t.request.archive) }
                     }
                 }
+                // A failed or cancelled run drops the choice; a later retry uses Settings.
+                if (t.phase == TaskPhase.FAILED || t.phase == TaskPhase.CANCELLED) io.github.xnick417x.hatch.engine.OpenWhenDone.forget(t.request.archive)
                 if (t.phase == TaskPhase.EXTRACTED && t.output != null && io.github.xnick417x.hatch.engine.OpenWhenDone.take(t.request.archive, data.settings.settings.first().openWhenDone)) {
                     _requests.emit(AppRequest.OpenFolder(t.output!!))
                 }

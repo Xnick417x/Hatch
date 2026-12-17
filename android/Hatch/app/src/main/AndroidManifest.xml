@@ -188,6 +188,7 @@
         <activity
             android:name="io.github.xnick417x.hatch.app.QuickExtractActivity"
             android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:label="@string/quick_extract_label"

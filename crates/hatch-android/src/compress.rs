@@ -165,23 +165,52 @@ struct InputEntry {
     is_dir: bool,
 }
 
-fn collect_entries(sources: &[PathBuf], state: &CompressState) -> Result<(Vec<InputEntry>, u64)> {
+fn collect_entries(sources: &[PathBuf], output: &Path, state: &CompressState) -> Result<(Vec<InputEntry>, u64)> {
     let mut out = Vec::new();
     let mut total = 0u64;
+    let mut used = std::collections::HashSet::new();
     for src in sources {
         let name = src
             .file_name()
             .ok_or_else(|| anyhow!("invalid source path {}", src.display()))?
             .to_string_lossy()
             .into_owned();
-        walk_source(src, &name, state, &mut out, &mut total)?;
+        // Two sources with one name would share a path, so the later is numbered.
+        let name = (1..)
+            .map(|n| numbered(&name, n))
+            .find(|n| used.insert(n.clone()))
+            .unwrap_or(name);
+        walk_source(src, &name, output, state, &mut out, &mut total)?;
+    }
+    if out.is_empty() {
+        bail!("nothing to compress: links and the archive itself are left out");
     }
     Ok((out, total))
+}
+
+// The archive being written, its temp file or one of its parts.
+fn is_own_output(path: &Path, output: &Path) -> bool {
+    let (Some(dir), Some(name)) = (output.parent(), output.file_name()) else {
+        return false;
+    };
+    let same_dir = path.parent().is_some_and(|p| {
+        p == dir || matches!((fs::canonicalize(p), fs::canonicalize(dir)), (Ok(a), Ok(b)) if a == b)
+    });
+    if !same_dir {
+        return false;
+    }
+    let name = name.to_string_lossy();
+    let file = path.file_name().unwrap_or_default().to_string_lossy();
+    let part = file
+        .strip_prefix(&format!("{name}."))
+        .is_some_and(|r| r.len() == 3 && r.bytes().all(|b| b.is_ascii_digit()));
+    file == name || part || file.starts_with(&format!(".{name}.hatch-compress"))
 }
 
 fn walk_source(
     path: &Path,
     rel: &str,
+    output: &Path,
     state: &CompressState,
     out: &mut Vec<InputEntry>,
     total: &mut u64,
@@ -189,7 +218,9 @@ fn walk_source(
     check_stop(state)?;
     let meta = fs::symlink_metadata(path)
         .with_context(|| format!("reading metadata for {}", path.display()))?;
-    if meta.file_type().is_symlink() {
+    // A picked source stays in; only a walked folder skips the archive.
+    let walked = rel.contains('/');
+    if meta.file_type().is_symlink() || (walked && is_own_output(path, output)) {
         return Ok(());
     }
     if meta.is_dir() {
@@ -206,7 +237,7 @@ fn walk_source(
         for child in children {
             let child_name = child.file_name().unwrap_or_default().to_string_lossy();
             let child_rel = format!("{rel}/{child_name}");
-            walk_source(&child, &child_rel, state, out, total)?;
+            walk_source(&child, &child_rel, output, state, out, total)?;
         }
     } else if meta.is_file() {
         *total = total.saturating_add(meta.len());
@@ -439,7 +470,7 @@ pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
         if matches!(fmt.as_str(), "gz" | "bz2" | "xz" | "zst" | "lz4") {
             return write_single_stream(&tmp, &sources, &fmt, req.level, req.split, &state);
         }
-        let (entries, total) = collect_entries(&sources, &state)?;
+        let (entries, total) = collect_entries(&sources, &output, &state)?;
         state.total.store(total, Ordering::Relaxed);
         match fmt.as_str() {
             "zip" => write_zip(&tmp, &entries, total, &req, &state)?,
@@ -509,7 +540,19 @@ pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
         split::remove_parts(&tmp, 0);
         bail!("Cancelled");
     }
-    split::finish(&tmp, &output)?;
+    let made = split::finish(&tmp, &output)?;
+    // A replaced archive leaves no old single file or old parts behind.
+    if req.overwrite {
+        if made == output {
+            for i in 0.. {
+                if fs::remove_file(split::final_part(&output, i)).is_err() {
+                    break;
+                }
+            }
+        } else {
+            let _ = fs::remove_file(&output);
+        }
+    }
     Ok(true)
 }
 
@@ -549,23 +592,53 @@ fn unpack_tar_stream<R: Read>(
         if etype.is_dir() {
             fs::create_dir_all(&target)?;
         } else if etype.is_file() {
-            if let Some(p) = target.parent() {
-                fs::create_dir_all(p)?;
-            }
-            let mut out = BufWriter::with_capacity(IO_BUF_SIZE, File::create(&target)?);
-            loop {
-                if stop.load(Ordering::Relaxed) {
-                    return Err(cancelled().into());
+            let target = free_target(&target)?;
+            let res = (|| -> Result<()> {
+                let mut out = BufWriter::with_capacity(IO_BUF_SIZE, File::create_new(&target)?);
+                loop {
+                    if stop.load(Ordering::Relaxed) {
+                        return Err(cancelled().into());
+                    }
+                    let n = entry.read(&mut buf)?;
+                    if n == 0 {
+                        break;
+                    }
+                    out.write_all(&buf[..n])?;
                 }
-                let n = entry.read(&mut buf)?;
-                if n == 0 {
-                    break;
-                }
-                out.write_all(&buf[..n])?;
+                out.flush()?;
+                Ok(())
+            })();
+            if let Err(e) = res {
+                let _ = fs::remove_file(&target);
+                return Err(e);
             }
-            out.flush()?;
+        } else if etype.is_symlink() || etype.is_hard_link() {
+            let Some(link) = entry.link_name()? else {
+                continue;
+            };
+            let target = free_target(&target)?;
+            write_link(&target, &link)?;
         }
     }
+    Ok(())
+}
+
+// A free name beside `target`, so nothing already there is replaced.
+fn free_target(target: &Path) -> Result<PathBuf> {
+    let dir = target.parent().ok_or_else(|| anyhow!("no folder for {}", target.display()))?;
+    fs::create_dir_all(dir)?;
+    let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    Ok(free_name(dir, &name))
+}
+
+// A real link where storage allows it, else a text file holding its target.
+fn write_link(path: &Path, link: &Path) -> Result<()> {
+    use std::os::unix::ffi::OsStrExt;
+    if std::os::unix::fs::symlink(link, path).is_ok() {
+        return Ok(());
+    }
+    let mut out = File::create_new(path)?;
+    out.write_all(link.as_os_str().as_bytes())?;
     Ok(())
 }
 
@@ -726,7 +799,8 @@ fn extract_stream_reader<'a>(
         .filter(|s| !s.is_empty())
         .unwrap_or("extracted");
     fs::create_dir_all(out_dir)?;
-    let target = out_dir.join(out_name);
+    // Never over an existing file, the archive itself included.
+    let target = free_name(out_dir, out_name);
     let tmp = out_dir.join(format!(".{out_name}.hatch-extract"));
     let res = (|| -> Result<()> {
         let mut out = BufWriter::with_capacity(IO_BUF_SIZE, File::create(&tmp)?);
@@ -753,7 +827,7 @@ fn extract_stream_reader<'a>(
         let _ = fs::remove_file(&tmp);
         bail!("Cancelled");
     }
-    fs::rename(&tmp, &target)?;
+    rename_no_replace(&tmp, &target)?;
     Ok(target.to_string_lossy().into_owned())
 }
 
@@ -827,6 +901,17 @@ fn extract_layer(
 
 // `name`, or `name (2)`, `name (3)`... when that is taken.
 fn free_name(dir: &Path, name: &str) -> PathBuf {
+    (1..)
+        .map(|n| dir.join(numbered(name, n)))
+        .find(|p| fs::symlink_metadata(p).is_err())
+        .unwrap_or_else(|| dir.join(name))
+}
+
+// `name` for 1, else `stem (n).ext`.
+fn numbered(name: &str, n: u32) -> String {
+    if n == 1 {
+        return name.to_string();
+    }
     // Only a real extension stays last: `Dxvk-3.2.1-gplasync` has none.
     let (stem, ext) = match name.rfind('.') {
         Some(i)
@@ -839,10 +924,7 @@ fn free_name(dir: &Path, name: &str) -> PathBuf {
         }
         _ => (name, ""),
     };
-    (1..)
-        .map(|n| if n == 1 { dir.join(name) } else { dir.join(format!("{stem} ({n}){ext}")) })
-        .find(|p| fs::symlink_metadata(p).is_err())
-        .unwrap_or_else(|| dir.join(name))
+    format!("{stem} ({n}){ext}")
 }
 
 // Never replaces a file that appeared while the layer was written.
@@ -1095,6 +1177,99 @@ mod tests {
         assert!(sniff_layer(&unpacked.join("sample/hello.txt").to_string_lossy()).unwrap().is_none());
     }
 
+    fn gzip(data: &[u8]) -> Vec<u8> {
+        let mut enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        enc.write_all(data).unwrap();
+        enc.finish().unwrap()
+    }
+
+    #[test]
+    fn stream_extract_never_replaces_a_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let gz = tmp.path().join("x.img.gz");
+        fs::write(&gz, gzip(b"new")).unwrap();
+        fs::write(tmp.path().join("x.img"), b"old").unwrap();
+        let id = op_new();
+        let made = extract_extra(&gz.to_string_lossy(), &tmp.path().to_string_lossy(), id, false).unwrap();
+        assert_eq!(fs::read(tmp.path().join("x.img")).unwrap(), b"old");
+        assert_eq!(fs::read(&made).unwrap(), b"new");
+        // Renamed so the name says nothing: the result must not replace the archive.
+        let odd = tmp.path().join("foo.dat");
+        let packed = gzip(b"inner");
+        fs::write(&odd, &packed).unwrap();
+        let made = extract_extra(&odd.to_string_lossy(), &tmp.path().to_string_lossy(), id, false).unwrap();
+        op_free(id);
+        assert_eq!(fs::read(&odd).unwrap(), packed);
+        assert_eq!(fs::read(&made).unwrap(), b"inner");
+    }
+
+    #[test]
+    fn tar_stream_keeps_existing_files_and_links() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut b = tar::Builder::new(Vec::new());
+        let mut h = tar::Header::new_gnu();
+        h.set_size(3);
+        h.set_mode(0o644);
+        b.append_data(&mut h, "d/a.txt", &b"new"[..]).unwrap();
+        let mut l = tar::Header::new_gnu();
+        l.set_entry_type(tar::EntryType::Symlink);
+        l.set_size(0);
+        b.append_link(&mut l, "d/link", "a.txt").unwrap();
+        let tgz = tmp.path().join("t.tgz");
+        fs::write(&tgz, gzip(&b.into_inner().unwrap())).unwrap();
+        let out = tmp.path().join("out");
+        fs::create_dir_all(out.join("d")).unwrap();
+        fs::write(out.join("d/a.txt"), b"old").unwrap();
+        let id = op_new();
+        extract_extra(&tgz.to_string_lossy(), &out.to_string_lossy(), id, false).unwrap();
+        op_free(id);
+        assert_eq!(fs::read(out.join("d/a.txt")).unwrap(), b"old");
+        assert_eq!(fs::read(out.join("d/a (2).txt")).unwrap(), b"new");
+        assert!(fs::symlink_metadata(out.join("d/link")).is_ok());
+    }
+
+    #[test]
+    fn compressing_a_folder_into_itself_skips_the_archive() {
+        let tmp = tempfile::tempdir().unwrap();
+        let src = sample_dir(tmp.path());
+        let out = src.join("sample.zip");
+        fs::write(&out, vec![7u8; 100_000]).unwrap();
+        fs::write(src.join("sample.zip.001"), b"old part").unwrap();
+        let req = serde_json::json!({
+            "sources": [src.to_string_lossy()],
+            "output": out.to_string_lossy(),
+            "format": "zip",
+            "level": 1,
+            "overwrite": true,
+        })
+        .to_string();
+        let id = op_new();
+        compress_run(&req, id).unwrap();
+        op_free(id);
+        let names: Vec<String> = {
+            let mut z = zip::ZipArchive::new(File::open(&out).unwrap()).unwrap();
+            (0..z.len()).map(|i| z.by_index(i).unwrap().name().unwrap().to_string()).collect()
+        };
+        assert!(names.iter().all(|n| !n.contains("sample.zip")), "{names:?}");
+        assert!(names.iter().any(|n| n.ends_with("hello.txt")));
+        // One file replaced a split set, so the old part is gone.
+        assert!(!src.join("sample.zip.001").exists());
+    }
+
+    #[test]
+    fn same_named_sources_get_their_own_paths() {
+        let tmp = tempfile::tempdir().unwrap();
+        for d in ["a", "b"] {
+            fs::create_dir_all(tmp.path().join(d)).unwrap();
+            fs::write(tmp.path().join(d).join("n.txt"), d).unwrap();
+        }
+        let state = state_for(op_new());
+        let srcs = [tmp.path().join("a/n.txt"), tmp.path().join("b/n.txt")];
+        let (entries, _) = collect_entries(&srcs, &tmp.path().join("o.zip"), &state).unwrap();
+        let paths: Vec<&str> = entries.iter().map(|e| e.archive_path.as_str()).collect();
+        assert_eq!(paths, ["n.txt", "n (2).txt"]);
+    }
+
     #[test]
     fn compresses_and_extracts_single_file_formats() {
         let tmp = tempfile::tempdir().unwrap();
@@ -1202,7 +1377,7 @@ mod tests {
         let zip_out = tmp.path().join("large64.zip");
         let id = op_new();
         let state = state_for(id);
-        let (entries, _) = collect_entries(&[src], &state).unwrap();
+        let (entries, _) = collect_entries(&[src], &zip_out, &state).unwrap();
         let req = CompressRequest {
             sources: vec![],
             output: zip_out.to_string_lossy().into_owned(),

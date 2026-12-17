@@ -294,15 +294,19 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_start<
         let vm = env.get_java_vm()?;
         let target = env.new_global_ref(&listener)?;
         let (id, state) = bridge::task_new();
-        std::thread::Builder::new()
+        // Start waits for the attach, so a failed one is an error, not a silent hang.
+        let (attached, attach_result) = std::sync::mpsc::channel::<bool>();
+        let spawned = std::thread::Builder::new()
             .name(format!("hatch-task-{id}"))
             .spawn(move || {
                 let Ok(mut env) = vm.attach_current_thread() else {
                     state
                         .running
                         .store(false, std::sync::atomic::Ordering::Release);
+                    let _ = attached.send(false);
                     return;
                 };
+                let _ = attached.send(true);
                 let mut listener = JniListener {
                     env: &mut env,
                     target,
@@ -311,9 +315,6 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_start<
                     bridge::task_run_with(&request, twins, &state, &mut listener)
                 }));
                 if ran.is_err() {
-                    state
-                        .running
-                        .store(false, std::sync::atomic::Ordering::Release);
                     bridge::Listener::update(
                         &mut listener,
                         &serde_json::json!({
@@ -323,9 +324,16 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_start<
                         })
                         .to_string(),
                     );
+                    state
+                        .running
+                        .store(false, std::sync::atomic::Ordering::Release);
                 }
                 listener.finished();
-            })?;
+            });
+        if spawned.is_err() || attach_result.recv() != Ok(true) {
+            bridge::task_free(id);
+            anyhow::bail!("HatchZip could not start the task. Try again.");
+        }
         Ok(id)
     })();
     let out = bridge::reply(started);

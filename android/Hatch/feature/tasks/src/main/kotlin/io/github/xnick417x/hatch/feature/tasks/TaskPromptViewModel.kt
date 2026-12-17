@@ -74,6 +74,8 @@ class TaskPromptViewModel(private val tasks: TaskRepository) : ViewModel() {
     fun submitPassword(taskId: Long, password: String) {
         // An empty password is never right; don't send it.
         if (password.isEmpty()) return
+        // A late tap answers only the prompt still shown for that task.
+        if (tasks.prompt.value?.taskId != taskId) return
         tasks.answerPassword(taskId, password)
     }
 

@@ -483,10 +483,10 @@ object XapkCodec {
                     onProgress(step, totalSteps, obb.name)
                 }
             }
-            if (outputFile.exists() && !outputFile.delete()) {
-                throw IOException("Could not replace existing output file.")
-            }
-            if (!tmp.renameTo(outputFile)) {
+            // Replaced in one step, so a failure keeps the old file.
+            runCatching {
+                java.nio.file.Files.move(tmp.toPath(), outputFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }.getOrElse {
                 tmp.copyTo(outputFile, overwrite = true)
                 tmp.delete()
             }

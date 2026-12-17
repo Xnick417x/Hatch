@@ -11,4 +11,8 @@ object OpenWhenDone {
     }
 
     fun take(archive: String, default: Boolean): Boolean = choices.remove(archive) ?: default
+
+    fun forget(archive: String) {
+        choices.remove(archive)
+    }
 }

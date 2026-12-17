@@ -391,6 +391,8 @@ class LocalFtpServer(
                                 if (octets.size == 4) {
                                     send("227 Entering Passive Mode (${octets[0]},${octets[1]},${octets[2]},${octets[3]},${p / 256},${p % 256})")
                                 } else {
+                                    runCatching { listener.close() }
+                                    pasvServer = null
                                     send("425 Could not enter passive mode")
                                 }
                             }
@@ -599,7 +601,9 @@ class LocalFtpServer(
                                     send("503 Send RNFR first")
                                 } else {
                                     val dst = resolveJailedFile(rootDir, resolveVirtualPath(cwd, arg))
-                                    if (dst != null && src.renameTo(dst)) send("250 Renamed")
+                                    // RNTO must not replace another file; a case change is fine.
+                                    if (dst != null && dst.exists() && !dst.path.equals(src.path, ignoreCase = true)) send("553 File exists")
+                                    else if (dst != null && src.renameTo(dst)) send("250 Renamed")
                                     else send("550 Rename failed")
                                 }
                             }

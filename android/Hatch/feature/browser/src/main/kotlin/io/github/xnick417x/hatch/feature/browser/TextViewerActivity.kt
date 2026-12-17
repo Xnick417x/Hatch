@@ -227,8 +227,15 @@ class TextViewerActivity : ComponentActivity() {
                     { text ->
                         withContext(Dispatchers.IO) {
                             runCatching {
-                                contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                                    ?: error("Can't write to this file.")
+                                // Kept, so a save that fails partway puts the old text back.
+                                val old = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                try {
+                                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                                        ?: error("Can't write to this file.")
+                                } catch (e: Exception) {
+                                    if (old != null) runCatching { contentResolver.openOutputStream(uri, "wt")?.use { it.write(old) } }
+                                    throw e
+                                }
                                 Unit
                             }
                         }

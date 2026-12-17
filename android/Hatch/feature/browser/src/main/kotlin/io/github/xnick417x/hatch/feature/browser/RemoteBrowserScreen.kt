@@ -316,40 +316,43 @@ internal fun RemoteBrowserPane(
         if (srv != null) {
             transferScope.launch {
                 busyJobs++
-                val res = when (dest) {
-                    is StorageDestination.Local -> files.network.downloadToLocal(srv, targets, dest.path, move)
-                    is StorageDestination.AppStorage -> files.network.exportToAppStorage(
-                        srv,
-                        targets,
-                        dest.treeUri,
-                        dest.documentId,
-                        move,
-                        files.appStorage,
-                        context.cacheDir,
-                    )
-                    is StorageDestination.Network -> {
-                        val dstSrv = files.network.findServer(dest.serverId)
-                        if (dstSrv == null) {
-                            Result.failure(IllegalArgumentException("Destination server not found."))
-                        } else if (move && dstSrv.id == srv.id && RemotePaths.normalize(dest.path) == RemotePaths.normalize(activePath)) {
-                            Result.failure(IllegalArgumentException("Already in this folder."))
-                        } else {
-                            files.network.transferRemoteItems(srv, targets, dstSrv, dest.path, move, context.cacheDir)
+                try {
+                    val res = when (dest) {
+                        is StorageDestination.Local -> files.network.downloadToLocal(srv, targets, dest.path, move)
+                        is StorageDestination.AppStorage -> files.network.exportToAppStorage(
+                            srv,
+                            targets,
+                            dest.treeUri,
+                            dest.documentId,
+                            move,
+                            files.appStorage,
+                            context.cacheDir,
+                        )
+                        is StorageDestination.Network -> {
+                            val dstSrv = files.network.findServer(dest.serverId)
+                            if (dstSrv == null) {
+                                Result.failure(IllegalArgumentException("Destination server not found."))
+                            } else if (move && dstSrv.id == srv.id && RemotePaths.normalize(dest.path) == RemotePaths.normalize(activePath)) {
+                                Result.failure(IllegalArgumentException("Already in this folder."))
+                            } else {
+                                files.network.transferRemoteItems(srv, targets, dstSrv, dest.path, move, context.cacheDir)
+                            }
                         }
                     }
+                    res.fold(
+                        onSuccess = {
+                            if (move) {
+                                files.network.invalidateFolderSummaries(srv.id)
+                                reloadKey++
+                            }
+                            onDone()
+                            snackbar.showFastSnackbar(if (move) msgMoved else msgCopied)
+                        },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Transfer failed.") },
+                    )
+                } finally {
+                    busyJobs--
                 }
-                res.fold(
-                    onSuccess = {
-                        if (move) {
-                            files.network.invalidateFolderSummaries(srv.id)
-                            reloadKey++
-                        }
-                        onDone()
-                        snackbar.showFastSnackbar(if (move) msgMoved else msgCopied)
-                    },
-                    onFailure = { snackbar.showFastSnackbar(it.message ?: "Transfer failed.") },
-                )
-                busyJobs--
             }
         }
     }
@@ -1078,35 +1081,38 @@ internal fun RemoteBrowserPane(
                                     if (srv != null) {
                                         transferScope.launch {
                                             busyJobs++
-                                            files.network.downloadToCache(srv, item, context.cacheDir).fold(
-                                                onSuccess = onSuccess@{ downloaded ->
-                                                    if (!onScreen.get()) return@onSuccess
-                                                    when {
-                                                        isHtmlFile(item.name) -> editorTarget = Triple(item, downloaded, true)
-                                                        isEditableTextFile(item.name) -> editorTarget = Triple(item, downloaded, false)
-                                                        // Downloaded media opens in Hatch's viewer and player.
-                                                        item.kind == FileKind.IMAGE || item.kind == FileKind.VIDEO || item.kind == FileKind.AUDIO -> {
-                                                            MediaViewerLauncher.open(
-                                                                context,
-                                                                listOf(MediaEntry(downloaded.path, item.name, item.kind, downloaded.length(), item.lastModified)),
-                                                                0,
-                                                                canDelete = false,
-                                                            )
-                                                            BookmarkReturn.fileClosed()
+                                            try {
+                                                files.network.downloadToCache(srv, item, context.cacheDir).fold(
+                                                    onSuccess = onSuccess@{ downloaded ->
+                                                        if (!onScreen.get()) return@onSuccess
+                                                        when {
+                                                            isHtmlFile(item.name) -> editorTarget = Triple(item, downloaded, true)
+                                                            isEditableTextFile(item.name) -> editorTarget = Triple(item, downloaded, false)
+                                                            // Downloaded media opens in Hatch's viewer and player.
+                                                            item.kind == FileKind.IMAGE || item.kind == FileKind.VIDEO || item.kind == FileKind.AUDIO -> {
+                                                                MediaViewerLauncher.open(
+                                                                    context,
+                                                                    listOf(MediaEntry(downloaded.path, item.name, item.kind, downloaded.length(), item.lastModified)),
+                                                                    0,
+                                                                    canDelete = false,
+                                                                )
+                                                                BookmarkReturn.fileClosed()
+                                                            }
+                                                            !files.opener.openWith(downloaded.path, mimeTypeOf(item.name)) -> {
+                                                                BookmarkReturn.disarm()
+                                                                snackbar.showFastSnackbar(msgNoApp)
+                                                            }
+                                                            else -> BookmarkReturn.fileClosed()
                                                         }
-                                                        !files.opener.openWith(downloaded.path, mimeTypeOf(item.name)) -> {
-                                                            BookmarkReturn.disarm()
-                                                            snackbar.showFastSnackbar(msgNoApp)
-                                                        }
-                                                        else -> BookmarkReturn.fileClosed()
-                                                    }
-                                                },
-                                                onFailure = {
-                                                    BookmarkReturn.disarm()
-                                                    snackbar.showFastSnackbar(it.message ?: "Download failed.")
-                                                },
-                                            )
-                                            busyJobs--
+                                                    },
+                                                    onFailure = {
+                                                        BookmarkReturn.disarm()
+                                                        snackbar.showFastSnackbar(it.message ?: "Download failed.")
+                                                    },
+                                                )
+                                            } finally {
+                                                busyJobs--
+                                            }
                                         }
                                     }
                                 }
@@ -1125,11 +1131,14 @@ internal fun RemoteBrowserPane(
                                 if (srv != null) {
                                     transferScope.launch {
                                         busyJobs++
-                                        files.network.downloadToCache(srv, item, context.cacheDir).fold(
-                                            onSuccess = { downloaded -> if (shown.get()) action(downloaded) },
-                                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Download failed.") },
-                                        )
-                                        busyJobs--
+                                        try {
+                                            files.network.downloadToCache(srv, item, context.cacheDir).fold(
+                                                onSuccess = { downloaded -> if (shown.get()) action(downloaded) },
+                                                onFailure = { snackbar.showFastSnackbar(it.message ?: "Download failed.") },
+                                            )
+                                        } finally {
+                                            busyJobs--
+                                        }
                                     }
                                 }
                             }
@@ -1369,11 +1378,14 @@ internal fun RemoteBrowserPane(
                 showNewFolder = false
                 transferScope.launch {
                     busyJobs++
-                    files.network.createFolder(server, activePath, name).fold(
-                        onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not create folder.") },
-                    )
-                    busyJobs--
+                    try {
+                        files.network.createFolder(server, activePath, name).fold(
+                            onSuccess = { reloadKey++ },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not create folder.") },
+                        )
+                    } finally {
+                        busyJobs--
+                    }
                 }
             },
             onDismiss = { showNewFolder = false },
@@ -1396,12 +1408,15 @@ internal fun RemoteBrowserPane(
                 renaming = renaming + target.path
                 transferScope.launch {
                     busyJobs++
-                    files.network.rename(srv, target.path, newName).fold(
-                        onSuccess = { reloadKey++ },
-                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Could not rename.") } },
-                    )
-                    renaming = renaming - target.path
-                    busyJobs--
+                    try {
+                        files.network.rename(srv, target.path, newName).fold(
+                            onSuccess = { reloadKey++ },
+                            onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Could not rename.") } },
+                        )
+                        renaming = renaming - target.path
+                    } finally {
+                        busyJobs--
+                    }
                 }
             },
             onDismiss = { renameTarget = null },
@@ -1422,11 +1437,14 @@ internal fun RemoteBrowserPane(
                 deleteTarget = null
                 transferScope.launch {
                     busyJobs++
-                    files.network.delete(srv, listOf(target)).fold(
-                        onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not delete.") },
-                    )
-                    busyJobs--
+                    try {
+                        files.network.delete(srv, listOf(target)).fold(
+                            onSuccess = { reloadKey++ },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not delete.") },
+                        )
+                    } finally {
+                        busyJobs--
+                    }
                 }
             },
             onDismiss = { deleteTarget = null },
@@ -1467,14 +1485,17 @@ internal fun RemoteBrowserPane(
                 selection = emptySet()
                 transferScope.launch {
                     busyJobs++
-                    files.network.delete(srv, targets).fold(
-                        onSuccess = {
-                            files.network.invalidateFolderSummaries(srv.id)
-                            reloadKey++
-                        },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not delete.") },
-                    )
-                    busyJobs--
+                    try {
+                        files.network.delete(srv, targets).fold(
+                            onSuccess = {
+                                files.network.invalidateFolderSummaries(srv.id)
+                                reloadKey++
+                            },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not delete.") },
+                        )
+                    } finally {
+                        busyJobs--
+                    }
                 }
             },
             onDismiss = { deleteTargets = null },

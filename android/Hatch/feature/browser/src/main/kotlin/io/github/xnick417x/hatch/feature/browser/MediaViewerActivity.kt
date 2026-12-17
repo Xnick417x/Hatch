@@ -174,6 +174,12 @@ class MediaViewerActivity : ComponentActivity() {
         savedToken?.let { outState.putString(STATE_TOKEN, it) }
     }
 
+    // Closed for good: no recreated screen will read the kept list back.
+    override fun onDestroy() {
+        if (isFinishing) MediaViewerLauncher.take(savedToken)
+        super.onDestroy()
+    }
+
     private companion object {
         const val STATE_TOKEN = "media_viewer_token"
     }

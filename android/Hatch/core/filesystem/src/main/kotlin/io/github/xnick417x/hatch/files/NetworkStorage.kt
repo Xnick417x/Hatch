@@ -700,7 +700,7 @@ class NetworkRepository {
                         if (!src.exists()) continue
                         val target = RemotePaths.join(remoteRoot, freeRemoteName(src.name, src.isDirectory, taken))
                         uploadSftpItem(sftp, src, target)
-                        if (move) src.deleteRecursively()
+                        if (move && !src.deleteRecursively()) throw java.io.IOException("Uploaded ${src.name}, but could not remove the original.")
                         count++
                     }
                 }
@@ -711,7 +711,7 @@ class NetworkRepository {
                         if (!src.exists()) continue
                         val target = RemotePaths.join(remoteRoot, freeRemoteName(src.name, src.isDirectory, taken))
                         uploadFtpItem(ftp, src, target)
-                        if (move) src.deleteRecursively()
+                        if (move && !src.deleteRecursively()) throw java.io.IOException("Uploaded ${src.name}, but could not remove the original.")
                         count++
                     }
                 }
@@ -794,12 +794,32 @@ class NetworkRepository {
         withContext(Dispatchers.IO) {
             runCatching {
                 val target = RemotePaths.normalize(remotePath)
+                // A dropped save leaves the part file, never a cut-off original.
+                val part = RemotePaths.join(RemotePaths.parent(target) ?: "/", ".${RemotePaths.nameOf(target)}.hatch-part")
                 when (server.protocol) {
                     NetworkProtocol.SFTP -> withSftp(server) { sftp ->
-                        uploadSftpItem(sftp, localFile, target)
+                        try {
+                            uploadSftpItem(sftp, localFile, part)
+                            val moved = runCatching { sftp.rename(part, target) }.isSuccess
+                            if (!moved) {
+                                sftp.rm(target)
+                                sftp.rename(part, target)
+                            }
+                        } catch (e: Exception) {
+                            runCatching { sftp.rm(part) }
+                            throw e
+                        }
                     }
                     NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
-                        uploadFtpItem(ftp, localFile, target)
+                        try {
+                            uploadFtpItem(ftp, localFile, part)
+                            if (!ftp.rename(part, target) && !(ftp.deleteFile(target) && ftp.rename(part, target))) {
+                                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not save ${localFile.name}.")
+                            }
+                        } catch (e: Exception) {
+                            runCatching { ftp.deleteFile(part) }
+                            throw e
+                        }
                     }
                 }
                 invalidateFolderSummaries(server.id)
@@ -842,7 +862,7 @@ class NetworkRepository {
                 }
                 return@runCatching moved
             }
-            val stage = File(cacheDir, "net_stage_${System.currentTimeMillis()}").apply { mkdirs() }
+            val stage = File(cacheDir, "net_stage_${java.util.UUID.randomUUID()}").apply { mkdirs() }
             try {
                 downloadToLocal(srcServer, items, stage.path, move = false).getOrThrow()
                 val staged = stage.listFiles()?.map { it.path }.orEmpty()
@@ -865,7 +885,7 @@ class NetworkRepository {
         cacheDir: File,
     ): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val stage = File(cacheDir, "net_to_saf_${System.currentTimeMillis()}").apply { mkdirs() }
+            val stage = File(cacheDir, "net_to_saf_${java.util.UUID.randomUUID()}").apply { mkdirs() }
             try {
                 downloadToLocal(server, items, stage.path, move = false).getOrThrow()
                 val staged = stage.listFiles()?.map { it.path }.orEmpty()
@@ -888,15 +908,14 @@ class NetworkRepository {
         cacheDir: File,
     ): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val stage = File(cacheDir, "saf_to_net_${System.currentTimeMillis()}").apply { mkdirs() }
+            val stage = File(cacheDir, "saf_to_net_${java.util.UUID.randomUUID()}").apply { mkdirs() }
             try {
                 appStorage.exportItemsToLocal(treeUri, items, stage.path, move = false).getOrThrow()
                 val staged = stage.listFiles()?.map { it.path }.orEmpty()
                 val uploaded = uploadLocalPaths(server, destDir, staged, move = false).getOrThrow()
                 if (move) {
-                    for (item in items) {
-                        appStorage.delete(treeUri, item.documentId)
-                    }
+                    val kept = items.count { appStorage.delete(treeUri, it.documentId).isFailure }
+                    if (kept > 0) throw java.io.IOException("Uploaded $uploaded, but could not remove $kept of the originals.")
                 }
                 uploaded
             } finally {
@@ -1241,7 +1260,10 @@ class NetworkRepository {
 
     private fun uploadSftpItem(sftp: ChannelSftp, src: File, remotePath: String) {
         if (src.isDirectory) {
-            runCatching { sftp.mkdir(remotePath) }
+            // Only an existing folder may refuse mkdir.
+            runCatching { sftp.mkdir(remotePath) }.onFailure { e ->
+                if (!runCatching { sftp.stat(remotePath).isDir }.getOrDefault(false)) throw e
+            }
             src.listFiles()?.forEach { child ->
                 uploadSftpItem(sftp, child, RemotePaths.join(remotePath, child.name))
             }
@@ -1254,7 +1276,10 @@ class NetworkRepository {
 
     private fun uploadFtpItem(ftp: FTPClient, src: File, remotePath: String) {
         if (src.isDirectory) {
-            ftp.makeDirectory(remotePath)
+            // Only an existing folder may refuse mkdir.
+            if (!ftp.makeDirectory(remotePath) && !isFtpDir(ftp, remotePath)) {
+                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not create ${src.name}.")
+            }
             src.listFiles()?.forEach { child ->
                 uploadFtpItem(ftp, child, RemotePaths.join(remotePath, child.name))
             }

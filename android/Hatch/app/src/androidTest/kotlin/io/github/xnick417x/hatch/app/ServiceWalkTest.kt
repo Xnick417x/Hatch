@@ -46,9 +46,9 @@ class ServiceWalkTest : WalkBase() {
 
     @Test
     fun timeoutPauses() {
-        // Set before the archive is made, so the system has picked it up by the run.
+        // Short and set early, so a fast runner can't finish before the timeout.
         shell("device_config set_sync_disabled_for_tests persistent")
-        shell("device_config put activity_manager data_sync_fgs_timeout_duration 5000")
+        shell("device_config put activity_manager data_sync_fgs_timeout_duration 2000")
         fresh()
         try {
             openArchive(archive, "application/zip")

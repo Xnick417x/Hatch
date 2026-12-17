@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">Her zaman Hatch ile aç</string>
     <string name="app_default_hint_body">Android bir sonraki sefer arşivi veya klasörü hangi uygulamayla açacağınızı sorduğunda Hatch\'i seçin ve Her zaman\'a dokunun.\n\nBaşka bir uygulama bunları sormadan açıyorsa, Ayarlar\'da o uygulamanın bilgilerini açın, Varsayılan olarak aç bölümüne gidin ve varsayılanlarını temizleyin.</string>
     <string name="app_default_hint_ok">Anladım</string>
-    <string name="app_engine_missing">Çıkarma motoru yüklenemedi: %1$s</string>
     <string name="pdf_viewer_label">Hatch PDF Görüntüleyici</string>
     <string name="pdf_page_of">Sayfa %1$d / %2$d</string>
     <string name="pdf_go_to_page">Sayfaya git</string>

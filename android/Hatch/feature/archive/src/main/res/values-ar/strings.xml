@@ -79,7 +79,6 @@
     <string name="archive_dest_choose">استخراج إلى…</string>
     <string name="archive_dest_choose_hint">تُوضع الملفات مباشرةً في المجلد الذي تختاره.</string>
     <string name="archive_dest_change">تغيير</string>
-    <string name="archive_dest_change_description">اختيار مجلد آخر</string>
     <string name="archive_pick_title">استخراج إلى</string>
     <string name="archive_pick_confirm">استخدام هذا المجلد</string>
     <string name="archive_keep">الاحتفاظ بالأرشيف</string>

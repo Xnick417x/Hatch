@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">இதில் பிரித்தெடு…</string>
     <string name="archive_dest_choose_hint">கோப்புகள் நீங்கள் தேர்ந்தெடுக்கும் கோப்புறையிலேயே நேரடியாகச் சேரும்.</string>
     <string name="archive_dest_change">மாற்று</string>
-    <string name="archive_dest_change_description">வேறொரு கோப்புறையைத் தேர்ந்தெடு</string>
     <string name="archive_pick_title">இதில் பிரித்தெடு</string>
     <string name="archive_pick_confirm">இந்தக் கோப்புறையைப் பயன்படுத்து</string>
     <string name="archive_keep">காப்பகத்தை வைத்திரு</string>

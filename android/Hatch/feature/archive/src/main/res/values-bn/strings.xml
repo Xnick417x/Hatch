@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">এখানে এক্সট্র্যাক্ট করুন…</string>
     <string name="archive_dest_choose_hint">ফাইলগুলি সরাসরি আপনার বেছে নেওয়া ফোল্ডারে যাবে।</string>
     <string name="archive_dest_change">পরিবর্তন করুন</string>
-    <string name="archive_dest_change_description">অন্য ফোল্ডার বেছে নিন</string>
     <string name="archive_pick_title">এখানে এক্সট্র্যাক্ট করুন</string>
     <string name="archive_pick_confirm">এই ফোল্ডারটি ব্যবহার করুন</string>
     <string name="archive_keep">আর্কাইভ রাখুন</string>

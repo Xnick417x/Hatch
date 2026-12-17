@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">Şuraya çıkar…</string>
     <string name="archive_dest_choose_hint">Dosyalar doğrudan seçtiğiniz klasöre gider.</string>
     <string name="archive_dest_change">Değiştir</string>
-    <string name="archive_dest_change_description">Başka bir klasör seç</string>
     <string name="archive_pick_title">Şuraya çıkar</string>
     <string name="archive_pick_confirm">Bu klasörü kullan</string>
     <string name="archive_keep">Arşivi koru</string>

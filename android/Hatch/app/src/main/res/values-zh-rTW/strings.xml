@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">一律使用 Hatch 開啟</string>
     <string name="app_default_hint_body">下次 Android 詢問要用哪個應用程式開啟壓縮檔或資料夾時，請選擇 Hatch，然後輕觸「一律」。\n\n如果其他應用程式未詢問就直接開啟，請在「設定」中開啟該應用程式的資訊，前往「預設開啟」，然後清除其預設值。</string>
     <string name="app_default_hint_ok">知道了</string>
-    <string name="app_engine_missing">無法載入解壓縮引擎：%1$s</string>
     <string name="pdf_viewer_label">Hatch PDF 檢視器</string>
     <string name="pdf_page_of">第 %1$d 頁，共 %2$d 頁</string>
     <string name="pdf_go_to_page">前往頁面</string>

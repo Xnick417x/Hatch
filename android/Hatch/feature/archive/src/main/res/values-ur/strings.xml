@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">یہاں ایکسٹریکٹ کریں…</string>
     <string name="archive_dest_choose_hint">فائلیں سیدھی آپ کے منتخب کردہ فولڈر میں جاتی ہیں۔</string>
     <string name="archive_dest_change">تبدیل کریں</string>
-    <string name="archive_dest_change_description">دوسرا فولڈر منتخب کریں</string>
     <string name="archive_pick_title">یہاں ایکسٹریکٹ کریں</string>
     <string name="archive_pick_confirm">یہ فولڈر استعمال کریں</string>
     <string name="archive_keep">آرکائیو برقرار رکھیں</string>

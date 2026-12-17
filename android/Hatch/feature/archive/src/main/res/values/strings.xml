@@ -72,7 +72,6 @@
     <string name="archive_dest_choose">Extract to…</string>
     <string name="archive_dest_choose_hint">The files go straight into the folder you pick.</string>
     <string name="archive_dest_change">Change</string>
-    <string name="archive_dest_change_description">Choose another folder</string>
     <string name="archive_pick_title">Extract to</string>
     <string name="archive_pick_confirm">Use this folder</string>
     <string name="archive_keep">Keep the archive</string>

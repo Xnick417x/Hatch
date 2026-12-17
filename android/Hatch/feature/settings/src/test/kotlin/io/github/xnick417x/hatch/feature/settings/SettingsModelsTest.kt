@@ -12,7 +12,6 @@ class KeepFreeTest {
     @Test
     fun rangeIsZeroToTwentyGigabytesInHalves() {
         assertEquals(40, KeepFree.POSITIONS)
-        assertEquals(39, KeepFree.SLIDER_STEPS)
         assertEquals(0L, KeepFree.fromPosition(0f))
         assertEquals(20 * gb, KeepFree.fromPosition(40f))
         assertEquals(gb / 2, KeepFree.fromPosition(1f))

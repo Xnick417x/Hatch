@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">Entpacken nach…</string>
     <string name="archive_dest_choose_hint">Die Dateien landen direkt im gewählten Ordner.</string>
     <string name="archive_dest_change">Ändern</string>
-    <string name="archive_dest_change_description">Anderen Ordner wählen</string>
     <string name="archive_pick_title">Entpacken nach</string>
     <string name="archive_pick_confirm">Diesen Ordner verwenden</string>
     <string name="archive_keep">Archiv behalten</string>

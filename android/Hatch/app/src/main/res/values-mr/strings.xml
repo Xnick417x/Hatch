@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">प्रत्येक वेळी Hatch मध्ये उघडा</string>
     <string name="app_default_hint_body">पुढच्या वेळी Android कोणत्या अ‍ॅपने आर्काइव्ह किंवा फोल्डर उघडायचा ते विचारेल, तेव्हा Hatch निवडा आणि नेहमी वर टॅप करा.\n\nदुसरे अ‍ॅप न विचारता ते उघडत असेल, तर सेटिंग्जमध्ये त्या अ‍ॅपची माहिती उघडा, डीफॉल्टनुसार उघडा वर जा आणि त्याचे डीफॉल्ट साफ करा.</string>
     <string name="app_default_hint_ok">समजले</string>
-    <string name="app_engine_missing">एक्स्ट्रॅक्शन इंजिन लोड करता आले नाही: %1$s</string>
     <string name="pdf_viewer_label">Hatch PDF व्ह्यूअर</string>
     <string name="pdf_page_of">पृष्ठ %1$d / %2$d</string>
     <string name="pdf_go_to_page">पृष्ठावर जा</string>

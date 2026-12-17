@@ -67,7 +67,6 @@
     <string name="archive_dest_choose">Extrair para…</string>
     <string name="archive_dest_choose_hint">Os arquivos vão direto para a pasta que você escolher.</string>
     <string name="archive_dest_change">Alterar</string>
-    <string name="archive_dest_change_description">Escolher outra pasta</string>
     <string name="archive_pick_title">Extrair para</string>
     <string name="archive_pick_confirm">Usar esta pasta</string>
     <string name="archive_keep">Manter o arquivo compactado</string>

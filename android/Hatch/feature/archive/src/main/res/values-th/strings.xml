@@ -59,7 +59,6 @@
     <string name="archive_dest_choose">แตกไฟล์ไปที่…</string>
     <string name="archive_dest_choose_hint">ไฟล์จะอยู่ในโฟลเดอร์ที่คุณเลือกโดยตรง</string>
     <string name="archive_dest_change">เปลี่ยน</string>
-    <string name="archive_dest_change_description">เลือกโฟลเดอร์อื่น</string>
     <string name="archive_pick_title">แตกไฟล์ไปที่</string>
     <string name="archive_pick_confirm">ใช้โฟลเดอร์นี้</string>
     <string name="archive_keep">เก็บไฟล์บีบอัดไว้</string>

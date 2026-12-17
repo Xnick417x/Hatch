@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">Selalu buka dengan Hatch</string>
     <string name="app_default_hint_body">Lain kali Android menanyakan aplikasi untuk membuka arsip atau folder, pilih Hatch lalu ketuk Selalu.\n\nJika aplikasi lain membukanya tanpa bertanya, buka info aplikasi tersebut di Setelan, buka Buka secara default, lalu hapus setelan default-nya.</string>
     <string name="app_default_hint_ok">Mengerti</string>
-    <string name="app_engine_missing">Mesin ekstraksi tidak dapat dimuat: %1$s</string>
     <string name="pdf_viewer_label">Penampil PDF Hatch</string>
     <string name="pdf_page_of">Halaman %1$d dari %2$d</string>
     <string name="pdf_go_to_page">Buka halaman</string>

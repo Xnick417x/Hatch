@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">Buksan palagi gamit ang Hatch</string>
     <string name="app_default_hint_body">Sa susunod na itanong ng Android kung anong app ang magbubukas ng archive o folder, piliin ang Hatch at i-tap ang Palagi.\n\nKung binubuksan ng ibang app ang mga ito nang hindi nagtatanong, buksan ang impormasyon ng app na iyon sa Mga Setting, pumunta sa Buksan bilang default, at i-clear ang mga default nito.</string>
     <string name="app_default_hint_ok">Sige</string>
-    <string name="app_engine_missing">Hindi ma-load ang extraction engine: %1$s</string>
     <string name="pdf_viewer_label">Hatch PDF Viewer</string>
     <string name="pdf_page_of">Pahina %1$d sa %2$d</string>
     <string name="pdf_go_to_page">Pumunta sa pahina</string>

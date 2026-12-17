@@ -67,7 +67,6 @@
     <string name="archive_dest_choose">Extraire dans…</string>
     <string name="archive_dest_choose_hint">Les fichiers vont directement dans le dossier que vous choisissez.</string>
     <string name="archive_dest_change">Modifier</string>
-    <string name="archive_dest_change_description">Choisir un autre dossier</string>
     <string name="archive_pick_title">Extraire dans</string>
     <string name="archive_pick_confirm">Utiliser ce dossier</string>
     <string name="archive_keep">Conserver l\'archive</string>

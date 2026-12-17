@@ -778,18 +778,6 @@ class NetworkRepository {
         }
     }
 
-    // Downloads a whole remote file to [out].
-    internal fun downloadTo(server: NetworkServer, path: String, out: File) {
-        intoFile(out) { output ->
-            when (server.protocol) {
-                NetworkProtocol.SFTP -> withSftp(server) { sftp -> sftp.get(path, output) }
-                NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
-                    if (!ftp.retrieveFile(path, output)) throw java.io.IOException(ftp.replyString?.trim() ?: "Download failed.")
-                }
-            }
-        }
-    }
-
     // Written under a temp name, then renamed: a dropped link leaves no half file.
     private inline fun intoFile(out: File, write: (java.io.OutputStream) -> Unit) {
         out.parentFile?.mkdirs()

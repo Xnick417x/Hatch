@@ -59,7 +59,6 @@
     <string name="archive_dest_choose">Giải nén vào…</string>
     <string name="archive_dest_choose_hint">Các tệp được giải nén thẳng vào thư mục bạn chọn.</string>
     <string name="archive_dest_change">Thay đổi</string>
-    <string name="archive_dest_change_description">Chọn thư mục khác</string>
     <string name="archive_pick_title">Giải nén vào</string>
     <string name="archive_pick_confirm">Dùng thư mục này</string>
     <string name="archive_keep">Giữ tập tin lưu trữ</string>

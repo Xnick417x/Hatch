@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">எப்போதும் Hatch மூலம் திற</string>
     <string name="app_default_hint_body">அடுத்த முறை காப்பகம் அல்லது கோப்புறையை எந்த ஆப்ஸில் திறப்பது என Android கேட்கும்போது, Hatch ஐத் தேர்ந்தெடுத்து எப்போதும் என்பதைத் தட்டவும்.\n\nகேட்காமலேயே வேறொரு ஆப்ஸ் அவற்றைத் திறந்தால், அமைப்புகளில் அந்த ஆப்ஸின் தகவலைத் திறந்து, முன்னிருப்பாகத் திற என்பதற்குச் சென்று, அதன் முன்னிருப்புகளை அழிக்கவும்.</string>
     <string name="app_default_hint_ok">புரிந்தது</string>
-    <string name="app_engine_missing">பிரித்தெடுக்கும் இயந்திரத்தை ஏற்ற முடியவில்லை: %1$s</string>
     <string name="pdf_viewer_label">Hatch PDF பார்வையாளர்</string>
     <string name="pdf_page_of">பக்கம் %1$d / %2$d</string>
     <string name="pdf_go_to_page">பக்கத்திற்குச் செல்</string>

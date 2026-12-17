@@ -14,9 +14,6 @@ object KeepFree {
     // Positions on the slider, counting both ends.
     const val POSITIONS: Int = (MAX / STEP).toInt()
 
-    // What Slider calls steps: the ticks between the two ends.
-    const val SLIDER_STEPS: Int = POSITIONS - 1
-
     // Rounds to the nearest step inside the range.
     fun snap(bytes: Long): Long {
         val clamped = bytes.coerceIn(0L, MAX)

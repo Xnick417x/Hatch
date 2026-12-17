@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">ఇక్కడికి ఎక్స్‌ట్రాక్ట్ చేయండి…</string>
     <string name="archive_dest_choose_hint">ఫైళ్లు నేరుగా మీరు ఎంచుకున్న ఫోల్డర్‌లోకి వెళ్తాయి.</string>
     <string name="archive_dest_change">మార్చండి</string>
-    <string name="archive_dest_change_description">మరో ఫోల్డర్‌ను ఎంచుకోండి</string>
     <string name="archive_pick_title">ఇక్కడికి ఎక్స్‌ట్రాక్ట్ చేయండి</string>
     <string name="archive_pick_confirm">ఈ ఫోల్డర్‌ను ఉపయోగించండి</string>
     <string name="archive_keep">ఆర్కైవ్‌ను ఉంచండి</string>

@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">استخراج در…</string>
     <string name="archive_dest_choose_hint">فایل‌ها مستقیم در پوشه‌ای که انتخاب می‌کنید قرار می‌گیرند.</string>
     <string name="archive_dest_change">تغییر</string>
-    <string name="archive_dest_change_description">انتخاب پوشهٔ دیگر</string>
     <string name="archive_pick_title">استخراج در</string>
     <string name="archive_pick_confirm">استفاده از این پوشه</string>
     <string name="archive_keep">نگه داشتن بایگانی</string>

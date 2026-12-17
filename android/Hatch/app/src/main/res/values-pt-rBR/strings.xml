@@ -14,7 +14,6 @@
     <string name="app_default_hint_title">Abrir sempre com o Hatch</string>
     <string name="app_default_hint_body">Da próxima vez que o Android perguntar com qual app abrir um arquivo compactado ou uma pasta, escolha o Hatch e toque em Sempre.\n\nSe outro app os abrir sem perguntar, abra as informações desse app em Configurações, vá para Abrir por padrão e limpe os padrões dele.</string>
     <string name="app_default_hint_ok">Entendi</string>
-    <string name="app_engine_missing">Não foi possível carregar o mecanismo de extração: %1$s</string>
     <string name="pdf_viewer_label">Visualizador de PDF do Hatch</string>
     <string name="pdf_page_of">Página %1$d de %2$d</string>
     <string name="pdf_go_to_page">Ir para a página</string>

@@ -67,7 +67,6 @@
     <string name="archive_dest_choose">Extraer en…</string>
     <string name="archive_dest_choose_hint">Los archivos van directamente a la carpeta que elijas.</string>
     <string name="archive_dest_change">Cambiar</string>
-    <string name="archive_dest_change_description">Elegir otra carpeta</string>
     <string name="archive_pick_title">Extraer en</string>
     <string name="archive_pick_confirm">Usar esta carpeta</string>
     <string name="archive_keep">Conservar el archivo comprimido</string>

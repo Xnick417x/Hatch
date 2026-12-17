@@ -59,7 +59,6 @@
     <string name="archive_dest_choose">解壓縮到…</string>
     <string name="archive_dest_choose_hint">檔案會直接放入你所選的資料夾。</string>
     <string name="archive_dest_change">變更</string>
-    <string name="archive_dest_change_description">選擇其他資料夾</string>
     <string name="archive_pick_title">解壓縮到</string>
     <string name="archive_pick_confirm">使用這個資料夾</string>
     <string name="archive_keep">保留壓縮檔</string>

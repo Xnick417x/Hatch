@@ -63,7 +63,6 @@
     <string name="archive_dest_choose">I-extract sa…</string>
     <string name="archive_dest_choose_hint">Diretso sa napili mong folder ang mga file.</string>
     <string name="archive_dest_change">Baguhin</string>
-    <string name="archive_dest_change_description">Pumili ng ibang folder</string>
     <string name="archive_pick_title">I-extract sa</string>
     <string name="archive_pick_confirm">Gamitin ang folder na ito</string>
     <string name="archive_keep">Panatilihin ang archive</string>

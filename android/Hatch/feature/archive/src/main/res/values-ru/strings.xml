@@ -71,7 +71,6 @@
     <string name="archive_dest_choose">Распаковать в…</string>
     <string name="archive_dest_choose_hint">Файлы попадут прямо в выбранную папку.</string>
     <string name="archive_dest_change">Изменить</string>
-    <string name="archive_dest_change_description">Выбрать другую папку</string>
     <string name="archive_pick_title">Распаковать в</string>
     <string name="archive_pick_confirm">Выбрать эту папку</string>
     <string name="archive_keep">Сохранить архив</string>

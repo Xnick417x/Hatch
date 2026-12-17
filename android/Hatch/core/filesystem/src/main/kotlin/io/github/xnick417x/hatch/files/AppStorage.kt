@@ -643,15 +643,6 @@ class AndroidAppStorageRepository(
         }
     }
 
-    // Copies a file or folder recursively from SAF app storage into local storage.
-    suspend fun exportToLocal(treeUri: String, item: SafItem, destDir: String): Result<File> = withContext(io) {
-        runCatching {
-            val parent = File(destDir)
-            if (!parent.isDirectory) throw IOException("Destination folder does not exist.")
-            exportRecursive(treeUri, item, parent)
-        }
-    }
-
     // Copies or moves items to a local folder; sources go after success.
     suspend fun exportItemsToLocal(
         treeUri: String,
@@ -834,29 +825,6 @@ class AndroidAppStorageRepository(
             throw e
         }
         return out
-    }
-
-    // Copies a local file or content URI into the active SAF app storage folder.
-    suspend fun importUri(treeUri: String, parentDocId: String, sourceUri: Uri, displayName: String, mimeType: String): Result<Unit> = withContext(io) {
-        runCatching {
-            val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), parentDocId)
-            val created = DocumentsContract.createDocument(app.contentResolver, parentUri, mimeType, displayName)
-                ?: throw IOException("Could not create $displayName in app storage.")
-            fillDocument(created, "$displayName") { app.contentResolver.openInputStream(sourceUri) ?: throw IOException("Could not read source file.") }
-            invalidateUsage(treeUri)
-        }
-    }
-
-    // Copies a local file from disk into the active SAF app storage folder.
-    suspend fun importLocalFile(treeUri: String, parentDocId: String, localFile: File): Result<Unit> = withContext(io) {
-        runCatching {
-            if (!localFile.isFile) throw IOException("${localFile.name} is not a file.")
-            val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), parentDocId)
-            val created = DocumentsContract.createDocument(app.contentResolver, parentUri, mimeTypeOf(localFile.name), localFile.name)
-                ?: throw IOException("Could not create ${localFile.name}.")
-            fillDocument(created, "${localFile.name}") { FileInputStream(localFile) }
-            invalidateUsage(treeUri)
-        }
     }
 
     // Whether a bookmarked item is still there; unknown counts as yes.

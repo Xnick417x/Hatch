@@ -1,0 +1,8 @@
+- Delete source while compressing a folder to ZIP
+- Extract several shared archives at once
+- Work on several items inside an archive
+- Archive extractions run as tasks you can cancel
+- Renamed archives (like .wcp) open by contents
+- Opens .ar archives; SFTP with Ed25519 keys
+- Server uploads keep both files on a name clash
+- Safer progress saves, RAR restore fix, 30 fixes

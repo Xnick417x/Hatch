@@ -1058,6 +1058,7 @@ internal class BrowserViewModel(
         separateArchives: Boolean = false,
         overwrite: Boolean? = null,
         splitBytes: Long? = null,
+        removeSources: Boolean = false,
     ) {
         val s = _state.value
         val selected = itemsFor(sources)
@@ -1134,7 +1135,8 @@ internal class BrowserViewModel(
         } else {
             val candidate = withArchiveExtension(name, format)
             val collides = candidate.lowercase(Locale.ROOT) in existingFiles
-            if (overwrite == null && collides) {
+            // Files that are deleted as they go never replace an archive: a free name is used.
+            if (overwrite == null && collides && !removeSources) {
                 _state.update {
                     it.copy(
                         dialog = BrowserDialog.ConfirmCompressOverwrite(
@@ -1169,9 +1171,10 @@ internal class BrowserViewModel(
                     format = format,
                     password = password,
                     encryption = encryption,
-                    deleteSource = deleteSource,
+                    deleteSource = deleteSource && !removeSources,
                     overwrite = shouldOverwrite,
                     splitBytes = splitBytes,
+                    removeSources = removeSources,
                 ),
             )
         }

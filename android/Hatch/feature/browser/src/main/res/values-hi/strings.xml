@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">कस्टम आकार</string>
     <string name="browser_compress_split_custom">हिस्से का आकार (MB में)</string>
     <string name="browser_compress_split_custom_error">कम से कम 1 MB का आकार डालें।</string>
+    <string name="browser_compress_delete_source_during">कंप्रेस करते समय स्रोत हटाएँ</string>
     <string name="browser_compress_delete_source">कंप्रेस करने के बाद स्रोत हटाएँ</string>
     <string name="browser_compress_separate_archives">हर आइटम के लिए अलग आर्काइव बनाएँ</string>
     <string name="browser_compress_separate_hint">इस फ़ोल्डर में %1$d अलग %2$s आर्काइव बनाए जाएँगे।</string>

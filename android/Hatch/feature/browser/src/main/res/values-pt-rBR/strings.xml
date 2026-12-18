@@ -137,6 +137,7 @@
     <string name="browser_compress_split_custom_option">Tamanho personalizado</string>
     <string name="browser_compress_split_custom">Tamanho da parte em MB</string>
     <string name="browser_compress_split_custom_error">Digite um tamanho de pelo menos 1 MB.</string>
+    <string name="browser_compress_delete_source_during">Excluir origem durante a compactação</string>
     <string name="browser_compress_delete_source">Excluir origem após compactar</string>
     <string name="browser_compress_separate_archives">Criar um arquivo compactado separado para cada item</string>
     <string name="browser_compress_separate_hint">Cria %1$d arquivos compactados %2$s separados nesta pasta.</string>

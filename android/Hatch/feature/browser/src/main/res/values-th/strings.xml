@@ -127,6 +127,7 @@
     <string name="browser_compress_split_custom_option">กำหนดขนาดเอง</string>
     <string name="browser_compress_split_custom">ขนาดแต่ละส่วนเป็น MB</string>
     <string name="browser_compress_split_custom_error">ป้อนขนาดอย่างน้อย 1 MB</string>
+    <string name="browser_compress_delete_source_during">ลบต้นฉบับระหว่างบีบอัด</string>
     <string name="browser_compress_delete_source">ลบต้นฉบับหลังบีบอัด</string>
     <string name="browser_compress_separate_archives">สร้างไฟล์บีบอัดแยกสำหรับแต่ละรายการ</string>
     <string name="browser_compress_separate_hint">สร้างไฟล์บีบอัด %2$s แยกกัน %1$d ไฟล์ในโฟลเดอร์นี้</string>

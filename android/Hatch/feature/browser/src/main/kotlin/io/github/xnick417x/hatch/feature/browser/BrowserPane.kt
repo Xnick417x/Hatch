@@ -236,6 +236,7 @@ internal fun BrowserPane(
                     event.separateArchives,
                     event.overwrite,
                     event.splitBytes,
+                    event.removeSources,
                 )
                 is PaneEvent.RenameCompress -> vm.renameCompress(event.dialog)
                 is PaneEvent.ExtractTo -> vm.extractTo(event.archives, event.destination)

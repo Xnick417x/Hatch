@@ -143,6 +143,7 @@
     <string name="browser_compress_split_custom_option">Custom size</string>
     <string name="browser_compress_split_custom">Part size in MB</string>
     <string name="browser_compress_split_custom_error">Enter a size of at least 1 MB.</string>
+    <string name="browser_compress_delete_source_during">Delete source during compression</string>
     <string name="browser_compress_delete_source">Delete source after compression</string>
     <string name="browser_compress_separate_archives">Create separate archive for each item</string>
     <string name="browser_compress_separate_hint">Creates %1$d separate %2$s archives in this folder.</string>

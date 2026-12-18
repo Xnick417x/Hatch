@@ -127,6 +127,7 @@
     <string name="browser_compress_split_custom_option">Kích thước tùy chỉnh</string>
     <string name="browser_compress_split_custom">Kích thước mỗi phần (MB)</string>
     <string name="browser_compress_split_custom_error">Hãy nhập kích thước tối thiểu 1 MB.</string>
+    <string name="browser_compress_delete_source_during">Xóa nguồn trong khi nén</string>
     <string name="browser_compress_delete_source">Xóa nguồn sau khi nén</string>
     <string name="browser_compress_separate_archives">Tạo tập tin lưu trữ riêng cho từng mục</string>
     <string name="browser_compress_separate_hint">Tạo %1$d tập tin lưu trữ %2$s riêng biệt trong thư mục này.</string>

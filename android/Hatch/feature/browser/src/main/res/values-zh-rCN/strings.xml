@@ -127,6 +127,7 @@
     <string name="browser_compress_split_custom_option">自定义大小</string>
     <string name="browser_compress_split_custom">分卷大小（MB）</string>
     <string name="browser_compress_split_custom_error">请输入至少 1 MB 的大小。</string>
+    <string name="browser_compress_delete_source_during">压缩时删除源文件</string>
     <string name="browser_compress_delete_source">压缩后删除源文件</string>
     <string name="browser_compress_separate_archives">为每个项目分别创建压缩包</string>
     <string name="browser_compress_separate_hint">将在此文件夹中创建 %1$d 个独立的 %2$s 压缩包。</string>

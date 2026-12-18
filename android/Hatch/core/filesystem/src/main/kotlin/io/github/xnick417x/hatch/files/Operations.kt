@@ -108,6 +108,7 @@ private data class NativeCompressRequest(
     val encryption: String? = null,
     val overwrite: Boolean = false,
     val split: Long? = null,
+    val removeSources: Boolean = false,
 )
 
 // A compress split into parts starts at name.001.
@@ -137,6 +138,8 @@ sealed interface FileOperation {
         val overwrite: Boolean = false,
         // Part size for name.001, name.002...; null for one file.
         val splitBytes: Long? = null,
+        // One folder to a plain ZIP: each file goes once it is checked in the archive.
+        val removeSources: Boolean = false,
     ) : FileOperation
 
     // Streams and .tar.lz4; `layer`: inner file, `salvage`: damaged ZIP, `picks`: only those.
@@ -862,10 +865,14 @@ class LocalOperationsRepository(
         if (target.isDirectory) throw IOException("${target.name} is a folder.")
         if (target.exists() && !op.overwrite) throw IOException("${target.name} already exists.")
         // Deleting a folder that holds the new archive would delete the archive too.
-        if (op.deleteSource && sources.any { it.isDirectory && within(op.resultPath(), it.path) }) {
+        if ((op.deleteSource || op.removeSources) && sources.any { it.isDirectory && within(op.resultPath(), it.path) }) {
             throw IOException("${target.name} is inside a folder that would be deleted.")
         }
         val native = backend
+        if (op.removeSources) {
+            compressNative(ctx, op, native ?: throw IOException("Native compression engine is unavailable."))
+            return
+        }
         if (native != null && (op.format != ArchiveFormat.ZIP || !op.password.isNullOrEmpty() || op.level >= 0 || op.splitBytes != null)) {
             compressNative(ctx, op, native)
             val made = File(op.resultPath())
@@ -937,6 +944,7 @@ class LocalOperationsRepository(
                 encryption = op.encryption.id,
                 overwrite = op.overwrite,
                 split = op.splitBytes,
+                removeSources = op.removeSources,
             ),
         )
         val poller = launch {

@@ -955,7 +955,12 @@ fn cut(file: &File, path: &Path, len: u64) -> io::Result<()> {
 }
 
 fn lock(file: &File, work: &Path) -> Result<()> {
-    match file.try_lock() {
+    // Android's std has no try_lock; Hatch's own flock stands in for it.
+    #[cfg(target_os = "android")]
+    let tried = platform::try_lock(file);
+    #[cfg(not(target_os = "android"))]
+    let tried = file.try_lock();
+    match tried {
         Ok(()) => Ok(()),
         Err(fs::TryLockError::WouldBlock) => {
             bail!(

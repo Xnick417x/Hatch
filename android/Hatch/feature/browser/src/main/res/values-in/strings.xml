@@ -127,6 +127,7 @@
     <string name="browser_compress_split_custom_option">Ukuran kustom</string>
     <string name="browser_compress_split_custom">Ukuran bagian dalam MB</string>
     <string name="browser_compress_split_custom_error">Masukkan ukuran minimal 1 MB.</string>
+    <string name="browser_compress_delete_source_during">Hapus sumber selama kompresi</string>
     <string name="browser_compress_delete_source">Hapus sumber setelah kompresi</string>
     <string name="browser_compress_separate_archives">Buat arsip terpisah untuk setiap item</string>
     <string name="browser_compress_separate_hint">Membuat %1$d arsip %2$s terpisah di folder ini.</string>

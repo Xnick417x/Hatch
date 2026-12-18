@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">Özel boyut</string>
     <string name="browser_compress_split_custom">MB cinsinden parça boyutu</string>
     <string name="browser_compress_split_custom_error">En az 1 MB bir boyut girin.</string>
+    <string name="browser_compress_delete_source_during">Sıkıştırma sırasında kaynağı sil</string>
     <string name="browser_compress_delete_source">Sıkıştırmadan sonra kaynağı sil</string>
     <string name="browser_compress_separate_archives">Her öğe için ayrı arşiv oluştur</string>
     <string name="browser_compress_separate_hint">Bu klasörde %1$d ayrı %2$s arşivi oluşturur.</string>

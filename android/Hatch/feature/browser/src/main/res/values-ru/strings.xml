@@ -142,6 +142,7 @@
     <string name="browser_compress_split_custom_option">Свой размер</string>
     <string name="browser_compress_split_custom">Размер части в МБ</string>
     <string name="browser_compress_split_custom_error">Введите размер не менее 1 МБ.</string>
+    <string name="browser_compress_delete_source_during">Удалять исходные файлы во время сжатия</string>
     <string name="browser_compress_delete_source">Удалить исходные файлы после сжатия</string>
     <string name="browser_compress_separate_archives">Создать отдельный архив для каждого объекта</string>
     <string name="browser_compress_separate_hint">В этой папке будет создано отдельных архивов (%2$s): %1$d.</string>

@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">اندازهٔ دلخواه</string>
     <string name="browser_compress_split_custom">اندازهٔ هر بخش به MB</string>
     <string name="browser_compress_split_custom_error">اندازه‌ای دست‌کم 1 MB وارد کنید.</string>
+    <string name="browser_compress_delete_source_during">حذف منبع حین فشرده‌سازی</string>
     <string name="browser_compress_delete_source">حذف منبع پس از فشرده‌سازی</string>
     <string name="browser_compress_separate_archives">ایجاد بایگانی جداگانه برای هر مورد</string>
     <string name="browser_compress_separate_hint">%1$d بایگانی %2$s جداگانه در این پوشه ایجاد می‌کند.</string>

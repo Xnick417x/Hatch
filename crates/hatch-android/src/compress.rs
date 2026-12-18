@@ -153,6 +153,9 @@ pub struct CompressRequest {
     // Part size in bytes when the archive is split into name.001, name.002 and on.
     #[serde(default)]
     pub split: Option<u64>,
+    // Deletes each file once it is checked in the ZIP: one folder, no password or split.
+    #[serde(default)]
+    pub remove_sources: bool,
 }
 
 fn default_level() -> i32 {
@@ -444,6 +447,28 @@ fn write_single_stream(
     Ok(())
 }
 
+// Upstream's pack: each batch is written, flushed and read back before its files go.
+fn pack_removing(req: &CompressRequest, output: &Path, state: &CompressState) -> Result<bool> {
+    use hatchzip_core::pack::{Method, remove};
+    let [source] = req.sources.as_slice() else { bail!("pick one folder to delete files as they are added") };
+    if !req.format.eq_ignore_ascii_case("zip") || req.password.is_some() || req.split.is_some() {
+        bail!("deleting files as they are added needs a plain ZIP");
+    }
+    let method = match req.level { l if l <= 0 => Method::Store, l => Method::Deflate(l.clamp(1, 9) as u32) };
+    let opts = remove::Options { method, encrypt: false, keep_free: 256 << 20, keep_hard_links: false, drop_metadata: false, allow_sparse: false };
+    let plan = remove::plan(Path::new(source), output, &opts)?;
+    state.total.store(plan.bytes, Ordering::Relaxed);
+    let mut read = |n: u64| {
+        state.done.fetch_add(n, Ordering::Relaxed);
+    };
+    let mut committed = |_: u64| {};
+    let mut progress = remove::Progress { read: &mut read, committed: &mut committed };
+    match remove::run(plan, None, &state.stop, &mut progress)? {
+        remove::Outcome::Finished(_) => Ok(true),
+        remove::Outcome::Paused => bail!("Stopped. Compress the same folder to the same ZIP again to go on"),
+    }
+}
+
 pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
     let req: CompressRequest =
         serde_json::from_str(request_json).context("invalid compression request")?;
@@ -451,6 +476,9 @@ pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
         bail!("no source files provided");
     }
     let output = PathBuf::from(&req.output);
+    if req.remove_sources {
+        return pack_removing(&req, &output, &state_for(op_id));
+    }
     if output.is_dir() {
         bail!("{} is a folder", output.display());
     }
@@ -1387,6 +1415,7 @@ mod tests {
             encryption: None,
             overwrite: true,
             split: None,
+            remove_sources: false,
         };
         write_zip(&zip_out, &entries, 5_000_000_000, &req, &state).unwrap();
         op_free(id);

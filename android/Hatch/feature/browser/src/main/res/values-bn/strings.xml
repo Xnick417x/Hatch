@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">কাস্টম সাইজ</string>
     <string name="browser_compress_split_custom">অংশের সাইজ (MB-তে)</string>
     <string name="browser_compress_split_custom_error">অন্তত ১ MB সাইজ লিখুন।</string>
+    <string name="browser_compress_delete_source_during">কম্প্রেস করার সময় সোর্স মুছুন</string>
     <string name="browser_compress_delete_source">কম্প্রেস করার পর সোর্স মুছুন</string>
     <string name="browser_compress_separate_archives">প্রতিটি আইটেমের জন্য আলাদা আর্কাইভ তৈরি করুন</string>
     <string name="browser_compress_separate_hint">এই ফোল্ডারে %1$dটি আলাদা %2$s আর্কাইভ তৈরি হবে।</string>

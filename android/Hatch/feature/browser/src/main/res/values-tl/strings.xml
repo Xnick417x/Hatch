@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">Custom na laki</string>
     <string name="browser_compress_split_custom">Laki ng bahagi sa MB</string>
     <string name="browser_compress_split_custom_error">Maglagay ng laki na hindi bababa sa 1 MB.</string>
+    <string name="browser_compress_delete_source_during">I-delete ang source habang nagco-compress</string>
     <string name="browser_compress_delete_source">I-delete ang source pagkatapos mag-compress</string>
     <string name="browser_compress_separate_archives">Gumawa ng hiwalay na archive para sa bawat item</string>
     <string name="browser_compress_separate_hint">Gagawa ng %1$d hiwalay na %2$s archive sa folder na ito.</string>

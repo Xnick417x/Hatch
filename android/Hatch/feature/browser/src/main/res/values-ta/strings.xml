@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">தனிப்பயன் அளவு</string>
     <string name="browser_compress_split_custom">பகுதியின் அளவு (MB இல்)</string>
     <string name="browser_compress_split_custom_error">குறைந்தது 1 MB அளவை உள்ளிடவும்.</string>
+    <string name="browser_compress_delete_source_during">சுருக்கும்போதே மூலத்தை நீக்கு</string>
     <string name="browser_compress_delete_source">சுருக்கிய பிறகு மூலத்தை நீக்கு</string>
     <string name="browser_compress_separate_archives">ஒவ்வொரு உருப்படிக்கும் தனிக் காப்பகத்தை உருவாக்கு</string>
     <string name="browser_compress_separate_hint">இந்தக் கோப்புறையில் %1$d தனி %2$s காப்பகங்களை உருவாக்கும்.</string>

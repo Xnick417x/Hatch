@@ -890,3 +890,27 @@ fn several_picked_items_come_out_together_and_the_archive_stays() {
         assert_eq!(std::fs::read(archive).unwrap(), before);
     }
 }
+
+#[test]
+fn compress_removing_sources_deletes_each_file_and_keeps_all_in_the_zip() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("game");
+    std::fs::create_dir_all(src.join("data")).unwrap();
+    std::fs::write(src.join("a.bin"), vec![7u8; 300_000]).unwrap();
+    std::fs::write(src.join("data/b.txt"), b"hello").unwrap();
+    let out = dir.path().join("game.zip");
+    let req = serde_json::json!({
+        "sources": [src.to_str().unwrap()],
+        "output": out.to_str().unwrap(),
+        "format": "zip",
+        "removeSources": true,
+    });
+    let id = hatch_android::compress::op_new();
+    assert!(hatch_android::compress::compress_run(&req.to_string(), id).unwrap());
+    assert!(!src.join("a.bin").exists() && !src.join("data/b.txt").exists());
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(&out).unwrap()).unwrap();
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut zip.by_name("data/b.txt").unwrap(), &mut text).unwrap();
+    assert_eq!(text, "hello");
+    assert_eq!(zip.by_name("a.bin").unwrap().size(), 300_000);
+}

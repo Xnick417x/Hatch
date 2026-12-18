@@ -43,6 +43,16 @@ pub fn hold_exclusive(file: File) -> io::Result<super::Exclusive> {
     }
 }
 
+// File::try_lock for pack; shared storage has no flock, so none is taken there.
+pub fn try_lock(file: &File) -> Result<(), std::fs::TryLockError> {
+    match lock(file) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::WouldBlock => Err(std::fs::TryLockError::WouldBlock),
+        Err(e) if matches!(e.raw_os_error(), Some(libc::ENOSYS | libc::EOPNOTSUPP)) => Ok(()),
+        Err(e) => Err(std::fs::TryLockError::Error(e)),
+    }
+}
+
 /// `flock` without waiting; `WouldBlock` when another run holds it.
 fn lock(file: &File) -> io::Result<()> {
     loop {
@@ -265,7 +275,14 @@ pub fn sync_everything() {
 /// the OnePlus and faster on the S25, so none there either.
 pub fn parallel_writers(out: &Path) -> Option<usize> {
     let primary = std::fs::canonicalize(out).is_ok_and(|p| p.starts_with("/storage/emulated"));
-    (primary && unreliable_filesystem(out) == Some(super::FUSE)).then_some(4)
+    (primary && super::linux::unreliable_filesystem(out) == Some(super::FUSE)).then_some(4)
+}
+
+// Primary storage's FUSE passes each fsync to the disk, so pack may remove there.
+pub fn unreliable_filesystem(dir: &Path) -> Option<&'static str> {
+    let found = super::linux::unreliable_filesystem(dir);
+    let primary = std::fs::canonicalize(dir).is_ok_and(|p| p.starts_with("/storage/emulated"));
+    if primary && found == Some(super::FUSE) { None } else { found }
 }
 
 /// Frees `len` bytes at `offset` without changing the file's length. Returns

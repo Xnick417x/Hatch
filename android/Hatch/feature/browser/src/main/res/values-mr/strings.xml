@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">कस्टम आकार</string>
     <string name="browser_compress_split_custom">भागाचा आकार MB मध्ये</string>
     <string name="browser_compress_split_custom_error">किमान १ MB चा आकार टाका.</string>
+    <string name="browser_compress_delete_source_during">कॉम्प्रेशन करताना स्रोत हटवा</string>
     <string name="browser_compress_delete_source">कॉम्प्रेशननंतर स्रोत हटवा</string>
     <string name="browser_compress_separate_archives">प्रत्येक आयटमसाठी स्वतंत्र आर्काइव्ह तयार करा</string>
     <string name="browser_compress_separate_hint">या फोल्डरमध्ये %1$d स्वतंत्र %2$s आर्काइव्ह तयार होतील.</string>

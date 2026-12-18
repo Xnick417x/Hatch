@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">Ukubwa maalum</string>
     <string name="browser_compress_split_custom">Ukubwa wa sehemu kwa MB</string>
     <string name="browser_compress_split_custom_error">Weka ukubwa wa angalau MB 1.</string>
+    <string name="browser_compress_delete_source_during">Futa chanzo wakati wa kubana</string>
     <string name="browser_compress_delete_source">Futa chanzo baada ya kubana</string>
     <string name="browser_compress_separate_archives">Unda kumbukumbu tofauti kwa kila kipengee</string>
     <string name="browser_compress_separate_hint">Huunda kumbukumbu %1$d tofauti za %2$s katika folda hii.</string>

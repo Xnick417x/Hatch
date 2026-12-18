@@ -51,6 +51,7 @@ internal sealed interface PaneEvent {
         val separateArchives: Boolean = false,
         val overwrite: Boolean? = null,
         val splitBytes: Long? = null,
+        val removeSources: Boolean = false,
     ) : PaneEvent
     data class RenameCompress(val dialog: BrowserDialog.ConfirmCompressOverwrite) : PaneEvent
     data class ExtractTo(val archives: List<String>, val destination: String) : PaneEvent

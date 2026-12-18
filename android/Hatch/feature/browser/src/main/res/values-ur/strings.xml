@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">حسب ضرورت سائز</string>
     <string name="browser_compress_split_custom">حصے کا سائز MB میں</string>
     <string name="browser_compress_split_custom_error">کم از کم 1 MB کا سائز درج کریں۔</string>
+    <string name="browser_compress_delete_source_during">کمپریشن کے دوران اصل فائل حذف کریں</string>
     <string name="browser_compress_delete_source">کمپریشن کے بعد اصل فائل حذف کریں</string>
     <string name="browser_compress_separate_archives">ہر آئٹم کے لیے الگ آرکائیو بنائیں</string>
     <string name="browser_compress_separate_hint">اس فولڈر میں %1$d الگ %2$s آرکائیوز بنائے گا۔</string>

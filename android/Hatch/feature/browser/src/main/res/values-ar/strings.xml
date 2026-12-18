@@ -152,6 +152,7 @@
     <string name="browser_compress_split_custom_option">حجم مخصص</string>
     <string name="browser_compress_split_custom">حجم الجزء بوحدة MB</string>
     <string name="browser_compress_split_custom_error">أدخل حجمًا لا يقل عن 1 MB.</string>
+    <string name="browser_compress_delete_source_during">حذف المصدر أثناء الضغط</string>
     <string name="browser_compress_delete_source">حذف المصدر بعد الضغط</string>
     <string name="browser_compress_separate_archives">إنشاء أرشيف منفصل لكل عنصر</string>
     <string name="browser_compress_separate_hint">سيتم إنشاء %1$d أرشيف %2$s منفصل في هذا المجلد.</string>

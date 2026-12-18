@@ -127,6 +127,7 @@
     <string name="browser_compress_split_custom_option">自訂大小</string>
     <string name="browser_compress_split_custom">每個部分的大小（MB）</string>
     <string name="browser_compress_split_custom_error">請輸入至少 1 MB 的大小。</string>
+    <string name="browser_compress_delete_source_during">壓縮時刪除來源檔案</string>
     <string name="browser_compress_delete_source">壓縮後刪除來源檔案</string>
     <string name="browser_compress_separate_archives">為每個項目分別建立壓縮檔</string>
     <string name="browser_compress_separate_hint">將在這個資料夾中建立 %1$d 個獨立的 %2$s 壓縮檔。</string>

@@ -127,6 +127,7 @@
     <string name="browser_compress_split_custom_option">サイズを指定</string>
     <string name="browser_compress_split_custom">分割サイズ（MB）</string>
     <string name="browser_compress_split_custom_error">1 MB 以上のサイズを入力してください。</string>
+    <string name="browser_compress_delete_source_during">圧縮中に元のファイルを削除</string>
     <string name="browser_compress_delete_source">圧縮後に元のファイルを削除</string>
     <string name="browser_compress_separate_archives">項目ごとに別々のアーカイブを作成</string>
     <string name="browser_compress_separate_hint">このフォルダに %1$d 個の %2$s アーカイブを個別に作成します。</string>

@@ -132,6 +132,7 @@
     <string name="browser_compress_split_custom_option">అనుకూల పరిమాణం</string>
     <string name="browser_compress_split_custom">భాగం పరిమాణం MBలో</string>
     <string name="browser_compress_split_custom_error">కనీసం 1 MB పరిమాణాన్ని నమోదు చేయండి.</string>
+    <string name="browser_compress_delete_source_during">కంప్రెస్ చేస్తూనే మూలాన్ని తొలగించండి</string>
     <string name="browser_compress_delete_source">కంప్రెస్ చేశాక మూలాన్ని తొలగించండి</string>
     <string name="browser_compress_separate_archives">ప్రతి అంశానికి విడిగా ఆర్కైవ్‌ను సృష్టించండి</string>
     <string name="browser_compress_separate_hint">ఈ ఫోల్డర్‌లో %1$d విడి %2$s ఆర్కైవ్‌లను సృష్టిస్తుంది.</string>

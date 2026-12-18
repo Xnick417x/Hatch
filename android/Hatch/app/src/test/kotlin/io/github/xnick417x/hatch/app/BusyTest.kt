@@ -104,4 +104,18 @@ class BusyTest {
         assertTrue(Busy.touches(t, "/storage/emulated/0/download/GAME.zip"))
         assertFalse(Busy.touches(t, "/storage/emulated/0/Games/other"))
     }
+
+    @Test
+    fun `several shared parts of a set become one extraction`() {
+        val d = "/storage/emulated/0/Download"
+        assertEquals(
+            listOf("$d/game.7z.001", "$d/game.rar", "$d/b.part1.rar", "$d/logs.zip", "$d/x/game.7z.002"),
+            onePerSet(
+                listOf(
+                    "$d/game.7z.002", "$d/game.7z.001", "$d/game.7z.003", "$d/game.r00", "$d/game.rar",
+                    "$d/b.part2.rar", "$d/b.part1.rar", "$d/logs.zip", "$d/logs.zip", "$d/x/game.7z.002",
+                ),
+            ),
+        )
+    }
 }

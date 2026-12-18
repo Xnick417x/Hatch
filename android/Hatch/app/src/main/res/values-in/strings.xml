@@ -37,6 +37,12 @@
     <string name="audio_player_label">Pemutar Audio Hatch</string>
     <string name="quick_extract_label">Ekstrak ke ./&lt;Nama arsip&gt;/</string>
     <string name="quick_extract_started">Mengekstrak ke %1$s. Progres ada di notifikasi.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="other">Mengekstrak %d arsip, masing-masing ke foldernya sendiri. Progres ada di Tugas.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="other">%d tidak dapat dibuka.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Mesin ekstraksi Hatch tidak tersedia di perangkat ini.</string>
     <string name="quick_extract_needs_access">Hatch memerlukan akses ke semua file untuk mengekstrak. Membuka Hatch untuk menyiapkannya.</string>
 </resources>

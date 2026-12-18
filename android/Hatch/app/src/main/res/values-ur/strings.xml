@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch آڈیو پلیئر</string>
     <string name="quick_extract_label">./&lt;آرکائیو کا نام&gt;/ میں ایکسٹریکٹ کریں</string>
     <string name="quick_extract_started">%1$s میں ایکسٹریکٹ ہو رہا ہے۔ پیش رفت نوٹیفکیشن میں دیکھی جا سکتی ہے۔</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d آرکائیو ایکسٹریکٹ ہو رہا ہے۔ پیش رفت ٹاسکس میں ہے۔</item>
+        <item quantity="other">%d آرکائیوز ایکسٹریکٹ ہو رہے ہیں، ہر ایک اپنے فولڈر میں۔ پیش رفت ٹاسکس میں ہے۔</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d کھولا نہیں جا سکا۔</item>
+        <item quantity="other">%d کھولے نہیں جا سکے۔</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch کا ایکسٹریکشن انجن اس آلے پر دستیاب نہیں ہے۔</string>
     <string name="quick_extract_needs_access">ایکسٹریکٹ کرنے کے لیے Hatch کو تمام فائلوں تک رسائی درکار ہے۔ اسے سیٹ اپ کرنے کے لیے Hatch کھولا جا رہا ہے۔</string>
 </resources>

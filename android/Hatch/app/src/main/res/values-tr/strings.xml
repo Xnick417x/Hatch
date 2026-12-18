@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch Ses Oynatıcı</string>
     <string name="quick_extract_label">./&lt;Arşiv adı&gt;/ klasörüne çıkar</string>
     <string name="quick_extract_started">%1$s konumuna çıkarılıyor. İlerleme bildirimde gösterilir.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d arşiv çıkarılıyor. İlerleme Görevler\'de.</item>
+        <item quantity="other">%d arşiv, her biri kendi klasörüne çıkarılıyor. İlerleme Görevler\'de.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d tanesi açılamadı.</item>
+        <item quantity="other">%d tanesi açılamadı.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch\'in çıkarma motoru bu cihazda kullanılamıyor.</string>
     <string name="quick_extract_needs_access">Çıkarma için Hatch\'in Tüm dosyalara erişim izni gerekir. Kurulum için Hatch açılıyor.</string>
 </resources>

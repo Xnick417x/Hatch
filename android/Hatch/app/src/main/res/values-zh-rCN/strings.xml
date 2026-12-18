@@ -37,6 +37,12 @@
     <string name="audio_player_label">Hatch 音频播放器</string>
     <string name="quick_extract_label">解压到 ./&lt;压缩包名称&gt;/</string>
     <string name="quick_extract_started">正在解压到 %1$s。进度显示在通知中。</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="other">正在解压 %d 个压缩包，每个解压到各自的文件夹。进度见“任务”。</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="other">有 %d 个无法打开。</item>
+    </plurals>
     <string name="quick_extract_engine_missing">此设备上无法使用 Hatch 的解压引擎。</string>
     <string name="quick_extract_needs_access">Hatch 需要“所有文件访问权限”才能解压。正在打开 Hatch 进行设置。</string>
 </resources>

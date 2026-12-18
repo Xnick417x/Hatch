@@ -37,6 +37,14 @@ class NamesTest {
     }
 
     @Test
+    fun aFolderAnotherSharedArchiveTookIsNumbered() {
+        val d = "/storage/emulated/0/Download/game"
+        assertEquals(d, unusedIn(emptySet(), d))
+        assertEquals("$d (2)", unusedIn(setOf(d), d))
+        assertEquals("$d (3)", unusedIn(setOf(d, "$d (2)"), d))
+    }
+
+    @Test
     fun archiveFolderNameStripsSplitAndDoubleExtensions() {
         assertEquals("game", archiveFolderName("game.zip"))
         assertEquals("logs", archiveFolderName("logs.tar.xz"))

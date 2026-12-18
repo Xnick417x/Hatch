@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch Audioplayer</string>
     <string name="quick_extract_label">Entpacken nach ./&lt;Archivname&gt;/</string>
     <string name="quick_extract_started">Entpacken nach %1$s. Der Fortschritt wird in der Benachrichtigung angezeigt.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d Archiv wird entpackt. Der Fortschritt steht unter Aufgaben.</item>
+        <item quantity="other">%d Archive werden entpackt, jedes in einen eigenen Ordner. Der Fortschritt steht unter Aufgaben.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d konnte nicht geöffnet werden.</item>
+        <item quantity="other">%d konnten nicht geöffnet werden.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Die Entpack-Engine von Hatch ist auf diesem Gerät nicht verfügbar.</string>
     <string name="quick_extract_needs_access">Hatch benötigt Zugriff auf alle Dateien zum Entpacken. Hatch wird zur Einrichtung geöffnet.</string>
 </resources>

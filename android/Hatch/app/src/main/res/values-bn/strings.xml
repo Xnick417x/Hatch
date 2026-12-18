@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch অডিও প্লেয়ার</string>
     <string name="quick_extract_label">./&lt;আর্কাইভের নাম&gt;/-এ এক্সট্র্যাক্ট করুন</string>
     <string name="quick_extract_started">%1$s-এ এক্সট্র্যাক্ট করা হচ্ছে। অগ্রগতি বিজ্ঞপ্তিতে দেখা যাবে।</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d টি আর্কাইভ এক্সট্র্যাক্ট হচ্ছে। অগ্রগতি টাস্কে আছে।</item>
+        <item quantity="other">%d টি আর্কাইভ এক্সট্র্যাক্ট হচ্ছে, প্রতিটি নিজের ফোল্ডারে। অগ্রগতি টাস্কে আছে।</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d টি খোলা যায়নি।</item>
+        <item quantity="other">%d টি খোলা যায়নি।</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch-এর এক্সট্র্যাকশন ইঞ্জিন এই ডিভাইসে উপলভ্য নয়।</string>
     <string name="quick_extract_needs_access">এক্সট্র্যাক্ট করতে Hatch-এর সব ফাইলের অ্যাক্সেস দরকার। সেট আপ করতে Hatch খোলা হচ্ছে।</string>
 </resources>

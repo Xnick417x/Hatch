@@ -37,6 +37,16 @@
     <string name="audio_player_label">Player de áudio do Hatch</string>
     <string name="quick_extract_label">Extrair para ./&lt;Nome do arquivo&gt;/</string>
     <string name="quick_extract_started">Extraindo para %1$s. O progresso aparece na notificação.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">Extraindo %d arquivo. O progresso está em Tarefas.</item>
+        <item quantity="many">Extraindo %d arquivos, cada um em sua própria pasta. O progresso está em Tarefas.</item>
+        <item quantity="other">Extraindo %d arquivos, cada um em sua própria pasta. O progresso está em Tarefas.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d não pôde ser aberto.</item>
+        <item quantity="many">%d não puderam ser abertos.</item>
+        <item quantity="other">%d não puderam ser abertos.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">O mecanismo de extração do Hatch não está disponível neste dispositivo.</string>
     <string name="quick_extract_needs_access">O Hatch precisa de acesso a todos os arquivos para extrair. Abrindo o Hatch para configurar.</string>
 </resources>

@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch Audio Player</string>
     <string name="quick_extract_label">Extract to ./&lt;Archive name&gt;/</string>
     <string name="quick_extract_started">Extracting to %1$s. Progress is in the notification.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">Extracting %d archive. Progress is in Tasks.</item>
+        <item quantity="other">Extracting %d archives, each into its own folder. Progress is in Tasks.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d couldn\'t be opened.</item>
+        <item quantity="other">%d couldn\'t be opened.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch\'s extraction engine isn\'t available on this device.</string>
     <string name="quick_extract_needs_access">Hatch needs All files access to extract. Opening Hatch to set it up.</string>
 </resources>

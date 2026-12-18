@@ -37,6 +37,12 @@
     <string name="audio_player_label">Hatch オーディオプレーヤー</string>
     <string name="quick_extract_label">./&lt;アーカイブ名&gt;/ に展開</string>
     <string name="quick_extract_started">%1$s に展開しています。進行状況は通知に表示されます。</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="other">%d 個のアーカイブを、それぞれ専用のフォルダーに展開しています。進行状況はタスクで確認できます。</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="other">%d 個は開けませんでした。</item>
+    </plurals>
     <string name="quick_extract_engine_missing">このデバイスでは Hatch の展開エンジンを利用できません。</string>
     <string name="quick_extract_needs_access">展開するには Hatch に「すべてのファイルへのアクセス」が必要です。設定のため Hatch を開いています。</string>
 </resources>

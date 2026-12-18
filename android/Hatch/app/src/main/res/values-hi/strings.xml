@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch ऑडियो प्लेयर</string>
     <string name="quick_extract_label">./&lt;आर्काइव का नाम&gt;/ में एक्सट्रैक्ट करें</string>
     <string name="quick_extract_started">%1$s में एक्सट्रैक्ट किया जा रहा है। प्रगति सूचना में दिखेगी।</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d आर्काइव एक्सट्रैक्ट हो रहा है। प्रगति «कार्य» में है।</item>
+        <item quantity="other">%d आर्काइव एक्सट्रैक्ट हो रहे हैं, हर एक अपने फ़ोल्डर में। प्रगति «कार्य» में है।</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d खोला नहीं जा सका।</item>
+        <item quantity="other">%d खोले नहीं जा सके।</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch का एक्सट्रैक्शन इंजन इस डिवाइस पर उपलब्ध नहीं है।</string>
     <string name="quick_extract_needs_access">एक्सट्रैक्ट करने के लिए Hatch को सभी फ़ाइलों का ऐक्सेस चाहिए। सेटअप के लिए Hatch खोला जा रहा है।</string>
 </resources>

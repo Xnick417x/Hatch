@@ -37,6 +37,12 @@
     <string name="audio_player_label">Hatch 音訊播放器</string>
     <string name="quick_extract_label">解壓縮到 ./&lt;壓縮檔名稱&gt;/</string>
     <string name="quick_extract_started">正在解壓縮到 %1$s。進度會顯示在通知中。</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="other">正在解壓縮 %d 個壓縮檔，每個解壓縮到各自的資料夾。進度請見「工作」。</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="other">有 %d 個無法開啟。</item>
+    </plurals>
     <string name="quick_extract_engine_missing">這部裝置無法使用 Hatch 的解壓縮引擎。</string>
     <string name="quick_extract_needs_access">Hatch 需要「所有檔案存取權」才能解壓縮。正在開啟 Hatch 進行設定。</string>
 </resources>

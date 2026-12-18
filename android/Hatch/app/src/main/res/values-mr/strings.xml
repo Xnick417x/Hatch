@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch ऑडिओ प्लेअर</string>
     <string name="quick_extract_label">./&lt;आर्काइव्हचे नाव&gt;/ मध्ये एक्स्ट्रॅक्ट करा</string>
     <string name="quick_extract_started">%1$s मध्ये एक्स्ट्रॅक्ट केले जात आहे. प्रगती सूचनेत दिसेल.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d आर्काइव्ह एक्सट्रॅक्ट होत आहे. प्रगती «कार्ये» मध्ये आहे.</item>
+        <item quantity="other">%d आर्काइव्ह एक्सट्रॅक्ट होत आहेत, प्रत्येक स्वतःच्या फोल्डरमध्ये. प्रगती «कार्ये» मध्ये आहे.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d उघडता आले नाही.</item>
+        <item quantity="other">%d उघडता आले नाहीत.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch चे एक्स्ट्रॅक्शन इंजिन या डिव्हाइसवर उपलब्ध नाही.</string>
     <string name="quick_extract_needs_access">एक्स्ट्रॅक्ट करण्यासाठी Hatch ला सर्व फाइल्सचा अ‍ॅक्सेस हवा आहे. सेट करण्यासाठी Hatch उघडत आहे.</string>
 </resources>

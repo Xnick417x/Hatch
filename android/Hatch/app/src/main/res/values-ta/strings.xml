@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch ஆடியோ பிளேயர்</string>
     <string name="quick_extract_label">./&lt;காப்பகத்தின் பெயர்&gt;/ இல் பிரித்தெடு</string>
     <string name="quick_extract_started">%1$s இல் பிரித்தெடுக்கிறது. முன்னேற்றம் அறிவிப்பில் தெரியும்.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d காப்பகம் பிரித்தெடுக்கப்படுகிறது. முன்னேற்றம் பணிகளில் உள்ளது.</item>
+        <item quantity="other">%d காப்பகங்கள் பிரித்தெடுக்கப்படுகின்றன, ஒவ்வொன்றும் அதன் சொந்தக் கோப்புறையில். முன்னேற்றம் பணிகளில் உள்ளது.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d திறக்க முடியவில்லை.</item>
+        <item quantity="other">%d திறக்க முடியவில்லை.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch இன் பிரித்தெடுக்கும் இயந்திரம் இந்தச் சாதனத்தில் இல்லை.</string>
     <string name="quick_extract_needs_access">பிரித்தெடுக்க Hatch க்கு அனைத்து கோப்புகள் அணுகல் தேவை. அதை அமைக்க Hatch ஐத் திறக்கிறது.</string>
 </resources>

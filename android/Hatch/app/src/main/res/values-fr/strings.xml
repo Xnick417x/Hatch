@@ -37,6 +37,16 @@
     <string name="audio_player_label">Lecteur audio Hatch</string>
     <string name="quick_extract_label">Extraire dans ./&lt;Nom de l\'archive&gt;/</string>
     <string name="quick_extract_started">Extraction dans %1$s. La progression s\'affiche dans la notification.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">Extraction de %d archive. La progression est dans Tâches.</item>
+        <item quantity="many">Extraction de %d archives, chacune dans son propre dossier. La progression est dans Tâches.</item>
+        <item quantity="other">Extraction de %d archives, chacune dans son propre dossier. La progression est dans Tâches.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d n\'a pas pu être ouverte.</item>
+        <item quantity="many">%d n\'ont pas pu être ouvertes.</item>
+        <item quantity="other">%d n\'ont pas pu être ouvertes.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Le moteur d\'extraction de Hatch n\'est pas disponible sur cet appareil.</string>
     <string name="quick_extract_needs_access">Hatch a besoin de l\'accès à tous les fichiers pour extraire. Ouverture de Hatch pour le configurer.</string>
 </resources>

@@ -37,6 +37,18 @@
     <string name="audio_player_label">Аудиоплеер Hatch</string>
     <string name="quick_extract_label">Распаковать в ./&lt;Имя архива&gt;/</string>
     <string name="quick_extract_started">Распаковка в %1$s. Ход выполнения показан в уведомлении.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">Распаковывается %d архив, каждый в свою папку. Ход работы — в «Задачах».</item>
+        <item quantity="few">Распаковываются %d архива, каждый в свою папку. Ход работы — в «Задачах».</item>
+        <item quantity="many">Распаковываются %d архивов, каждый в свою папку. Ход работы — в «Задачах».</item>
+        <item quantity="other">Распаковываются %d архива, каждый в свою папку. Ход работы — в «Задачах».</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d не удалось открыть.</item>
+        <item quantity="few">%d не удалось открыть.</item>
+        <item quantity="many">%d не удалось открыть.</item>
+        <item quantity="other">%d не удалось открыть.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Механизм распаковки Hatch недоступен на этом устройстве.</string>
     <string name="quick_extract_needs_access">Для распаковки Hatch нужен доступ ко всем файлам. Открываем Hatch для настройки.</string>
 </resources>

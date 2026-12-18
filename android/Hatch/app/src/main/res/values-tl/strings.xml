@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch Audio Player</string>
     <string name="quick_extract_label">I-extract sa ./&lt;Pangalan ng archive&gt;/</string>
     <string name="quick_extract_started">Nag-e-extract sa %1$s. Makikita ang progreso sa notification.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">Ine-extract ang %d archive. Nasa Mga gawain ang progreso.</item>
+        <item quantity="other">Ine-extract ang %d archive, bawat isa sa sarili nitong folder. Nasa Mga gawain ang progreso.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">Hindi mabuksan ang %d.</item>
+        <item quantity="other">Hindi mabuksan ang %d.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hindi available sa device na ito ang extraction engine ng Hatch.</string>
     <string name="quick_extract_needs_access">Kailangan ng Hatch ng access sa lahat ng file para mag-extract. Binubuksan ang Hatch para i-set up ito.</string>
 </resources>

@@ -37,6 +37,14 @@
     <string name="audio_player_label">Hatch ఆడియో ప్లేయర్</string>
     <string name="quick_extract_label">./&lt;ఆర్కైవ్ పేరు&gt;/కు ఎక్స్‌ట్రాక్ట్ చేయండి</string>
     <string name="quick_extract_started">%1$sకు ఎక్స్‌ట్రాక్ట్ చేస్తోంది. పురోగతి నోటిఫికేషన్‌లో ఉంటుంది.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">%d ఆర్కైవ్ ఎక్స్‌ట్రాక్ట్ అవుతోంది. పురోగతి టాస్క్‌లలో ఉంది.</item>
+        <item quantity="other">%d ఆర్కైవ్‌లు ఎక్స్‌ట్రాక్ట్ అవుతున్నాయి, ప్రతిదీ దాని స్వంత ఫోల్డర్‌లోకి. పురోగతి టాస్క్‌లలో ఉంది.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d తెరవడం సాధ్యం కాలేదు.</item>
+        <item quantity="other">%d తెరవడం సాధ్యం కాలేదు.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Hatch ఎక్స్‌ట్రాక్షన్ ఇంజిన్ ఈ పరికరంలో అందుబాటులో లేదు.</string>
     <string name="quick_extract_needs_access">ఎక్స్‌ట్రాక్ట్ చేయడానికి Hatchకు అన్ని ఫైళ్ల యాక్సెస్ అవసరం. సెటప్ చేయడానికి Hatchను తెరుస్తోంది.</string>
 </resources>

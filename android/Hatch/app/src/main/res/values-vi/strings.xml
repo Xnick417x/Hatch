@@ -37,6 +37,12 @@
     <string name="audio_player_label">Trình phát âm thanh của Hatch</string>
     <string name="quick_extract_label">Giải nén vào ./&lt;Tên tập tin lưu trữ&gt;/</string>
     <string name="quick_extract_started">Đang giải nén vào %1$s. Tiến trình hiển thị trong thông báo.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="other">Đang giải nén %d tệp nén, mỗi tệp vào thư mục riêng. Tiến trình nằm trong Tác vụ.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="other">Không mở được %d tệp.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Công cụ giải nén của Hatch không khả dụng trên thiết bị này.</string>
     <string name="quick_extract_needs_access">Hatch cần quyền truy cập mọi tệp để giải nén. Đang mở Hatch để thiết lập.</string>
 </resources>

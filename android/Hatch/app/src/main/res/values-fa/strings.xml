@@ -37,6 +37,14 @@
     <string name="audio_player_label">پخش‌کنندهٔ صوتی Hatch</string>
     <string name="quick_extract_label">استخراج در ./&lt;نام بایگانی&gt;/</string>
     <string name="quick_extract_started">در حال استخراج در %1$s. پیشرفت در اعلان نمایش داده می‌شود.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">در حال استخراج %d بایگانی. پیشرفت در «کارها» است.</item>
+        <item quantity="other">در حال استخراج %d بایگانی، هر کدام در پوشه‌ی خودش. پیشرفت در «کارها» است.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d مورد باز نشد.</item>
+        <item quantity="other">%d مورد باز نشد.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">موتور استخراج Hatch در این دستگاه در دسترس نیست.</string>
     <string name="quick_extract_needs_access">Hatch برای استخراج به دسترسی به همهٔ فایل‌ها نیاز دارد. Hatch برای راه‌اندازی آن باز می‌شود.</string>
 </resources>

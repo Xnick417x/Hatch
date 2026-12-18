@@ -69,15 +69,15 @@ object FileViewers {
 
 // One-tap extract into an archive-named folder beside it.
 object QuickExtract {
-    // Where the named folder goes; null puts it beside the archive.
-    suspend fun start(context: Context, archivePath: String, outputParent: File? = null): String? {
+    // The folder goes in outputParent (null: beside it), numbered off [taken].
+    suspend fun start(context: Context, archivePath: String, outputParent: File? = null, taken: Set<String> = emptySet()): String? {
         val engine = io.github.xnick417x.hatch.engine.EngineGraph.get(context)
         if (engine.loadError != null) return null
         val settings = io.github.xnick417x.hatch.data.DataGraph.get(context).settings.settings.first()
         val archive = File(archivePath)
         val parent = outputParent ?: archive.absoluteFile.parentFile ?: File("/")
         // One compressed file needs no folder of its own.
-        val target = if (io.github.xnick417x.hatch.engine.Archives.isSingleStream(archive.name)) parent.path else File(parent, archiveFolderName(archive.name)).path
+        val target = if (io.github.xnick417x.hatch.engine.Archives.isSingleStream(archive.name)) parent.path else unusedIn(taken, File(parent, archiveFolderName(archive.name)).path)
         if (io.github.xnick417x.hatch.engine.Archives.isExtraArchive(archive.name)) {
             FilesGraph.get(context).operations.enqueue(io.github.xnick417x.hatch.files.FileOperation.ExtractExtra(archivePath, target))
         } else {
@@ -98,11 +98,11 @@ object QuickExtract {
     }
 
     // Another app's archive read through its link into [outputParent]; kept unless it may shrink.
-    suspend fun startHeld(context: Context, link: String, name: String, outputParent: File): String? {
+    suspend fun startHeld(context: Context, link: String, name: String, outputParent: File, taken: Set<String> = emptySet()): String? {
         val engine = io.github.xnick417x.hatch.engine.EngineGraph.get(context)
         if (engine.loadError != null) return null
         val settings = io.github.xnick417x.hatch.data.DataGraph.get(context).settings.settings.first()
-        val target = if (io.github.xnick417x.hatch.engine.Archives.isSingleStream(name)) outputParent.path else File(outputParent, archiveFolderName(name)).path
+        val target = if (io.github.xnick417x.hatch.engine.Archives.isSingleStream(name)) outputParent.path else unusedIn(taken, File(outputParent, archiveFolderName(name)).path)
         engine.tasks.submit(
             io.github.xnick417x.hatch.engine.TaskRequest.Extract(
                 archive = link,
@@ -119,6 +119,10 @@ object QuickExtract {
         return target
     }
 }
+
+// [path], or `path (2)` and on when another archive of the same share took it.
+internal fun unusedIn(taken: Set<String>, path: String): String =
+    if (path !in taken) path else generateSequence(2) { it + 1 }.map { "$path ($it)" }.first { it !in taken }
 
 // A shared file:// path: under /storage, never an app's own data folder.
 internal fun isSharedStoragePath(path: String?): Boolean {

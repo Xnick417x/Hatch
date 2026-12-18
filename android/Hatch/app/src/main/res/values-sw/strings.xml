@@ -37,6 +37,14 @@
     <string name="audio_player_label">Kicheza Sauti cha Hatch</string>
     <string name="quick_extract_label">Toa hadi ./&lt;Jina la kumbukumbu&gt;/</string>
     <string name="quick_extract_started">Inatoa hadi %1$s. Maendeleo yako kwenye arifa.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="one">Inatoa kumbukumbu %d. Maendeleo yako kwenye Kazi.</item>
+        <item quantity="other">Inatoa kumbukumbu %d, kila moja kwenye folda yake. Maendeleo yako kwenye Kazi.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="one">%d haikuweza kufunguliwa.</item>
+        <item quantity="other">%d hazikuweza kufunguliwa.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">Injini ya kutoa faili ya Hatch haipatikani kwenye kifaa hiki.</string>
     <string name="quick_extract_needs_access">Hatch inahitaji ufikiaji wa faili zote ili kutoa. Inafungua Hatch ili kuusanidi.</string>
 </resources>

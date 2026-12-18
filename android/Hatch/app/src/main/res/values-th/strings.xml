@@ -37,6 +37,12 @@
     <string name="audio_player_label">เครื่องเล่นเสียงของ Hatch</string>
     <string name="quick_extract_label">แตกไฟล์ไปที่ ./&lt;ชื่อไฟล์บีบอัด&gt;/</string>
     <string name="quick_extract_started">กำลังแตกไฟล์ไปที่ %1$s ดูความคืบหน้าได้ในการแจ้งเตือน</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="other">กำลังแตกไฟล์บีบอัด %d ไฟล์ แต่ละไฟล์ลงในโฟลเดอร์ของตัวเอง ดูความคืบหน้าได้ในงาน</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="other">เปิดไม่ได้ %d ไฟล์</item>
+    </plurals>
     <string name="quick_extract_engine_missing">เอนจินแตกไฟล์ของ Hatch ไม่พร้อมใช้งานบนอุปกรณ์นี้</string>
     <string name="quick_extract_needs_access">Hatch ต้องมีสิทธิ์เข้าถึงไฟล์ทั้งหมดเพื่อแตกไฟล์ กำลังเปิด Hatch เพื่อตั้งค่า</string>
 </resources>

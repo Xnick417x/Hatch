@@ -37,6 +37,22 @@
     <string name="audio_player_label">مشغّل الصوت من Hatch</string>
     <string name="quick_extract_label">استخراج إلى ./&lt;اسم الأرشيف&gt;/</string>
     <string name="quick_extract_started">جارٍ الاستخراج إلى %1$s. يظهر التقدّم في الإشعار.</string>
+    <plurals name="quick_extract_started_many">
+        <item quantity="zero">لا يجري استخراج أي أرشيف.</item>
+        <item quantity="one">جارٍ استخراج أرشيف واحد. التقدم في المهام.</item>
+        <item quantity="two">جارٍ استخراج أرشيفين، كل منهما في مجلده. التقدم في المهام.</item>
+        <item quantity="few">جارٍ استخراج %d أرشيفات، كل منها في مجلده. التقدم في المهام.</item>
+        <item quantity="many">جارٍ استخراج %d أرشيفًا، كل منها في مجلده. التقدم في المهام.</item>
+        <item quantity="other">جارٍ استخراج %d أرشيف، كل منها في مجلده. التقدم في المهام.</item>
+    </plurals>
+    <plurals name="quick_extract_failed_many">
+        <item quantity="zero">لم يتعذر فتح أي منها.</item>
+        <item quantity="one">تعذر فتح أرشيف واحد.</item>
+        <item quantity="two">تعذر فتح أرشيفين.</item>
+        <item quantity="few">تعذر فتح %d أرشيفات.</item>
+        <item quantity="many">تعذر فتح %d أرشيفًا.</item>
+        <item quantity="other">تعذر فتح %d أرشيف.</item>
+    </plurals>
     <string name="quick_extract_engine_missing">محرك الاستخراج في Hatch غير متوفر على هذا الجهاز.</string>
     <string name="quick_extract_needs_access">يحتاج Hatch إلى إذن الوصول إلى جميع الملفات للاستخراج. جارٍ فتح Hatch لإعداده.</string>
 </resources>

@@ -585,11 +585,13 @@ fn held(link: &str, file: std::fs::File, name: Option<&str>) -> Result<Held> {
     if !file.metadata()?.is_file() {
         bail!("this file is not on this phone. Copy the archive to this phone first");
     }
-    let run_dir = held_dir(link)?;
+    let own = held_dir(link)?;
+    // A share under a new link finds the run paused on this same file.
+    let run_dir = if began(&own).is_some() { own.clone() } else { run_of_file(&own, &file).unwrap_or(own) };
     // A run under way keeps the name it began with, which its journal records.
-    let name = match std::fs::read_to_string(run_dir.join(HELD_NAME)) {
-        Ok(began) if Paths::held(Path::new(&began), &run_dir).exists() => began,
-        _ => name.filter(|n| !n.is_empty()).unwrap_or("archive").to_string(),
+    let name = match began(&run_dir) {
+        Some(began) => began,
+        None => name.filter(|n| !n.is_empty()).unwrap_or("archive").to_string(),
     };
     std::fs::create_dir_all(&run_dir)?;
     std::fs::write(run_dir.join(HELD_NAME), &name)?;
@@ -617,6 +619,22 @@ fn cuttable(file: &std::fs::File) -> bool {
 }
 
 const HELD_NAME: &str = "name";
+
+// The name a run in `run_dir` began with, while its journal is there.
+fn began(run_dir: &Path) -> Option<String> {
+    let name = std::fs::read_to_string(run_dir.join(HELD_NAME)).ok()?;
+    Paths::held(Path::new(&name), run_dir).exists().then_some(name)
+}
+
+// Another link's paused run on `file`, by the inode its identity records.
+fn run_of_file(own: &Path, file: &std::fs::File) -> Option<PathBuf> {
+    use std::os::unix::fs::MetadataExt;
+    let ino = file.metadata().ok()?.ino();
+    std::fs::read_dir(own.parent()?).ok()?.flatten().map(|e| e.path()).find(|dir| {
+        let recorded = std::fs::read(dir.join("identity")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
+        dir != own && recorded.and_then(|v| v.get("file")?.as_u64()) == Some(ino) && began(dir).is_some()
+    })
+}
 
 // The progress folder of the archive at `link`, named after it.
 fn held_dir(link: &str) -> Result<PathBuf> {

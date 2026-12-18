@@ -644,6 +644,35 @@ fn an_archive_handed_over_open_pauses_resumes_and_restores() {
     assert_eq!(std::fs::read(&archive).unwrap(), before);
 }
 
+#[test]
+fn a_paused_archive_shared_again_under_a_new_link_continues() {
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, files) = make_zip(dir.path(), "game.zip", None);
+    let first = format!("content://test/first{}", dir.path().display());
+    let again = format!("content://test/again{}", dir.path().display());
+    let out = dir.path().join("out");
+
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &first, &archive, &out, None), true, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("paused"), "{:?}", r.updates);
+
+    // A copy is another file, so it starts its own run and leaves the paused one.
+    let copy = dir.path().join("copy.zip");
+    std::fs::copy(&archive, &copy).unwrap();
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &again, &copy, &dir.path().join("out2"), None), true, &mut r);
+    assert!(bridge::progress_of(&first).unwrap().is_object());
+    let mut r = Recorder::default();
+    run_held(&held_request("restore", &again, &copy, &dir.path().join("out2"), None), false, &mut r);
+
+    // The same file under a new link continues the paused run and finishes it.
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &again, &archive, &out, None), false, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("extracted"), "{:?}", r.updates);
+    assert_extracted(&out, &files);
+    assert!(bridge::progress_of(&first).unwrap().is_null());
+}
+
 fn one_file_stream(dir: &Path, format: &str, name: &str) -> (PathBuf, Vec<u8>) {
     let src = dir.join("game.img");
     let data: Vec<u8> = (0..3_000_000usize).map(|n| (n * 7 % 251) as u8).collect();

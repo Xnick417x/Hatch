@@ -94,6 +94,7 @@
     <string name="archive_note_solid_keep">Free up more space, or keep the archive, which fits.</string>
     <string name="archive_note_solid_more">Free up more space to extract it.</string>
     <string name="archive_note_kept_whole">This storage can\'t free space inside a file (FAT32 or exFAT), so the archive stays whole until the extraction is done.</string>
+    <string name="archive_note_estimated">The space needed in place is an estimate for this archive, so the extraction checks the free space again as it goes.</string>
     <string name="archive_note_file_bound_parts">One %1$s file in this archive runs across %2$d parts. Parts can only be removed once that whole file is out, so it needs room for all of it.</string>
     <string name="archive_note_file_bound">One %1$s file in this archive frees its space only once all of it is out, so it needs room for all of it.</string>
     <plurals name="archive_note_existing">

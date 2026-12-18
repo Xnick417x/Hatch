@@ -370,6 +370,8 @@ pub struct Plan {
     pub in_place_needs: u64,
     pub normal_fits: bool,
     pub in_place_fits: bool,
+    // The in-place figure is worked out, not measured (one-frame tar.zst).
+    pub in_place_estimated: bool,
     pub either: bool,
     pub reclaims: bool,
     pub solid_block_bound: bool,
@@ -397,6 +399,7 @@ impl From<&SpacePlan> for Plan {
             in_place_needs: p.in_place_needs,
             normal_fits: p.normal_fits(),
             in_place_fits: p.in_place_fits(),
+            in_place_estimated: p.in_place_estimated,
             either: p.either,
             reclaims: p.reclaims,
             solid_block_bound: p.solid_block_bound,

@@ -83,6 +83,7 @@
     <string name="archive_note_solid_keep">Magbakante ng mas maraming espasyo, o panatilihin ang archive, na kasya.</string>
     <string name="archive_note_solid_more">Magbakante ng mas maraming espasyo para ma-extract ito.</string>
     <string name="archive_note_kept_whole">Hindi makapagbakante ng espasyo sa loob ng file ang storage na ito (FAT32 o exFAT), kaya nananatiling buo ang archive hanggang matapos ang extraction.</string>
+    <string name="archive_note_estimated">Tantiya lang ang espasyong kailangan para mag-extract sa mismong lugar para sa archive na ito, kaya muling sinusuri ng extraction ang bakanteng espasyo habang tumatakbo.</string>
     <string name="archive_note_file_bound_parts">Isang %1$s na file sa archive na ito ang sumasaklaw sa %2$d bahagi. Maaalis lang ang mga bahagi kapag nailabas na ang buong file, kaya kailangan nito ng lugar para sa lahat.</string>
     <string name="archive_note_file_bound">Isang %1$s na file sa archive na ito ang nagpapalaya lang ng espasyo kapag nailabas na ito nang buo, kaya kailangan nito ng lugar para sa lahat.</string>
     <plurals name="archive_note_existing">

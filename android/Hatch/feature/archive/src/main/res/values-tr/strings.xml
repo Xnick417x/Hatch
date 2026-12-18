@@ -83,6 +83,7 @@
     <string name="archive_note_solid_keep">Daha fazla yer açın veya sığan seçenek olan arşivi koruyun.</string>
     <string name="archive_note_solid_more">Çıkarmak için daha fazla yer açın.</string>
     <string name="archive_note_kept_whole">Bu depolama bir dosyanın içinde alan boşaltamaz (FAT32 veya exFAT), bu yüzden çıkarma bitene kadar arşiv bütün kalır.</string>
+    <string name="archive_note_estimated">Bu arşiv için yerinde çıkarmanın gerektirdiği alan bir tahmindir, bu yüzden çıkarma işlemi ilerlerken boş alanı yeniden denetler.</string>
     <string name="archive_note_file_bound_parts">Bu arşivdeki %1$s boyutunda bir dosya %2$d parçaya yayılıyor. Parçalar ancak dosyanın tamamı çıkınca kaldırılabilir, bu yüzden tamamı için yer gerekir.</string>
     <string name="archive_note_file_bound">Bu arşivdeki %1$s boyutunda bir dosya alanını ancak tamamı çıkınca boşaltır, bu yüzden tamamı için yer gerekir.</string>
     <plurals name="archive_note_existing">

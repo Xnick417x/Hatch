@@ -79,6 +79,7 @@
     <string name="archive_note_solid_keep">空き容量を増やすか、アーカイブを残してください。残せば収まります。</string>
     <string name="archive_note_solid_more">展開するには、空き容量を増やしてください。</string>
     <string name="archive_note_kept_whole">このストレージではファイルの途中を解放できません（FAT32 または exFAT）。そのため、展開が終わるまでアーカイブはそのまま残ります。</string>
+    <string name="archive_note_estimated">このアーカイブでは、その場で展開するのに必要な容量は見積もりです。そのため、展開中に空き容量をもう一度確認します。</string>
     <string name="archive_note_file_bound_parts">このアーカイブの %1$s のファイル 1 つが %2$d 個のパートにまたがっています。そのファイル全体を取り出すまでパートを削除できないため、ファイル全体分の空きが必要です。</string>
     <string name="archive_note_file_bound">このアーカイブの %1$s のファイル 1 つは、全体を取り出すまで領域を解放しないため、ファイル全体分の空きが必要です。</string>
     <plurals name="archive_note_existing">

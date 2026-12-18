@@ -58,6 +58,12 @@ class SpaceVerdictTest {
     }
 
     @Test
+    fun `an estimated in-place figure says so, only in place`() {
+        assertEquals(listOf(SpaceNote.Estimated), spaceVerdict(plan(inPlaceEstimated = true)).notes)
+        assertTrue(spaceVerdict(plan(inPlaceEstimated = true, keepArchive = true)).notes.isEmpty())
+    }
+
+    @Test
     fun `a refusal never fits and is shown first`() {
         val v = spaceVerdict(plan(fits = true, refusal = "The output folder is read only", reclaims = false))
         assertFalse(v.fits)

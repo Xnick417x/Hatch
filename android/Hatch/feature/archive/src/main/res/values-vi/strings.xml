@@ -79,6 +79,7 @@
     <string name="archive_note_solid_keep">Hãy giải phóng thêm dung lượng, hoặc giữ tập tin lưu trữ, như vậy sẽ đủ chỗ.</string>
     <string name="archive_note_solid_more">Hãy giải phóng thêm dung lượng để giải nén.</string>
     <string name="archive_note_kept_whole">Bộ nhớ này không thể giải phóng dung lượng bên trong một tệp (FAT32 hoặc exFAT), nên tập tin lưu trữ được giữ nguyên cho đến khi giải nén xong.</string>
+    <string name="archive_note_estimated">Dung lượng cần để giải nén tại chỗ với tệp nén này chỉ là ước tính, nên quá trình giải nén sẽ kiểm tra lại dung lượng trống trong khi chạy.</string>
     <string name="archive_note_file_bound_parts">Một tệp %1$s trong tập tin lưu trữ này trải qua %2$d phần. Chỉ có thể xóa các phần khi đã giải nén xong toàn bộ tệp đó, nên cần đủ chỗ cho cả tệp.</string>
     <string name="archive_note_file_bound">Một tệp %1$s trong tập tin lưu trữ này chỉ giải phóng dung lượng khi đã giải nén xong toàn bộ, nên cần đủ chỗ cho cả tệp.</string>
     <plurals name="archive_note_existing">

@@ -79,6 +79,7 @@
     <string name="archive_note_solid_keep">Kosongkan lebih banyak ruang, atau pertahankan arsip, yang akan muat.</string>
     <string name="archive_note_solid_more">Kosongkan lebih banyak ruang untuk mengekstraknya.</string>
     <string name="archive_note_kept_whole">Penyimpanan ini tidak dapat membebaskan ruang di dalam file (FAT32 atau exFAT), sehingga arsip tetap utuh sampai ekstraksi selesai.</string>
+    <string name="archive_note_estimated">Ruang yang dibutuhkan untuk mengekstrak di tempat adalah perkiraan untuk arsip ini, jadi ekstraksi memeriksa ruang kosong lagi selama berjalan.</string>
     <string name="archive_note_file_bound_parts">Satu file %1$s di arsip ini tersebar di %2$d bagian. Bagian hanya bisa dihapus setelah seluruh file itu keluar, jadi perlu ruang untuk semuanya.</string>
     <string name="archive_note_file_bound">Satu file %1$s di arsip ini baru melepas ruangnya setelah seluruhnya keluar, jadi perlu ruang untuk semuanya.</string>
     <plurals name="archive_note_existing">

@@ -87,6 +87,7 @@
     <string name="archive_note_solid_keep">Libérez plus d\'espace ou conservez l\'archive, qui tient.</string>
     <string name="archive_note_solid_more">Libérez plus d\'espace pour l\'extraire.</string>
     <string name="archive_note_kept_whole">Ce stockage ne peut pas libérer d\'espace à l\'intérieur d\'un fichier (FAT32 ou exFAT) ; l\'archive reste donc entière jusqu\'à la fin de l\'extraction.</string>
+    <string name="archive_note_estimated">L\'espace nécessaire pour extraire sur place est une estimation pour cette archive ; l\'extraction vérifie donc à nouveau l\'espace libre en cours de route.</string>
     <string name="archive_note_file_bound_parts">Un fichier de %1$s de cette archive s\'étend sur %2$d parties. Les parties ne peuvent être supprimées qu\'une fois ce fichier entièrement extrait, il faut donc de la place pour tout le fichier.</string>
     <string name="archive_note_file_bound">Un fichier de %1$s de cette archive ne libère son espace qu\'une fois entièrement extrait, il faut donc de la place pour tout le fichier.</string>
     <plurals name="archive_note_existing">

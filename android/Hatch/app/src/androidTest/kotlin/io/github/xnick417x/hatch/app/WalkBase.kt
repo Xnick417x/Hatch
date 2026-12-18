@@ -79,9 +79,19 @@ abstract class WalkBase {
     }
 
     protected fun tap(text: String) {
-        val found: UiObject2? = device.wait(Until.findObject(By.text(text)), TIMEOUT) ?: scrollTo(text)
+        val found: UiObject2? = find(text) ?: scrollTo(text)
         if (found == null) fail("\"$text\" never showed up. On screen: ${screenTexts()}")
         found!!.click()
+    }
+
+    // Waits for text, pressing Wait if another app's "isn't responding" covers it.
+    private fun find(text: String): UiObject2? {
+        val until = System.currentTimeMillis() + TIMEOUT
+        while (System.currentTimeMillis() < until) {
+            if (device.hasObject(By.textContains("isn't responding"))) device.findObject(By.text("Wait"))?.click()
+            device.wait(Until.findObject(By.text(text)), 2_000)?.let { return it }
+        }
+        return null
     }
 
     // Scrolls the panel down when the text is below the visible area.

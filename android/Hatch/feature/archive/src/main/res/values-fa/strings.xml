@@ -83,6 +83,7 @@
     <string name="archive_note_solid_keep">فضای بیشتری آزاد کنید یا بایگانی را نگه دارید که جا می‌شود.</string>
     <string name="archive_note_solid_more">برای استخراج آن فضای بیشتری آزاد کنید.</string>
     <string name="archive_note_kept_whole">این حافظه نمی‌تواند فضا را در داخل یک فایل آزاد کند (FAT32 یا exFAT)، بنابراین بایگانی تا پایان استخراج کامل می‌ماند.</string>
+    <string name="archive_note_estimated">فضای لازم برای استخراج در جا برای این بایگانی تخمینی است، بنابراین استخراج در حین کار دوباره فضای خالی را بررسی می‌کند.</string>
     <string name="archive_note_file_bound_parts">یک فایل %1$s در این بایگانی در %2$d بخش پخش شده است. بخش‌ها فقط وقتی حذف می‌شوند که کل آن فایل بیرون آمده باشد، پس به جا برای همه‌اش نیاز دارد.</string>
     <string name="archive_note_file_bound">یک فایل %1$s در این بایگانی فقط وقتی فضایش آزاد می‌شود که کامل بیرون آمده باشد، پس به جا برای همه‌اش نیاز دارد.</string>
     <plurals name="archive_note_existing">

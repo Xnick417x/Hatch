@@ -11,7 +11,6 @@ import kotlinx.serialization.json.longOrNull
 // Finds half-extracted archives, which must stay with their files.
 object HalfExtracted {
     private const val JOURNAL = ".hatchzip"
-    private const val TAIL = ".hatchzip-tail"
 
     // Whether file is part of a half-extracted set.
     fun isArchive(file: File): Boolean {
@@ -31,7 +30,7 @@ object HalfExtracted {
     // Whether name belongs to the archive at primary, by naming scheme.
     fun inSet(primary: String, name: String): Boolean {
         if (name.equals(primary, ignoreCase = true)) return true
-        if (name.equals(primary + JOURNAL, ignoreCase = true) || name.equals(primary + TAIL, ignoreCase = true)) return true
+        if (Archives.progressSuffixes.any { name.equals(primary + it, ignoreCase = true) }) return true
         val i = RegexOption.IGNORE_CASE
         fun volumes(stem: String, pattern: String) = Regex("^" + Regex.escape(stem) + pattern + "$", i).matches(name)
         Regex("""^(.+)\.\d{3,}$""").find(primary)?.let { return volumes(it.groupValues[1], """\.\d{3,}""") }

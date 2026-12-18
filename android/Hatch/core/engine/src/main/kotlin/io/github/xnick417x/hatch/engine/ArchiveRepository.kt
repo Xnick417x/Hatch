@@ -271,7 +271,13 @@ object Archives {
         return !root.isDirectory || root.list().isNullOrEmpty()
     }
 
+    // An archive's progress files, as upstream's PROGRESS_SUFFIXES in engine.rs.
+    val progressSuffixes = listOf(
+        ".hatchzip", ".hatchzip-tail", ".hatchzip-folders", ".hatchzip-pack",
+        ".hatchzip-state-0", ".hatchzip-state-1", ".hatchzip-state-0.tmp", ".hatchzip-state-1.tmp",
+    )
+
     // HatchZip's own side files, hidden from listings.
     fun isSideFile(name: String): Boolean =
-        name.endsWith(".hatchzip") || name.endsWith(".hatchzip-tail") || name.endsWith(".hatchzip-part")
+        name.endsWith(".hatchzip-part") || progressSuffixes.any { name.endsWith(it) }
 }

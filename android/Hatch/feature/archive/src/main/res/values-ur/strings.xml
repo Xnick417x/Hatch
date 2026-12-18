@@ -83,6 +83,7 @@
     <string name="archive_note_solid_keep">مزید جگہ خالی کریں، یا آرکائیو برقرار رکھیں، جو سما جاتا ہے۔</string>
     <string name="archive_note_solid_more">اسے ایکسٹریکٹ کرنے کے لیے مزید جگہ خالی کریں۔</string>
     <string name="archive_note_kept_whole">یہ اسٹوریج فائل کے اندر جگہ خالی نہیں کر سکتا (FAT32 یا exFAT)، اس لیے ایکسٹریکشن مکمل ہونے تک آرکائیو پورا رہتا ہے۔</string>
+    <string name="archive_note_estimated">اس آرکائیو کے لیے اسی جگہ ایکسٹریکٹ کرنے کی درکار جگہ ایک اندازہ ہے، اس لیے ایکسٹریکشن چلتے ہوئے خالی جگہ دوبارہ جانچتا ہے۔</string>
     <string name="archive_note_file_bound_parts">اس آرکائیو میں %1$s کی ایک فائل %2$d حصوں میں پھیلی ہے۔ پوری فائل نکلنے کے بعد ہی حصے ہٹائے جا سکتے ہیں، اس لیے اسے پوری جگہ چاہیے۔</string>
     <string name="archive_note_file_bound">اس آرکائیو میں %1$s کی ایک فائل پوری نکلنے کے بعد ہی جگہ خالی کرتی ہے، اس لیے اسے پوری جگہ چاہیے۔</string>
     <plurals name="archive_note_existing">

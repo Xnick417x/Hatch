@@ -282,6 +282,7 @@ private fun NoteText(note: SpaceNote, fits: Boolean) {
     val text = when (note) {
         SpaceNote.OtherVolume -> stringResource(R.string.archive_note_other_volume)
         SpaceNote.KeptWhole -> stringResource(R.string.archive_note_kept_whole)
+        SpaceNote.Estimated -> stringResource(R.string.archive_note_estimated)
         is SpaceNote.FileBound -> {
             val size = rememberFormats().size(note.size)
             val base = if (note.parts > 1) {

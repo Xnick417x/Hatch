@@ -166,6 +166,8 @@ data class SpacePlan(
     val inPlaceNeeds: Long,
     val normalFits: Boolean,
     val inPlaceFits: Boolean,
+    // The in-place figure is worked out, not measured (one-frame tar.zst).
+    val inPlaceEstimated: Boolean = false,
     // Nothing is extracted yet, so either mode can still be chosen.
     val either: Boolean,
     // False when output is on another volume.

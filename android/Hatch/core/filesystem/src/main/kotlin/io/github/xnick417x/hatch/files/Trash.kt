@@ -1,5 +1,6 @@
 package io.github.xnick417x.hatch.files
 
+import io.github.xnick417x.hatch.engine.Archives
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -64,7 +65,7 @@ class TrashRepository(private val volumes: VolumeRepository) {
             throw IOException("it could not be moved to the trash")
         }
         // Progress files go along, so a restore brings it back whole.
-        listOf(".hatchzip", ".hatchzip-tail").forEach { suffix ->
+        Archives.progressSuffixes.forEach { suffix ->
             val side = File(file.path + suffix)
             if (side.exists()) side.renameTo(File(files, id + suffix))
         }
@@ -75,7 +76,7 @@ class TrashRepository(private val volumes: VolumeRepository) {
     fun restore(item: TrashItem, target: File): Result<Unit> = runCatching {
         target.parentFile?.mkdirs()
         if (!File(item.storedPath).renameTo(target)) throw IOException("it could not be put back")
-        listOf(".hatchzip", ".hatchzip-tail").forEach { suffix ->
+        Archives.progressSuffixes.forEach { suffix ->
             val side = File(item.storedPath + suffix)
             if (side.exists()) side.renameTo(File(target.path + suffix))
         }
@@ -85,7 +86,7 @@ class TrashRepository(private val volumes: VolumeRepository) {
     fun forget(item: TrashItem) {
         val root = File(item.storedPath).parentFile?.parentFile ?: return
         File(root, "info/${item.id}.json").delete()
-        listOf(".hatchzip", ".hatchzip-tail").forEach { File(item.storedPath + it).delete() }
+        Archives.progressSuffixes.forEach { File(item.storedPath + it).delete() }
         _items.value = _items.value.filterNot { it.id == item.id }
     }
 

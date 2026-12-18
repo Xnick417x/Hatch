@@ -70,6 +70,8 @@ class BusyTest {
         assertTrue(HalfExtracted.inSet("game.rar", "game.r00"))
         assertTrue(HalfExtracted.inSet("game.zip", "game.z01"))
         assertTrue(HalfExtracted.inSet("game.zip", "game.zip.hatchzip-tail"))
+        assertTrue(HalfExtracted.inSet("logs.tar.xz", "logs.tar.xz.hatchzip-state-0"))
+        assertTrue(HalfExtracted.inSet("logs.tar.xz", "logs.tar.xz.hatchzip-folders"))
         assertTrue(HalfExtracted.inSet("game.tar.xz.001", "game.tar.xz.003"))
         // The same base name in another format is another archive.
         assertFalse(HalfExtracted.inSet("game.7z.001", "game.zip"))

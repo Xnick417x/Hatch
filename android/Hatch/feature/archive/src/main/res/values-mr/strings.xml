@@ -83,6 +83,7 @@
     <string name="archive_note_solid_keep">आणखी जागा मोकळी करा, किंवा आर्काइव्ह ठेवा, जो बसतो.</string>
     <string name="archive_note_solid_more">एक्स्ट्रॅक्ट करण्यासाठी आणखी जागा मोकळी करा.</string>
     <string name="archive_note_kept_whole">हे स्टोरेज फाइलच्या आत जागा मोकळी करू शकत नाही (FAT32 किंवा exFAT), म्हणून एक्स्ट्रॅक्शन पूर्ण होईपर्यंत आर्काइव्ह पूर्ण राहतो.</string>
+    <string name="archive_note_estimated">या आर्काइव्हसाठी जागीच एक्सट्रॅक्ट करण्यासाठी लागणारी जागा अंदाजे आहे, म्हणून एक्सट्रॅक्शन चालू असताना मोकळी जागा पुन्हा तपासते.</string>
     <string name="archive_note_file_bound_parts">या आर्काइव्हमधील %1$s ची एक फाइल %2$d भागांमध्ये पसरलेली आहे. ती संपूर्ण फाइल बाहेर आल्यावरच भाग काढता येतात, म्हणून तिला पूर्ण जागा लागते.</string>
     <string name="archive_note_file_bound">या आर्काइव्हमधील %1$s ची एक फाइल पूर्ण बाहेर आल्यावरच जागा मोकळी करते, म्हणून तिला पूर्ण जागा लागते.</string>
     <plurals name="archive_note_existing">

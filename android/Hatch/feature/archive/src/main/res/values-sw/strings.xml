@@ -83,6 +83,7 @@
     <string name="archive_note_solid_keep">Futa vitu ili upate nafasi zaidi, au hifadhi kumbukumbu, ambayo inatosha.</string>
     <string name="archive_note_solid_more">Futa vitu ili upate nafasi zaidi ya kuitoa.</string>
     <string name="archive_note_kept_whole">Hifadhi hii haiwezi kuachia nafasi ndani ya faili (FAT32 au exFAT), kwa hivyo kumbukumbu inabaki kamili hadi utoaji ukamilike.</string>
+    <string name="archive_note_estimated">Nafasi inayohitajika kutoa mahali pale pale ni makadirio kwa kumbukumbu hii, kwa hivyo utoaji hukagua nafasi iliyo wazi tena unapoendelea.</string>
     <string name="archive_note_file_bound_parts">Faili moja ya %1$s katika kumbukumbu hii imeenea katika sehemu %2$d. Sehemu zinaweza kuondolewa tu faili hiyo yote ikishatoka, kwa hivyo inahitaji nafasi kwa yote.</string>
     <string name="archive_note_file_bound">Faili moja ya %1$s katika kumbukumbu hii huachilia nafasi yake tu ikishatoka yote, kwa hivyo inahitaji nafasi kwa yote.</string>
     <plurals name="archive_note_existing">

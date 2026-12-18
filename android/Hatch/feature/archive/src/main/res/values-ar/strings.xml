@@ -99,6 +99,7 @@
     <string name="archive_note_solid_keep">أخلِ مساحة أكبر، أو احتفظ بالأرشيف، فهو يتسع.</string>
     <string name="archive_note_solid_more">أخلِ مساحة أكبر لاستخراجه.</string>
     <string name="archive_note_kept_whole">لا يمكن لوحدة التخزين هذه تحرير مساحة داخل الملف (FAT32 أو exFAT)، لذا يبقى الأرشيف كاملاً حتى ينتهي الاستخراج.</string>
+    <string name="archive_note_estimated">المساحة المطلوبة للاستخراج في المكان تقديرية لهذا الأرشيف، لذا يتحقق الاستخراج من المساحة الفارغة مجددًا أثناء عمله.</string>
     <string name="archive_note_file_bound_parts">ملف واحد بحجم %1$s في هذا الأرشيف يمتد عبر أجزاء عددها %2$d. لا يمكن حذف الأجزاء إلا بعد استخراج الملف كاملًا، لذا يحتاج إلى مساحة له كله.</string>
     <string name="archive_note_file_bound">ملف واحد بحجم %1$s في هذا الأرشيف لا يحرر مساحته إلا بعد استخراجه كاملًا، لذا يحتاج إلى مساحة له كله.</string>
     <plurals name="archive_note_existing">

@@ -1,6 +1,6 @@
 <h1 align="center">Hatch 
     
-Unofficial Hatchzip for Android</h1>
+Hatchzip for Android</h1>
 
 
 <p align="center">

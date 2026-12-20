@@ -50,7 +50,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use anyhow::{Context, Result, anyhow, bail};
 use rayon::prelude::*;
 
-use crate::archive::names::NameEncoding;
+use crate::archive::names::{NameEncoding, NameMode};
 use crate::archive::resumable::{self, Decoder};
 use crate::archive::storage::{Reads, Storage, Tail};
 use crate::archive::targz::{Event, Profile};
@@ -363,6 +363,8 @@ pub struct Job {
     pub renamed: Renames,
     /// The archive's download mark; see [`crate::download_mark`].
     mark: Arc<Mark>,
+    /// [`Reads::gaps`] when the current batch or stream unit began.
+    batch_gaps: u64,
 }
 
 /// Files waiting for [`Job::flush_finished`], shared with the writer
@@ -1200,7 +1202,8 @@ impl Job {
     ) -> Result<Self> {
         storage.count_reads(reads);
         let storage = Arc::new(storage);
-        let opened = archive::open(&storage, None, password, names)?;
+        let opened =
+            archive::open_with_names(&storage, None, password, NameMode::from_explicit(names))?;
         let top = storage.original_len();
         // The tail is read into memory when the extraction begins and stays
         // there until it ends. An index is nowhere near this big. A run
@@ -1561,12 +1564,17 @@ impl Job {
         // wrote but never committed, must be the ones it used. A journal
         // without a record read them as CP437, which every build before
         // detection did.
-        let names = Some(journal.names.unwrap_or(NameEncoding::Cp437));
+        let recorded = journal.names.unwrap_or(NameEncoding::Cp437);
+        let names = if journal.names_explicit {
+            NameMode::Explicit(recorded)
+        } else {
+            NameMode::Detected(recorded)
+        };
         let opened = if journal.selected_volumes() && journal.keep {
             // Every original volume is present when a kept set resumes.
-            archive::open(&storage, None, password, names)?
+            archive::open_with_names(&storage, None, password, names)?
         } else {
-            archive::open(
+            archive::open_with_names(
                 &storage,
                 Some((&journal.format, tail, point)),
                 password,
@@ -1656,6 +1664,7 @@ impl Job {
         renamed.apply(&mut units);
         check_units(&mut units, storage.original_len(), opened.tail_start, top)
             .map_err(|e| archive::NameRefused::noting(e, opened.format.name_encoding()))?;
+        let batch_gaps = storage.reads().gaps.load(Ordering::Relaxed);
         Ok(Self {
             storage,
             format_name: opened.name,
@@ -1681,6 +1690,7 @@ impl Job {
             writers: Writers::Auto,
             renamed,
             mark,
+            batch_gaps,
         })
     }
 
@@ -1907,6 +1917,20 @@ impl Job {
     /// [`Reads::gaps`] so far: see [`Watch::trusted`].
     fn gaps(&self) -> u64 {
         self.storage.reads().gaps.load(Ordering::Relaxed)
+    }
+
+    fn mark_gaps(&mut self) {
+        self.batch_gaps = self.gaps();
+    }
+
+    fn check_gaps(&self) -> Result<()> {
+        if self.gaps() != self.batch_gaps {
+            bail!(
+                "part of the archive could not be read (was a volume moved or unplugged?). \
+                 Put it back and extract it again. The archive was not cut any further"
+            );
+        }
+        Ok(())
     }
 
     /// Limits a fresh job to the entries at `given` and everything inside
@@ -2230,6 +2254,10 @@ impl Job {
     /// What names a ZIP does not mark as UTF-8 were read as, if it has any.
     pub fn name_encoding(&self) -> Option<NameEncoding> {
         self.format.name_encoding()
+    }
+
+    pub(crate) fn names_explicit(&self) -> bool {
+        self.format.names_explicit()
     }
 
     /// Why the archive can't be extracted at all, if it can't, though it
@@ -2899,13 +2927,17 @@ impl Job {
         // entry under its `.damaged` name; in any other, a file there is not
         // the run's.
         let damaged = self.skipped.then(|| damaged_path(&dest));
-        let kept = r.written.next_multiple_of(4096);
+        let kept = r.written.checked_next_multiple_of(4096).unwrap_or(u64::MAX);
         [Some(part_path(&dest)), damaged, Some(dest)]
             .iter()
             .flatten()
             .find_map(|p| Some((p, fs::metadata(p).ok()?)))
             .map_or(0, |(p, m)| {
-                let past = m.len().next_multiple_of(4096).saturating_sub(kept);
+                let past = m
+                    .len()
+                    .checked_next_multiple_of(4096)
+                    .unwrap_or(u64::MAX)
+                    .saturating_sub(kept);
                 // Only what the file occupies is given back when it is cut:
                 // a tail with holes in it holds less than its length says.
                 let occupied = platform::allocated_bytes(p).map_or(0, |a| a.saturating_sub(kept));
@@ -4292,6 +4324,7 @@ impl Run<'_> {
             if self.stop.load(Ordering::Relaxed) {
                 return Ok(Outcome::Paused);
             }
+            self.job.mark_gaps();
             if let Some(solid) = self.solid_now(next, reclaims, &out)? {
                 let what = describe(std::slice::from_ref(&self.job.units[next]));
                 let from = self.job.resumed(next);
@@ -4564,6 +4597,7 @@ impl Run<'_> {
         streamed: bool,
         out: &Path,
     ) -> Result<bool> {
+        self.job.check_gaps()?;
         let Extracted {
             links,
             written,
@@ -4752,7 +4786,7 @@ impl Run<'_> {
             self.journal.done = before.done;
             self.job.resume = before.job_resume;
             let what = describe(batch);
-            let more = more.next_multiple_of(4096);
+            let more = more.checked_next_multiple_of(4096).unwrap_or(u64::MAX);
             crash_point("journal-not-saved");
             return Err(e.context(NoRoom {
                 message: format!(
@@ -5190,6 +5224,7 @@ impl Run<'_> {
             w.read_back(&self.checking(out), &mut vec![0; BUF_SIZE])?;
         }
 
+        self.job.check_gaps()?;
         self.journal.resume = Some(point.clone());
         self.note_held()?;
         self.journal.save(&self.paths)?;
@@ -5718,6 +5753,7 @@ impl Run<'_> {
         let byte = point.bit / 8;
         // Where the unit's punches may start: its start, or further in.
         let start = floor;
+        self.job.check_gaps()?;
         self.journal.links.append(links);
         self.journal.resume = Some(point.clone());
         self.note_held()?;
@@ -5764,7 +5800,9 @@ impl Run<'_> {
             .saturating_add(credit)
             .saturating_sub(self.keep_free)
             .saturating_sub(self.journal_room(out));
-        let left = left.next_multiple_of(fsutil::allocation_unit(out));
+        let left = left
+            .checked_next_multiple_of(fsutil::allocation_unit(out))
+            .unwrap_or(u64::MAX);
         // `kept` is what a punch may leave allocated, `None` when nothing
         // is punched.
         let need = match kept {
@@ -10275,6 +10313,94 @@ mod space_errors {
             assert!(msg.contains("extracting 'game/a'"), "{msg}");
             assert!(!msg.contains("Progress is saved"), "{msg}");
         }
+    }
+}
+
+#[cfg(test)]
+mod gap_tests {
+    use super::*;
+
+    fn run_job(job: Job, journal: Journal, p1: &Path) -> Result<Outcome> {
+        let stop = AtomicBool::new(false);
+        Run {
+            job,
+            journal,
+            paths: Paths::for_archive(p1),
+            stop: &stop,
+            progress: Progress {
+                on_bytes: Box::new(|_| {}),
+                on_commit: Box::new(|_| {}),
+            },
+            keep_free: 0,
+        }
+        .execute()
+    }
+
+    fn tar_with(name: &str, data: &[u8]) -> Vec<u8> {
+        let mut b = tar::Builder::new(Vec::new());
+        let mut h = tar::Header::new_gnu();
+        h.set_size(data.len() as u64);
+        h.set_mode(0o644);
+        h.set_cksum();
+        b.append_data(&mut h, name, data).unwrap();
+        b.into_inner().unwrap()
+    }
+
+    #[test]
+    fn check_gaps_refuses_when_read_count_rises() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.tar");
+        fs::write(&path, tar_with("a.bin", b"data")).unwrap();
+        let mut job = Job::open(&path, false, None, Arc::new(Reads::default())).unwrap();
+        job.mark_gaps();
+        assert!(job.check_gaps().is_ok());
+        job.storage.reads().gaps.fetch_add(1, Ordering::Relaxed);
+        let err = job.check_gaps().unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("part of the archive could not be read"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn split_tar_missing_volume_stops_before_cutting_then_resumes() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let data: Vec<u8> = (0..64 * 1024).map(|i| (i % 251) as u8 + 1).collect();
+        let tar_bytes = tar_with("big.bin", &data);
+        let (p1, p2, hidden) = (
+            dir.path().join("t.tar.001"),
+            dir.path().join("t.tar.002"),
+            dir.path().join("hidden.002"),
+        );
+        let first = &tar_bytes[..tar_bytes.len() / 2];
+        fs::write(&p1, first)?;
+        fs::write(&p2, &tar_bytes[first.len()..])?;
+
+        let out = dir.path().join("out");
+        let paths = Paths::for_archive(&p1);
+        let job = Job::open(&p1, true, None, Arc::new(Reads::default()))?;
+        let journal = crate::session::begin(&job, &paths, out.clone(), false, None)?;
+        fs::rename(&p2, &hidden)?;
+
+        let err = run_job(job, journal, &p1)
+            .err()
+            .expect("missing second volume must fail before committing");
+        assert!(
+            err.to_string()
+                .contains("part of the archive could not be read"),
+            "{err:#}"
+        );
+        let (saved, tail) = Journal::load(&paths)?;
+        assert!(!saved.done);
+        assert_eq!(saved.committed_len, tar_bytes.len() as u64);
+        assert_eq!(fs::read(&p1)?, first);
+
+        fs::rename(&hidden, &p2)?;
+        let job = Job::resume(&saved, tail, true, None, Arc::new(Reads::default()))?;
+        assert!(matches!(run_job(job, saved, &p1)?, Outcome::Finished(_)));
+        assert_eq!(fs::read(out.join("big.bin"))?, data);
+        Ok(())
     }
 }
 

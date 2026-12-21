@@ -199,6 +199,7 @@
 <li><code>hatchzip list --json</code> 和 <code>hatchzip check --json</code> 会输出一个供脚本使用的 JSON 文档，包含每个压缩包的条目或磁盘空间方案，大小以字节为单位，时间为 UTC。</li>
 <li>可以只解压需要的内容：在应用的内容列表中按住 Ctrl 或 Command 点击、按住 Shift 点击或按空格键选择文件或文件夹，再选择“解压所选项”，或者使用 <code>hatchzip extract game.zip --only game/saves</code>。部分解压时，压缩包始终会被保留。<code>--only</code> 支持通配符，<code>--exclude</code> 会排除匹配的内容：<code>hatchzip extract game.zip --only '**/*.txt' --exclude 'docs/**'</code>。在应用中，按 Ctrl+F（Mac 上为 Command+F）可转到列表上方的“按名称筛选”框，按名称或路径筛选列表；框中有文字时，“解压所选项…”只解压显示出来的行。</li>
 <li>还可以把文件和文件夹从内容列表拖到文件资源管理器、“访达”或 Linux 文件管理器中的文件夹里（Linux 从 0.2.1 起），只解压这些内容，压缩包会被保留。在 Windows 和 Linux 上，一次最多可拖出 1 GB；更多内容请使用“解压所选项…”。</li>
+<li>在 macOS 12 或更高版本的 Mac 上，在“访达”中选中压缩包并按空格键：“快速查看”会以文件夹树显示其中的文件及其大小，并显示就地解压时磁盘空间是否足够，无需打开应用。预览只读取压缩包，在 Apple 的沙盒中运行，无法访问网络。</li>
 <li>在 Windows 上，从下载的压缩包中解压出的文件会保留它的“来自互联网”标记，与文件资源管理器和 7-Zip 的做法相同，因此运行其中的程序前 SmartScreen 仍会询问。无法保存该标记的驱动器（例如 FAT32）上，文件不带标记，并会显示一条警告。</li>
 <li>在应用的内容列表中双击文档、图片、音频或视频文件，或选择“从压缩包打开…”，即可用默认应用打开它的只读副本。只有这个文件会被解压到临时文件夹，压缩包从不改动。</li>
 <li>默认预留 2 GB 可用空间，确保磁盘不会被完全占满。可以用 <code>--keep-free</code> 修改，也可以在应用设置的“预留空间”中修改。</li>
@@ -215,7 +216,7 @@
 <li>可以打开有密码保护的 ZIP、7z 和 RAR 压缩包。它会在删除任何内容之前验证密码，并且从不保存密码。为一个压缩包输入的密码，会在同一条命令中的后续压缩包上优先尝试；<code>--password-file</code> 或 <code>--password-stdin</code> 可以避免把密码写在命令行中。</li>
 <li>在日文、中文、韩文或俄文 Windows 上创建的 ZIP，只要文件名足以判断，就会按其创建时的代码页（CP932、GBK、Big5、EUC-KR 或 CP866）读取文件名，不再显示乱码；<code>--name-encoding</code> 可以手动指定。在应用中，这类 ZIP 的内容视图会显示“文件名编码”，选择其他编码会在解压前重新读取文件名。</li>
 <li>适用于任何能够缩短文件的文件系统：ext4、btrfs、XFS、NTFS、APFS，以及 exFAT 和 FAT32 格式的 U 盘。</li>
-<li>也能反过来用：<code>hatchzip pack folder -o folder.zip --keep-source</code> 把一个文件夹打包成新的 ZIP，HatchZip、7-Zip 和 <code>unzip</code> 都能打开，之后也可以用 HatchZip 就地解压。原文件夹保持不变。</li>
+<li>也能反过来用：<code>hatchzip pack folder -o folder.zip --keep-source</code> 把一个文件夹打包成新的 ZIP，HatchZip、7-Zip 和 <code>unzip</code> 都能打开，之后也可以用 HatchZip 就地解压。原文件夹保持不变。如果文件在打包时发生变化或无法读取，HatchZip 会跳过该文件，继续打包其余文件，最后列出跳过的文件并以状态码 1 退出。</li>
 <li>没有空间复制的文件夹也能打包：<code>hatchzip pack folder -o folder.zip --remove-sources</code> 会在每个文件写入压缩包、刷新到磁盘、读回并逐字节比较之后，再删除该文件。无论在哪一步中断，再次运行同一条命令都会继续；<code>hatchzip pack --restore folder.zip</code> 则彻底停止打包并把文件放回原处，不会替换文件夹中已有的任何文件。它不是备份：完成后压缩包是唯一的副本，因此在终端中运行时，开始前需要输入文件夹的名称确认。FAT 和 exFAT 上会拒绝运行；在 Windows 上，只支持 NTFS 和 ReFS。</li>
 <li>可以加密码打包：<code>hatchzip pack folder -o folder.zip --keep-source --encrypt</code> 会把每个文件写成 WinZip AES-256 条目，7-Zip 和 HatchZip 输入密码即可打开；密码需要输入两次，而且不会被保存。它也可以与 <code>--remove-sources</code> 一起使用：每个文件在删除前都会先解密并比较，继续中断的打包时会再次要求输入同一个密码。与任何加密的 ZIP 一样，文件名仍然可见。</li>
 <li>在应用中，“文件”菜单的“打包文件夹…”会把文件夹打包成 ZIP，并显示两种方式各需要多少空间。右键单击文件夹并选择“Pack with HatchZip”，会为该文件夹打开同一个界面。默认保留文件夹；勾选“打包时逐步从文件夹中删除文件”后，需要先输入文件夹的名称确认，删除文件的打包可以暂停、稍后继续，或用“放回文件”撤销。</li>

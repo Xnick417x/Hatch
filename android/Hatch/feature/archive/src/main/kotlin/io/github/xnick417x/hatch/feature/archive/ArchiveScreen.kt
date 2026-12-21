@@ -88,6 +88,7 @@ import io.github.xnick417x.hatch.ui.components.rememberAllFilesAccess
 import io.github.xnick417x.hatch.ui.components.rememberWindowLayout
 import io.github.xnick417x.hatch.ui.components.showFastSnackbar
 import java.io.File
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // An archive's contents and extract options; embedded on tablets.
@@ -291,6 +292,7 @@ fun ArchiveScreen(
         )
     }
     editorTarget?.let { (filePath, displayName, htmlPreview) ->
+        val lineEditor by remember(app) { DataGraph.get(app).settings.settings.map { it.lineEditor } }.collectAsStateWithLifecycle(initialValue = false)
         FileEditorDialog(
             source = EditorSource.LocalFile(path = filePath, readOnly = true, titleOverride = displayName),
             initialHtmlPreview = htmlPreview,
@@ -299,6 +301,8 @@ fun ArchiveScreen(
                 if (!opened) scope.launch { snackbar.showFastSnackbar(noAppMsg) }
             },
             onShare = { filesGraph.opener.share(listOf(filePath)) },
+            lineMode = lineEditor,
+            onLineModeChange = { on -> scope.launch { DataGraph.get(app).settings.update { it.copy(lineEditor = on) } } },
             onDismiss = { editorTarget = null },
         )
     }

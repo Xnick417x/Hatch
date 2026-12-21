@@ -89,7 +89,7 @@ class TaskRepositoryTest {
         assertTrue(unsaved.nothingSaved)
         val saved = repo.awaitDone(repo.submit(extract("/b.zip"), "b.zip"))
         assertEquals(TaskPhase.PAUSED, saved.phase)
-        assertFalse(saved.nothingSaved)
+        assertTrue(saved.savesProgress)
     }
 
     @Test

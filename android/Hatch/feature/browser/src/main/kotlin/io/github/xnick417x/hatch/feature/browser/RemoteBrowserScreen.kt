@@ -1611,6 +1611,8 @@ internal fun RemoteBrowserPane(
                 }
             },
             onShare = { files.opener.share(listOf(cachedFile.path)) },
+            lineMode = appSettings.lineEditor,
+            onLineModeChange = { on -> scope.launch { data.settings.update { it.copy(lineEditor = on) } } },
             onSaved = { reloadKey++ },
             onDismiss = {
                 editorTarget = null

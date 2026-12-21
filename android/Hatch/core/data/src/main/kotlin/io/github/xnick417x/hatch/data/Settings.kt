@@ -84,6 +84,8 @@ data class Settings(
     val networkEnabled: Boolean = false,
     // Shows configured network servers inside Home's Storage card.
     val showServersOnHome: Boolean = true,
+    // Text files open in the line-by-line editor.
+    val lineEditor: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_KEEP_FREE: Long = 2_000_000_000L
@@ -138,6 +140,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val localAppStorage = booleanPreferencesKey("local_app_storage")
         val networkEnabled = booleanPreferencesKey("network_enabled")
         val showServersOnHome = booleanPreferencesKey("show_servers_on_home")
+        val lineEditor = booleanPreferencesKey("line_editor")
     }
 
     private inline fun <reified T : Enum<T>> enumOf(value: String?, default: T): T =
@@ -185,6 +188,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             localAppStorage = p[K.localAppStorage] ?: d.localAppStorage,
             networkEnabled = p[K.networkEnabled] ?: d.networkEnabled,
             showServersOnHome = p[K.showServersOnHome] ?: d.showServersOnHome,
+            lineEditor = p[K.lineEditor] ?: d.lineEditor,
         )
     }
 
@@ -234,6 +238,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             p[K.localAppStorage] = n.localAppStorage
             p[K.networkEnabled] = n.networkEnabled
             p[K.showServersOnHome] = n.showServersOnHome
+            p[K.lineEditor] = n.lineEditor
         }
     }
 }

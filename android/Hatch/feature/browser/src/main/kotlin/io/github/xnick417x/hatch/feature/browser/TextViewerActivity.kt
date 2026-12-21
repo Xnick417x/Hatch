@@ -24,11 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.data.ThemeMode
 import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.ui.components.EditorLoaded
 import io.github.xnick417x.hatch.ui.components.EditorSource
+import io.github.xnick417x.hatch.ui.components.FileEditorDialog as SharedFileEditorDialog
 import io.github.xnick417x.hatch.ui.components.LargeTextViewer
 import io.github.xnick417x.hatch.ui.components.MAX_EDITOR_BYTES
 import io.github.xnick417x.hatch.ui.components.isLargeTextFile
@@ -37,8 +39,8 @@ import io.github.xnick417x.hatch.ui.theme.LocalResolvedTheme
 import io.github.xnick417x.hatch.ui.theme.ThemeChoice
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.xnick417x.hatch.ui.components.FileEditorDialog as SharedFileEditorDialog
 
 // The text editor and viewer as its own screen.
 object TextViewerLauncher {
@@ -148,6 +150,8 @@ class TextViewerActivity : ComponentActivity() {
                 onOpenWith = { FilesGraph.get(this).opener.openWith(path) },
                 onShare = { FilesGraph.get(this).opener.share(listOf(path)) },
                 location = path,
+                lineMode = lineEditorOn(),
+                onLineModeChange = ::setLineEditor,
                 onDismiss = { finish() },
             )
         }
@@ -250,8 +254,17 @@ class TextViewerActivity : ComponentActivity() {
             initialHtmlPreview = html,
             onOpenWith = { openLinkWith(uri) },
             onShare = { shareLink(uri) },
+            lineMode = lineEditorOn(),
+            onLineModeChange = ::setLineEditor,
             onDismiss = { finish() },
         )
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun lineEditorOn(): Boolean = DataGraph.get(this).settings.settings.collectAsState(initial = null).value?.lineEditor ?: false
+
+    private fun setLineEditor(on: Boolean) {
+        lifecycleScope.launch { DataGraph.get(this@TextViewerActivity).settings.update { it.copy(lineEditor = on) } }
     }
 
     // Opening for read and write tells if writing is allowed.

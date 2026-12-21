@@ -5,6 +5,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,27 +15,51 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardReturn
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.Redo
+import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.outlined.WrapText
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.ControlPointDuplicate
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FindReplace
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Highlight
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Preview
 import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.SaveAs
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SortByAlpha
+import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,10 +76,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +91,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -129,6 +158,9 @@ data class EditorLoaded(
     val error: String? = null,
     // Not UTF-8: read-only, since saving would mangle characters.
     val notUtf8: Boolean = false,
+    val charset: java.nio.charset.Charset = Charsets.UTF_8,
+    // Saved again with the byte order mark it was read with.
+    val bom: Boolean = false,
 )
 
 sealed interface EditorSource {
@@ -157,7 +189,8 @@ sealed interface EditorSource {
     ) : EditorSource
 }
 
-private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: String, cantRead: String, maxBytes: Int = MAX_EDITOR_BYTES): EditorLoaded {
+// A null charset means UTF-8, or what a byte order mark says.
+private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: String, cantRead: String, maxBytes: Int = MAX_EDITOR_BYTES, charset: java.nio.charset.Charset? = null): EditorLoaded {
     val file = File(path)
     if (!file.exists() || !file.isFile) {
         return EditorLoaded("", 0, false, false, notFound)
@@ -175,14 +208,19 @@ private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: 
                 offset += n
             }
         }
-        val text = String(bytes, 0, offset, Charsets.UTF_8)
-        val notUtf8 = !truncated && !isStrictUtf8(bytes, offset)
+        val mark = bomOf(bytes, offset)?.takeIf { charset == null || it.first == charset }
+        val cs = charset ?: mark?.first ?: Charsets.UTF_8
+        val skip = mark?.second ?: 0
+        val text = String(bytes, skip, offset - skip, cs)
+        val notUtf8 = charset == null && mark == null && !truncated && !isStrictUtf8(bytes, offset)
         EditorLoaded(
             content = text,
             totalBytes = total,
             truncated = truncated,
             writable = !forceReadOnly && file.canWrite() && !truncated && !notUtf8,
             notUtf8 = notUtf8,
+            charset = cs,
+            bom = mark != null,
         )
     }.getOrElse { e ->
         EditorLoaded("", 0, false, false, e.message ?: cantRead)
@@ -196,10 +234,10 @@ private fun isStrictUtf8(bytes: ByteArray, length: Int): Boolean = runCatching {
         .decode(java.nio.ByteBuffer.wrap(bytes, 0, length))
 }.isSuccess
 
-private fun saveLocalEditorFile(path: String, content: String): Result<Unit> = runCatching {
+private fun saveLocalEditorFile(path: String, content: String, charset: java.nio.charset.Charset = Charsets.UTF_8, bom: Boolean = false): Result<Unit> = runCatching {
     val target = File(path)
     val parent = target.parentFile
-    val bytes = content.toByteArray(Charsets.UTF_8)
+    val bytes = encodeText(content, charset, bom)
     if (parent == null) {
         target.writeBytes(bytes)
         return@runCatching
@@ -226,93 +264,363 @@ fun FileEditorDialog(
     onShare: (() -> Unit)? = null,
     // The file's location for Copy location; null if none.
     location: String? = null,
+    // Line by line instead of one text field; null hides the switch.
+    lineMode: Boolean = false,
+    onLineModeChange: ((Boolean) -> Unit)? = null,
     onSaved: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
-    val name = source.displayName
+    // Recent files and Save as switch the editor to another file.
+    var current by remember { mutableStateOf(source) }
+    val switched = current !== source
+    val name = current.displayName
     val supportsHtml = remember(name) { isHtmlFile(name) }
+    val syntax = remember(name) { Syntax.forName(name) }
     val formats = rememberFormats()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val editorContext = LocalContext.current
 
-    var loaded by remember(source.key) { mutableStateOf<EditorLoaded?>(null) }
-    var savedText by remember(source.key) { mutableStateOf("") }
-    var value by remember(source.key) { mutableStateOf(TextFieldValue("")) }
-    var htmlPreview by remember(source.key) { mutableStateOf(initialHtmlPreview && supportsHtml) }
-    var wordWrap by remember(source.key) { mutableStateOf(true) }
-    var showFind by remember(source.key) { mutableStateOf(false) }
-    var findQuery by remember(source.key) { mutableStateOf("") }
-    var matchIndex by remember(source.key) { mutableIntStateOf(0) }
-    var saving by remember(source.key) { mutableStateOf(false) }
-    var confirmDiscard by remember(source.key) { mutableStateOf(false) }
-    var overflowOpen by remember(source.key) { mutableStateOf(false) }
+    var loaded by remember(current.key) { mutableStateOf<EditorLoaded?>(null) }
+    var savedText by remember(current.key) { mutableStateOf("") }
+    var value by remember(current.key) { mutableStateOf(TextFieldValue("")) }
+    var htmlPreview by remember(current.key) { mutableStateOf(initialHtmlPreview && supportsHtml) }
+    var wordWrap by remember { mutableStateOf(true) }
+    var showFind by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var matchCase by remember { mutableStateOf(false) }
+    var wholeWord by remember { mutableStateOf(false) }
+    var useRegex by remember { mutableStateOf(false) }
+    var showReplace by remember { mutableStateOf(false) }
+    var replaceWith by remember { mutableStateOf("") }
+    var matchIndex by remember(current.key) { mutableIntStateOf(0) }
+    // Where to look for the next match after a replace.
+    var resumeAt by remember(current.key) { mutableStateOf<Pair<Int, Int>?>(null) }
+    var saving by remember(current.key) { mutableStateOf(false) }
+    // Runs once unsaved changes are saved or dropped.
+    var afterConfirm by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var overflowOpen by remember { mutableStateOf(false) }
+    var highlight by remember { mutableStateOf(EditorRecents.highlight(editorContext)) }
+    var showGoTo by remember { mutableStateOf(false) }
+    var showSaveAs by remember { mutableStateOf(false) }
+    var showInfo by remember { mutableStateOf(false) }
+    var showRecents by remember { mutableStateOf(false) }
+    var showEncoding by remember { mutableStateOf(false) }
+    var showTextSize by remember { mutableStateOf(false) }
+    var textSize by remember { mutableFloatStateOf(EditorRecents.textSize(editorContext)) }
+    // The encoding to read the file in; null means UTF-8 or its byte order mark.
+    var openAs by remember { mutableStateOf<java.nio.charset.Charset?>(null) }
+    // The encoding the next save writes, which Convert can change.
+    var encoding by remember(current.key) { mutableStateOf(Charsets.UTF_8) }
+    var bom by remember(current.key) { mutableStateOf(false) }
     val vScroll = rememberScrollState()
     val hScroll = rememberScrollState()
     var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+    var lines by remember(current.key) { mutableStateOf<LineEditorState?>(null) }
+    // The line-mode version last saved; -1 when it never was.
+    var linesSaved by remember(current.key) { mutableIntStateOf(0) }
+    // The line to show once the text is laid out.
+    var restoreLine by remember(current.key) { mutableIntStateOf(-1) }
+    val textHistory = remember(current.key) { EditHistory<TextFieldValue>(weigh = { it.text.length + 16 }, budget = 16_000_000) }
+    val listState = rememberLazyListState()
 
-    val dirty = loaded != null && loaded?.error == null && value.text != savedText
-    val matches = remember(value.text, findQuery, showFind) {
-        if (showFind && findQuery.isNotEmpty()) findMatches(value.text, findQuery) else emptyList()
+    val converted = loaded.let { it != null && (it.charset != encoding || it.bom != bom) }
+    val dirty = loaded != null && loaded?.error == null && (converted ||
+        lines.let { st -> if (st == null) value.text != savedText else st.version != linesSaved })
+    val query = remember(findQuery, matchCase, wholeWord, useRegex) { FindQuery(findQuery, matchCase, wholeWord, useRegex) }
+    val pattern = if (showFind && !htmlPreview) query.pattern else null
+    val matches = remember(value.text, pattern, lines) {
+        if (lines == null && pattern != null) findRanges(value.text, pattern) else emptyList()
     }
+    val lineMatches = remember(lines, lines?.edits, pattern) {
+        val st = lines
+        if (st != null && pattern != null) findInLines(st.doc.lines, pattern) else emptyList()
+    }
+    val matchCount = if (lines != null) lineMatches.size else matches.size
+    val writable = loaded?.writable == true && !htmlPreview
     val savedLabel = stringResource(R.string.ui_editor_saved)
     val saveErrorLabel = stringResource(R.string.ui_editor_save_failed)
     val notFoundLabel = stringResource(R.string.ui_editor_not_found)
     val cantReadLabel = stringResource(R.string.ui_editor_cant_read)
     val readOnlyLabel = stringResource(R.string.ui_editor_read_only)
+    val copiedLabel = stringResource(R.string.ui_editor_copied)
 
-    LaunchedEffect(source.key) {
-        val result = when (source) {
-            is EditorSource.LocalFile -> withContext(Dispatchers.IO) { loadLocalEditorFile(source.path, source.readOnly, notFoundLabel, cantReadLabel, source.maxBytes) }
-            is EditorSource.Custom -> source.load()
+    fun saveError(e: Throwable, charset: java.nio.charset.Charset): String = when (e) {
+        is java.nio.charset.CharacterCodingException -> editorContext.getString(R.string.ui_large_text_cant_encode, charset.displayName())
+        else -> e.message ?: saveErrorLabel
+    }
+    // Shown in Document info and Copy location; app-private copies have none.
+    val shownPath = when {
+        switched -> (current as? EditorSource.LocalFile)?.path
+        location != null -> location
+        else -> (current as? EditorSource.LocalFile)?.takeIf { !it.readOnly }?.path
+    }
+
+    fun currentText(): String = lines?.doc?.text() ?: value.text
+
+    // The first line on screen, kept for the next time the file opens.
+    fun topLine(): Int {
+        if (lines != null) return listState.firstVisibleItemIndex
+        val shown = layout ?: return 0
+        val at = shown.getOffsetForPosition(androidx.compose.ui.geometry.Offset(0f, vScroll.value.toFloat()))
+        return lineOfOffset(value.text, at)
+    }
+
+    fun scrollTextTo(offset: Int) {
+        val shown = layout ?: return
+        val at = offset.coerceIn(0, shown.layoutInput.text.length)
+        scope.launch { vScroll.animateScrollTo((shown.getLineTop(shown.getLineForOffset(at)) - 200f).toInt().coerceAtLeast(0)) }
+        if (!wordWrap) scope.launch { hScroll.animateScrollTo((shown.getHorizontalPosition(at, true) - 100f).toInt().coerceAtLeast(0)) }
+    }
+
+    // The setting can arrive while the file loads.
+    val lineModeNow by rememberUpdatedState(lineMode)
+    LaunchedEffect(current.key, openAs) {
+        val src = current
+        val charset = openAs
+        val result = when (src) {
+            is EditorSource.LocalFile -> withContext(Dispatchers.IO) { loadLocalEditorFile(src.path, src.readOnly, notFoundLabel, cantReadLabel, src.maxBytes, charset) }
+            is EditorSource.Custom -> src.load()
         }
         loaded = result
+        encoding = result.charset
+        bom = result.bom
+        textHistory.clear()
         savedText = result.content
-        value = TextFieldValue(result.content)
+        lines = if (lineModeNow) LineEditorState(result.content) else null
+        value = TextFieldValue(if (lineModeNow) "" else result.content)
+        linesSaved = 0
+        listState.scrollToItem(0)
+        vScroll.scrollTo(0)
+        if (src is EditorSource.LocalFile && !src.readOnly && result.error == null) {
+            restoreLine = EditorRecents.lineOf(editorContext, src.path)
+            EditorRecents.put(editorContext, src.path, restoreLine)
+        }
+    }
+
+    // Keeps the place in the file for the next time it opens.
+    DisposableEffect(current.key) {
+        val src = current
+        onDispose {
+            if (src is EditorSource.LocalFile && !src.readOnly && loaded?.error == null && loaded != null) {
+                EditorRecents.put(editorContext, src.path, topLine())
+            }
+        }
+    }
+
+    // Switching modes keeps unsaved changes and the place in the file.
+    LaunchedEffect(lineMode) {
+        if (loaded == null) return@LaunchedEffect
+        val st = lines
+        if (lineMode && st == null) {
+            restoreLine = topLine()
+            textHistory.clear()
+            linesSaved = if (value.text == savedText) 0 else -1
+            lines = LineEditorState(value.text)
+            value = TextFieldValue("")
+        } else if (!lineMode && st != null) {
+            restoreLine = topLine()
+            value = TextFieldValue(st.doc.text())
+            lines = null
+        }
+    }
+
+    LaunchedEffect(lines, restoreLine) {
+        val st = lines ?: return@LaunchedEffect
+        if (restoreLine > 0) {
+            listState.scrollToItem(restoreLine.coerceAtMost(st.doc.lines.lastIndex))
+            restoreLine = -1
+        }
+    }
+
+    LaunchedEffect(layout, restoreLine) {
+        val shown = layout ?: return@LaunchedEffect
+        if (lines != null || restoreLine <= 0 || vScroll.maxValue == 0) return@LaunchedEffect
+        val at = offsetOfLine(value.text, restoreLine).coerceAtMost(shown.layoutInput.text.length)
+        vScroll.scrollTo(shown.getLineTop(shown.getLineForOffset(at)).toInt())
+        restoreLine = -1
     }
 
     fun requestClose() {
-        if (dirty) confirmDiscard = true else onDismiss()
+        if (dirty) afterConfirm = onDismiss else onDismiss()
     }
 
-    fun saveNow(closeAfter: Boolean = false) {
+    fun saveNow(after: (() -> Unit)? = null) {
         if (saving || loaded?.writable != true) return
         saving = true
-        val contentToWrite = value.text
+        val contentToWrite = currentText()
+        val versionAtSave = lines?.version ?: 0
+        val src = current
+        val cs = encoding
+        val withBom = bom
         scope.launch {
-            val result = when (source) {
-                is EditorSource.LocalFile -> withContext(Dispatchers.IO) { saveLocalEditorFile(source.path, contentToWrite) }
-                is EditorSource.Custom -> source.save?.invoke(contentToWrite)
+            val result = when (src) {
+                is EditorSource.LocalFile -> withContext(Dispatchers.IO) { saveLocalEditorFile(src.path, contentToWrite, cs, withBom) }
+                is EditorSource.Custom -> src.save?.invoke(contentToWrite)
                     ?: Result.failure(UnsupportedOperationException(readOnlyLabel))
             }
             saving = false
             result.fold(
                 onSuccess = {
                     savedText = contentToWrite
+                    linesSaved = versionAtSave
+                    loaded = loaded?.copy(charset = cs, bom = withBom)
                     onSaved()
-                    if (closeAfter) {
-                        onDismiss()
-                    } else {
-                        snackbar.showFastSnackbar(savedLabel)
-                    }
+                    if (after != null) after() else snackbar.showFastSnackbar(savedLabel)
                 },
-                onFailure = { e ->
-                    snackbar.showFastSnackbar(e.message ?: saveErrorLabel)
-                },
+                onFailure = { e -> snackbar.showFastSnackbar(saveError(e, cs)) },
             )
         }
     }
 
+    // Writes the text to a new file and goes on editing that one.
+    fun saveAs(path: String) {
+        showSaveAs = false
+        val text = currentText()
+        val top = topLine()
+        val cs = encoding
+        val withBom = bom
+        scope.launch {
+            withContext(Dispatchers.IO) { saveLocalEditorFile(path, text, cs, withBom) }.fold(
+                onSuccess = {
+                    EditorRecents.put(editorContext, path, top)
+                    openAs = cs
+                    current = EditorSource.LocalFile(path)
+                    onSaved()
+                    snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_saved_as, File(path).name))
+                },
+                onFailure = { e -> snackbar.showFastSnackbar(saveError(e, cs)) },
+            )
+        }
+    }
+
+    fun openRecent(entry: EditorRecents.Entry) {
+        showRecents = false
+        val go = {
+            openAs = null
+            current = EditorSource.LocalFile(entry.path)
+        }
+        if (dirty) afterConfirm = go else go()
+    }
+
+    // Reads the file again in another encoding.
+    fun reopenAs(charset: java.nio.charset.Charset) {
+        showEncoding = false
+        val go = {
+            (current as? EditorSource.LocalFile)?.let { EditorRecents.put(editorContext, it.path, topLine()) }
+            openAs = charset
+        }
+        if (dirty) afterConfirm = go else go()
+    }
+
+    // Keeps the text; the next save writes it in this encoding.
+    fun convertTo(charset: java.nio.charset.Charset) {
+        showEncoding = false
+        bom = charset == Charsets.UTF_16LE || charset == Charsets.UTF_16BE || (bom && charset == Charsets.UTF_8)
+        encoding = charset
+    }
+
     fun jumpToMatch(index: Int) {
+        val st = lines
+        if (st != null) {
+            if (lineMatches.isEmpty()) return
+            val safe = index.mod(lineMatches.size)
+            matchIndex = safe
+            val m = lineMatches[safe]
+            st.mark = m
+            st.spot = -1
+            scope.launch { listState.scrollToItem((m.line - 3).coerceAtLeast(0)) }
+            return
+        }
         if (matches.isEmpty()) return
-        val safe = ((index % matches.size) + matches.size) % matches.size
+        val safe = index.mod(matches.size)
         matchIndex = safe
-        val pos = matches[safe]
-        value = value.copy(selection = TextRange(pos, (pos + findQuery.length).coerceAtMost(value.text.length)))
-        // The editor isn't focused while Find is, so it is scrolled to the match here.
-        val shown = layout ?: return
-        val at = pos.coerceAtMost(shown.layoutInput.text.length)
-        scope.launch { vScroll.animateScrollTo((shown.getLineTop(shown.getLineForOffset(at)) - 200f).toInt().coerceAtLeast(0)) }
-        if (!wordWrap) scope.launch { hScroll.animateScrollTo((shown.getHorizontalPosition(at, true) - 100f).toInt().coerceAtLeast(0)) }
+        val r = matches[safe]
+        value = value.copy(selection = TextRange(r.first, r.last + 1))
+        scrollTextTo(r.first)
+    }
+
+    // After a replace, the next match is the first one past it.
+    LaunchedEffect(lineMatches, matches) {
+        val (line, column) = resumeAt ?: return@LaunchedEffect
+        resumeAt = null
+        val next = if (lines != null) {
+            lineMatches.indexOfFirst { it.line > line || (it.line == line && it.start >= column) }
+        } else {
+            matches.indexOfFirst { it.first >= column }
+        }
+        if (matchCount > 0) jumpToMatch(if (next < 0) 0 else next)
+    }
+
+    fun replaceCurrent() {
+        val re = pattern ?: return
+        val with = query.replacement(replaceWith)
+        val st = lines
+        if (st != null) {
+            val m = st.mark
+            if (m == null || m !in lineMatches) {
+                jumpToMatch(matchIndex)
+                return
+            }
+            val end = st.replaceOne(m, re, with) ?: return
+            resumeAt = m.line to end
+            return
+        }
+        val r = matches.getOrNull(matchIndex.coerceAtMost(matches.lastIndex.coerceAtLeast(0)))
+        if (r == null || value.selection != TextRange(r.first, r.last + 1)) {
+            jumpToMatch(matchIndex)
+            return
+        }
+        val (text, end) = replaceAt(value.text, r.first, re, with) ?: return
+        textHistory.before(null) { value }
+        value = TextFieldValue(text, TextRange(end))
+        resumeAt = 0 to end
+    }
+
+    fun replaceAll() {
+        val re = pattern ?: return
+        val with = query.replacement(replaceWith)
+        val st = lines
+        val n = if (st != null) {
+            st.replaceAll(re, with)
+        } else {
+            val (text, k) = replaceAllIn(value.text, re, with)
+            if (k > 0) {
+                textHistory.before(null) { value }
+                value = TextFieldValue(text, TextRange(value.selection.start.coerceAtMost(text.length)))
+            }
+            k
+        }
+        scope.launch { snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_replaced, n)) }
+    }
+
+    fun goToLine(n: Int) {
+        showGoTo = false
+        val st = lines
+        if (st != null) {
+            val line = n.coerceIn(0, st.doc.lines.lastIndex)
+            st.spot = line
+            scope.launch { listState.scrollToItem((line - 3).coerceAtLeast(0)) }
+            return
+        }
+        val at = offsetOfLine(value.text, n)
+        value = value.copy(selection = TextRange(at))
+        scrollTextTo(at)
+    }
+
+    fun undo() {
+        val st = lines
+        if (st != null) st.undo() else textHistory.undo(value)?.let { value = it }
+    }
+
+    fun redo() {
+        val st = lines
+        if (st != null) st.redo() else textHistory.redo(value)?.let { value = it }
+    }
+
+    fun copyToClipboard(text: String) {
+        editorContext.getSystemService(android.content.ClipboardManager::class.java)
+            ?.setPrimaryClip(android.content.ClipData.newPlainText(name, text))
     }
 
     Dialog(
@@ -366,61 +674,80 @@ fun FileEditorDialog(
                                 )
                             }
                         }
-                        if (!htmlPreview && loaded?.error == null) {
+                        val usable = !htmlPreview && loaded != null && loaded?.error == null
+                        if (usable) {
                             IconButton(onClick = {
                                 showFind = !showFind
-                                if (!showFind) findQuery = ""
+                                if (!showFind) lines?.mark = null
                             }) {
                                 Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.ui_editor_find))
                             }
-                            IconButton(onClick = { wordWrap = !wordWrap }) {
-                                Icon(Icons.AutoMirrored.Outlined.WrapText, contentDescription = stringResource(R.string.ui_editor_wrap))
+                        }
+                        if (usable && writable) {
+                            val canUndo = lines?.history?.canUndo ?: textHistory.canUndo
+                            val canRedo = lines?.history?.canRedo ?: textHistory.canRedo
+                            IconButton(onClick = ::undo, enabled = canUndo) {
+                                Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = stringResource(R.string.ui_editor_undo))
                             }
-                            if (loaded?.writable == true) {
-                                IconButton(onClick = { saveNow() }, enabled = dirty && !saving) {
-                                    Icon(Icons.Outlined.Save, contentDescription = stringResource(R.string.ui_editor_save))
-                                }
+                            IconButton(onClick = ::redo, enabled = canRedo) {
+                                Icon(Icons.AutoMirrored.Outlined.Redo, contentDescription = stringResource(R.string.ui_editor_redo))
+                            }
+                            IconButton(onClick = { saveNow() }, enabled = dirty && !saving) {
+                                Icon(Icons.Outlined.Save, contentDescription = stringResource(R.string.ui_editor_save))
                             }
                         }
-                        if (onOpenWith != null || onShare != null || location != null) {
-                            Box {
-                                IconButton(onClick = { overflowOpen = true }) {
-                                    Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.ui_editor_more))
+                        Box {
+                            IconButton(onClick = { overflowOpen = true }) {
+                                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.ui_editor_more))
+                            }
+                            DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                                @Composable
+                                fun item(label: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, checked: Boolean? = null, onClick: () -> Unit) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(label)) },
+                                        leadingIcon = { Icon(icon, contentDescription = null) },
+                                        trailingIcon = if (checked != null) {
+                                            { Checkbox(checked = checked, onCheckedChange = null) }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            overflowOpen = false
+                                            onClick()
+                                        },
+                                    )
                                 }
-                                DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
-                                    if (onOpenWith != null) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.ui_editor_open_with)) },
-                                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) },
-                                            onClick = {
-                                                overflowOpen = false
-                                                onOpenWith()
-                                            },
-                                        )
+                                val info = loaded
+                                if (usable) {
+                                    if (onLineModeChange != null) item(R.string.ui_editor_line_mode, Icons.Outlined.FormatListNumbered, lineMode) { onLineModeChange(!lineMode) }
+                                    item(R.string.ui_editor_word_wrap, Icons.AutoMirrored.Outlined.WrapText, wordWrap) { wordWrap = !wordWrap }
+                                    val st = lines
+                                    if (st != null && syntax != null) {
+                                        item(R.string.ui_editor_highlight, Icons.Outlined.Highlight, highlight) {
+                                            highlight = !highlight
+                                            EditorRecents.setHighlight(editorContext, highlight)
+                                        }
                                     }
-                                    if (onShare != null) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.ui_editor_share)) },
-                                            leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
-                                            onClick = {
-                                                overflowOpen = false
-                                                onShare()
-                                            },
-                                        )
+                                    if (st != null && writable) {
+                                        item(R.string.ui_editor_crlf, Icons.AutoMirrored.Outlined.KeyboardReturn, st.doc.ending == "\r\n") {
+                                            st.setEnding(if (st.doc.ending == "\r\n") "\n" else "\r\n")
+                                        }
                                     }
-                                    if (location != null) {
-                                        val editorContext = LocalContext.current
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.ui_copy_location)) },
-                                            leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
-                                            onClick = {
-                                                overflowOpen = false
-                                                editorContext.getSystemService(android.content.ClipboardManager::class.java)
-                                                    ?.setPrimaryClip(android.content.ClipData.newPlainText(name, location))
-                                            },
-                                        )
-                                    }
+                                    item(R.string.ui_large_text_go_to_line, Icons.Outlined.Tag) { showGoTo = true }
                                 }
+                                item(R.string.ui_editor_recent, Icons.Outlined.History) { showRecents = true }
+                                if (info != null && info.error == null && !info.truncated && !info.notUtf8) {
+                                    item(R.string.ui_editor_save_as, Icons.Outlined.SaveAs) { showSaveAs = true }
+                                }
+                                if (usable) item(R.string.ui_editor_text_size, Icons.Outlined.FormatSize) { showTextSize = true }
+                                if (current is EditorSource.LocalFile && info != null && info.error == null && !htmlPreview) {
+                                    item(R.string.ui_editor_info_encoding, Icons.Outlined.Language) { showEncoding = true }
+                                }
+                                if (!switched && onOpenWith != null) item(R.string.ui_editor_open_with, Icons.AutoMirrored.Outlined.OpenInNew) { onOpenWith() }
+                                if (!switched && onShare != null) item(R.string.ui_editor_share, Icons.Outlined.Share) { onShare() }
+                                if (usable) item(R.string.ui_editor_doc_info, Icons.Outlined.Info) { showInfo = true }
+                                val copyPath = if (switched) shownPath else location
+                                if (copyPath != null) item(R.string.ui_copy_location, Icons.Outlined.ContentCopy) { copyToClipboard(copyPath) }
                             }
                         }
                     },
@@ -432,27 +759,49 @@ fun FileEditorDialog(
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column {
                         HorizontalDivider()
+                        val editing = lines?.takeIf { it.active >= 0 && it.picked.isEmpty() && writable }
+                        if (editing != null) {
+                            SymbolBar(editing)
+                            HorizontalDivider()
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val lines = remember(value.text) { if (value.text.isEmpty()) 0 else value.text.count { it == '\n' } + 1 }
+                            val st = lines
+                            val lineCount = if (st != null) st.doc.lines.size else remember(value.text) { if (value.text.isEmpty()) 0 else value.text.count { it == '\n' } + 1 }
+                            val chars = if (st != null) remember(st, st.edits) { st.doc.length().coerceAtMost(Int.MAX_VALUE.toLong()).toInt() } else value.text.length
                             Text(
-                                text = stringResource(R.string.ui_editor_stats, lines, value.text.length, formats.shortSize(info.totalBytes)),
+                                text = stringResource(R.string.ui_editor_stats, lineCount, chars, formats.shortSize(info.totalBytes)),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
+                            val spot = if (st != null) st.cursor() else remember(value.text, value.selection.start) { cursorOf(value.text, value.selection.start) }
+                            if (spot != null && !htmlPreview) {
+                                Text(
+                                    text = stringResource(R.string.ui_editor_position, spot.first + 1, spot.second + 1),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    modifier = Modifier.clickable { showGoTo = true },
+                                )
+                            }
+                            val crlf = st?.doc?.ending == "\r\n"
                             Text(
                                 text = when {
                                     info.truncated -> stringResource(R.string.ui_editor_truncated_badge)
                                     info.notUtf8 -> stringResource(R.string.ui_editor_read_only)
                                     dirty -> stringResource(R.string.ui_editor_modified)
                                     !info.writable -> stringResource(R.string.ui_editor_read_only)
-                                    else -> "UTF-8"
+                                    else -> encodingLabel(encoding, bom) + if (crlf) " · CR LF" else ""
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (dirty) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -479,11 +828,16 @@ fun FileEditorDialog(
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            text = stringResource(R.string.ui_editor_not_utf8_banner),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 8.dp)) {
+                            Text(
+                                text = stringResource(R.string.ui_editor_not_utf8_banner),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                            )
+                            if (current is EditorSource.LocalFile) {
+                                TextButton(onClick = { showEncoding = true }) { Text(stringResource(R.string.ui_editor_choose_encoding)) }
+                            }
+                        }
                     }
                 }
                 if (info.truncated) {
@@ -500,49 +854,78 @@ fun FileEditorDialog(
                     }
                 }
                 if (showFind && !htmlPreview) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        OutlinedTextField(
-                            value = findQuery,
-                            onValueChange = {
-                                findQuery = it
-                                matchIndex = 0
-                            },
-                            singleLine = true,
-                            placeholder = { Text(stringResource(R.string.ui_editor_find_hint)) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (findQuery.isNotEmpty()) {
-                            Text(
-                                text = if (matches.isEmpty()) "0" else "${(matchIndex % matches.size) + 1}/${matches.size}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                            )
-                            IconButton(onClick = { jumpToMatch(matchIndex - 1) }, enabled = matches.isNotEmpty()) {
-                                Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = null)
-                            }
-                            IconButton(onClick = { jumpToMatch(matchIndex + 1) }, enabled = matches.isNotEmpty()) {
-                                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null)
-                            }
-                        }
-                        IconButton(onClick = {
+                    FindBar(
+                        query = findQuery,
+                        onQuery = {
+                            findQuery = it
+                            matchIndex = 0
+                            lines?.mark = null
+                        },
+                        position = if (matchCount == 0) "0" else "${matchIndex.coerceAtMost(matchCount - 1) + 1}/$matchCount",
+                        invalid = query.invalid,
+                        matchCase = matchCase,
+                        onMatchCase = { matchCase = it },
+                        wholeWord = wholeWord,
+                        onWholeWord = { wholeWord = it },
+                        regex = useRegex,
+                        onRegex = { useRegex = it },
+                        canReplace = writable,
+                        showReplace = showReplace && writable,
+                        onShowReplace = { showReplace = it },
+                        replaceWith = replaceWith,
+                        onReplaceWith = { replaceWith = it },
+                        onPrevious = { jumpToMatch(matchIndex - 1) },
+                        onNext = { jumpToMatch(matchIndex + 1) },
+                        hasMatches = matchCount > 0,
+                        onReplace = ::replaceCurrent,
+                        onReplaceAll = ::replaceAll,
+                        onClose = {
                             showFind = false
-                            findQuery = ""
-                        }) {
-                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ui_close))
-                        }
-                    }
+                            lines?.mark = null
+                        },
+                    )
                     HorizontalDivider()
                 }
                 if (htmlPreview) {
                     HtmlViewerPane(
-                        html = value.text,
-                        baseDir = source.baseDir,
+                        html = currentText(),
+                        baseDir = current.baseDir,
                         isSvg = extensionOf(name) == "svg",
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else if (lines != null) {
+                    val st = lines ?: return@Column
+                    if (st.picked.isNotEmpty()) {
+                        PickedLinesBar(
+                            count = st.picked.size,
+                            editable = info.writable,
+                            onCopy = {
+                                copyToClipboard(st.doc.copy(st.picked))
+                                st.picked = emptySet()
+                                scope.launch { snackbar.showFastSnackbar(copiedLabel) }
+                            },
+                            onCut = {
+                                copyToClipboard(st.doc.copy(st.picked))
+                                st.deletePicked()
+                            },
+                            onDelete = { st.deletePicked() },
+                            onPickAll = { st.pickAll() },
+                            onDuplicate = { st.duplicatePicked() },
+                            onMove = { st.movePicked(it) },
+                            onSort = { st.sortPicked() },
+                            onClose = { st.picked = emptySet() },
+                        )
+                        HorizontalDivider()
+                    }
+                    LineEditorPane(
+                        state = st,
+                        editable = info.writable,
+                        wrap = wordWrap,
+                        textStyle = editorTextStyle(textSize),
+                        listState = listState,
+                        hScroll = hScroll,
+                        syntax = if (highlight) syntax else null,
+                        findPattern = pattern,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
@@ -554,14 +937,17 @@ fun FileEditorDialog(
                     Box(Modifier.fillMaxSize()) {
                         BasicTextField(
                             value = value,
-                            onValueChange = { if (info.writable) value = it },
+                            onValueChange = { v ->
+                                if (info.writable) {
+                                    if (v.text != value.text) {
+                                        val step = v.text.length - value.text.length
+                                        textHistory.before(if (step == 1 || step == -1) "typing" else null) { value }
+                                    }
+                                    value = v
+                                }
+                            },
                             readOnly = !info.writable,
-                            textStyle = TextStyle(
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 13.sp,
-                                lineHeight = 20.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            ),
+                            textStyle = editorTextStyle(textSize),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             onTextLayout = { layout = it },
                             modifier = editorModifier,
@@ -573,27 +959,272 @@ fun FileEditorDialog(
         }
     }
 
-    if (confirmDiscard) {
+    afterConfirm?.let { then ->
         AlertDialog(
-            onDismissRequest = { confirmDiscard = false },
+            onDismissRequest = { afterConfirm = null },
             title = { Text(stringResource(R.string.ui_editor_unsaved_title)) },
             text = { Text(stringResource(R.string.ui_editor_unsaved_body, name)) },
             confirmButton = {
                 TextButton(onClick = {
-                    confirmDiscard = false
-                    saveNow(closeAfter = true)
+                    afterConfirm = null
+                    saveNow(after = then)
                 }) { Text(stringResource(R.string.ui_editor_save)) }
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.ui_cancel)) }
+                    TextButton(onClick = { afterConfirm = null }) { Text(stringResource(R.string.ui_cancel)) }
                     TextButton(onClick = {
-                        confirmDiscard = false
-                        onDismiss()
+                        afterConfirm = null
+                        then()
                     }) { Text(stringResource(R.string.ui_editor_discard)) }
                 }
             },
         )
+    }
+    if (showGoTo) {
+        val count = lines?.doc?.lines?.size ?: remember(value.text) { value.text.count { it == '\n' } + 1 }
+        GoToLineDialog(count = count, onGo = ::goToLine, onDismiss = { showGoTo = false })
+    }
+    if (showSaveAs) {
+        @Suppress("DEPRECATION")
+        val downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS).path
+        val folder = shownPath?.let { File(it).parent } ?: downloads
+        SaveAsDialog(folder = folder, name = name, onSave = ::saveAs, onDismiss = { showSaveAs = false })
+    }
+    if (showInfo) {
+        val facts = remember {
+            val st = lines
+            if (st != null) docFacts(st.doc.lines, st.doc.ending) else LineText.of(value.text).let { docFacts(it.lines, it.ending) }
+        }
+        val bytes = remember {
+            if (encoding == Charsets.UTF_8) facts.bytes + if (bom) 3 else 0 else runCatching { encodeText(currentText(), encoding, bom).size.toLong() }.getOrDefault(facts.bytes)
+        }
+        DocInfoDialog(name = name, path = shownPath, facts = facts.copy(bytes = bytes), encoding = encodingLabel(encoding, bom), onDismiss = { showInfo = false })
+    }
+    if (showEncoding) {
+        EncodingDialog(
+            current = encoding,
+            canConvert = loaded?.writable == true,
+            onReopen = ::reopenAs,
+            onConvert = ::convertTo,
+            onDismiss = { showEncoding = false },
+        )
+    }
+    if (showTextSize) {
+        TextSizeDialog(
+            size = textSize,
+            onSize = { textSize = it },
+            onDismiss = {
+                showTextSize = false
+                EditorRecents.setTextSize(editorContext, textSize)
+            },
+        )
+    }
+    if (showRecents) {
+        RecentFilesDialog(current = (current as? EditorSource.LocalFile)?.path, onOpen = ::openRecent, onDismiss = { showRecents = false })
+    }
+}
+
+// The line an offset is on, counting from 0.
+fun lineOfOffset(text: String, offset: Int): Int {
+    var n = 0
+    for (i in 0 until offset.coerceIn(0, text.length)) if (text[i] == '\n') n++
+    return n
+}
+
+// Where line n starts; the end of the text if it has fewer lines.
+fun offsetOfLine(text: String, line: Int): Int {
+    var at = 0
+    repeat(line) {
+        val next = text.indexOf('\n', at)
+        if (next < 0) return text.length
+        at = next + 1
+    }
+    return at
+}
+
+fun cursorOf(text: String, offset: Int): Pair<Int, Int> {
+    val at = offset.coerceIn(0, text.length)
+    val start = text.lastIndexOf('\n', at - 1) + 1
+    return lineOfOffset(text, at) to at - start
+}
+
+@Composable
+private fun editorTextStyle(size: Float): TextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = size.sp,
+    lineHeight = (size * 20f / 13f).sp,
+    color = MaterialTheme.colorScheme.onSurface,
+    // Every line exactly as tall, whatever font a character falls back to.
+    platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+    lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+        alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+        trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
+    ),
+)
+
+fun encodingLabel(charset: java.nio.charset.Charset, bom: Boolean): String = charset.name() + if (bom) " BOM" else ""
+
+@Composable
+private fun FindBar(
+    query: String,
+    onQuery: (String) -> Unit,
+    position: String,
+    invalid: Boolean,
+    matchCase: Boolean,
+    onMatchCase: (Boolean) -> Unit,
+    wholeWord: Boolean,
+    onWholeWord: (Boolean) -> Unit,
+    regex: Boolean,
+    onRegex: (Boolean) -> Unit,
+    canReplace: Boolean,
+    showReplace: Boolean,
+    onShowReplace: (Boolean) -> Unit,
+    replaceWith: String,
+    onReplaceWith: (String) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    hasMatches: Boolean,
+    onReplace: () -> Unit,
+    onReplaceAll: () -> Unit,
+    onClose: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                isError = invalid,
+                placeholder = { Text(stringResource(R.string.ui_editor_find_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onNext() }),
+                modifier = Modifier.weight(1f),
+            )
+            if (query.isNotEmpty()) {
+                Text(
+                    text = position,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
+            IconButton(onClick = onPrevious, enabled = hasMatches) {
+                Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = stringResource(R.string.ui_editor_previous_match))
+            }
+            IconButton(onClick = onNext, enabled = hasMatches) {
+                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = stringResource(R.string.ui_large_text_next))
+            }
+            if (canReplace) {
+                IconButton(onClick = { onShowReplace(!showReplace) }) {
+                    Icon(
+                        Icons.Outlined.FindReplace,
+                        contentDescription = stringResource(R.string.ui_editor_replace),
+                        tint = if (showReplace) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(onClick = onClose) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ui_close))
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            FilterChip(selected = matchCase, onClick = { onMatchCase(!matchCase) }, label = { Text(stringResource(R.string.ui_editor_match_case)) })
+            FilterChip(selected = wholeWord, onClick = { onWholeWord(!wholeWord) }, label = { Text(stringResource(R.string.ui_editor_whole_word)) })
+            FilterChip(selected = regex, onClick = { onRegex(!regex) }, label = { Text(stringResource(R.string.ui_editor_regex)) })
+            if (invalid) {
+                Text(stringResource(R.string.ui_editor_bad_pattern), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+            }
+        }
+        if (showReplace) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = replaceWith,
+                    onValueChange = onReplaceWith,
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.ui_editor_replace_hint)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onReplace, enabled = hasMatches) { Text(stringResource(R.string.ui_editor_replace)) }
+                TextButton(onClick = onReplaceAll, enabled = hasMatches) { Text(stringResource(R.string.ui_editor_replace_all)) }
+            }
+        }
+    }
+}
+
+// Shown while lines are picked in line mode.
+@Composable
+private fun PickedLinesBar(
+    count: Int,
+    editable: Boolean,
+    onCopy: () -> Unit,
+    onCut: () -> Unit,
+    onDelete: () -> Unit,
+    onPickAll: () -> Unit,
+    onDuplicate: () -> Unit,
+    onMove: (Boolean) -> Unit,
+    onSort: () -> Unit,
+    onClose: () -> Unit,
+) {
+    var more by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onClose) {
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.ui_close))
+        }
+        Text(
+            text = stringResource(R.string.ui_editor_picked, count),
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
+        if (editable) {
+            IconButton(onClick = { onMove(true) }) {
+                Icon(Icons.Outlined.ArrowUpward, contentDescription = stringResource(R.string.ui_editor_move_up))
+            }
+            IconButton(onClick = { onMove(false) }) {
+                Icon(Icons.Outlined.ArrowDownward, contentDescription = stringResource(R.string.ui_editor_move_down))
+            }
+        }
+        IconButton(onClick = onCopy) {
+            Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.ui_editor_copy))
+        }
+        if (editable) {
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.ui_editor_delete_lines))
+            }
+        }
+        Box {
+            IconButton(onClick = { more = true }) {
+                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.ui_editor_more))
+            }
+            DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                @Composable
+                fun item(label: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(label)) },
+                        leadingIcon = { Icon(icon, contentDescription = null) },
+                        onClick = {
+                            more = false
+                            onClick()
+                        },
+                    )
+                }
+                item(R.string.ui_editor_select_all, Icons.Outlined.SelectAll, onPickAll)
+                if (editable) {
+                    item(R.string.ui_editor_cut, Icons.Outlined.ContentCut, onCut)
+                    item(R.string.ui_editor_duplicate, Icons.Outlined.ControlPointDuplicate, onDuplicate)
+                    item(R.string.ui_editor_sort, Icons.Outlined.SortByAlpha, onSort)
+                }
+            }
+        }
     }
 }
 

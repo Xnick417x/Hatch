@@ -240,6 +240,7 @@ internal fun BrowserPane(
                     event.solid,
                 )
                 is PaneEvent.RenameCompress -> vm.renameCompress(event.dialog)
+                is PaneEvent.RememberCompress -> vm.rememberCompressChoices(event.after, event.during, event.separate)
                 is PaneEvent.ExtractTo -> vm.extractTo(event.archives, event.destination)
                 is PaneEvent.Transfer -> vm.transfer(event.paths, event.destination, event.move)
                 is PaneEvent.TransferToAppStorage -> vm.transferToAppStorage(event.paths, event.treeUri, event.documentId, event.move)

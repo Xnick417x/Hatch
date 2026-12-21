@@ -530,4 +530,5 @@
     <string name="browser_xapk_extract_failed">ఎక్స్‌ట్రాక్షన్ విఫలమైంది.</string>
     <string name="browser_xapk_create_failed">XAPKను సృష్టించడం సాధ్యం కాలేదు.</string>
     <string name="browser_compress_solid">సాలిడ్ ఆర్కైవ్ (చిన్నది, కానీ ఒక ఫైల్‌ను తెరవడం నెమ్మదిగా ఉంటుంది)</string>
+    <string name="browser_compress_during_note">విడి అంశాలు ఒక ఫోల్డర్‌లో ఉండాలి. ZIP మాత్రమే. పాస్‌వర్డ్ వద్దు, విభజన వద్దు.</string>
 </resources>

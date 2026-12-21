@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">Hakuna programu kwenye kifaa hiki inayoweza kufungua kiungo hiki.</string>
     <string name="settings_category_appearance">Mwonekano</string>
     <string name="settings_category_appearance_summary">Mandhari na rangi</string>
-    <string name="settings_category_extraction">Kutoa faili</string>
+    <string name="settings_category_extraction">Kutoa faili / Kubana faili</string>
     <string name="settings_category_extraction_summary">Nafasi wazi, ukaguzi na kumbukumbu</string>
     <string name="settings_category_files">Faili</string>
     <string name="settings_category_files_summary">Kuvinjari, tupio na kufuta</string>
@@ -123,4 +123,8 @@
     <string name="settings_rar_openrar_note">Kumbukumbu za RAR huundwa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
     <string name="settings_rar5_extract_create">Kutoa RAR 5 na kuunda; RAR 4 inahitaji toleo la Full</string>
     <string name="settings_rar_openrar_note_foss">Kumbukumbu za RAR huundwa na kutolewa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
+    <string name="settings_delete_source_during_compress">Futa chanzo wakati wa kubana</string>
+    <string name="settings_delete_source_during_compress_summary">Ondoa faili zinapoongezwa, hivyo nafasi tupu kidogo inahitajika (folda moja kuwa ZIP)</string>
+    <string name="settings_category_network">Mtandao</string>
+    <string name="settings_category_network_summary">Seva za FTP/SFTP na picha ndogo</string>
 </resources>

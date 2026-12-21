@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">На этом устройстве нет приложения для открытия этой ссылки.</string>
     <string name="settings_category_appearance">Оформление</string>
     <string name="settings_category_appearance_summary">Тема и цвета</string>
-    <string name="settings_category_extraction">Распаковка</string>
+    <string name="settings_category_extraction">Распаковка / Сжатие</string>
     <string name="settings_category_extraction_summary">Свободное место, проверки и архивы</string>
     <string name="settings_category_files">Файлы</string>
     <string name="settings_category_files_summary">Просмотр, корзина и удаление</string>
@@ -125,4 +125,8 @@
     <string name="settings_rar_openrar_note">RAR-архивы создаются с помощью OpenRAR — открытой реализации RAR 5, написанной методом «чистой комнаты», без кода UnRAR и WinRAR. Не связано с RARLAB; RAR и WinRAR — товарные знаки их владельцев.</string>
     <string name="settings_rar5_extract_create">Распаковка RAR 5 и создание; для RAR 4 нужна версия Full</string>
     <string name="settings_rar_openrar_note_foss">RAR-архивы создаются и распаковываются с помощью OpenRAR — открытой реализации RAR 5, написанной методом «чистой комнаты», без кода UnRAR и WinRAR. Не связано с RARLAB; RAR и WinRAR — товарные знаки их владельцев.</string>
+    <string name="settings_delete_source_during_compress">Удалять исходные файлы во время сжатия</string>
+    <string name="settings_delete_source_during_compress_summary">Удалять файлы по мере добавления, чтобы требовалось меньше свободного места (одна папка в ZIP)</string>
+    <string name="settings_category_network">Сеть</string>
+    <string name="settings_category_network_summary">Серверы FTP/SFTP и миниатюры</string>
 </resources>

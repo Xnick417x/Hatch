@@ -57,7 +57,7 @@ object TrashDays {
     fun optionsFor(current: Int): List<Int> = (OPTIONS + current.coerceIn(MIN, MAX)).distinct().sorted()
 }
 
-enum class SettingsCategory { APPEARANCE, EXTRACTION, FILES, PERMISSIONS, ABOUT }
+enum class SettingsCategory { APPEARANCE, EXTRACTION, FILES, NETWORK, PERMISSIONS, ABOUT }
 
 // What the About section shows; gathered once, off the main thread.
 data class AboutInfo(

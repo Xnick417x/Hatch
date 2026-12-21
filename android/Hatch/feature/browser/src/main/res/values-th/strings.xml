@@ -497,4 +497,5 @@
     <string name="browser_xapk_extract_failed">แตกไฟล์ไม่สำเร็จ</string>
     <string name="browser_xapk_create_failed">สร้าง XAPK ไม่ได้</string>
     <string name="browser_compress_solid">ไฟล์บีบอัดแบบโซลิด (เล็กกว่า แต่เปิดไฟล์เดียวช้ากว่า)</string>
+    <string name="browser_compress_during_note">รายการเดี่ยวต้องอยู่ในโฟลเดอร์ ZIP เท่านั้น ไม่มีรหัสผ่าน ไม่แบ่งไฟล์</string>
 </resources>

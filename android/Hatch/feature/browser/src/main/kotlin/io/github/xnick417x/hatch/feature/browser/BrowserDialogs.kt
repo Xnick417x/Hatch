@@ -47,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -68,9 +69,9 @@ import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.files.NameProblem
 import io.github.xnick417x.hatch.ui.components.FileIcon
 import io.github.xnick417x.hatch.ui.components.FolderPickerDialog
-import io.github.xnick417x.hatch.ui.components.StorageDestination
 import io.github.xnick417x.hatch.ui.components.LoadingPane
 import io.github.xnick417x.hatch.ui.components.NameDialog
+import io.github.xnick417x.hatch.ui.components.StorageDestination
 import io.github.xnick417x.hatch.ui.components.rememberFormats
 import kotlinx.coroutines.launch
 
@@ -128,8 +129,10 @@ internal fun PaneDialogs(
         is BrowserDialog.Compress -> CompressDialog(
             dialog = d,
             defaultDeleteSource = state.settings.deleteSourceAfterCompress,
+            defaultRemoveSources = state.settings.deleteSourceDuringCompress,
             defaultSeparateArchives = state.settings.createSeparateArchives,
             validate = { name, format -> checks.compress(name, format)?.let { nameProblemText(res, it) } },
+            onRemember = { after, during, separate -> onEvent(PaneEvent.RememberCompress(after, during, separate)) },
             onConfirm = { name, format, level, password, encryption, deleteSource, separateArchives, splitBytes, removeSources, solid ->
                 onEvent(PaneEvent.Compress(d.sources, name, format, level, password, encryption, deleteSource, separateArchives, splitBytes = splitBytes, removeSources = removeSources, solid = solid))
             },
@@ -216,8 +219,10 @@ internal fun PaneDialogs(
 private fun CompressDialog(
     dialog: BrowserDialog.Compress,
     defaultDeleteSource: Boolean,
+    defaultRemoveSources: Boolean,
     defaultSeparateArchives: Boolean,
     validate: (String, ArchiveFormat) -> String?,
+    onRemember: (after: Boolean, during: Boolean, separate: Boolean) -> Unit,
     onConfirm: (
         name: String,
         format: ArchiveFormat,
@@ -233,11 +238,11 @@ private fun CompressDialog(
     onDismiss: () -> Unit,
 ) {
     val canSeparate = dialog.sources.size > 1
-    var separateArchives by remember(dialog) {
-        mutableStateOf(canSeparate && (dialog.initialSeparateArchives ?: defaultSeparateArchives))
-    }
+    // The tick stays as Settings has it; one item can't be split into several archives.
+    var separateTick by remember(dialog) { mutableStateOf(dialog.initialSeparateArchives ?: defaultSeparateArchives) }
+    val separateArchives = separateTick && canSeparate
     var deleteSource by remember(dialog) { mutableStateOf(dialog.initialDeleteSource ?: defaultDeleteSource) }
-    var removeSources by remember(dialog) { mutableStateOf(false) }
+    var removeSources by remember(dialog) { mutableStateOf(defaultRemoveSources && !deleteSource) }
     var solid by remember(dialog) { mutableStateOf(dialog.initialSolid) }
     var split by remember(dialog) { mutableStateOf(SplitSize.from(dialog.initialSplitBytes)) }
     var customSplitMb by remember(dialog) { mutableStateOf(dialog.initialSplitBytes?.takeIf { split == SplitSize.CUSTOM }?.let { (it / MB).toString() }.orEmpty()) }
@@ -265,6 +270,9 @@ private fun CompressDialog(
     val activeLevel = if (level in levels) level else levels.first()
     val encryptions = remember(activeFormat) { ArchiveEncryption.forFormat(activeFormat) }
     val activeEncryption = if (encryption in encryptions) encryption else encryptions.firstOrNull() ?: ArchiveEncryption.AES_256
+    // Plain ZIPs only: one folder, or each item with separate archives.
+    val canRemove = (separateArchives || (dialog.allFolders && dialog.sources.size == 1)) &&
+        activeFormat == ArchiveFormat.ZIP && password.isEmpty() && split == SplitSize.NONE
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -438,34 +446,34 @@ private fun CompressDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (canSeparate) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            separateArchives = !separateArchives
-                            if (!separateArchives && activeFormat.singleFileOnly) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = canSeparate) {
+                        separateTick = !separateTick
+                        if (!separateTick && activeFormat.singleFileOnly) {
+                            val previous = activeFormat
+                            format = ArchiveFormat.ZIP
+                            name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
+                        }
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = separateTick,
+                        enabled = canSeparate,
+                        onCheckedChange = { checked ->
+                            separateTick = checked
+                            if (!checked && activeFormat.singleFileOnly) {
                                 val previous = activeFormat
                                 format = ArchiveFormat.ZIP
                                 name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
                             }
                         },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(
-                            checked = separateArchives,
-                            onCheckedChange = { checked ->
-                                separateArchives = checked
-                                if (!checked && activeFormat.singleFileOnly) {
-                                    val previous = activeFormat
-                                    format = ArchiveFormat.ZIP
-                                    name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
-                                }
-                            },
-                        )
-                        Text(
-                            stringResource(R.string.browser_compress_separate_archives),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+                    )
+                    Text(
+                        stringResource(R.string.browser_compress_separate_archives),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (canSeparate) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                    )
                 }
                 if (activeFormat == ArchiveFormat.RAR) {
                     Row(
@@ -479,18 +487,32 @@ private fun CompressDialog(
                         )
                     }
                 }
-                if (canRemoveAsAddedNow(dialog, activeFormat, password, splitBytes)) Row(
-                    modifier = Modifier.fillMaxWidth().clickable {
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = canRemove) {
                         removeSources = !removeSources
                         if (removeSources) deleteSource = false
                     },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = removeSources, onCheckedChange = { removeSources = it; if (it) deleteSource = false })
-                    Text(
-                        stringResource(R.string.browser_compress_delete_source_during),
-                        style = MaterialTheme.typography.bodyMedium,
+                    Checkbox(
+                        checked = removeSources,
+                        onCheckedChange = { removeSources = it; if (it) deleteSource = false },
+                        enabled = canRemove,
                     )
+                    Column {
+                        Text(
+                            stringResource(R.string.browser_compress_delete_source_during),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (canRemove) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                        )
+                        if (!canRemove) {
+                            Text(
+                                stringResource(R.string.browser_compress_during_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable {
@@ -510,6 +532,7 @@ private fun CompressDialog(
         confirmButton = {
             TextButton(
                 onClick = {
+                    onRemember(deleteSource, removeSources, separateTick)
                     onConfirm(
                         name,
                         activeFormat,
@@ -519,7 +542,7 @@ private fun CompressDialog(
                         deleteSource,
                         separateArchives,
                         splitBytes,
-                        removeSources && canRemoveAsAddedNow(dialog, activeFormat, password, splitBytes),
+                        removeSources && canRemove,
                         solid && activeFormat == ArchiveFormat.RAR,
                     )
                 },
@@ -845,6 +868,3 @@ private enum class SplitSize(val bytes: Long?, val label: Int) {
     }
 }
 
-// One folder into a plain ZIP: each file is deleted once it is checked in the archive.
-private fun canRemoveAsAddedNow(dialog: BrowserDialog.Compress, format: ArchiveFormat, password: String, splitBytes: Long?): Boolean =
-    dialog.sources.size == 1 && !dialog.allRegularFiles && format == ArchiveFormat.ZIP && password.isEmpty() && splitBytes == null

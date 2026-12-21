@@ -55,6 +55,8 @@ internal sealed interface PaneEvent {
         val solid: Boolean = false,
     ) : PaneEvent
     data class RenameCompress(val dialog: BrowserDialog.ConfirmCompressOverwrite) : PaneEvent
+    // The compress dialog's delete and separate ticks become the Settings defaults.
+    data class RememberCompress(val after: Boolean, val during: Boolean, val separate: Boolean) : PaneEvent
     data class ExtractTo(val archives: List<String>, val destination: String) : PaneEvent
     data class Transfer(val paths: List<String>, val destination: String, val move: Boolean) : PaneEvent
     data class TransferToAppStorage(

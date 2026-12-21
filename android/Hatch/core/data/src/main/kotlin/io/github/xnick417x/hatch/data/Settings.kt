@@ -72,6 +72,8 @@ data class Settings(
     // After an extraction, open its folder.
     val openWhenDone: Boolean = false,
     val deleteSourceAfterCompress: Boolean = false,
+    // Compressing removes each file once it is in the archive.
+    val deleteSourceDuringCompress: Boolean = false,
     val createSeparateArchives: Boolean = false,
     val lastArchiveFormat: String = "zip",
     // The folder the browser opened last, to come back to.
@@ -133,6 +135,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val onboarding = booleanPreferencesKey("onboarding_done")
         val openDone = booleanPreferencesKey("open_when_done")
         val deleteAfterCompress = booleanPreferencesKey("delete_source_after_compress")
+        val deleteDuringCompress = booleanPreferencesKey("delete_source_during_compress")
         val separateArchives = booleanPreferencesKey("create_separate_archives")
         val lastArchiveFormat = stringPreferencesKey("last_archive_format")
         val last = stringPreferencesKey("last_folder")
@@ -181,6 +184,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             onboardingDone = p[K.onboarding] ?: d.onboardingDone,
             openWhenDone = p[K.openDone] ?: d.openWhenDone,
             deleteSourceAfterCompress = p[K.deleteAfterCompress] ?: d.deleteSourceAfterCompress,
+            deleteSourceDuringCompress = p[K.deleteDuringCompress] ?: d.deleteSourceDuringCompress,
             createSeparateArchives = p[K.separateArchives] ?: d.createSeparateArchives,
             lastArchiveFormat = p[K.lastArchiveFormat] ?: d.lastArchiveFormat,
             lastFolder = p[K.last],
@@ -231,6 +235,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             p[K.onboarding] = n.onboardingDone
             p[K.openDone] = n.openWhenDone
             p[K.deleteAfterCompress] = n.deleteSourceAfterCompress
+            p[K.deleteDuringCompress] = n.deleteSourceDuringCompress
             p[K.separateArchives] = n.createSeparateArchives
             p[K.lastArchiveFormat] = n.lastArchiveFormat
             if (n.lastFolder != null) p[K.last] = n.lastFolder else p.remove(K.last)

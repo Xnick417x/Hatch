@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">このリンクを開けるアプリがこのデバイスにありません。</string>
     <string name="settings_category_appearance">外観</string>
     <string name="settings_category_appearance_summary">テーマと色</string>
-    <string name="settings_category_extraction">展開</string>
+    <string name="settings_category_extraction">展開 / 圧縮</string>
     <string name="settings_category_extraction_summary">空き容量、確認、アーカイブ</string>
     <string name="settings_category_files">ファイル</string>
     <string name="settings_category_files_summary">閲覧、ゴミ箱、削除</string>
@@ -122,4 +122,8 @@
     <string name="settings_rar_openrar_note">RAR 書庫は OpenRAR で作成されます。OpenRAR は UnRAR や WinRAR のコードを含まない、オープンソースのクリーンルーム方式による RAR 5 の実装です。RARLAB とは無関係です。RAR と WinRAR は各所有者の商標です。</string>
     <string name="settings_rar5_extract_create">RAR 5 の展開と作成（RAR 4 には Full 版が必要）</string>
     <string name="settings_rar_openrar_note_foss">RAR 書庫は OpenRAR で作成・展開されます。OpenRAR は UnRAR や WinRAR のコードを含まない、オープンソースのクリーンルーム方式による RAR 5 の実装です。RARLAB とは無関係です。RAR と WinRAR は各所有者の商標です。</string>
+    <string name="settings_delete_source_during_compress">圧縮中に元のファイルを削除</string>
+    <string name="settings_delete_source_during_compress_summary">追加したファイルから順に削除し、必要な空き容量を減らします（1つのフォルダーをZIPに）</string>
+    <string name="settings_category_network">ネットワーク</string>
+    <string name="settings_category_network_summary">FTP/SFTP サーバーとサムネイル</string>
 </resources>

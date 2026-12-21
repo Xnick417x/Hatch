@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">Walang app sa device na ito na makakabukas sa link na ito.</string>
     <string name="settings_category_appearance">Hitsura</string>
     <string name="settings_category_appearance_summary">Tema at mga kulay</string>
-    <string name="settings_category_extraction">Pag-extract</string>
+    <string name="settings_category_extraction">Pag-extract / Pag-compress</string>
     <string name="settings_category_extraction_summary">Libreng espasyo, mga pagsusuri at archive</string>
     <string name="settings_category_files">Mga file</string>
     <string name="settings_category_files_summary">Pag-browse, trash at pag-delete</string>
@@ -123,4 +123,8 @@
     <string name="settings_rar_openrar_note">Ginagawa ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
     <string name="settings_rar5_extract_create">I-extract ang RAR 5 at gumawa; kailangan ng RAR 4 ang Full build</string>
     <string name="settings_rar_openrar_note_foss">Ginagawa at ine-extract ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
+    <string name="settings_delete_source_during_compress">I-delete ang source habang nagco-compress</string>
+    <string name="settings_delete_source_during_compress_summary">Alisin ang mga file habang idinadagdag, kaya mas kaunting libreng espasyo ang kailangan (isang folder sa ZIP)</string>
+    <string name="settings_category_network">Network</string>
+    <string name="settings_category_network_summary">Mga FTP/SFTP server at thumbnail</string>
 </resources>

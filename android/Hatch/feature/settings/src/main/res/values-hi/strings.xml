@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">इस डिवाइस पर कोई ऐप यह लिंक नहीं खोल सकता।</string>
     <string name="settings_category_appearance">दिखावट</string>
     <string name="settings_category_appearance_summary">थीम और रंग</string>
-    <string name="settings_category_extraction">एक्सट्रैक्शन</string>
+    <string name="settings_category_extraction">एक्सट्रैक्शन / कम्प्रेशन</string>
     <string name="settings_category_extraction_summary">खाली जगह, जाँच और आर्काइव</string>
     <string name="settings_category_files">फ़ाइलें</string>
     <string name="settings_category_files_summary">ब्राउज़ करना, ट्रैश और हटाना</string>
@@ -123,4 +123,8 @@
     <string name="settings_rar_openrar_note">RAR आर्काइव OpenRAR से बनाए जाते हैं, जो RAR 5 का ओपन-सोर्स क्लीन-रूम इम्प्लीमेंटेशन है और इसमें UnRAR या WinRAR का कोई कोड नहीं है। RARLAB से संबद्ध नहीं; RAR और WinRAR अपने मालिकों के ट्रेडमार्क हैं।</string>
     <string name="settings_rar5_extract_create">RAR 5 एक्सट्रैक्ट करना और बनाना; RAR 4 के लिए Full बिल्ड चाहिए</string>
     <string name="settings_rar_openrar_note_foss">RAR आर्काइव OpenRAR से बनाए और एक्सट्रैक्ट किए जाते हैं, जो RAR 5 का ओपन-सोर्स क्लीन-रूम इम्प्लीमेंटेशन है और इसमें UnRAR या WinRAR का कोई कोड नहीं है। RARLAB से संबद्ध नहीं; RAR और WinRAR अपने मालिकों के ट्रेडमार्क हैं।</string>
+    <string name="settings_delete_source_during_compress">कंप्रेस करते समय स्रोत हटाएँ</string>
+    <string name="settings_delete_source_during_compress_summary">फ़ाइलें जुड़ते ही हटा दें, ताकि कम खाली जगह चाहिए (एक फ़ोल्डर से ZIP)</string>
+    <string name="settings_category_network">नेटवर्क</string>
+    <string name="settings_category_network_summary">FTP/SFTP सर्वर और थंबनेल</string>
 </resources>

@@ -121,7 +121,9 @@ class SettingsViewModel(
     fun setKeepArchive(on: Boolean) = write { it.copy(keepArchive = on) }
     fun setOpenWhenDone(on: Boolean) = write { it.copy(openWhenDone = on) }
     fun clearExtractChoice() = write { it.copy(extractDestination = null, extractFolder = null) }
-    fun setDeleteSourceAfterCompress(on: Boolean) = write { it.copy(deleteSourceAfterCompress = on) }
+    // Deleting during and after compressing are exclusive: one turns the other off.
+    fun setDeleteSourceAfterCompress(on: Boolean) = write { it.copy(deleteSourceAfterCompress = on, deleteSourceDuringCompress = it.deleteSourceDuringCompress && !on) }
+    fun setDeleteSourceDuringCompress(on: Boolean) = write { it.copy(deleteSourceDuringCompress = on, deleteSourceAfterCompress = it.deleteSourceAfterCompress && !on) }
     fun setCreateSeparateArchives(on: Boolean) = write { it.copy(createSeparateArchives = on) }
 
     fun setShowHidden(on: Boolean) = write { it.copy(showHidden = on) }

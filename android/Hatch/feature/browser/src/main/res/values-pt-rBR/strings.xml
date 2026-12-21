@@ -563,4 +563,5 @@
     <string name="browser_xapk_extract_failed">Falha na extração.</string>
     <string name="browser_xapk_create_failed">Não foi possível criar o XAPK.</string>
     <string name="browser_compress_solid">Arquivo sólido (menor, mas abrir um único arquivo é mais lento)</string>
+    <string name="browser_compress_during_note">Itens soltos precisam estar em uma pasta. Somente ZIP. Sem senha, sem divisão.</string>
 </resources>

@@ -85,7 +85,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -107,6 +110,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -300,6 +304,7 @@ fun FileEditorDialog(
     // Runs once unsaved changes are saved or dropped.
     var afterConfirm by remember { mutableStateOf<(() -> Unit)?>(null) }
     var overflowOpen by remember { mutableStateOf(false) }
+    var pendingLineMode by remember { mutableStateOf<Boolean?>(null) }
     var highlight by remember { mutableStateOf(EditorRecents.highlight(editorContext)) }
     var showGoTo by remember { mutableStateOf(false) }
     var showSaveAs by remember { mutableStateOf(false) }
@@ -321,6 +326,8 @@ fun FileEditorDialog(
     var linesSaved by remember(current.key) { mutableIntStateOf(0) }
     // The line to show once the text is laid out.
     var restoreLine by remember(current.key) { mutableIntStateOf(-1) }
+    val textFocus = remember { FocusRequester() }
+    var textRefocus by remember { mutableStateOf(false) }
     val textHistory = remember(current.key) { EditHistory<TextFieldValue>(weigh = { it.text.length + 16 }, budget = 16_000_000) }
     val listState = rememberLazyListState()
 
@@ -408,19 +415,32 @@ fun FileEditorDialog(
         }
     }
 
+    // The switch waits for the menu to fade out, so the two never overlap.
+    LaunchedEffect(pendingLineMode) {
+        val on = pendingLineMode ?: return@LaunchedEffect
+        delay(MENU_FADE_MS)
+        onLineModeChange?.invoke(on)
+        pendingLineMode = null
+    }
+
     // Switching modes keeps unsaved changes and the place in the file.
     LaunchedEffect(lineMode) {
         if (loaded == null) return@LaunchedEffect
         val st = lines
         if (lineMode && st == null) {
-            restoreLine = topLine()
+            val top = topLine()
             textHistory.clear()
             linesSaved = if (value.text == savedText) 0 else -1
             lines = LineEditorState(value.text)
             value = TextFieldValue("")
+            // Placed before the first frame, so the list never shows the top first.
+            listState.requestScrollToItem(top.coerceAtLeast(0))
         } else if (!lineMode && st != null) {
             restoreLine = topLine()
-            value = TextFieldValue(st.doc.text())
+            val text = st.doc.text()
+            val at = st.cursor()?.let { (line, column) -> offsetOfLine(text, line) + column } ?: 0
+            textRefocus = st.cursor() != null
+            value = TextFieldValue(text, TextRange(at.coerceIn(0, text.length)))
             lines = null
         }
     }
@@ -435,10 +455,19 @@ fun FileEditorDialog(
 
     LaunchedEffect(layout, restoreLine) {
         val shown = layout ?: return@LaunchedEffect
-        if (lines != null || restoreLine <= 0 || vScroll.maxValue == 0) return@LaunchedEffect
-        val at = offsetOfLine(value.text, restoreLine).coerceAtMost(shown.layoutInput.text.length)
-        vScroll.scrollTo(shown.getLineTop(shown.getLineForOffset(at)).toInt())
+        if (lines != null || restoreLine <= 0) return@LaunchedEffect
+        if (vScroll.maxValue > 0) {
+            val at = offsetOfLine(value.text, restoreLine).coerceAtMost(shown.layoutInput.text.length)
+            vScroll.scrollTo(shown.getLineTop(shown.getLineForOffset(at)).toInt())
+        }
         restoreLine = -1
+    }
+
+    // Editing goes on in the normal view after leaving Line by line.
+    LaunchedEffect(lines, textRefocus) {
+        if (lines != null || !textRefocus) return@LaunchedEffect
+        runCatching { textFocus.requestFocus() }
+        textRefocus = false
     }
 
     fun requestClose() {
@@ -719,7 +748,7 @@ fun FileEditorDialog(
                                 }
                                 val info = loaded
                                 if (usable) {
-                                    if (onLineModeChange != null) item(R.string.ui_editor_line_mode, Icons.Outlined.FormatListNumbered, lineMode) { onLineModeChange(!lineMode) }
+                                    if (onLineModeChange != null) item(R.string.ui_editor_line_mode, Icons.Outlined.FormatListNumbered, lineMode) { pendingLineMode = !lineMode }
                                     item(R.string.ui_editor_word_wrap, Icons.AutoMirrored.Outlined.WrapText, wordWrap) { wordWrap = !wordWrap }
                                     val st = lines
                                     if (st != null && syntax != null) {
@@ -950,7 +979,8 @@ fun FileEditorDialog(
                             textStyle = editorTextStyle(textSize),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             onTextLayout = { layout = it },
-                            modifier = editorModifier,
+                            // Hidden until it has scrolled back to the place, so the top never flashes.
+                            modifier = editorModifier.focusRequester(textFocus).graphicsLayer { alpha = if (restoreLine > 0) 0f else 1f },
                         )
                         ScrollStateFastScrollbar(vScroll, Modifier.align(Alignment.TopEnd))
                     }
@@ -1306,3 +1336,6 @@ private fun HtmlViewerPane(
         },
     )
 }
+
+// Material menus fade out in 75 ms.
+private const val MENU_FADE_MS = 100L

@@ -1572,16 +1572,15 @@ private fun MediaDetailsSheet(
         Text(stringResource(R.string.browser_media_info), style = MaterialTheme.typography.titleLarge)
         HorizontalDivider()
         DetailLine(stringResource(R.string.browser_props_name), entry.name)
-        val realPath = entry.shownPath
-        if (realPath != null) {
-            DetailLine(stringResource(R.string.browser_props_location), parentOf(realPath) ?: "/")
-        } else if (isContentSource(entry.path)) {
+        // A file opened from another app copies its real path when it is known.
+        val copyPath = entry.shownPath ?: entry.path.takeUnless { isContentSource(it) }
+        if (copyPath == null) {
             DetailLine(stringResource(R.string.browser_props_location), entry.path)
         } else {
             val detailsContext = LocalContext.current
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { DetailLine(stringResource(R.string.browser_props_location), parentOf(entry.path) ?: "/") }
-                IconButton(onClick = { copyLocation(detailsContext, entry) }) {
+                Column(Modifier.weight(1f)) { DetailLine(stringResource(R.string.browser_props_location), parentOf(copyPath) ?: "/") }
+                IconButton(onClick = { copyLocation(detailsContext, entry.name, copyPath) }) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.browser_props_copy_path))
                 }
             }
@@ -1613,9 +1612,9 @@ private fun MediaDetailsSheet(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
         ) {
-            if (!isContentSource(entry.path)) {
+            if (copyPath != null) {
                 val copyContext = LocalContext.current
-                FilledTonalButton(onClick = { copyLocation(copyContext, entry) }) {
+                FilledTonalButton(onClick = { copyLocation(copyContext, entry.name, copyPath) }) {
                     Text(stringResource(R.string.browser_copy_location))
                 }
             }
@@ -1787,9 +1786,9 @@ private fun MediaPlayer.setMediaSource(context: android.content.Context, path: S
 }
 
 // Copies the full path and says so.
-private fun copyLocation(context: android.content.Context, entry: MediaEntry) {
+private fun copyLocation(context: android.content.Context, name: String, path: String) {
     context.getSystemService(android.content.ClipboardManager::class.java)
-        ?.setPrimaryClip(android.content.ClipData.newPlainText(entry.name, entry.path))
+        ?.setPrimaryClip(android.content.ClipData.newPlainText(name, path))
     android.widget.Toast.makeText(context, context.getString(R.string.browser_location_copied), android.widget.Toast.LENGTH_SHORT).show()
 }
 

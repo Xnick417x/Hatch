@@ -530,4 +530,5 @@
     <string name="browser_xapk_extract_failed">Nabigo ang pag-extract.</string>
     <string name="browser_xapk_create_failed">Hindi magawa ang XAPK.</string>
     <string name="browser_compress_solid">Solid na archive (mas maliit, pero mas mabagal buksan ang isang file)</string>
+    <string name="browser_compress_during_note">Dapat nasa folder ang mga hiwalay na item. ZIP lang. Walang password, walang hati.</string>
 </resources>

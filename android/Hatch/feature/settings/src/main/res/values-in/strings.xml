@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">Tidak ada aplikasi di perangkat ini yang dapat membuka tautan ini.</string>
     <string name="settings_category_appearance">Tampilan</string>
     <string name="settings_category_appearance_summary">Tema dan warna</string>
-    <string name="settings_category_extraction">Ekstraksi</string>
+    <string name="settings_category_extraction">Ekstraksi / Kompresi</string>
     <string name="settings_category_extraction_summary">Ruang kosong, pemeriksaan, dan arsip</string>
     <string name="settings_category_files">File</string>
     <string name="settings_category_files_summary">Penjelajahan, sampah, dan penghapusan</string>
@@ -122,4 +122,8 @@
     <string name="settings_rar_openrar_note">Arsip RAR dibuat dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
     <string name="settings_rar5_extract_create">Ekstrak RAR 5 dan buat; RAR 4 memerlukan versi Full</string>
     <string name="settings_rar_openrar_note_foss">Arsip RAR dibuat dan diekstrak dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
+    <string name="settings_delete_source_during_compress">Hapus sumber selama kompresi</string>
+    <string name="settings_delete_source_during_compress_summary">Hapus file saat ditambahkan, sehingga ruang kosong yang dibutuhkan lebih sedikit (satu folder ke ZIP)</string>
+    <string name="settings_category_network">Jaringan</string>
+    <string name="settings_category_network_summary">Server FTP/SFTP dan gambar mini</string>
 </resources>

@@ -530,4 +530,5 @@
     <string name="browser_xapk_extract_failed">एक्सट्रैक्शन विफल रहा।</string>
     <string name="browser_xapk_create_failed">XAPK नहीं बनाया जा सका।</string>
     <string name="browser_compress_solid">सॉलिड आर्काइव (छोटा, लेकिन एक फ़ाइल खोलना धीमा)</string>
+    <string name="browser_compress_during_note">अलग आइटम किसी फ़ोल्डर में होने चाहिए। केवल ZIP। पासवर्ड नहीं, विभाजन नहीं।</string>
 </resources>

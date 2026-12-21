@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">Bu cihazda bu bağlantıyı açabilecek uygulama yok.</string>
     <string name="settings_category_appearance">Görünüm</string>
     <string name="settings_category_appearance_summary">Tema ve renkler</string>
-    <string name="settings_category_extraction">Çıkarma</string>
+    <string name="settings_category_extraction">Çıkarma / Sıkıştırma</string>
     <string name="settings_category_extraction_summary">Boş alan, denetimler ve arşivler</string>
     <string name="settings_category_files">Dosyalar</string>
     <string name="settings_category_files_summary">Gezinme, çöp kutusu ve silme</string>
@@ -123,4 +123,8 @@
     <string name="settings_rar_openrar_note">RAR arşivleri, UnRAR veya WinRAR kodu içermeyen, açık kaynaklı ve temiz oda yöntemiyle yazılmış bir RAR 5 uygulaması olan OpenRAR ile oluşturulur. RARLAB ile bağlantılı değildir; RAR ve WinRAR sahiplerinin ticari markalarıdır.</string>
     <string name="settings_rar5_extract_create">RAR 5 çıkarma ve oluşturma; RAR 4 için Full sürümü gerekir</string>
     <string name="settings_rar_openrar_note_foss">RAR arşivleri, UnRAR veya WinRAR kodu içermeyen, açık kaynaklı ve temiz oda yöntemiyle yazılmış bir RAR 5 uygulaması olan OpenRAR ile oluşturulur ve çıkarılır. RARLAB ile bağlantılı değildir; RAR ve WinRAR sahiplerinin ticari markalarıdır.</string>
+    <string name="settings_delete_source_during_compress">Sıkıştırma sırasında kaynağı sil</string>
+    <string name="settings_delete_source_during_compress_summary">Dosyaları eklendikçe kaldır, böylece daha az boş alan gerekir (bir klasörden ZIP)</string>
+    <string name="settings_category_network">Ağ</string>
+    <string name="settings_category_network_summary">FTP/SFTP sunucuları ve küçük resimler</string>
 </resources>

@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">Nenhum app neste dispositivo pode abrir este link.</string>
     <string name="settings_category_appearance">Aparência</string>
     <string name="settings_category_appearance_summary">Tema e cores</string>
-    <string name="settings_category_extraction">Extração</string>
+    <string name="settings_category_extraction">Extração / Compressão</string>
     <string name="settings_category_extraction_summary">Espaço livre, verificações e arquivos compactados</string>
     <string name="settings_category_files">Arquivos</string>
     <string name="settings_category_files_summary">Navegação, lixeira e exclusão</string>
@@ -124,4 +124,8 @@
     <string name="settings_rar_openrar_note">Os arquivos RAR são criados com o OpenRAR, uma implementação de código aberto e em sala limpa do RAR 5, sem código do UnRAR ou do WinRAR. Não é afiliado à RARLAB; RAR e WinRAR são marcas de seus proprietários.</string>
     <string name="settings_rar5_extract_create">Extrair RAR 5 e criar; RAR 4 requer a versão Full</string>
     <string name="settings_rar_openrar_note_foss">Os arquivos RAR são criados e extraídos com o OpenRAR, uma implementação de código aberto e em sala limpa do RAR 5, sem código do UnRAR ou do WinRAR. Não é afiliado à RARLAB; RAR e WinRAR são marcas de seus proprietários.</string>
+    <string name="settings_delete_source_during_compress">Excluir origem durante a compactação</string>
+    <string name="settings_delete_source_during_compress_summary">Remove os arquivos à medida que são adicionados, exigindo menos espaço livre (uma pasta para ZIP)</string>
+    <string name="settings_category_network">Rede</string>
+    <string name="settings_category_network_summary">Servidores FTP/SFTP e miniaturas</string>
 </resources>

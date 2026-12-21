@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">هیچ برنامه‌ای در این دستگاه نمی‌تواند این پیوند را باز کند.</string>
     <string name="settings_category_appearance">نمایش</string>
     <string name="settings_category_appearance_summary">زمینه و رنگ‌ها</string>
-    <string name="settings_category_extraction">استخراج</string>
+    <string name="settings_category_extraction">استخراج / فشرده‌سازی</string>
     <string name="settings_category_extraction_summary">فضای خالی، بررسی‌ها و بایگانی‌ها</string>
     <string name="settings_category_files">فایل‌ها</string>
     <string name="settings_category_files_summary">مرور، سطل زباله و حذف</string>
@@ -123,4 +123,8 @@
     <string name="settings_rar_openrar_note">بایگانی‌های RAR با OpenRAR ساخته می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
     <string name="settings_rar5_extract_create">استخراج RAR 5 و ساخت؛ RAR 4 به نسخهٔ Full نیاز دارد</string>
     <string name="settings_rar_openrar_note_foss">بایگانی‌های RAR با OpenRAR ساخته و استخراج می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
+    <string name="settings_delete_source_during_compress">حذف منبع حین فشرده‌سازی</string>
+    <string name="settings_delete_source_during_compress_summary">فایل‌ها هنگام افزوده شدن حذف شوند تا فضای خالی کمتری لازم باشد (یک پوشه به ZIP)</string>
+    <string name="settings_category_network">شبکه</string>
+    <string name="settings_category_network_summary">سرورهای FTP/SFTP و تصاویر بندانگشتی</string>
 </resources>

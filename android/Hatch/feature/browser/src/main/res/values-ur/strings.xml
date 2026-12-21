@@ -530,4 +530,5 @@
     <string name="browser_xapk_extract_failed">ایکسٹریکشن ناکام ہو گئی۔</string>
     <string name="browser_xapk_create_failed">XAPK نہیں بنایا جا سکا۔</string>
     <string name="browser_compress_solid">سالڈ آرکائیو (چھوٹا، لیکن ایک فائل کھولنا سست)</string>
+    <string name="browser_compress_during_note">الگ آئٹمز کسی فولڈر میں ہونے چاہییں۔ صرف ZIP۔ پاس ورڈ نہیں، تقسیم نہیں۔</string>
 </resources>

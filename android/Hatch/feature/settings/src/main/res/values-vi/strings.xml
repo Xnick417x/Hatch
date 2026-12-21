@@ -9,7 +9,7 @@
     <string name="settings_no_app_for_link">Không có ứng dụng nào trên thiết bị này mở được liên kết này.</string>
     <string name="settings_category_appearance">Giao diện</string>
     <string name="settings_category_appearance_summary">Chủ đề và màu sắc</string>
-    <string name="settings_category_extraction">Giải nén</string>
+    <string name="settings_category_extraction">Giải nén / Nén</string>
     <string name="settings_category_extraction_summary">Dung lượng trống, kiểm tra và tập tin lưu trữ</string>
     <string name="settings_category_files">Tệp</string>
     <string name="settings_category_files_summary">Duyệt, thùng rác và xóa</string>
@@ -122,4 +122,8 @@
     <string name="settings_rar_openrar_note">Tệp RAR được tạo bằng OpenRAR, một bản triển khai RAR 5 mã nguồn mở theo phương pháp phòng sạch, không chứa mã của UnRAR hay WinRAR. Không liên kết với RARLAB; RAR và WinRAR là nhãn hiệu của chủ sở hữu.</string>
     <string name="settings_rar5_extract_create">Giải nén RAR 5 và tạo; RAR 4 cần bản Full</string>
     <string name="settings_rar_openrar_note_foss">Tệp RAR được tạo và giải nén bằng OpenRAR, một bản triển khai RAR 5 mã nguồn mở theo phương pháp phòng sạch, không chứa mã của UnRAR hay WinRAR. Không liên kết với RARLAB; RAR và WinRAR là nhãn hiệu của chủ sở hữu.</string>
+    <string name="settings_delete_source_during_compress">Xóa nguồn trong khi nén</string>
+    <string name="settings_delete_source_during_compress_summary">Xóa tệp ngay khi được thêm vào, nên cần ít dung lượng trống hơn (một thư mục sang ZIP)</string>
+    <string name="settings_category_network">Mạng</string>
+    <string name="settings_category_network_summary">Máy chủ FTP/SFTP và hình thu nhỏ</string>
 </resources>

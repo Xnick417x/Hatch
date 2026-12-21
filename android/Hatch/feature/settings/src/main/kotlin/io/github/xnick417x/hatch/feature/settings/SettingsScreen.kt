@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.FactCheck
+import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
@@ -98,14 +99,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.data.DualPane
 import io.github.xnick417x.hatch.data.ThemeMode
 import io.github.xnick417x.hatch.engine.EngineGraph
-import io.github.xnick417x.hatch.ui.components.EmptyState
 import io.github.xnick417x.hatch.ui.components.DelayedLoadingPane
+import io.github.xnick417x.hatch.ui.components.EmptyState
 import io.github.xnick417x.hatch.ui.components.SectionHeader
 import io.github.xnick417x.hatch.ui.components.WindowLayout
 import io.github.xnick417x.hatch.ui.components.notificationSettingsIntent
@@ -150,6 +151,7 @@ class SettingsActions(
     val setOpenWhenDone: (Boolean) -> Unit,
     val clearExtractChoice: () -> Unit = {},
     val setDeleteSourceAfterCompress: (Boolean) -> Unit = {},
+    val setDeleteSourceDuringCompress: (Boolean) -> Unit = {},
     val setCreateSeparateArchives: (Boolean) -> Unit = {},
     val setShowHidden: (Boolean) -> Unit,
     val setShowThumbnails: (Boolean) -> Unit,
@@ -244,6 +246,7 @@ fun SettingsScreen(
             setOpenWhenDone = viewModel::setOpenWhenDone,
             clearExtractChoice = viewModel::clearExtractChoice,
             setDeleteSourceAfterCompress = viewModel::setDeleteSourceAfterCompress,
+            setDeleteSourceDuringCompress = viewModel::setDeleteSourceDuringCompress,
             setCreateSeparateArchives = viewModel::setCreateSeparateArchives,
             setShowHidden = viewModel::setShowHidden,
             setShowThumbnails = viewModel::setShowThumbnails,
@@ -449,6 +452,7 @@ private fun SettingsCategory.title(): Int = when (this) {
     SettingsCategory.APPEARANCE -> R.string.settings_category_appearance
     SettingsCategory.EXTRACTION -> R.string.settings_category_extraction
     SettingsCategory.FILES -> R.string.settings_category_files
+    SettingsCategory.NETWORK -> R.string.settings_category_network
     SettingsCategory.PERMISSIONS -> R.string.settings_category_permissions
     SettingsCategory.ABOUT -> R.string.settings_category_about
 }
@@ -457,6 +461,7 @@ private fun SettingsCategory.summary(): Int = when (this) {
     SettingsCategory.APPEARANCE -> R.string.settings_category_appearance_summary
     SettingsCategory.EXTRACTION -> R.string.settings_category_extraction_summary
     SettingsCategory.FILES -> R.string.settings_category_files_summary
+    SettingsCategory.NETWORK -> R.string.settings_category_network_summary
     SettingsCategory.PERMISSIONS -> R.string.settings_category_permissions_summary
     SettingsCategory.ABOUT -> R.string.settings_category_about_summary
 }
@@ -465,6 +470,7 @@ private fun SettingsCategory.icon(): ImageVector = when (this) {
     SettingsCategory.APPEARANCE -> Icons.Outlined.Palette
     SettingsCategory.EXTRACTION -> Icons.Outlined.Unarchive
     SettingsCategory.FILES -> Icons.Outlined.Folder
+    SettingsCategory.NETWORK -> Icons.Outlined.Dns
     SettingsCategory.PERMISSIONS -> Icons.Outlined.Security
     SettingsCategory.ABOUT -> Icons.Outlined.Info
 }
@@ -481,6 +487,7 @@ private fun CategoryDetail(
         SettingsCategory.APPEARANCE -> AppearanceSection(state, actions, dynamicColorAvailable)
         SettingsCategory.EXTRACTION -> ExtractionSection(state, actions)
         SettingsCategory.FILES -> FilesSection(state, actions)
+        SettingsCategory.NETWORK -> NetworkSection(state, actions)
         SettingsCategory.PERMISSIONS -> PermissionsSection(permissions, actions)
         SettingsCategory.ABOUT -> AboutSection(state, actions)
     }
@@ -595,6 +602,13 @@ private fun ExtractionSection(state: SettingsUiState, actions: SettingsActions) 
             onCheckedChange = actions.setOpenWhenDone,
             icon = Icons.Outlined.FolderOpen,
         )
+        SwitchRow(
+            title = stringResource(R.string.settings_keep_archive),
+            summary = stringResource(R.string.settings_keep_archive_summary),
+            checked = s.keepArchive,
+            onCheckedChange = actions.setKeepArchive,
+            icon = Icons.Outlined.Inventory2,
+        )
         // Clears "Remember these choices", so archives ask again.
         val remembered = s.extractDestination
         LinkRow(
@@ -611,11 +625,18 @@ private fun ExtractionSection(state: SettingsUiState, actions: SettingsActions) 
         )
         HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         SwitchRow(
-            title = stringResource(R.string.settings_keep_archive),
-            summary = stringResource(R.string.settings_keep_archive_summary),
-            checked = s.keepArchive,
-            onCheckedChange = actions.setKeepArchive,
-            icon = Icons.Outlined.Inventory2,
+            title = stringResource(R.string.settings_create_separate_archives),
+            summary = stringResource(R.string.settings_create_separate_archives_summary),
+            checked = s.createSeparateArchives,
+            onCheckedChange = actions.setCreateSeparateArchives,
+            icon = Icons.Outlined.FolderZip,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_delete_source_during_compress),
+            summary = stringResource(R.string.settings_delete_source_during_compress_summary),
+            checked = s.deleteSourceDuringCompress,
+            onCheckedChange = actions.setDeleteSourceDuringCompress,
+            icon = Icons.Outlined.AutoDelete,
         )
         SwitchRow(
             title = stringResource(R.string.settings_delete_source_after_compress),
@@ -624,12 +645,34 @@ private fun ExtractionSection(state: SettingsUiState, actions: SettingsActions) 
             onCheckedChange = actions.setDeleteSourceAfterCompress,
             icon = Icons.Outlined.Delete,
         )
+    }
+}
+
+@Composable
+private fun NetworkSection(state: SettingsUiState, actions: SettingsActions) {
+    val s = state.settings
+    Column {
         SwitchRow(
-            title = stringResource(R.string.settings_create_separate_archives),
-            summary = stringResource(R.string.settings_create_separate_archives_summary),
-            checked = s.createSeparateArchives,
-            onCheckedChange = actions.setCreateSeparateArchives,
-            icon = Icons.Outlined.FolderZip,
+            title = stringResource(R.string.settings_network),
+            summary = stringResource(R.string.settings_network_summary),
+            checked = s.networkEnabled,
+            onCheckedChange = actions.setNetworkEnabled,
+            icon = Icons.Outlined.Dns,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_network_home),
+            summary = stringResource(R.string.settings_network_home_summary),
+            checked = s.showServersOnHome,
+            onCheckedChange = actions.setShowServersOnHome,
+            icon = Icons.Outlined.Storage,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_remote_thumbnails),
+            summary = stringResource(R.string.settings_remote_thumbnails_summary),
+            checked = s.remoteThumbnails,
+            onCheckedChange = actions.setRemoteThumbnails,
+            icon = Icons.Outlined.Dns,
+            enabled = s.showThumbnails,
         )
     }
 }
@@ -653,33 +696,11 @@ private fun FilesSection(state: SettingsUiState, actions: SettingsActions) {
             icon = Icons.Outlined.FolderSpecial,
         )
         SwitchRow(
-            title = stringResource(R.string.settings_network),
-            summary = stringResource(R.string.settings_network_summary),
-            checked = s.networkEnabled,
-            onCheckedChange = actions.setNetworkEnabled,
-            icon = Icons.Outlined.Dns,
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_network_home),
-            summary = stringResource(R.string.settings_network_home_summary),
-            checked = s.showServersOnHome,
-            onCheckedChange = actions.setShowServersOnHome,
-            icon = Icons.Outlined.Storage,
-        )
-        SwitchRow(
             title = stringResource(R.string.settings_show_thumbnails),
             summary = stringResource(R.string.settings_show_thumbnails_summary),
             checked = s.showThumbnails,
             onCheckedChange = actions.setShowThumbnails,
             icon = Icons.Outlined.Image,
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_remote_thumbnails),
-            summary = stringResource(R.string.settings_remote_thumbnails_summary),
-            checked = s.remoteThumbnails,
-            onCheckedChange = actions.setRemoteThumbnails,
-            icon = Icons.Outlined.Dns,
-            enabled = s.showThumbnails,
         )
         SwitchRow(
             title = stringResource(R.string.settings_folders_first),

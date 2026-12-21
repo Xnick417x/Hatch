@@ -989,10 +989,23 @@ internal class BrowserViewModel(
                     suggested = suggested,
                     singleRegularFile = singleRegularFile,
                     allRegularFiles = allRegularFiles,
+                    allFolders = selected.isNotEmpty() && selected.all { it.isDirectory },
                     singleSourceName = singleSourceName,
                     initialFormat = initialFormat,
                 ),
             )
+        }
+    }
+
+    fun rememberCompressChoices(after: Boolean, during: Boolean, separate: Boolean) {
+        viewModelScope.launch {
+            deps.settings.update {
+                it.copy(
+                    deleteSourceAfterCompress = after,
+                    deleteSourceDuringCompress = during && !after,
+                    createSeparateArchives = separate,
+                )
+            }
         }
     }
 
@@ -1023,6 +1036,7 @@ internal class BrowserViewModel(
                     suggested = renamed,
                     singleRegularFile = dialog.singleRegularFile,
                     allRegularFiles = dialog.allRegularFiles,
+                    allFolders = itemsFor(dialog.sources).let { picked -> picked.isNotEmpty() && picked.all { it.isDirectory } },
                     singleSourceName = dialog.singleSourceName,
                     initialFormat = dialog.format,
                     initialLevel = dialog.level,
@@ -1086,7 +1100,8 @@ internal class BrowserViewModel(
                 src to withArchiveExtension(base.ifBlank { srcName }, format)
             }
             val collisions = planned.map { it.second }.filter { it.lowercase(Locale.ROOT) in existingFiles }.distinct()
-            if (overwrite == null && collisions.isNotEmpty()) {
+            // Folders deleted as they are packed never replace an archive: free names are used.
+            if (overwrite == null && collisions.isNotEmpty() && !removeSources) {
                 _state.update {
                     it.copy(
                         dialog = BrowserDialog.ConfirmCompressOverwrite(
@@ -1130,9 +1145,10 @@ internal class BrowserViewModel(
                         format = format,
                         password = password,
                         encryption = encryption,
-                        deleteSource = deleteSource,
+                        deleteSource = deleteSource && !removeSources,
                         overwrite = shouldOverwrite,
                         splitBytes = splitBytes,
+                        removeSources = removeSources,
                         solid = solid,
                     ),
                 )

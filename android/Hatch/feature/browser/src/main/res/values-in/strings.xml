@@ -497,4 +497,5 @@
     <string name="browser_xapk_extract_failed">Ekstraksi gagal.</string>
     <string name="browser_xapk_create_failed">XAPK tidak dapat dibuat.</string>
     <string name="browser_compress_solid">Arsip solid (lebih kecil, tetapi membuka satu file lebih lambat)</string>
+    <string name="browser_compress_during_note">Item lepas harus ada di dalam folder. Hanya ZIP. Tanpa sandi, tanpa pemisahan.</string>
 </resources>

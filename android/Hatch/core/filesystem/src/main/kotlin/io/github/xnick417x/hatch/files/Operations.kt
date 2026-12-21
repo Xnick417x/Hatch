@@ -874,7 +874,27 @@ class LocalOperationsRepository(
         }
         val native = backend
         if (op.removeSources) {
-            compressNative(ctx, op, native ?: throw IOException(Words.get(R.string.files_err_no_compressor)))
+            val engine = native ?: throw IOException(Words.get(R.string.files_err_no_compressor))
+            val loose = sources.singleOrNull()?.takeIf { it.isFile }
+            if (loose == null) {
+                compressNative(ctx, op, engine)
+                return
+            }
+            // The engine packs from a folder, so a loose file gets a hidden one of its own.
+            val wrap = File(loose.parentFile, ".${loose.name}.hatch-pack")
+            if (wrap.exists() || !wrap.mkdir()) throw IOException(Words.get(R.string.files_err_exists, wrap.name))
+            val inside = File(wrap, loose.name)
+            if (!loose.renameTo(inside)) {
+                wrap.delete()
+                throw IOException(Words.get(R.string.files_err_exists, loose.name))
+            }
+            try {
+                compressNative(ctx, op.copy(sources = listOf(wrap.path)), engine)
+            } finally {
+                // Whatever wasn't packed goes back where it was.
+                if (inside.exists()) inside.renameTo(loose)
+                wrap.delete()
+            }
             return
         }
         if (native != null && (op.format != ArchiveFormat.ZIP || !op.password.isNullOrEmpty() || op.level >= 0 || op.splitBytes != null)) {

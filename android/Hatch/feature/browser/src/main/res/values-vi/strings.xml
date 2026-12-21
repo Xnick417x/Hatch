@@ -498,4 +498,5 @@
     <string name="browser_xapk_create_failed">Không thể tạo XAPK.</string>
     <string name="browser_compress_solid">Tệp nén liền khối (nhỏ hơn, nhưng mở một tệp chậm hơn)</string>
     <string name="browser_compress_during_note">Các mục lẻ phải nằm trong một thư mục. Chỉ ZIP. Không mật khẩu, không chia tệp.</string>
+    <string name="browser_enc_none">Không mã hóa</string>
 </resources>

@@ -531,4 +531,5 @@
     <string name="browser_xapk_create_failed">XAPK haikuweza kuundwa.</string>
     <string name="browser_compress_solid">Kumbukumbu imara (ndogo zaidi, lakini kufungua faili moja ni polepole)</string>
     <string name="browser_compress_during_note">Vipengee vilivyolegea lazima viwe ndani ya folda. ZIP pekee. Bila nenosiri, bila kugawanya.</string>
+    <string name="browser_enc_none">Hakuna usimbaji fiche</string>
 </resources>

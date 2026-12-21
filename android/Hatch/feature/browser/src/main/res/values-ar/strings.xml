@@ -663,4 +663,5 @@
     <string name="browser_xapk_create_failed">تعذّر إنشاء ملف XAPK.</string>
     <string name="browser_compress_solid">أرشيف متصل (أصغر حجمًا، لكن فتح ملف واحد أبطأ)</string>
     <string name="browser_compress_during_note">يجب أن تكون العناصر المنفردة داخل مجلد. ZIP فقط. دون كلمات مرور ودون تقسيم.</string>
+    <string name="browser_enc_none">بدون تشفير</string>
 </resources>

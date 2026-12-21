@@ -498,4 +498,5 @@
     <string name="browser_xapk_create_failed">無法建立 XAPK。</string>
     <string name="browser_compress_solid">固實壓縮檔（更小，但單獨開啟某個檔案較慢）</string>
     <string name="browser_compress_during_note">零散項目須放在資料夾中。僅限 ZIP。不能設密碼，不能分割。</string>
+    <string name="browser_enc_none">不加密</string>
 </resources>

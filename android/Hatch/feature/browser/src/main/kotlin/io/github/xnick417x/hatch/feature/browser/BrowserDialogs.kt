@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,13 +34,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +65,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.files.ArchiveEncryption
@@ -270,16 +277,27 @@ private fun CompressDialog(
     val activeLevel = if (level in levels) level else levels.first()
     val encryptions = remember(activeFormat) { ArchiveEncryption.forFormat(activeFormat) }
     val activeEncryption = if (encryption in encryptions) encryption else encryptions.firstOrNull() ?: ArchiveEncryption.AES_256
+    // Formats without encryption keep the field, greyed out.
+    val canEncrypt = activeFormat.supportsPassword && encryptions.isNotEmpty()
     // Plain ZIPs only: one folder, or each item with separate archives.
     val canRemove = (separateArchives || (dialog.allFolders && dialog.sources.size == 1)) &&
         activeFormat == ArchiveFormat.ZIP && password.isEmpty() && split == SplitSize.NONE
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        // Wider than a plain dialog, so the side-by-side boxes fit their text.
+        modifier = Modifier.padding(horizontal = 16.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.browser_compress_title)) },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                // Reports 12 dp less height, so the buttons sit closer to the last tick.
+                modifier = Modifier
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, (placeable.height - FOOTER_TRIM.roundToPx()).coerceAtLeast(0)) { placeable.place(0, 0) }
+                    }
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (separateArchives) {
@@ -299,91 +317,140 @@ private fun CompressDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                ExposedDropdownMenuBox(
-                    expanded = formatExpanded,
-                    onExpandedChange = { formatExpanded = it },
-                ) {
-                    OutlinedTextField(
-                        value = "${activeFormat.label} (${activeFormat.extension})",
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.browser_compress_format)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = formatExpanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                    )
-                    ExposedDropdownMenu(
+                // Format and split, then level and encryption, side by side.
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ExposedDropdownMenuBox(
                         expanded = formatExpanded,
-                        onDismissRequest = { formatExpanded = false },
+                        onExpandedChange = { formatExpanded = it },
+                        modifier = Modifier.weight(1f),
                     ) {
-                        formats.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text("${option.label} (${option.extension})") },
-                                onClick = {
-                                    val previous = activeFormat
-                                    format = option
-                                    name = archiveNameForFormat(name, previous, option, dialog.singleSourceName)
-                                    if (!option.supportsLevel) level = CompressionLevel.STORE
-                                    else if (level == CompressionLevel.STORE) level = CompressionLevel.NORMAL
-                                    val encs = ArchiveEncryption.forFormat(option)
-                                    if (encryption !in encs && encs.isNotEmpty()) encryption = encs.first()
-                                    formatExpanded = false
-                                },
-                            )
+                        OutlinedTextField(
+                            state = rememberTextFieldState(),
+                            readOnly = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            label = { Text(stringResource(R.string.browser_compress_format), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
+                            placeholder = { BoxValue(activeFormat.label, true) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = formatExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                        )
+                        ExposedDropdownMenu(
+                            expanded = formatExpanded,
+                            onDismissRequest = { formatExpanded = false },
+                            matchAnchorWidth = false,
+                        ) {
+                            formats.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text("${option.label} (${option.extension})") },
+                                    onClick = {
+                                        val previous = activeFormat
+                                        format = option
+                                        name = archiveNameForFormat(name, previous, option, dialog.singleSourceName)
+                                        if (!option.supportsLevel) level = CompressionLevel.STORE
+                                        else if (level == CompressionLevel.STORE) level = CompressionLevel.NORMAL
+                                        val encs = ArchiveEncryption.forFormat(option)
+                                        if (encryption !in encs && encs.isNotEmpty()) encryption = encs.first()
+                                        formatExpanded = false
+                                    },
+                                )
+                            }
                         }
                     }
-                }
-                ExposedDropdownMenuBox(
-                    expanded = levelExpanded,
-                    onExpandedChange = { if (levels.size > 1) levelExpanded = it },
-                ) {
-                    OutlinedTextField(
-                        value = stringResource(compressionLevelLabel(activeLevel)),
-                        onValueChange = {},
-                        readOnly = true,
-                        enabled = levels.size > 1,
-                        label = { Text(stringResource(R.string.browser_compress_level)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = levelExpanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                    )
-                    ExposedDropdownMenu(
-                        expanded = levelExpanded,
-                        onDismissRequest = { levelExpanded = false },
-                    ) {
-                        levels.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(compressionLevelLabel(option))) },
-                                onClick = {
-                                    level = option
-                                    levelExpanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-                ExposedDropdownMenuBox(
-                    expanded = splitExpanded,
-                    onExpandedChange = { splitExpanded = it },
-                ) {
-                    OutlinedTextField(
-                        value = stringResource(split.label),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.browser_compress_split)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = splitExpanded) },
-                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                    )
-                    ExposedDropdownMenu(
+                    ExposedDropdownMenuBox(
                         expanded = splitExpanded,
-                        onDismissRequest = { splitExpanded = false },
+                        onExpandedChange = { splitExpanded = it },
+                        modifier = Modifier.weight(1f),
                     ) {
-                        SplitSize.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(option.label)) },
-                                onClick = {
-                                    split = option
-                                    splitExpanded = false
-                                },
-                            )
+                        OutlinedTextField(
+                            state = rememberTextFieldState(),
+                            readOnly = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            label = { Text(stringResource(R.string.browser_compress_split), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
+                            placeholder = { BoxValue(stringResource(split.label), true) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = splitExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                        )
+                        ExposedDropdownMenu(
+                            expanded = splitExpanded,
+                            onDismissRequest = { splitExpanded = false },
+                            matchAnchorWidth = false,
+                        ) {
+                            SplitSize.entries.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(option.label)) },
+                                    onClick = {
+                                        split = option
+                                        splitExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ExposedDropdownMenuBox(
+                        expanded = levelExpanded,
+                        onExpandedChange = { if (levels.size > 1) levelExpanded = it },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        OutlinedTextField(
+                            state = rememberTextFieldState(),
+                            readOnly = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            enabled = levels.size > 1,
+                            label = { Text(stringResource(R.string.browser_compress_level), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
+                            placeholder = { BoxValue(stringResource(compressionLevelLabel(activeLevel)), levels.size > 1) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = levelExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                        )
+                        ExposedDropdownMenu(
+                            expanded = levelExpanded,
+                            onDismissRequest = { levelExpanded = false },
+                            matchAnchorWidth = false,
+                        ) {
+                            levels.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(compressionLevelLabel(option))) },
+                                    onClick = {
+                                        level = option
+                                        levelExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = encExpanded,
+                        onExpandedChange = { if (canEncrypt) encExpanded = it },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        OutlinedTextField(
+                            state = rememberTextFieldState(),
+                            readOnly = true,
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            enabled = canEncrypt,
+                            label = { Text(stringResource(R.string.browser_compress_encryption), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
+                            placeholder = { BoxValue(stringResource(if (canEncrypt) encryptionLabel(activeFormat, activeEncryption) else R.string.browser_enc_none), canEncrypt) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = encExpanded) },
+                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                        )
+                        ExposedDropdownMenu(
+                            expanded = encExpanded,
+                            onDismissRequest = { encExpanded = false },
+                            matchAnchorWidth = false,
+                        ) {
+                            encryptions.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(encryptionLabel(activeFormat, option))) },
+                                    onClick = {
+                                        encryption = option
+                                        encExpanded = false
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -400,33 +467,6 @@ private fun CompressDialog(
                     )
                 }
                 if (activeFormat.supportsPassword && encryptions.isNotEmpty()) {
-                    ExposedDropdownMenuBox(
-                        expanded = encExpanded,
-                        onExpandedChange = { encExpanded = it },
-                    ) {
-                        OutlinedTextField(
-                            value = stringResource(encryptionLabel(activeFormat, activeEncryption)),
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(stringResource(R.string.browser_compress_encryption)) },
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = encExpanded) },
-                            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-                        )
-                        ExposedDropdownMenu(
-                            expanded = encExpanded,
-                            onDismissRequest = { encExpanded = false },
-                        ) {
-                            encryptions.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(encryptionLabel(activeFormat, option))) },
-                                    onClick = {
-                                        encryption = option
-                                        encExpanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -446,86 +486,91 @@ private fun CompressDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = canSeparate) {
-                        separateTick = !separateTick
-                        if (!separateTick && activeFormat.singleFileOnly) {
-                            val previous = activeFormat
-                            format = ArchiveFormat.ZIP
-                            name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
-                        }
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = separateTick,
-                        enabled = canSeparate,
-                        onCheckedChange = { checked ->
-                            separateTick = checked
-                            if (!checked && activeFormat.singleFileOnly) {
-                                val previous = activeFormat
-                                format = ArchiveFormat.ZIP
-                                name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
-                            }
-                        },
-                    )
-                    Text(
-                        stringResource(R.string.browser_compress_separate_archives),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (canSeparate) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                    )
-                }
-                if (activeFormat == ArchiveFormat.RAR) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { solid = !solid },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(checked = solid, onCheckedChange = { solid = it })
-                        Text(
-                            stringResource(R.string.browser_compress_solid),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = canRemove) {
-                        removeSources = !removeSources
-                        if (removeSources) deleteSource = false
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = removeSources,
-                        onCheckedChange = { removeSources = it; if (it) deleteSource = false },
-                        enabled = canRemove,
-                    )
+                // The ticks sit close together, each still easy to tap.
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 44.dp) {
                     Column {
-                        Text(
-                            stringResource(R.string.browser_compress_delete_source_during),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (canRemove) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-                        )
-                        if (!canRemove) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = canSeparate) {
+                                separateTick = !separateTick
+                                if (!separateTick && activeFormat.singleFileOnly) {
+                                    val previous = activeFormat
+                                    format = ArchiveFormat.ZIP
+                                    name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
+                                }
+                            },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = separateTick,
+                                enabled = canSeparate,
+                                onCheckedChange = { checked ->
+                                    separateTick = checked
+                                    if (!checked && activeFormat.singleFileOnly) {
+                                        val previous = activeFormat
+                                        format = ArchiveFormat.ZIP
+                                        name = archiveNameForFormat(name, previous, ArchiveFormat.ZIP, dialog.singleSourceName)
+                                    }
+                                },
+                            )
                             Text(
-                                stringResource(R.string.browser_compress_during_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                stringResource(R.string.browser_compress_separate_archives),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (canSeparate) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                            )
+                        }
+                        if (activeFormat == ArchiveFormat.RAR) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable { solid = !solid },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(checked = solid, onCheckedChange = { solid = it })
+                                Text(
+                                    stringResource(R.string.browser_compress_solid),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = canRemove) {
+                                removeSources = !removeSources
+                                if (removeSources) deleteSource = false
+                            },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = removeSources,
+                                onCheckedChange = { removeSources = it; if (it) deleteSource = false },
+                                enabled = canRemove,
+                            )
+                            Column {
+                                Text(
+                                    stringResource(R.string.browser_compress_delete_source_during),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (canRemove) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                                )
+                                if (!canRemove) {
+                                    Text(
+                                        stringResource(R.string.browser_compress_during_note),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                                    )
+                                }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                deleteSource = !deleteSource
+                                if (deleteSource) removeSources = false
+                            },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = deleteSource, onCheckedChange = { deleteSource = it; if (it) removeSources = false })
+                            Text(
+                                stringResource(R.string.browser_compress_delete_source),
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        deleteSource = !deleteSource
-                        if (deleteSource) removeSources = false
-                    },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = deleteSource, onCheckedChange = { deleteSource = it; if (it) removeSources = false })
-                    Text(
-                        stringResource(R.string.browser_compress_delete_source),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
                 }
             }
         },
@@ -600,6 +645,20 @@ private fun OverwriteDialog(
                 Text(stringResource(R.string.browser_cancel))
             }
         },
+    )
+}
+
+private val FOOTER_TRIM = 12.dp
+
+// A box's value on one line, ending in an ellipsis when it doesn't fit.
+@Composable
+private fun BoxValue(text: String, enabled: Boolean) {
+    Text(
+        text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
     )
 }
 

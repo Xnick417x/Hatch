@@ -531,4 +531,5 @@
     <string name="browser_xapk_create_failed">XAPK ساخته نشد.</string>
     <string name="browser_compress_solid">بایگانی یکپارچه (کوچک‌تر، اما باز کردن یک فایل کندتر است)</string>
     <string name="browser_compress_during_note">موارد جداگانه باید داخل یک پوشه باشند. فقط ZIP. بدون گذرواژه، بدون تقسیم.</string>
+    <string name="browser_enc_none">بدون رمزگذاری</string>
 </resources>

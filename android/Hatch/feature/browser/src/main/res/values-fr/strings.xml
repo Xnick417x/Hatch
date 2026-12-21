@@ -564,4 +564,5 @@
     <string name="browser_xapk_create_failed">Impossible de créer le XAPK.</string>
     <string name="browser_compress_solid">Archive solide (plus petite, mais ouvrir un seul fichier est plus lent)</string>
     <string name="browser_compress_during_note">Les éléments isolés doivent être dans un dossier. ZIP uniquement. Pas de mot de passe, pas de découpage.</string>
+    <string name="browser_enc_none">Aucun chiffrement</string>
 </resources>

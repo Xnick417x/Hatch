@@ -119,6 +119,7 @@
     <string name="settings_extract_remembered_here">di samping arsip</string>
     <string name="settings_extract_remembered_new">folder baru dengan nama arsip</string>
     <string name="settings_rar_extract_create">Ekstrak dan buat</string>
-    <string name="settings_rar_create_only">Hanya membuat; ekstrak memerlukan versi Full</string>
     <string name="settings_rar_openrar_note">Arsip RAR dibuat dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
+    <string name="settings_rar5_extract_create">Ekstrak RAR 5 dan buat; RAR 4 memerlukan versi Full</string>
+    <string name="settings_rar_openrar_note_foss">Arsip RAR dibuat dan diekstrak dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
 </resources>

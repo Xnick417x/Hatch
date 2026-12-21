@@ -18,7 +18,6 @@
     <string name="archive_cancel">لغو</string>
     <string name="archive_failed_title">این بایگانی باز نمی‌شود</string>
     <string name="archive_failed_unsupported">قالب این بایگانی پشتیبانی نمی‌شود.</string>
-    <string name="archive_failed_rar">باز کردن بایگانی‌های RAR به نسخه‌ای از Hatch با پشتیبانی RAR نیاز دارد و این نسخه آن را ندارد.</string>
     <string name="archive_failed_damaged">بایگانی خراب است. چیزی تغییر نکرد.</string>
     <string name="archive_retry">تلاش مجدد</string>
     <string name="archive_unavailable_title">موتور استخراج در دسترس نیست</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">سرور پیدا نشد.</string>
     <string name="archive_open_entry_failed">%1$s باز نشد.</string>
     <string name="archive_read_files_failed">فایل‌ها خوانده نشدند.</string>
+    <string name="archive_failed_old_rar">این یک آرشیو قدیمی RAR 4 است. برای باز کردن آن نسخهٔ Full از Hatch لازم است.</string>
 </resources>

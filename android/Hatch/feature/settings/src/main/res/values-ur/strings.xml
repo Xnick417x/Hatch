@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">آرکائیو کے ساتھ</string>
     <string name="settings_extract_remembered_new">آرکائیو کے نام پر نیا فولڈر</string>
     <string name="settings_rar_extract_create">ایکسٹریکٹ اور تخلیق</string>
-    <string name="settings_rar_create_only">صرف تخلیق؛ ایکسٹریکٹ کرنے کے لیے Full بلڈ درکار ہے</string>
     <string name="settings_rar_openrar_note">RAR آرکائیوز OpenRAR سے بنتے ہیں، جو RAR 5 کا اوپن سورس کلین روم نفاذ ہے اور اس میں UnRAR یا WinRAR کا کوئی کوڈ نہیں۔ RARLAB سے وابستہ نہیں؛ RAR اور WinRAR اپنے مالکان کے ٹریڈ مارک ہیں۔</string>
+    <string name="settings_rar5_extract_create">RAR 5 ایکسٹریکٹ اور تخلیق؛ RAR 4 کے لیے Full بلڈ درکار ہے</string>
+    <string name="settings_rar_openrar_note_foss">RAR آرکائیوز OpenRAR سے بنتے اور ایکسٹریکٹ ہوتے ہیں، جو RAR 5 کا اوپن سورس کلین روم نفاذ ہے اور اس میں UnRAR یا WinRAR کا کوئی کوڈ نہیں۔ RARLAB سے وابستہ نہیں؛ RAR اور WinRAR اپنے مالکان کے ٹریڈ مارک ہیں۔</string>
 </resources>

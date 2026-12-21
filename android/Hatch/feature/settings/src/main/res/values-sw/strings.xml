@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">karibu na kumbukumbu</string>
     <string name="settings_extract_remembered_new">folda mpya iliyopewa jina la kumbukumbu</string>
     <string name="settings_rar_extract_create">Kutoa na kuunda</string>
-    <string name="settings_rar_create_only">Kuunda tu; kutoa kunahitaji toleo la Full</string>
     <string name="settings_rar_openrar_note">Kumbukumbu za RAR huundwa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
+    <string name="settings_rar5_extract_create">Kutoa RAR 5 na kuunda; RAR 4 inahitaji toleo la Full</string>
+    <string name="settings_rar_openrar_note_foss">Kumbukumbu za RAR huundwa na kutolewa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
 </resources>

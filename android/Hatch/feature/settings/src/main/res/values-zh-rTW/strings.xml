@@ -119,6 +119,7 @@
     <string name="settings_extract_remembered_here">壓縮檔所在位置</string>
     <string name="settings_extract_remembered_new">以壓縮檔命名的新資料夾</string>
     <string name="settings_rar_extract_create">解壓縮和建立</string>
-    <string name="settings_rar_create_only">僅建立；解壓縮需要 Full 版</string>
     <string name="settings_rar_openrar_note">RAR 壓縮檔由 OpenRAR 建立。OpenRAR 是 RAR 5 的開源淨室實作，不含任何 UnRAR 或 WinRAR 程式碼。與 RARLAB 無關；RAR 和 WinRAR 是其各自擁有者的商標。</string>
+    <string name="settings_rar5_extract_create">解壓縮 RAR 5 和建立；RAR 4 需要 Full 版</string>
+    <string name="settings_rar_openrar_note_foss">RAR 壓縮檔由 OpenRAR 建立和解壓縮。OpenRAR 是 RAR 5 的開源淨室實作，不含任何 UnRAR 或 WinRAR 程式碼。與 RARLAB 無關；RAR 和 WinRAR 是其各自擁有者的商標。</string>
 </resources>

@@ -18,7 +18,6 @@
     <string name="archive_cancel">취소</string>
     <string name="archive_failed_title">이 압축 파일을 열 수 없습니다</string>
     <string name="archive_failed_unsupported">이 압축 파일의 형식은 지원되지 않습니다.</string>
-    <string name="archive_failed_rar">RAR 압축 파일을 열려면 RAR을 지원하는 Hatch 빌드가 필요한데, 이 빌드는 지원하지 않습니다.</string>
     <string name="archive_failed_damaged">압축 파일이 손상되었습니다. 변경된 내용은 없습니다.</string>
     <string name="archive_retry">다시 시도</string>
     <string name="archive_unavailable_title">압축 해제 엔진을 사용할 수 없습니다</string>
@@ -189,4 +188,5 @@
     <string name="archive_server_gone">서버를 찾을 수 없습니다.</string>
     <string name="archive_open_entry_failed">%1$s을(를) 열 수 없습니다.</string>
     <string name="archive_read_files_failed">파일을 읽을 수 없습니다.</string>
+    <string name="archive_failed_old_rar">이전 RAR 4 아카이브입니다. 열려면 Hatch의 Full 빌드가 필요합니다.</string>
 </resources>

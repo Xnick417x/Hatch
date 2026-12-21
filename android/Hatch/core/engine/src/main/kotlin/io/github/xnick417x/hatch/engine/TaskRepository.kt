@@ -99,6 +99,8 @@ data class TaskState(
     val interrupted: Boolean = false,
     // For an interrupted task: its journal has progress to continue from.
     val savedBefore: Boolean = true,
+    // False for a run that keeps no progress, so Continue always starts over.
+    val savesProgress: Boolean = true,
     val createdAt: Long = System.currentTimeMillis(),
     val startedAt: Long? = null,
     val finishedAt: Long? = null,
@@ -112,7 +114,7 @@ data class TaskState(
 
     // Continuing starts from the beginning. An interrupted task has no byte count until it runs.
     val nothingSaved: Boolean
-        get() = if (interrupted) !savedBefore else bytesDone == 0L
+        get() = !savesProgress || if (interrupted) !savedBefore else bytesDone == 0L
 
     // Can run again and continue: paused, stopped, out of space or failed.
     val canResume: Boolean
@@ -582,6 +584,7 @@ class EngineTaskRepository(
                     output = update.output,
                     keepArchive = update.keep,
                     solidBlock = update.block,
+                    savesProgress = update.saves,
                     resumable = true,
                 )
             }

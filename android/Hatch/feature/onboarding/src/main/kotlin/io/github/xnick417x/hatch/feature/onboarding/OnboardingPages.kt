@@ -13,10 +13,6 @@ fun onboardingPages(sdkInt: Int): List<OnboardingPage> =
 // The archive kinds the welcome page lists.
 enum class FormatLabel { ZIP, SEVEN_ZIP, RAR, TAR, TAR_GZ, TAR_XZ, SPLIT }
 
-// RAR is advertised only when the engine has it.
-fun supportedFormats(rar: Boolean): List<FormatLabel> =
-    FormatLabel.entries.filter { it != FormatLabel.RAR || rar }
-
 // Storage access needs an answer: allow, or "Not now".
 fun canAdvance(page: OnboardingPage, storageGranted: Boolean, storageDeferred: Boolean): Boolean =
     page != OnboardingPage.STORAGE || storageGranted || storageDeferred

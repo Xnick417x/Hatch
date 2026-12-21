@@ -40,7 +40,7 @@ Then, in this folder:
 # With RAR extraction (UnRAR)
 ./gradlew assembleFullDebug -Phatchzip.rar=true
 
-# Free software only, without any UnRAR code (still makes RAR archives)
+# Free software only, without any UnRAR code (still makes RAR and extracts RAR 5)
 ./gradlew assembleFossDebug -Phatchzip.rar=false
 ```
 

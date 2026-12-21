@@ -18,7 +18,6 @@
     <string name="archive_cancel">Kanselahin</string>
     <string name="archive_failed_title">Hindi mabuksan ang archive na ito</string>
     <string name="archive_failed_unsupported">Hindi sinusuportahan ang format ng archive na ito.</string>
-    <string name="archive_failed_rar">Kailangan ng build ng Hatch na may suporta sa RAR para magbukas ng mga RAR archive, at wala nito ang build na ito.</string>
     <string name="archive_failed_damaged">Sira ang archive. Walang binago.</string>
     <string name="archive_retry">Subukan ulit</string>
     <string name="archive_unavailable_title">Hindi available ang extraction engine</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">Hindi nakita ang server.</string>
     <string name="archive_open_entry_failed">Hindi mabuksan ang %1$s.</string>
     <string name="archive_read_files_failed">Hindi mabasa ang mga file.</string>
+    <string name="archive_failed_old_rar">Isa itong lumang RAR 4 archive. Kailangan ang Full build ng Hatch para mabuksan ito.</string>
 </resources>

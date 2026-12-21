@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Result, anyhow, bail};
 
-const RAR_ERR_ABORTED: c_int = -11;
+pub(crate) const RAR_ERR_ABORTED: c_int = -11;
 // Caps openrar's buffers on a phone; files above a quarter of it stream from disk.
 const MEMORY_BUDGET: u64 = 64 << 20;
 
-type ProgressCb = extern "C" fn(*mut c_void, u64, u64);
-type CancelCb = extern "C" fn(*mut c_void) -> c_int;
+pub(crate) type ProgressCb = extern "C" fn(*mut c_void, u64, u64);
+pub(crate) type CancelCb = extern "C" fn(*mut c_void) -> c_int;
 
 unsafe extern "C" {
     fn openrar_archive_create_file_opts2(
@@ -55,25 +55,25 @@ pub(crate) fn method_for(level: i32) -> i32 {
     }
 }
 
-struct Hooks<'a> {
+pub(crate) struct Hooks<'a> {
     // Called with input bytes done and in total.
-    progress: &'a mut dyn FnMut(u64, u64),
-    stopped: &'a dyn Fn() -> bool,
+    pub progress: &'a mut dyn FnMut(u64, u64),
+    pub stopped: &'a dyn Fn() -> bool,
 }
 
-extern "C" fn on_progress(user: *mut c_void, done: u64, total: u64) {
+pub(crate) extern "C" fn on_progress(user: *mut c_void, done: u64, total: u64) {
     // SAFETY: user is the Hooks that create() passed and keeps alive.
     let hooks = unsafe { &mut *(user as *mut Hooks) };
     (hooks.progress)(done, total);
 }
 
-extern "C" fn on_cancel(user: *mut c_void) -> c_int {
+pub(crate) extern "C" fn on_cancel(user: *mut c_void) -> c_int {
     // SAFETY: user is the Hooks that create() passed and keeps alive.
     let hooks = unsafe { &*(user as *const Hooks) };
     c_int::from((hooks.stopped)())
 }
 
-fn c_path(p: &Path) -> Result<CString> {
+pub(crate) fn c_path(p: &Path) -> Result<CString> {
     CString::new(p.as_os_str().as_bytes()).map_err(|_| anyhow!("{} has a NUL in its name", p.display()))
 }
 
@@ -133,3 +133,4 @@ fn last_error() -> String {
     let len = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
     String::from_utf8_lossy(&buf[..len]).into_owned()
 }
+

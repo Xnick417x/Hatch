@@ -4,6 +4,10 @@ pub mod bridge;
 pub mod compress;
 #[cfg(feature = "openrar")]
 mod openrar;
+#[cfg(all(feature = "openrar", not(feature = "rar")))]
+mod openrar_read;
+#[cfg(all(feature = "openrar", not(feature = "rar")))]
+mod foss_rar;
 mod split;
 pub mod tree;
 

@@ -18,7 +18,6 @@
     <string name="archive_cancel">İptal</string>
     <string name="archive_failed_title">Bu arşiv açılamıyor</string>
     <string name="archive_failed_unsupported">Bu arşivin biçimi desteklenmiyor.</string>
-    <string name="archive_failed_rar">RAR arşivlerini açmak için RAR destekli bir Hatch sürümü gerekir; bu sürümde yok.</string>
     <string name="archive_failed_damaged">Arşiv hasarlı. Hiçbir şey değiştirilmedi.</string>
     <string name="archive_retry">Tekrar dene</string>
     <string name="archive_unavailable_title">Çıkarma motoru kullanılamıyor</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">Sunucu bulunamadı.</string>
     <string name="archive_open_entry_failed">%1$s açılamadı.</string>
     <string name="archive_read_files_failed">Dosyalar okunamadı.</string>
+    <string name="archive_failed_old_rar">Bu eski bir RAR 4 arşivi. Açmak için Hatch\'in Full sürümü gerekir.</string>
 </resources>

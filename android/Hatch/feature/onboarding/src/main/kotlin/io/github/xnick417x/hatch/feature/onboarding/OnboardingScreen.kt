@@ -80,7 +80,6 @@ fun OnboardingScreen(onDone: () -> Unit, modifier: Modifier = Modifier) {
         val engine = EngineGraph.get(app)
         OnboardingViewModel(
             settings = DataGraph.get(app).settings,
-            rarSupported = engine.info.rar,
             engineAvailable = engine.loadError == null,
             sdkInt = Build.VERSION.SDK_INT,
             savedState = createSavedStateHandle(),

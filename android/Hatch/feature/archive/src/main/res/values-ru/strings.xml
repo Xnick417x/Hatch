@@ -18,7 +18,6 @@
     <string name="archive_cancel">Отмена</string>
     <string name="archive_failed_title">Не удаётся открыть этот архив</string>
     <string name="archive_failed_unsupported">Формат этого архива не поддерживается.</string>
-    <string name="archive_failed_rar">Для открытия архивов RAR нужна сборка Hatch с поддержкой RAR, а в этой сборке её нет.</string>
     <string name="archive_failed_damaged">Архив повреждён. Ничего не изменено.</string>
     <string name="archive_retry">Повторить</string>
     <string name="archive_unavailable_title">Механизм распаковки недоступен</string>
@@ -216,4 +215,5 @@
     <string name="archive_server_gone">Сервер не найден.</string>
     <string name="archive_open_entry_failed">Не удалось открыть %1$s.</string>
     <string name="archive_read_files_failed">Не удалось прочитать файлы.</string>
+    <string name="archive_failed_old_rar">Это старый архив RAR 4. Чтобы открыть его, нужна версия Hatch Full.</string>
 </resources>

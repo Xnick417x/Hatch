@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">आर्काइव के पास ही</string>
     <string name="settings_extract_remembered_new">आर्काइव के नाम पर एक नया फ़ोल्डर</string>
     <string name="settings_rar_extract_create">एक्सट्रैक्ट करना और बनाना</string>
-    <string name="settings_rar_create_only">केवल बनाना; एक्सट्रैक्ट करने के लिए Full बिल्ड चाहिए</string>
     <string name="settings_rar_openrar_note">RAR आर्काइव OpenRAR से बनाए जाते हैं, जो RAR 5 का ओपन-सोर्स क्लीन-रूम इम्प्लीमेंटेशन है और इसमें UnRAR या WinRAR का कोई कोड नहीं है। RARLAB से संबद्ध नहीं; RAR और WinRAR अपने मालिकों के ट्रेडमार्क हैं।</string>
+    <string name="settings_rar5_extract_create">RAR 5 एक्सट्रैक्ट करना और बनाना; RAR 4 के लिए Full बिल्ड चाहिए</string>
+    <string name="settings_rar_openrar_note_foss">RAR आर्काइव OpenRAR से बनाए और एक्सट्रैक्ट किए जाते हैं, जो RAR 5 का ओपन-सोर्स क्लीन-रूम इम्प्लीमेंटेशन है और इसमें UnRAR या WinRAR का कोई कोड नहीं है। RARLAB से संबद्ध नहीं; RAR और WinRAR अपने मालिकों के ट्रेडमार्क हैं।</string>
 </resources>

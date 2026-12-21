@@ -18,7 +18,6 @@
     <string name="archive_cancel">Hủy</string>
     <string name="archive_failed_title">Không thể mở tập tin lưu trữ này</string>
     <string name="archive_failed_unsupported">Định dạng của tập tin lưu trữ này không được hỗ trợ.</string>
-    <string name="archive_failed_rar">Mở tập tin RAR cần bản dựng Hatch có hỗ trợ RAR, mà bản dựng này không có.</string>
     <string name="archive_failed_damaged">Tập tin lưu trữ bị hỏng. Không có gì bị thay đổi.</string>
     <string name="archive_retry">Thử lại</string>
     <string name="archive_unavailable_title">Công cụ giải nén không khả dụng</string>
@@ -189,4 +188,5 @@
     <string name="archive_server_gone">Không tìm thấy máy chủ.</string>
     <string name="archive_open_entry_failed">Không thể mở %1$s.</string>
     <string name="archive_read_files_failed">Không thể đọc các tệp.</string>
+    <string name="archive_failed_old_rar">Đây là kho lưu trữ RAR 4 cũ. Để mở cần bản Full của Hatch.</string>
 </resources>

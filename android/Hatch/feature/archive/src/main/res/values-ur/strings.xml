@@ -18,7 +18,6 @@
     <string name="archive_cancel">منسوخ کریں</string>
     <string name="archive_failed_title">یہ آرکائیو نہیں کھولا جا سکتا</string>
     <string name="archive_failed_unsupported">اس آرکائیو کا فارمیٹ معاون نہیں ہے۔</string>
-    <string name="archive_failed_rar">RAR آرکائیوز کھولنے کے لیے RAR سپورٹ والا Hatch بلڈ درکار ہے، اور اس بلڈ میں یہ نہیں ہے۔</string>
     <string name="archive_failed_damaged">آرکائیو خراب ہے۔ کچھ بھی تبدیل نہیں ہوا۔</string>
     <string name="archive_retry">دوبارہ کوشش کریں</string>
     <string name="archive_unavailable_title">ایکسٹریکشن انجن دستیاب نہیں ہے</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">سرور نہیں ملا۔</string>
     <string name="archive_open_entry_failed">%1$s نہیں کھل سکا۔</string>
     <string name="archive_read_files_failed">فائلیں پڑھی نہیں جا سکیں۔</string>
+    <string name="archive_failed_old_rar">یہ ایک پرانا RAR 4 آرکائیو ہے۔ اسے کھولنے کے لیے Hatch کا Full بلڈ درکار ہے۔</string>
 </resources>

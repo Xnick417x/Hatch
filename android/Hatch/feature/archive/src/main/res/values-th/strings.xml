@@ -18,7 +18,6 @@
     <string name="archive_cancel">ยกเลิก</string>
     <string name="archive_failed_title">ไม่สามารถเปิดไฟล์บีบอัดนี้ได้</string>
     <string name="archive_failed_unsupported">ไม่รองรับรูปแบบของไฟล์บีบอัดนี้</string>
-    <string name="archive_failed_rar">การเปิดไฟล์ RAR ต้องใช้ Hatch เวอร์ชันที่รองรับ RAR แต่เวอร์ชันนี้ไม่รองรับ</string>
     <string name="archive_failed_damaged">ไฟล์บีบอัดเสียหาย ไม่มีการเปลี่ยนแปลงใดๆ</string>
     <string name="archive_retry">ลองอีกครั้ง</string>
     <string name="archive_unavailable_title">เอนจินแตกไฟล์ไม่พร้อมใช้งาน</string>
@@ -189,4 +188,5 @@
     <string name="archive_server_gone">ไม่พบเซิร์ฟเวอร์</string>
     <string name="archive_open_entry_failed">เปิด %1$s ไม่ได้</string>
     <string name="archive_read_files_failed">อ่านไฟล์ไม่ได้</string>
+    <string name="archive_failed_old_rar">นี่คือไฟล์บีบอัด RAR 4 รุ่นเก่า การเปิดต้องใช้ Hatch รุ่น Full</string>
 </resources>

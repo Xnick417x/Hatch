@@ -18,7 +18,6 @@
     <string name="archive_cancel">రద్దు చేయండి</string>
     <string name="archive_failed_title">ఈ ఆర్కైవ్‌ను తెరవడం సాధ్యం కాదు</string>
     <string name="archive_failed_unsupported">ఈ ఆర్కైవ్ ఫార్మాట్‌కు మద్దతు లేదు.</string>
-    <string name="archive_failed_rar">RAR ఆర్కైవ్‌లను తెరవడానికి RAR మద్దతు ఉన్న Hatch బిల్డ్ కావాలి, ఈ బిల్డ్‌లో అది లేదు.</string>
     <string name="archive_failed_damaged">ఆర్కైవ్ పాడైంది. ఏమీ మార్చబడలేదు.</string>
     <string name="archive_retry">మళ్లీ ప్రయత్నించండి</string>
     <string name="archive_unavailable_title">ఎక్స్‌ట్రాక్షన్ ఇంజిన్ అందుబాటులో లేదు</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">సర్వర్ కనుగొనబడలేదు.</string>
     <string name="archive_open_entry_failed">%1$sను తెరవడం సాధ్యం కాలేదు.</string>
     <string name="archive_read_files_failed">ఫైల్‌లను చదవడం సాధ్యం కాలేదు.</string>
+    <string name="archive_failed_old_rar">ఇది పాత RAR 4 ఆర్కైవ్. దీన్ని తెరవడానికి Hatch యొక్క Full బిల్డ్ అవసరం.</string>
 </resources>

@@ -124,6 +124,7 @@
     <string name="settings_extract_remembered_here">بجوار الأرشيف</string>
     <string name="settings_extract_remembered_new">مجلد جديد باسم الأرشيف</string>
     <string name="settings_rar_extract_create">استخراج وإنشاء</string>
-    <string name="settings_rar_create_only">الإنشاء فقط؛ يتطلب الاستخراج الإصدار الكامل</string>
     <string name="settings_rar_openrar_note">تُنشأ أرشيفات RAR باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
+    <string name="settings_rar5_extract_create">استخراج RAR 5 وإنشاء؛ يتطلب RAR 4 الإصدار الكامل</string>
+    <string name="settings_rar_openrar_note_foss">تُنشأ أرشيفات RAR وتُستخرج باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
 </resources>

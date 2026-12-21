@@ -18,7 +18,6 @@
     <string name="archive_cancel">ரத்துசெய்</string>
     <string name="archive_failed_title">இந்தக் காப்பகத்தைத் திறக்க முடியவில்லை</string>
     <string name="archive_failed_unsupported">இந்தக் காப்பகத்தின் வடிவம் ஆதரிக்கப்படவில்லை.</string>
-    <string name="archive_failed_rar">RAR காப்பகங்களைத் திறக்க RAR ஆதரவுடன் கூடிய Hatch உருவாக்கம் தேவை, இந்த உருவாக்கத்தில் அது இல்லை.</string>
     <string name="archive_failed_damaged">காப்பகம் சேதமடைந்துள்ளது. எதுவும் மாற்றப்படவில்லை.</string>
     <string name="archive_retry">மீண்டும் முயற்சி</string>
     <string name="archive_unavailable_title">பிரித்தெடுக்கும் இயந்திரம் கிடைக்கவில்லை</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">சேவையகம் கிடைக்கவில்லை.</string>
     <string name="archive_open_entry_failed">%1$s-ஐத் திறக்க முடியவில்லை.</string>
     <string name="archive_read_files_failed">கோப்புகளைப் படிக்க முடியவில்லை.</string>
+    <string name="archive_failed_old_rar">இது பழைய RAR 4 காப்பகம். இதைத் திறக்க Hatch-இன் Full பதிப்பு தேவை.</string>
 </resources>

@@ -32,7 +32,7 @@ sealed interface ArchiveStatus {
     data class Failed(
         val kind: ErrorKind,
         val message: String,
-        // A RAR archive on a build without RAR support.
+        // A RAR 4 archive on a build without UnRAR.
         val needsRarBuild: Boolean,
         val detail: ErrorDetail? = null,
     ) : ArchiveStatus

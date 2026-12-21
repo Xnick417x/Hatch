@@ -42,7 +42,7 @@ class OnboardingContentTest {
                     OnboardingContent(
                         state = OnboardingUiState(
                             pages = onboardingPages(34),
-                            formats = supportedFormats(rar = false),
+                            formats = FormatLabel.entries,
                             engineAvailable = engine,
                             storageDeferred = deferred,
                         ),

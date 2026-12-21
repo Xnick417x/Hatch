@@ -18,7 +18,6 @@
     <string name="archive_cancel">取消</string>
     <string name="archive_failed_title">無法開啟這個壓縮檔</string>
     <string name="archive_failed_unsupported">不支援這個壓縮檔的格式。</string>
-    <string name="archive_failed_rar">開啟 RAR 壓縮檔需要支援 RAR 的 Hatch 版本，而目前的版本不含此支援。</string>
     <string name="archive_failed_damaged">壓縮檔已損毀。未變更任何內容。</string>
     <string name="archive_retry">再試一次</string>
     <string name="archive_unavailable_title">解壓縮引擎無法使用</string>
@@ -189,4 +188,5 @@
     <string name="archive_server_gone">找不到伺服器。</string>
     <string name="archive_open_entry_failed">無法開啟 %1$s。</string>
     <string name="archive_read_files_failed">無法讀取檔案。</string>
+    <string name="archive_failed_old_rar">這是較舊的 RAR 4 壓縮檔。開啟它需要 Full 版 Hatch。</string>
 </resources>

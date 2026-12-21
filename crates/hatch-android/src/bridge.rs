@@ -30,6 +30,9 @@ struct Opened {
     job: Mutex<Option<Job>>,
     tree: Tree,
     resuming: bool,
+    // A RAR read with openrar where the engine has no RAR support.
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    rar: Option<Mutex<crate::openrar_read::Reader>>,
 }
 
 type Table<T> = LazyLock<Mutex<HashMap<i64, Arc<T>>>>;
@@ -214,6 +217,10 @@ pub fn open_named(
     names: Option<&str>,
     reads: i64,
 ) -> Result<Opening> {
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    if crate::foss_rar::is_rar(Path::new(path)) {
+        return open_rar(path, password);
+    }
     let names = names.map(encoding).transpose()?;
     let reads = lock(&READS)
         .get(&reads)
@@ -299,6 +306,60 @@ pub fn open_named(
             job: Mutex::new(job),
             tree,
             resuming: journal.is_some(),
+            #[cfg(all(feature = "openrar", not(feature = "rar")))]
+            rar: None,
+        }),
+    );
+    Ok(opening)
+}
+
+// A RAR archive opened with openrar: browsed and extracted with the archive kept.
+#[cfg(all(feature = "openrar", not(feature = "rar")))]
+fn open_rar(path: &str, password: Option<String>) -> Result<Opening> {
+    use crate::foss_rar;
+    let (primary, parts) = foss_rar::volumes(Path::new(path));
+    let reader = crate::openrar_read::Reader::open(&primary, password.as_deref())?;
+    let entries = reader.entries();
+    let tree = Tree::from_items(entries.iter().map(|e| (e.path.as_str(), e.dir, e.link.is_some(), e.size, e.mtime)));
+    let single_root = tree.list("").is_some_and(|top| top.len() == 1);
+    let output = foss_rar::default_output(&primary);
+    let here_output = match primary.parent() {
+        Some(next_to) if single_root => next_to.to_path_buf(),
+        _ => output.clone(),
+    };
+    let total: u64 = entries.iter().filter(|e| !e.dir).map(|e| e.size).sum();
+    let first = primary.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let opening = Opening {
+        handle: next_id(),
+        primary: text(&primary),
+        name: match parts.len() {
+            1 => first,
+            n => format!("{first} (+{} more parts)", n - 1),
+        },
+        parts: parts.iter().map(|p| text(p)).collect(),
+        format: "rar".into(),
+        state: "fresh",
+        encrypted: password.is_some() || entries.iter().any(|e| e.encrypted),
+        password,
+        keeps_archive: false,
+        output: text(&output),
+        here_output: text(&here_output),
+        single_root,
+        archive_size: parts.iter().filter_map(|p| std::fs::metadata(p).ok()).map(|m| m.len()).sum(),
+        total_size: total,
+        remaining_size: total,
+        item_count: entries.len() as u64,
+        file_count: tree.files(),
+        in_place_refusal: Some(foss_rar::KEEP_ONLY.to_string()),
+        name_encoding: None,
+    };
+    lock(&ARCHIVES).insert(
+        opening.handle,
+        Arc::new(Opened {
+            job: Mutex::new(None),
+            tree,
+            resuming: false,
+            rar: Some(Mutex::new(reader)),
         }),
     );
     Ok(opening)
@@ -325,6 +386,11 @@ pub fn search(handle: i64, query: &str, limit: usize) -> Result<Vec<Entry>> {
 // Extracts one file without changing the archive.
 pub fn extract_entry(handle: i64, entry_path: &str, dest_path: &str) -> Result<String> {
     let opened = opened(handle)?;
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    if let Some(rar) = &opened.rar {
+        crate::foss_rar::extract_entry(&lock(rar), entry_path, Path::new(dest_path))?;
+        return Ok(dest_path.to_string());
+    }
     let guard = lock(&opened.job);
     let job = guard
         .as_ref()
@@ -345,6 +411,10 @@ pub fn extract_selected(handle: i64, picks: &str, op_id: i64) -> Result<u64> {
     let picks: Vec<Pick> = serde_json::from_str(picks)?;
     let picks: Vec<(String, PathBuf)> = picks.into_iter().map(|p| (p.path, p.dest)).collect();
     let opened = opened(handle)?;
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    if let Some(rar) = &opened.rar {
+        return crate::foss_rar::extract_selected(&lock(rar), &picks, &|n| op.advance(n));
+    }
     let guard = lock(&opened.job);
     let job = guard
         .as_ref()
@@ -416,6 +486,10 @@ impl From<&SpacePlan> for Plan {
 // Space needed, with or without the archive.
 pub fn plan(handle: i64, output: &str, keep_archive: bool, keep_free: u64) -> Result<Plan> {
     let opened = opened(handle)?;
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    if let Some(rar) = &opened.rar {
+        return plan_rar(&lock(rar), &std::path::absolute(output)?, keep_archive, keep_free);
+    }
     let job = lock(&opened.job);
     let Some(job) = job.as_ref() else {
         bail!("everything in this archive is already extracted")
@@ -525,6 +599,38 @@ impl From<TaskRequest> for Request {
             },
         }
     }
+}
+
+// The space a kept-archive RAR extract needs; in place is refused.
+#[cfg(all(feature = "openrar", not(feature = "rar")))]
+fn plan_rar(reader: &crate::openrar_read::Reader, out: &Path, keep_archive: bool, keep_free: u64) -> Result<Plan> {
+    let (needed, existing) = crate::foss_rar::needed_and_existing(reader, out);
+    let free = crate::foss_rar::free_space(out)?;
+    let normal_fits = free >= needed.saturating_add(keep_free);
+    Ok(Plan {
+        free,
+        needed,
+        keep_free,
+        fits: normal_fits && keep_archive,
+        free_after: free.saturating_sub(needed),
+        keep_archive,
+        normal_needs: needed,
+        in_place_needs: needed,
+        normal_fits,
+        in_place_fits: false,
+        in_place_estimated: false,
+        either: false,
+        reclaims: false,
+        solid_block_bound: false,
+        archive_kept_whole: true,
+        file_bound_size: None,
+        file_bound_parts: 0,
+        refusal: (!keep_archive).then(|| {
+            sentence(&format!("{}. Turn on \"Keep the archive\" to extract it", crate::foss_rar::KEEP_ONLY))
+        }),
+        existing_count: existing.len() as u64,
+        existing: existing.iter().take(200).map(|p| text(p)).collect(),
+    })
 }
 
 pub fn parse_request(json: &str) -> Result<Request> {
@@ -649,6 +755,13 @@ fn held_dir(link: &str) -> Result<PathBuf> {
     Ok(dir.join(format!("{h:016x}")))
 }
 
+// Working, for a run that keeps no progress to continue from.
+fn working_unsaved(output: &Path) -> Value {
+    let mut v = update_json(&Update::Working { output: output.to_path_buf(), keep: true, block: 0 });
+    v["saves"] = json!(false);
+    v
+}
+
 // An update as the app reads it.
 pub fn update_json(u: &Update) -> Value {
     match u {
@@ -756,6 +869,14 @@ pub fn task_run_with(request: &Request, twins: bool, state: &TaskState, listener
 }
 
 fn task_run_inner(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    if let Request::Extract { archive, held: None, .. } = request
+        && crate::foss_rar::is_rar(archive)
+    {
+        run_rar(request, state, listener);
+        state.running.store(false, Ordering::Release);
+        return;
+    }
     // The callbacks share the listener on this thread via RefCell.
     let listener = std::cell::RefCell::new(listener);
     let fallback_failed: std::cell::RefCell<Option<Update>> = std::cell::RefCell::new(None);
@@ -810,14 +931,7 @@ fn task_run_inner(request: &Request, state: &TaskState, listener: &mut dyn Liste
                     session::default_output(archive)
                 }
             });
-            listener.borrow_mut().update(
-                &update_json(&Update::Working {
-                    output: dest.clone(),
-                    keep: true,
-                    block: 0,
-                })
-                .to_string(),
-            );
+            listener.borrow_mut().update(&working_unsaved(&dest).to_string());
             match crate::compress::extract_compressed_tar_fallback(archive, &dest, &state.counters)
             {
                 Ok(true) => listener.borrow_mut().update(
@@ -843,6 +957,89 @@ fn task_run_inner(request: &Request, state: &TaskState, listener: &mut dyn Liste
         (None, _) => {}
     }
     state.running.store(false, Ordering::Release);
+}
+
+// A RAR extract with openrar: the archive is kept, updates as the engine sends them.
+#[cfg(all(feature = "openrar", not(feature = "rar")))]
+fn run_rar(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
+    use hatchzip_driver::{Detail, Failure};
+    let Request::Extract { archive, output, keep_free, keep_archive, password, here, .. } = request else { return };
+    let send = |listener: &mut dyn Listener, u: Update| listener.update(&update_json(&u).to_string());
+    let fail = |listener: &mut dyn Listener, message: String, detail: Option<Detail>| {
+        send(listener, Update::Failed(Failure { message, resumable: false, detail }))
+    };
+    let cancelled = "Extraction cancelled. The archive was not modified.".to_string();
+    send(listener, Update::Checking);
+    if !keep_archive {
+        let why = format!("{}. Turn on \"Keep the archive\" to extract it", crate::foss_rar::KEEP_ONLY);
+        return fail(listener, sentence(&why), Some(Detail::Unsupported));
+    }
+    let (primary, _) = crate::foss_rar::volumes(archive);
+    let mut typed = password.clone();
+    let mut asked = false;
+    let reader = loop {
+        match crate::openrar_read::Reader::open(&primary, typed.as_deref()) {
+            Ok(r) => break r,
+            Err(e) => match Detail::of(&e) {
+                Some(Detail::PasswordNeeded | Detail::WrongPassword) => {
+                    let wrong = typed.is_some();
+                    match listener.ask_password(wrong) {
+                        Some(p) => {
+                            typed = Some(p);
+                            asked = true;
+                        }
+                        None => return fail(listener, cancelled, Detail::of(&e)),
+                    }
+                }
+                detail => return fail(listener, sentence(&format!("{e:#}")), detail),
+            },
+        }
+    };
+    if asked && let Some(p) = &typed {
+        send(listener, Update::Unlocked(p.clone()));
+    }
+    let single_root = Tree::from_items(reader.entries().iter().map(|e| (e.path.as_str(), e.dir, false, 0, None)))
+        .list("")
+        .is_some_and(|top| top.len() == 1);
+    let out = match output {
+        Some(o) => o.clone(),
+        None => match primary.parent() {
+            Some(p) if *here && single_root => p.to_path_buf(),
+            _ => crate::foss_rar::default_output(&primary),
+        },
+    };
+    let (needed, found) = crate::foss_rar::needed_and_existing(&reader, &out);
+    let free = crate::foss_rar::free_space(&out).unwrap_or(u64::MAX);
+    if free < needed.saturating_add(*keep_free) {
+        let more = needed.saturating_add(*keep_free) - free;
+        let message = format!("Not enough space: {more} more bytes are needed");
+        return fail(listener, sentence(&message), Some(Detail::NoSpace(Some(more))));
+    }
+    let choices = if found.is_empty() {
+        Default::default()
+    } else {
+        match listener.confirm_replace(&replace_question(&found, &out, false)).and_then(|a| replace_answer(&a)) {
+            Some(c) => c,
+            None => return fail(listener, cancelled, None),
+        }
+    };
+    let counters = &state.counters;
+    counters.total.store(needed, Ordering::Relaxed);
+    counters.done.store(0, Ordering::Relaxed);
+    counters.archive.store(0, Ordering::Relaxed);
+    listener.update(&working_unsaved(&out).to_string());
+    let on_bytes = |n: u64| {
+        if counters.stop.load(Ordering::Relaxed) {
+            return Err(std::io::Error::other("Cancelled"));
+        }
+        counters.done.fetch_add(n, Ordering::Relaxed);
+        Ok(())
+    };
+    match crate::foss_rar::extract_all(&reader, &out, &choices, &on_bytes) {
+        Ok(_) => send(listener, Update::Extracted { output: out, keep: true }),
+        Err(_) if counters.stop.load(Ordering::Relaxed) => send(listener, Update::Paused),
+        Err(e) => fail(listener, sentence(&format!("{e:#}")), Detail::of(&e)),
+    }
 }
 
 // done, total, archive left, read, read total, running.

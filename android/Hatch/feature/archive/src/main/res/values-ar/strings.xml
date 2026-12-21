@@ -18,7 +18,6 @@
     <string name="archive_cancel">إلغاء</string>
     <string name="archive_failed_title">يتعذّر فتح هذا الأرشيف</string>
     <string name="archive_failed_unsupported">تنسيق هذا الأرشيف غير مدعوم.</string>
-    <string name="archive_failed_rar">يتطلب فتح أرشيفات RAR إصدارًا من Hatch يدعم RAR، وهذا الإصدار لا يدعمه.</string>
     <string name="archive_failed_damaged">الأرشيف تالف. لم يتم تغيير أي شيء.</string>
     <string name="archive_retry">إعادة المحاولة</string>
     <string name="archive_unavailable_title">محرك الاستخراج غير متوفر</string>
@@ -234,4 +233,5 @@
     <string name="archive_server_gone">لم يُعثر على الخادم.</string>
     <string name="archive_open_entry_failed">تعذّر فتح %1$s.</string>
     <string name="archive_read_files_failed">تعذّرت قراءة الملفات.</string>
+    <string name="archive_failed_old_rar">هذا أرشيف RAR 4 أقدم. يتطلب فتحه الإصدار الكامل من Hatch.</string>
 </resources>

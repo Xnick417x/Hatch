@@ -79,6 +79,20 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun aPausedRunThatKeepsNoProgressSaysContinueStartsOver() = runBlocking<Unit> {
+        val backend = FakeBackend()
+        backend.scripts["/a.rar"] = Script { l, _, _ -> l.onUpdate("""{"type":"working","output":"/out","keep":true,"block":0,"saves":false}"""); l.onUpdate("""{"type":"paused"}""") }
+        backend.scripts["/b.zip"] = Script { l, _, _ -> l.onUpdate("""{"type":"working","output":"/out","keep":true,"block":0}"""); l.onUpdate("""{"type":"paused"}""") }
+        val repo = EngineTaskRepository(backend, stateFile = null)
+        val unsaved = repo.awaitDone(repo.submit(extract("/a.rar"), "a.rar"))
+        assertEquals(TaskPhase.PAUSED, unsaved.phase)
+        assertTrue(unsaved.nothingSaved)
+        val saved = repo.awaitDone(repo.submit(extract("/b.zip"), "b.zip"))
+        assertEquals(TaskPhase.PAUSED, saved.phase)
+        assertFalse(saved.nothingSaved)
+    }
+
+    @Test
     fun anArchiveAlreadyQueuedIsNotQueuedTwice() = runBlocking<Unit> {
         val backend = FakeBackend()
         backend.scripts["/a.zip"] = Script { l, _, _ -> Thread.sleep(300); l.onUpdate("""{"type":"extracted","output":"/out","keep":false}""") }

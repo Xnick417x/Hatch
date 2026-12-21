@@ -119,6 +119,7 @@
     <string name="settings_extract_remembered_here">アーカイブと同じ場所</string>
     <string name="settings_extract_remembered_new">アーカイブ名の新しいフォルダ</string>
     <string name="settings_rar_extract_create">展開と作成</string>
-    <string name="settings_rar_create_only">作成のみ（展開には Full 版が必要）</string>
     <string name="settings_rar_openrar_note">RAR 書庫は OpenRAR で作成されます。OpenRAR は UnRAR や WinRAR のコードを含まない、オープンソースのクリーンルーム方式による RAR 5 の実装です。RARLAB とは無関係です。RAR と WinRAR は各所有者の商標です。</string>
+    <string name="settings_rar5_extract_create">RAR 5 の展開と作成（RAR 4 には Full 版が必要）</string>
+    <string name="settings_rar_openrar_note_foss">RAR 書庫は OpenRAR で作成・展開されます。OpenRAR は UnRAR や WinRAR のコードを含まない、オープンソースのクリーンルーム方式による RAR 5 の実装です。RARLAB とは無関係です。RAR と WinRAR は各所有者の商標です。</string>
 </resources>

@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">sa tabi ng archive</string>
     <string name="settings_extract_remembered_new">bagong folder na ipinangalan sa archive</string>
     <string name="settings_rar_extract_create">I-extract at gumawa</string>
-    <string name="settings_rar_create_only">Gumawa lang; kailangan ang Full build para mag-extract</string>
     <string name="settings_rar_openrar_note">Ginagawa ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
+    <string name="settings_rar5_extract_create">I-extract ang RAR 5 at gumawa; kailangan ng RAR 4 ang Full build</string>
+    <string name="settings_rar_openrar_note_foss">Ginagawa at ine-extract ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
 </resources>

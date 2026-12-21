@@ -119,6 +119,7 @@
     <string name="settings_extract_remembered_here">압축 파일 옆</string>
     <string name="settings_extract_remembered_new">압축 파일 이름으로 된 새 폴더</string>
     <string name="settings_rar_extract_create">압축 풀기 및 만들기</string>
-    <string name="settings_rar_create_only">만들기만 가능; 압축 풀기는 Full 빌드가 필요합니다</string>
     <string name="settings_rar_openrar_note">RAR 압축 파일은 OpenRAR로 만듭니다. OpenRAR는 UnRAR나 WinRAR 코드가 없는 오픈 소스 클린룸 방식의 RAR 5 구현입니다. RARLAB과 관련이 없으며, RAR와 WinRAR는 각 소유자의 상표입니다.</string>
+    <string name="settings_rar5_extract_create">RAR 5 압축 풀기 및 만들기; RAR 4는 Full 빌드가 필요합니다</string>
+    <string name="settings_rar_openrar_note_foss">RAR 압축 파일은 OpenRAR로 만들고 풉니다. OpenRAR는 UnRAR나 WinRAR 코드가 없는 오픈 소스 클린룸 방식의 RAR 5 구현입니다. RARLAB과 관련이 없으며, RAR와 WinRAR는 각 소유자의 상표입니다.</string>
 </resources>

@@ -18,7 +18,6 @@
     <string name="archive_cancel">Cancelar</string>
     <string name="archive_failed_title">No se puede abrir este archivo comprimido</string>
     <string name="archive_failed_unsupported">El formato de este archivo comprimido no es compatible.</string>
-    <string name="archive_failed_rar">Para abrir archivos RAR se necesita una versión de Hatch con compatibilidad con RAR, y esta versión no la tiene.</string>
     <string name="archive_failed_damaged">El archivo comprimido está dañado. No se cambió nada.</string>
     <string name="archive_retry">Reintentar</string>
     <string name="archive_unavailable_title">El motor de extracción no está disponible</string>
@@ -207,4 +206,5 @@
     <string name="archive_server_gone">No se encontró el servidor.</string>
     <string name="archive_open_entry_failed">No se pudo abrir %1$s.</string>
     <string name="archive_read_files_failed">No se pudieron leer los archivos.</string>
+    <string name="archive_failed_old_rar">Este es un archivo RAR 4 antiguo. Para abrirlo se necesita la versión Full de Hatch.</string>
 </resources>

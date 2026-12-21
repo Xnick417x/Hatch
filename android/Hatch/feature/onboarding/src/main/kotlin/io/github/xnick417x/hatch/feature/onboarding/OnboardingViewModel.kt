@@ -33,7 +33,6 @@ sealed interface OnboardingEffect {
 
 class OnboardingViewModel(
     private val settings: SettingsRepository,
-    rarSupported: Boolean,
     engineAvailable: Boolean,
     sdkInt: Int,
     private val savedState: SavedStateHandle,
@@ -42,7 +41,7 @@ class OnboardingViewModel(
     private val _state = MutableStateFlow(
         OnboardingUiState(
             pages = onboardingPages(sdkInt),
-            formats = supportedFormats(rarSupported),
+            formats = FormatLabel.entries,
             engineAvailable = engineAvailable,
             storageDeferred = savedState[KEY_DEFERRED] ?: false,
             notificationsAsked = savedState[KEY_ASKED] ?: false,

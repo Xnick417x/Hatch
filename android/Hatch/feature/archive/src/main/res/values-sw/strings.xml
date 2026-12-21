@@ -18,7 +18,6 @@
     <string name="archive_cancel">Ghairi</string>
     <string name="archive_failed_title">Kumbukumbu hii haiwezi kufunguliwa</string>
     <string name="archive_failed_unsupported">Muundo wa kumbukumbu hii hautumiki.</string>
-    <string name="archive_failed_rar">Kufungua kumbukumbu za RAR kunahitaji toleo la Hatch lenye usaidizi wa RAR, na toleo hili halina.</string>
     <string name="archive_failed_damaged">Kumbukumbu imeharibika. Hakuna kilichobadilishwa.</string>
     <string name="archive_retry">Jaribu tena</string>
     <string name="archive_unavailable_title">Injini ya kutoa faili haipatikani</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">Seva haikupatikana.</string>
     <string name="archive_open_entry_failed">%1$s haikuweza kufunguliwa.</string>
     <string name="archive_read_files_failed">Faili hazikuweza kusomwa.</string>
+    <string name="archive_failed_old_rar">Hii ni kumbukumbu ya zamani ya RAR 4. Kuifungua kunahitaji toleo la Full la Hatch.</string>
 </resources>

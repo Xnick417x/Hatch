@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">காப்பகத்திற்கு அருகில்</string>
     <string name="settings_extract_remembered_new">காப்பகத்தின் பெயரில் புதிய கோப்புறை</string>
     <string name="settings_rar_extract_create">பிரித்தெடுத்தல் மற்றும் உருவாக்குதல்</string>
-    <string name="settings_rar_create_only">உருவாக்க மட்டும்; பிரித்தெடுக்க Full பதிப்பு தேவை</string>
     <string name="settings_rar_openrar_note">RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
+    <string name="settings_rar5_extract_create">RAR 5 பிரித்தெடுத்தல் மற்றும் உருவாக்குதல்; RAR 4-க்கு Full பதிப்பு தேவை</string>
+    <string name="settings_rar_openrar_note_foss">RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்பட்டு பிரித்தெடுக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
 </resources>

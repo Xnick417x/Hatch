@@ -24,15 +24,6 @@ class OnboardingPagesTest {
     }
 
     @Test
-    fun `rar is listed only when the engine supports it`() {
-        assertTrue(FormatLabel.RAR in supportedFormats(rar = true))
-        assertFalse(FormatLabel.RAR in supportedFormats(rar = false))
-        val common = listOf(FormatLabel.ZIP, FormatLabel.SEVEN_ZIP, FormatLabel.TAR, FormatLabel.TAR_GZ, FormatLabel.TAR_XZ, FormatLabel.SPLIT)
-        assertTrue(supportedFormats(rar = false).containsAll(common))
-        assertEquals(common.size, supportedFormats(rar = false).size)
-    }
-
-    @Test
     fun `storage page needs an answer before moving on`() {
         assertFalse(canAdvance(OnboardingPage.STORAGE, storageGranted = false, storageDeferred = false))
         assertTrue(canAdvance(OnboardingPage.STORAGE, storageGranted = true, storageDeferred = false))

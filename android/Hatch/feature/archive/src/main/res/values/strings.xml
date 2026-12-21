@@ -21,7 +21,6 @@
     <string name="archive_cancel">Cancel</string>
     <string name="archive_failed_title">This archive can\'t be opened</string>
     <string name="archive_failed_unsupported">This archive\'s format is not supported.</string>
-    <string name="archive_failed_rar">Opening RAR archives needs a build of Hatch with RAR support, and this build doesn\'t have it.</string>
     <string name="archive_failed_damaged">The archive is damaged. Nothing was changed.</string>
     <string name="archive_retry">Try again</string>
     <string name="archive_unavailable_title">The extraction engine isn\'t available</string>
@@ -219,4 +218,5 @@
     <string name="archive_server_gone">Server not found.</string>
     <string name="archive_open_entry_failed">Could not open %1$s.</string>
     <string name="archive_read_files_failed">Could not read the files.</string>
+    <string name="archive_failed_old_rar">This is an older RAR 4 archive. Opening it needs the Full build of Hatch.</string>
 </resources>

@@ -47,63 +47,88 @@ fn epoch(t: std::time::SystemTime) -> Option<i64> {
 
 impl Tree {
     pub fn new(job: Option<&Job>) -> Self {
-        let mut tree = Self {
+        let mut tree = Self::empty();
+        let Some(job) = job else { return tree };
+        // Reversed into the archive's own order.
+        for item in job.units.iter().rev().flat_map(|u| &u.items) {
+            let is_dir = item.kind == Kind::Dir;
+            tree.add(&item.path.to_string_lossy(), is_dir, !is_dir && item.kind != Kind::File, item.size, item.mtime);
+        }
+        tree.sort();
+        tree
+    }
+
+    // From RAR items read without the engine: (path, folder, link, size, mtime).
+    #[cfg(all(feature = "openrar", not(feature = "rar")))]
+    pub fn from_items<'a>(items: impl Iterator<Item = (&'a str, bool, bool, u64, Option<std::time::SystemTime>)>) -> Self {
+        let mut tree = Self::empty();
+        for (path, dir, link, size, mtime) in items {
+            tree.add(path, dir, link, size, mtime);
+        }
+        tree.sort();
+        tree
+    }
+
+    fn empty() -> Self {
+        Self {
             nodes: vec![Node {
                 dir: true,
                 ..Default::default()
             }],
             folders: HashMap::from([(String::new(), 0)]),
-        };
-        let Some(job) = job else { return tree };
-        // Reversed into the archive's own order.
-        for item in job.units.iter().rev().flat_map(|u| &u.items) {
-            let text = item.path.to_string_lossy();
-            let parts: Vec<&str> = text
-                .split(['/', '\\'])
-                .filter(|p| !p.is_empty() && *p != ".")
-                .collect();
-            if parts.is_empty() {
-                continue;
+        }
+    }
+
+    fn add(&mut self, text: &str, is_dir: bool, link: bool, size: u64, mtime: Option<std::time::SystemTime>) {
+        let tree = self;
+        let parts: Vec<&str> = text
+            .split(['/', '\\'])
+            .filter(|p| !p.is_empty() && *p != ".")
+            .collect();
+        if parts.is_empty() {
+            return;
+        }
+        let mut parent = 0;
+        let mut path = String::new();
+        let mut ancestors = vec![0];
+        for (i, part) in parts.iter().enumerate() {
+            let last = i + 1 == parts.len();
+            if !path.is_empty() {
+                path.push('/');
             }
-            let is_dir = item.kind == Kind::Dir;
-            let mut parent = 0;
-            let mut path = String::new();
-            let mut ancestors = vec![0];
-            for (i, part) in parts.iter().enumerate() {
-                let last = i + 1 == parts.len();
-                if !path.is_empty() {
-                    path.push('/');
+            path.push_str(part);
+            let dir = !last || is_dir;
+            if dir {
+                let child = match tree.folders.get(&path) {
+                    Some(&c) => c,
+                    None => {
+                        let c = tree.push(parent, part, true);
+                        tree.folders.insert(path.clone(), c);
+                        c
+                    }
+                };
+                if last {
+                    tree.nodes[child].mtime = mtime.and_then(epoch);
                 }
-                path.push_str(part);
-                let dir = !last || is_dir;
-                if dir {
-                    let child = match tree.folders.get(&path) {
-                        Some(&c) => c,
-                        None => {
-                            let c = tree.push(parent, part, true);
-                            tree.folders.insert(path.clone(), c);
-                            c
-                        }
-                    };
-                    if last {
-                        tree.nodes[child].mtime = item.mtime.and_then(epoch);
-                    }
-                    parent = child;
-                    ancestors.push(child);
-                } else {
-                    let c = tree.push(parent, part, false);
-                    let node = &mut tree.nodes[c];
-                    node.size = item.size;
-                    node.link = item.kind != Kind::File;
-                    node.mtime = item.mtime.and_then(epoch);
-                    for &a in &ancestors {
-                        let a = &mut tree.nodes[a];
-                        a.size = a.size.saturating_add(item.size);
-                        a.files += 1;
-                    }
+                parent = child;
+                ancestors.push(child);
+            } else {
+                let c = tree.push(parent, part, false);
+                let node = &mut tree.nodes[c];
+                node.size = size;
+                node.link = link;
+                node.mtime = mtime.and_then(epoch);
+                for &a in &ancestors {
+                    let a = &mut tree.nodes[a];
+                    a.size = a.size.saturating_add(size);
+                    a.files += 1;
                 }
             }
         }
+    }
+
+    fn sort(&mut self) {
+        let tree = self;
         for i in 0..tree.nodes.len() {
             let mut children = std::mem::take(&mut tree.nodes[i].children);
             children.sort_by_cached_key(|&c| {
@@ -112,7 +137,6 @@ impl Tree {
             });
             tree.nodes[i].children = children;
         }
-        tree
     }
 
     fn push(&mut self, parent: usize, name: &str, dir: bool) -> usize {

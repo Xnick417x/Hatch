@@ -18,7 +18,6 @@
     <string name="archive_cancel">キャンセル</string>
     <string name="archive_failed_title">このアーカイブを開けません</string>
     <string name="archive_failed_unsupported">このアーカイブの形式には対応していません。</string>
-    <string name="archive_failed_rar">RAR アーカイブを開くには RAR に対応した Hatch のビルドが必要ですが、このビルドは対応していません。</string>
     <string name="archive_failed_damaged">アーカイブが破損しています。何も変更されていません。</string>
     <string name="archive_retry">再試行</string>
     <string name="archive_unavailable_title">展開エンジンを利用できません</string>
@@ -189,4 +188,5 @@
     <string name="archive_server_gone">サーバーが見つかりません。</string>
     <string name="archive_open_entry_failed">%1$s を開けませんでした。</string>
     <string name="archive_read_files_failed">ファイルを読み取れませんでした。</string>
+    <string name="archive_failed_old_rar">これは古い RAR 4 アーカイブです。開くには Hatch の Full 版が必要です。</string>
 </resources>

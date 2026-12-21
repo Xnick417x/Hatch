@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">neben dem Archiv</string>
     <string name="settings_extract_remembered_new">ein neuer Ordner mit dem Namen des Archivs</string>
     <string name="settings_rar_extract_create">Entpacken und Erstellen</string>
-    <string name="settings_rar_create_only">Nur Erstellen; zum Entpacken wird die Full-Version benötigt</string>
     <string name="settings_rar_openrar_note">RAR-Archive werden mit OpenRAR erstellt, einer quelloffenen Clean-Room-Implementierung von RAR 5 ohne Code aus UnRAR oder WinRAR. Nicht mit RARLAB verbunden; RAR und WinRAR sind Marken ihrer Inhaber.</string>
+    <string name="settings_rar5_extract_create">RAR 5 entpacken und erstellen; RAR 4 benötigt die Full-Version</string>
+    <string name="settings_rar_openrar_note_foss">RAR-Archive werden mit OpenRAR erstellt und entpackt, einer quelloffenen Clean-Room-Implementierung von RAR 5 ohne Code aus UnRAR oder WinRAR. Nicht mit RARLAB verbunden; RAR und WinRAR sind Marken ihrer Inhaber.</string>
 </resources>

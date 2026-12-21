@@ -18,7 +18,6 @@
     <string name="archive_cancel">Abbrechen</string>
     <string name="archive_failed_title">Dieses Archiv kann nicht geöffnet werden</string>
     <string name="archive_failed_unsupported">Das Format dieses Archivs wird nicht unterstützt.</string>
-    <string name="archive_failed_rar">Zum Öffnen von RAR-Archiven wird eine Hatch-Version mit RAR-Unterstützung benötigt, und diese Version hat sie nicht.</string>
     <string name="archive_failed_damaged">Das Archiv ist beschädigt. Es wurde nichts geändert.</string>
     <string name="archive_retry">Erneut versuchen</string>
     <string name="archive_unavailable_title">Die Entpack-Engine ist nicht verfügbar</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">Server nicht gefunden.</string>
     <string name="archive_open_entry_failed">%1$s konnte nicht geöffnet werden.</string>
     <string name="archive_read_files_failed">Die Dateien konnten nicht gelesen werden.</string>
+    <string name="archive_failed_old_rar">Dies ist ein älteres RAR-4-Archiv. Zum Öffnen wird die Full-Version von Hatch benötigt.</string>
 </resources>

@@ -119,11 +119,17 @@ jobs:
       - name: Rust host tests (driver & android bridge)
         run: cargo test -p hatchzip-driver -p hatch-android --features hatch-android/rar,hatch-android/openrar --locked
 
+      - name: Rust host tests without UnRAR (FOSS RAR reading)
+        run: |
+          command -v unrar || { sudo apt-get update -qq && sudo apt-get install -y -qq unrar; }
+          cargo test -p hatch-android --features hatch-android/openrar --locked
+
       - name: clippy for Android
         run: |
           for t in aarch64-linux-android armv7-linux-androideabi x86_64-linux-android; do
             cargo ndk -t "$t" -P 30 clippy -p hatchzip-core -p hatchzip-driver -p hatch-android --all-targets --features hatch-android/rar,hatch-android/openrar --locked -- -D warnings
           done
+          cargo ndk -t aarch64-linux-android -P 30 clippy -p hatch-android --all-targets --features hatch-android/openrar --locked -- -D warnings
 
       - name: build, lint, test, and release bundle (full flavor)
         working-directory: android/Hatch

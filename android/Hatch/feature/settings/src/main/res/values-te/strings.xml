@@ -120,6 +120,7 @@
     <string name="settings_extract_remembered_here">ఆర్కైవ్ పక్కనే</string>
     <string name="settings_extract_remembered_new">ఆర్కైవ్ పేరుతో కొత్త ఫోల్డర్</string>
     <string name="settings_rar_extract_create">ఎక్స్‌ట్రాక్ట్ చేయడం మరియు సృష్టించడం</string>
-    <string name="settings_rar_create_only">సృష్టించడం మాత్రమే; ఎక్స్‌ట్రాక్ట్ చేయడానికి Full బిల్డ్ అవసరం</string>
     <string name="settings_rar_openrar_note">RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
+    <string name="settings_rar5_extract_create">RAR 5 ఎక్స్‌ట్రాక్ట్ చేయడం మరియు సృష్టించడం; RAR 4కి Full బిల్డ్ అవసరం</string>
+    <string name="settings_rar_openrar_note_foss">RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి మరియు ఎక్స్‌ట్రాక్ట్ అవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
 </resources>

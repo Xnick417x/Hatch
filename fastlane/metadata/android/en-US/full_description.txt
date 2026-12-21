@@ -2,6 +2,7 @@ Hatch for Android is an unofficial, free and open-source Material 3 file manager
 
 Extracting (FOSS build):
 - ZIP, 7z, TAR, .tar.gz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4, double-compressed streams, and split archives (.001, .z01)
+- RAR 5 archives and split sets (.part1.rar), with the archive kept; older RAR 4 archives are not supported in this build
 - Extract here, Extract to folder, or Extract to… any destination
 - Verifies available space before starting and keeps a safety margin throughout
 - Pause and resume cleanly, or restore a half-extracted archive back into a standard archive

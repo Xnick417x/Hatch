@@ -164,7 +164,7 @@ fun FailedPane(status: ArchiveStatus.Failed, hasAccess: Boolean, onRetry: () -> 
             )
         }
         val help = when {
-            status.needsRarBuild -> R.string.archive_failed_rar
+            status.needsRarBuild -> R.string.archive_failed_old_rar
             said != null -> null
             status.kind == ErrorKind.UNSUPPORTED -> R.string.archive_failed_unsupported
             status.kind == ErrorKind.DAMAGED -> R.string.archive_failed_damaged

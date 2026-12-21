@@ -18,7 +18,6 @@
     <string name="archive_cancel">বাতিল করুন</string>
     <string name="archive_failed_title">এই আর্কাইভটি খোলা যাচ্ছে না</string>
     <string name="archive_failed_unsupported">এই আর্কাইভের ফরম্যাট সমর্থিত নয়।</string>
-    <string name="archive_failed_rar">RAR আর্কাইভ খুলতে RAR সাপোর্ট সহ Hatch-এর একটি বিল্ড দরকার, কিন্তু এই বিল্ডে তা নেই।</string>
     <string name="archive_failed_damaged">আর্কাইভটি নষ্ট। কিছুই বদলানো হয়নি।</string>
     <string name="archive_retry">আবার চেষ্টা করুন</string>
     <string name="archive_unavailable_title">এক্সট্র্যাকশন ইঞ্জিন উপলভ্য নয়</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">সার্ভার পাওয়া যায়নি।</string>
     <string name="archive_open_entry_failed">%1$s খোলা যায়নি।</string>
     <string name="archive_read_files_failed">ফাইলগুলো পড়া যায়নি।</string>
+    <string name="archive_failed_old_rar">এটি একটি পুরোনো RAR 4 আর্কাইভ। এটি খুলতে Hatch-এর Full বিল্ড লাগে।</string>
 </resources>

@@ -18,7 +18,6 @@
     <string name="archive_cancel">रद्द करा</string>
     <string name="archive_failed_title">हा आर्काइव्ह उघडता येत नाही</string>
     <string name="archive_failed_unsupported">या आर्काइव्हचे फॉरमॅट समर्थित नाही.</string>
-    <string name="archive_failed_rar">RAR आर्काइव्ह उघडण्यासाठी RAR सपोर्ट असलेला Hatch बिल्ड हवा, आणि या बिल्डमध्ये तो नाही.</string>
     <string name="archive_failed_damaged">आर्काइव्ह खराब झाला आहे. काहीही बदलले नाही.</string>
     <string name="archive_retry">पुन्हा प्रयत्न करा</string>
     <string name="archive_unavailable_title">एक्स्ट्रॅक्शन इंजिन उपलब्ध नाही</string>
@@ -198,4 +197,5 @@
     <string name="archive_server_gone">सर्व्हर सापडला नाही.</string>
     <string name="archive_open_entry_failed">%1$s उघडता आले नाही.</string>
     <string name="archive_read_files_failed">फाइल्स वाचता आल्या नाहीत.</string>
+    <string name="archive_failed_old_rar">हे जुने RAR 4 आर्काइव्ह आहे. ते उघडण्यासाठी Hatch चे Full बिल्ड लागते.</string>
 </resources>

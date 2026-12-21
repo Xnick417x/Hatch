@@ -42,7 +42,7 @@ class LocalFtpController(private val context: Context) {
                 _status.value = LocalFtpStatus(
                     running = false,
                     port = config.port,
-                    error = err.message ?: "Could not start FTP service.",
+                    error = err.message ?: Words.get(R.string.files_ftp_start_failed),
                 )
             }
     }

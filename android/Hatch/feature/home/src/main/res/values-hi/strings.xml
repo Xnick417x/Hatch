@@ -124,6 +124,7 @@
     <string name="home_recent_menu">%1$s के लिए ज़्यादा विकल्प</string>
     <string name="home_recent_remove">हाल के से हटाएँ</string>
     <string name="home_go_to_location">लोकेशन पर जाएँ</string>
+    <string name="home_properties">प्रॉपर्टी</string>
     <string name="home_recent_remove_named">%1$s को हाल के से हटाएँ</string>
     <string name="home_recent_show_less">कम दिखाएँ</string>
     <plurals name="home_recent_show_more">

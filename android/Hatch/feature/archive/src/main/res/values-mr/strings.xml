@@ -195,4 +195,7 @@
         <item quantity="one">%1$d आयटम कॉपी केला</item>
         <item quantity="other">%1$d आयटम कॉपी केले</item>
     </plurals>
+    <string name="archive_server_gone">सर्व्हर सापडला नाही.</string>
+    <string name="archive_open_entry_failed">%1$s उघडता आले नाही.</string>
+    <string name="archive_read_files_failed">फाइल्स वाचता आल्या नाहीत.</string>
 </resources>

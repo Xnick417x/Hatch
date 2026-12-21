@@ -74,4 +74,6 @@
     <string name="ui_name_slash">ناموں میں / نہیں ہو سکتا۔</string>
     <string name="ui_folder_read_failed">یہ فولڈر پڑھا نہیں جا سکا۔</string>
     <string name="ui_create_failed">اسے یہاں نہیں بنایا جا سکا۔</string>
+    <string name="ui_editor_not_found">فائل نہیں ملی۔</string>
+    <string name="ui_editor_cant_read">یہ فائل پڑھی نہیں جا سکتی۔</string>
 </resources>

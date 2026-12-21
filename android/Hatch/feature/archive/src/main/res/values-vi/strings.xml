@@ -186,4 +186,7 @@
     <plurals name="archive_msg_copied">
         <item quantity="other">Đã sao chép %1$d mục</item>
     </plurals>
+    <string name="archive_server_gone">Không tìm thấy máy chủ.</string>
+    <string name="archive_open_entry_failed">Không thể mở %1$s.</string>
+    <string name="archive_read_files_failed">Không thể đọc các tệp.</string>
 </resources>

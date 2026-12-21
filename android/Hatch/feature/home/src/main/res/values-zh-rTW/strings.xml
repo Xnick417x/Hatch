@@ -116,6 +116,7 @@
     <string name="home_recent_menu">%1$s 的更多選項</string>
     <string name="home_recent_remove">從最近項目中移除</string>
     <string name="home_go_to_location">前往位置</string>
+    <string name="home_properties">內容</string>
     <string name="home_recent_remove_named">將 %1$s 從最近項目中移除</string>
     <string name="home_recent_show_less">顯示較少</string>
     <plurals name="home_recent_show_more">

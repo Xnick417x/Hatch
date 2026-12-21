@@ -77,6 +77,7 @@ internal fun messageText(res: Resources, message: BrowserMessage): SnackText = w
     )
     is BrowserMessage.PartlyFailed -> SnackText(partlyFailedText(res, message.kind, message.errors), res.getString(R.string.browser_action_details))
     is BrowserMessage.Failed -> SnackText(failedText(res, message.kind, message.reason))
+    is BrowserMessage.ServerGone -> SnackText(failedText(res, message.kind, res.getString(R.string.browser_msg_server_gone)))
     is BrowserMessage.Cancelled -> SnackText(res.getString(R.string.browser_msg_cancelled))
     is BrowserMessage.Error -> SnackText(message.text ?: res.getString(R.string.browser_msg_error))
     is BrowserMessage.CantPaste -> SnackText(

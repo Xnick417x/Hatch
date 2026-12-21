@@ -186,4 +186,7 @@
     <plurals name="archive_msg_copied">
         <item quantity="other">已复制 %1$d 个项目</item>
     </plurals>
+    <string name="archive_server_gone">找不到服务器。</string>
+    <string name="archive_open_entry_failed">无法打开 %1$s。</string>
+    <string name="archive_read_files_failed">无法读取文件。</string>
 </resources>

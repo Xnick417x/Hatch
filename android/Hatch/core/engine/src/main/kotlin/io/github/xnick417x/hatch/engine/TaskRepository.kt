@@ -443,6 +443,7 @@ class EngineTaskRepository(
                     it.copy(
                         phase = TaskPhase.FAILED,
                         message = "A copy, move or delete is working on this archive or its folder. Run it again once that is done.",
+                        detail = ErrorDetail("fileBusy"),
                         finishedAt = now(),
                     )
                 }
@@ -481,7 +482,7 @@ class EngineTaskRepository(
                     if (r.stopRequested) {
                         it.copy(phase = TaskPhase.PAUSED, finishedAt = now())
                     } else {
-                        it.copy(phase = TaskPhase.FAILED, message = "The task stopped without saying why. Run it again to continue.", finishedAt = now())
+                        it.copy(phase = TaskPhase.FAILED, message = "The task stopped without saying why. Run it again to continue.", detail = ErrorDetail("stoppedUnexplained"), finishedAt = now())
                     }
                 }
             }

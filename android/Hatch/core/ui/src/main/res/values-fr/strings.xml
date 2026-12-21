@@ -75,4 +75,6 @@
     <string name="ui_name_slash">Les noms ne peuvent pas contenir /.</string>
     <string name="ui_folder_read_failed">Impossible de lire ce dossier.</string>
     <string name="ui_create_failed">Impossible de le créer ici.</string>
+    <string name="ui_editor_not_found">Fichier introuvable.</string>
+    <string name="ui_editor_cant_read">Impossible de lire ce fichier.</string>
 </resources>

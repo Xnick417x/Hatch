@@ -393,7 +393,12 @@ private fun LocalFtpCard(
                 )
             } else if (!status.error.isNullOrBlank()) {
                 Text(
-                    status.error.orEmpty(),
+                    when (val e = status.error.orEmpty()) {
+                        LocalFtpServer.NO_NETWORK_MESSAGE -> stringResource(R.string.browser_ftp_no_network)
+                        LocalFtpServer.NO_PASSWORD_MESSAGE -> stringResource(R.string.browser_ftp_no_password)
+                        LocalFtpServer.IDLE_MESSAGE -> stringResource(R.string.browser_ftp_idle)
+                        else -> e
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -583,6 +588,7 @@ private fun ServerEditorDialog(
     val canSubmit = host.trim().isNotEmpty() && !testing
 
     val okMsg = stringResource(R.string.browser_network_test_ok)
+    val context = LocalContext.current
     val runTest: () -> Unit = {
         testing = true
         testMessage = null
@@ -591,7 +597,7 @@ private fun ServerEditorDialog(
             onTest(draft).fold(
                 onSuccess = { space ->
                     val msg = if (space != null && space.totalBytes > 0L) {
-                        "$okMsg (${formats.size(space.freeBytes)} free)"
+                        "$okMsg (${context.getString(R.string.browser_props_free, formats.size(space.freeBytes), formats.size(space.totalBytes))})"
                     } else {
                         okMsg
                     }
@@ -599,7 +605,7 @@ private fun ServerEditorDialog(
                 },
                 onFailure = { err ->
                     if (err is UntrustedHostKeyException) keyToConfirm = err
-                    testMessage = false to (err.message ?: "Connection failed.")
+                    testMessage = false to (err.message ?: context.getString(R.string.browser_connection_failed))
                 },
             )
             testing = false

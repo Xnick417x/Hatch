@@ -549,7 +549,7 @@ class AndroidAppStorageRepository(
                         kind = FileKind.of(name, isDir),
                     )
                 }
-            } ?: throw IOException("Could not read this app folder.")
+            } ?: throw IOException(Words.get(R.string.files_saf_unreadable))
             items.sortedWith(compareBy<SafItem> { !it.isDirectory }.thenComparator { a, b -> NaturalOrder.compare(a.name, b.name) })
         }
     }
@@ -557,10 +557,10 @@ class AndroidAppStorageRepository(
     suspend fun createFolder(treeUri: String, parentDocId: String, name: String): Result<Unit> = withContext(io) {
         runCatching {
             val trimmed = name.trim()
-            if (trimmed.isEmpty() || trimmed.contains('/')) throw IllegalArgumentException("Invalid folder name.")
+            if (trimmed.isEmpty() || trimmed.contains('/')) throw IllegalArgumentException(Words.get(R.string.files_invalid_folder_name))
             val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), parentDocId)
             DocumentsContract.createDocument(app.contentResolver, parentUri, DocumentsContract.Document.MIME_TYPE_DIR, trimmed)
-                ?: throw IOException("Could not create folder.")
+                ?: throw IOException(Words.get(R.string.files_folder_failed))
             invalidateUsage(treeUri)
         }
     }
@@ -568,10 +568,10 @@ class AndroidAppStorageRepository(
     suspend fun createFile(treeUri: String, parentDocId: String, name: String): Result<Unit> = withContext(io) {
         runCatching {
             val trimmed = name.trim()
-            if (trimmed.isEmpty() || trimmed.contains('/')) throw IllegalArgumentException("Invalid file name.")
+            if (trimmed.isEmpty() || trimmed.contains('/')) throw IllegalArgumentException(Words.get(R.string.files_invalid_file_name))
             val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), parentDocId)
             DocumentsContract.createDocument(app.contentResolver, parentUri, mimeTypeOf(trimmed), trimmed)
-                ?: throw IOException("Could not create file.")
+                ?: throw IOException(Words.get(R.string.files_file_failed))
             invalidateUsage(treeUri)
         }
     }
@@ -586,7 +586,7 @@ class AndroidAppStorageRepository(
     ): Result<Unit> = withContext(io) {
         runCatching {
             val trimmed = newName.trim()
-            if (trimmed.isEmpty() || trimmed.contains('/')) throw IllegalArgumentException("Invalid name.")
+            if (trimmed.isEmpty() || trimmed.contains('/')) throw IllegalArgumentException(Words.get(R.string.files_invalid_name))
             if (item != null && trimmed == item.name) return@runCatching
             val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), documentId)
             val directOk = runCatching {
@@ -597,15 +597,15 @@ class AndroidAppStorageRepository(
                 return@runCatching
             }
             if (parentDocId == null || item == null) {
-                throw IOException("This app storage provider does not support renaming.")
+                throw IOException(Words.get(R.string.files_saf_no_rename))
             }
             val siblings = list(treeUri, parentDocId, showHidden = true).getOrDefault(emptyList())
             if (siblings.any { it.documentId != item.documentId && it.name == trimmed }) {
-                throw IOException("Something with that name is already here.")
+                throw IOException(Words.get(R.string.files_name_exists))
             }
             copySafRecursive(treeUri, item, treeUri, parentDocId, overrideName = trimmed)
             if (!DocumentsContract.deleteDocument(app.contentResolver, docUri)) {
-                throw IOException("Copied to $trimmed, but could not remove original.")
+                throw IOException(Words.get(R.string.files_saf_moved_kept, trimmed))
             }
             invalidateUsage(treeUri)
         }
@@ -615,7 +615,7 @@ class AndroidAppStorageRepository(
         runCatching {
             val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), documentId)
             if (!DocumentsContract.deleteDocument(app.contentResolver, docUri)) {
-                throw IOException("Could not delete item.")
+                throw IOException(Words.get(R.string.files_saf_item_not_deleted))
             }
             invalidateUsage(treeUri)
         }
@@ -635,9 +635,9 @@ class AndroidAppStorageRepository(
             if (deleted > 0) invalidateUsage(treeUri)
             if (failed > 0) {
                 if (deleted == 0) {
-                    throw IOException("Could not delete selected items.")
+                    throw IOException(Words.get(R.string.files_saf_items_not_deleted))
                 }
-                throw IOException("Deleted $deleted of ${items.size} items.")
+                throw IOException(Words.get(R.string.files_saf_deleted_some, deleted, items.size))
             }
             deleted
         }
@@ -652,7 +652,7 @@ class AndroidAppStorageRepository(
     ): Result<Int> = withContext(io) {
         runCatching {
             val parent = File(destDir)
-            if (!parent.isDirectory) throw IOException("Destination folder does not exist.")
+            if (!parent.isDirectory) throw IOException(Words.get(R.string.files_saf_dest_missing))
             var count = 0
             for (item in items) {
                 currentCoroutineContext().ensureActive()
@@ -660,7 +660,7 @@ class AndroidAppStorageRepository(
                 if (move) {
                     val docUri = DocumentsContract.buildDocumentUriUsingTree(treeUri.toUri(), item.documentId)
                     if (!DocumentsContract.deleteDocument(app.contentResolver, docUri)) {
-                        throw IOException("Copied ${item.name}, but could not remove original.")
+                        throw IOException(Words.get(R.string.files_saf_copied_kept, item.name))
                     }
                 }
                 count++
@@ -682,10 +682,10 @@ class AndroidAppStorageRepository(
             for (path in localPaths) {
                 currentCoroutineContext().ensureActive()
                 val source = File(path)
-                if (!source.exists()) throw IOException("${source.name} no longer exists.")
+                if (!source.exists()) throw IOException(Words.get(R.string.files_gone_named, source.name))
                 importLocalRecursive(treeUri, parentDocId, source)
                 if (move && !source.deleteRecursively()) {
-                    throw IOException("Copied ${source.name}, but could not remove original.")
+                    throw IOException(Words.get(R.string.files_saf_copied_kept, source.name))
                 }
                 count++
             }
@@ -703,7 +703,7 @@ class AndroidAppStorageRepository(
                 parentUri,
                 DocumentsContract.Document.MIME_TYPE_DIR,
                 source.name,
-            ) ?: throw IOException("Could not create folder ${source.name}.")
+            ) ?: throw IOException(Words.get(R.string.files_folder_failed_named, source.name))
             val childDocId = DocumentsContract.getDocumentId(dirUri)
             val children = source.listFiles().orEmpty()
             for (child in children) {
@@ -716,7 +716,7 @@ class AndroidAppStorageRepository(
             parentUri,
             mimeTypeOf(source.name),
             source.name,
-        ) ?: throw IOException("Could not create ${source.name}.")
+        ) ?: throw IOException(Words.get(R.string.files_create_failed_named, source.name))
         fillDocument(created, "${source.name}") { FileInputStream(source) }
     }
 
@@ -745,13 +745,13 @@ class AndroidAppStorageRepository(
                 if (srcTreeUri == dstTreeUri && item.isDirectory &&
                     (dstParentDocId == item.documentId || dstParentDocId.startsWith("${item.documentId}/"))
                 ) {
-                    throw IOException("Cannot place ${item.name} inside itself.")
+                    throw IOException(Words.get(R.string.files_saf_inside_itself, item.name))
                 }
                 copySafRecursive(srcTreeUri, item, dstTreeUri, dstParentDocId)
                 if (move) {
                     val srcUri = DocumentsContract.buildDocumentUriUsingTree(srcTreeUri.toUri(), item.documentId)
                     if (!DocumentsContract.deleteDocument(app.contentResolver, srcUri)) {
-                        throw IOException("Copied ${item.name}, but could not remove original.")
+                        throw IOException(Words.get(R.string.files_saf_copied_kept, item.name))
                     }
                 }
                 count++
@@ -778,7 +778,7 @@ class AndroidAppStorageRepository(
                 dstParentUri,
                 DocumentsContract.Document.MIME_TYPE_DIR,
                 targetName,
-            ) ?: throw IOException("Could not create folder $targetName.")
+            ) ?: throw IOException(Words.get(R.string.files_folder_failed_named, targetName))
             val newParentId = DocumentsContract.getDocumentId(dirUri)
             // A folder copy that fails partway is removed, not left half full.
             try {
@@ -798,8 +798,8 @@ class AndroidAppStorageRepository(
             dstParentUri,
             mime,
             targetName,
-        ) ?: throw IOException("Could not create $targetName.")
-        fillDocument(created, "$targetName") { app.contentResolver.openInputStream(item.uri.toUri()) ?: throw IOException("Could not read $targetName.") }
+        ) ?: throw IOException(Words.get(R.string.files_create_failed_named, targetName))
+        fillDocument(created, "$targetName") { app.contentResolver.openInputStream(item.uri.toUri()) ?: throw IOException(Words.get(R.string.files_read_failed_named, targetName)) }
     }
 
     // Fills a new document; on failure it's removed, not left cut off.
@@ -808,7 +808,7 @@ class AndroidAppStorageRepository(
             open().use { input ->
                 app.contentResolver.openOutputStream(created)?.use { output ->
                     input.copyTo(output, 1 shl 16)
-                } ?: throw IOException("Could not write to $name.")
+                } ?: throw IOException(Words.get(R.string.files_write_failed_named, name))
             }
         } catch (e: Throwable) {
             runCatching { DocumentsContract.deleteDocument(app.contentResolver, created) }
@@ -820,11 +820,11 @@ class AndroidAppStorageRepository(
         // Another app names its files; a name with a path can't leave the folder.
         val name = item.name
         if (name.isEmpty() || name == "." || name == ".." || name.any { it == '/' || it == '\\' || it == '\u0000' }) {
-            throw IOException("Unsafe name: $name")
+            throw IOException(Words.get(R.string.files_unsafe_name, name))
         }
         val target = File(parent, name)
         if (item.isDirectory) {
-            if (!target.exists() && !target.mkdirs()) throw IOException("Could not create ${target.name}.")
+            if (!target.exists() && !target.mkdirs()) throw IOException(Words.get(R.string.files_create_failed_named, target.name))
             val children = list(treeUri, item.documentId, showHidden = true).getOrThrow()
             for (child in children) {
                 exportRecursive(treeUri, child, target)
@@ -835,7 +835,7 @@ class AndroidAppStorageRepository(
         try {
             app.contentResolver.openInputStream(item.uri.toUri())?.use { input ->
                 FileOutputStream(out).use { output -> input.copyTo(output, 1 shl 16) }
-            } ?: throw IOException("Could not read ${item.name}.")
+            } ?: throw IOException(Words.get(R.string.files_read_failed_named, item.name))
         } catch (e: Throwable) {
             out.delete()
             throw e

@@ -74,4 +74,6 @@
     <string name="ui_name_slash">নামে / থাকতে পারবে না।</string>
     <string name="ui_folder_read_failed">এই ফোল্ডারটি পড়া যায়নি।</string>
     <string name="ui_create_failed">এখানে এটি তৈরি করা যায়নি।</string>
+    <string name="ui_editor_not_found">ফাইলটি পাওয়া যায়নি।</string>
+    <string name="ui_editor_cant_read">এই ফাইলটি পড়া যাচ্ছে না।</string>
 </resources>

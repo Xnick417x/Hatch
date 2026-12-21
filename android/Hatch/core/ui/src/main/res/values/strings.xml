@@ -83,4 +83,6 @@
     <string name="ui_name_slash">Names can\'t contain /.</string>
     <string name="ui_folder_read_failed">This folder couldn\'t be read.</string>
     <string name="ui_create_failed">Couldn\'t create it here.</string>
+    <string name="ui_editor_not_found">File not found.</string>
+    <string name="ui_editor_cant_read">Can\'t read this file.</string>
 </resources>

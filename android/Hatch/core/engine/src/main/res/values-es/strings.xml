@@ -63,4 +63,6 @@
     <string name="engine_error_missing_part">Falta una parte de este archivo comprimido: %1$s. Pon todas las partes en la misma carpeta y vuelve a intentarlo.</string>
     <string name="engine_waiting_space">Esperando %1$s más de espacio libre. Continuará solo.</string>
     <string name="engine_error_held_gone">Hatch ya no puede leer este archivo. Compártelo o ábrelo de nuevo con Hatch desde la app de la que viene.</string>
+    <string name="engine_error_file_busy">Una copia, un traslado o una eliminación está trabajando en este archivo o su carpeta. Vuelve a ejecutarlo cuando termine.</string>
+    <string name="engine_error_stopped_unexplained">La tarea se detuvo sin indicar el motivo. Vuelve a ejecutarla para continuar.</string>
 </resources>

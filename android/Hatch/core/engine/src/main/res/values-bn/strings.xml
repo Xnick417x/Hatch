@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">এই আর্কাইভের একটি অংশ নেই: %1$s। সব অংশ একই ফোল্ডারে রাখুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="engine_waiting_space">আরও %1$s খালি জায়গার অপেক্ষা। এটি নিজে থেকেই চলবে।</string>
     <string name="engine_error_held_gone">Hatch আর এই ফাইলটি পড়তে পারছে না। যে অ্যাপ থেকে এসেছে সেখান থেকে আবার Hatch দিয়ে শেয়ার করুন বা খুলুন।</string>
+    <string name="engine_error_file_busy">এই আর্কাইভ বা এর ফোল্ডারে একটি কপি, সরানো বা মোছার কাজ চলছে। সেটি শেষ হলে আবার চালান।</string>
+    <string name="engine_error_stopped_unexplained">কাজটি কারণ না জানিয়ে থেমে গেছে। চালিয়ে যেতে আবার চালান।</string>
 </resources>

@@ -73,4 +73,6 @@
     <string name="ui_name_slash">Tên không được chứa /.</string>
     <string name="ui_folder_read_failed">Không thể đọc thư mục này.</string>
     <string name="ui_create_failed">Không thể tạo ở đây.</string>
+    <string name="ui_editor_not_found">Không tìm thấy tệp.</string>
+    <string name="ui_editor_cant_read">Không thể đọc tệp này.</string>
 </resources>

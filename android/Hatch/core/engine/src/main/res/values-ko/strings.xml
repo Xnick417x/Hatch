@@ -55,4 +55,6 @@
     <string name="engine_error_missing_part">이 압축 파일의 일부가 없습니다: %1$s. 모든 부분을 같은 폴더에 넣은 뒤 다시 시도하세요.</string>
     <string name="engine_waiting_space">여유 공간이 %1$s 더 필요해 기다리는 중입니다. 자동으로 계속됩니다.</string>
     <string name="engine_error_held_gone">Hatch가 더 이상 이 파일을 읽을 수 없습니다. 파일을 보낸 앱에서 Hatch로 다시 공유하거나 여세요.</string>
+    <string name="engine_error_file_busy">이 압축 파일 또는 해당 폴더에서 복사, 이동 또는 삭제가 진행 중입니다. 완료된 후 다시 실행하세요.</string>
+    <string name="engine_error_stopped_unexplained">작업이 이유 없이 중지되었습니다. 계속하려면 다시 실행하세요.</string>
 </resources>

@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">اس آرکائیو کا ایک حصہ موجود نہیں: %1$s۔ تمام حصے ایک ہی فولڈر میں رکھیں، پھر دوبارہ کوشش کریں۔</string>
     <string name="engine_waiting_space">مزید %1$s خالی جگہ کا انتظار ہے۔ یہ خود جاری ہو جائے گا۔</string>
     <string name="engine_error_held_gone">Hatch اب یہ فائل نہیں پڑھ سکتا۔ جس ایپ سے یہ آئی ہے وہاں سے اسے دوبارہ Hatch کے ساتھ شیئر کریں یا کھولیں۔</string>
+    <string name="engine_error_file_busy">اس آرکائیو یا اس کے فولڈر پر کاپی، منتقلی یا حذف کا کام چل رہا ہے۔ وہ مکمل ہونے کے بعد دوبارہ چلائیں۔</string>
+    <string name="engine_error_stopped_unexplained">کام وجہ بتائے بغیر رک گیا۔ جاری رکھنے کے لیے دوبارہ چلائیں۔</string>
 </resources>

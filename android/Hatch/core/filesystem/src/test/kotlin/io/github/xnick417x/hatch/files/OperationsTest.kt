@@ -106,7 +106,7 @@ class OperationsTest {
         for (op in listOf(FileOperation.Copy(listOf(folder.path), inside.path), FileOperation.Move(listOf(folder.path), folder.path))) {
             val s = run(op)
             assertEquals(OperationStatus.FAILED, s.status)
-            assertTrue(s.message, s.message!!.contains("inside itself"))
+            assertTrue(s.message, s.message!!.contains("${R.string.files_err_inside_itself} "))
         }
         assertTrue(inside.exists())
     }
@@ -182,7 +182,7 @@ class OperationsTest {
         val dest = dir("dest")
         val s = run(FileOperation.Copy(listOf(a.path), dest.path))
         assertEquals(OperationStatus.FAILED, s.status)
-        assertTrue(s.message, s.message!!.startsWith("Not enough space"))
+        assertTrue(s.message, s.message!!.startsWith("${R.string.files_err_no_space} "))
         assertTrue(dest.listFiles()!!.isEmpty())
     }
 
@@ -274,7 +274,7 @@ class OperationsTest {
         for (op in listOf(FileOperation.Move(listOf(zip.path), dest.path), FileOperation.Copy(listOf(zip.path), dest.path))) {
             val s = run(op)
             assertEquals(OperationStatus.FAILED, s.status)
-            assertTrue(s.message, s.message!!.contains("half extracted"))
+            assertTrue(s.message, s.message!!.contains("${R.string.files_err_half_copy} "))
         }
         // Nor the folder that holds it.
         val s = run(FileOperation.Move(listOf(File(root, "Download").path), dest.path))

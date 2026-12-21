@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Movie
@@ -84,6 +85,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -94,6 +96,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.engine.TaskKind
 import io.github.xnick417x.hatch.engine.TaskPhase
+import io.github.xnick417x.hatch.engine.errorText
 import io.github.xnick417x.hatch.files.AppStorageProvider
 import io.github.xnick417x.hatch.files.FileKind
 import io.github.xnick417x.hatch.files.NetworkServer
@@ -363,9 +366,10 @@ private fun ResumableTaskItem(
                     style = MaterialTheme.typography.bodySmall,
                     color = if (problem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (task.status == ResumeStatus.FAILED && !task.message.isNullOrBlank()) {
+                val said = errorText(LocalContext.current, task.detail) ?: task.message
+                if (task.status == ResumeStatus.FAILED && !said.isNullOrBlank()) {
                     Text(
-                        task.message,
+                        said,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 3,
@@ -1016,7 +1020,14 @@ private fun RecentRow(entry: RecentEntry, actions: HomeActions) {
                     }
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    if (!entry.missing) GoToLocationItem { menu = false; actions.goToLocation(entry.path) }
+                    if (!entry.missing) {
+                        GoToLocationItem { menu = false; actions.goToLocation(entry.path) }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.home_properties)) },
+                            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                            onClick = { menu = false; actions.properties(entry.path) },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.home_recent_remove)) },
                         leadingIcon = { Icon(Icons.Outlined.Close, contentDescription = null) },

@@ -1033,7 +1033,7 @@ private fun VideoPlayerPage(
                                         }
                                     }
                                     setOnErrorListener { _, what, extra ->
-                                        errorText = "Unsupported video format (code $what/$extra)."
+                                        errorText = videoContext.getString(R.string.browser_media_unsupported_video, "$what/$extra")
                                         playing = false
                                         true
                                     }
@@ -1041,7 +1041,7 @@ private fun VideoPlayerPage(
                                 }
                             } catch (e: Exception) {
                                 releasePlayer()
-                                errorText = e.message ?: "Could not play this video."
+                                errorText = e.message ?: videoContext.getString(R.string.browser_video_failed)
                             }
                         }
 
@@ -1297,7 +1297,7 @@ private fun AudioPlayerPage(
                         }
                     }
                     setOnErrorListener { _, what, extra ->
-                        errorText = "Unsupported audio format (code $what/$extra)."
+                        errorText = appContext.getString(R.string.browser_media_unsupported_audio, "$what/$extra")
                         playing = false
                         true
                     }
@@ -1305,7 +1305,7 @@ private fun AudioPlayerPage(
                 }
                 player = mp
             } catch (e: Exception) {
-                errorText = e.message ?: "Could not play this audio file."
+                errorText = e.message ?: appContext.getString(R.string.browser_audio_failed)
             }
         }
         onDispose { releasePlayer() }

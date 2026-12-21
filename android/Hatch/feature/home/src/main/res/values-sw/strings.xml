@@ -124,6 +124,7 @@
     <string name="home_recent_menu">Chaguo zaidi za %1$s</string>
     <string name="home_recent_remove">Ondoa kwenye za hivi karibuni</string>
     <string name="home_go_to_location">Nenda mahali</string>
+    <string name="home_properties">Sifa</string>
     <string name="home_recent_remove_named">Ondoa %1$s kwenye za hivi karibuni</string>
     <string name="home_recent_show_less">Onyesha chache</string>
     <plurals name="home_recent_show_more">

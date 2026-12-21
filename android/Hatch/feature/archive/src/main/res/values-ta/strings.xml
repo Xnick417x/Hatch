@@ -195,4 +195,7 @@
         <item quantity="one">%1$d உருப்படி நகலெடுக்கப்பட்டது</item>
         <item quantity="other">%1$d உருப்படிகள் நகலெடுக்கப்பட்டன</item>
     </plurals>
+    <string name="archive_server_gone">சேவையகம் கிடைக்கவில்லை.</string>
+    <string name="archive_open_entry_failed">%1$s-ஐத் திறக்க முடியவில்லை.</string>
+    <string name="archive_read_files_failed">கோப்புகளைப் படிக்க முடியவில்லை.</string>
 </resources>

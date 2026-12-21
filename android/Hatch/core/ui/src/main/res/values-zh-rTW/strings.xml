@@ -73,4 +73,6 @@
     <string name="ui_name_slash">名稱不能包含 /。</string>
     <string name="ui_folder_read_failed">無法讀取此資料夾。</string>
     <string name="ui_create_failed">無法在此處建立。</string>
+    <string name="ui_editor_not_found">找不到檔案。</string>
+    <string name="ui_editor_cant_read">無法讀取這個檔案。</string>
 </resources>

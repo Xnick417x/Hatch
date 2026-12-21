@@ -124,6 +124,7 @@
     <string name="home_recent_menu">%1$s-এর জন্য আরও বিকল্প</string>
     <string name="home_recent_remove">সাম্প্রতিক থেকে সরান</string>
     <string name="home_go_to_location">লোকেশনে যান</string>
+    <string name="home_properties">বৈশিষ্ট্য</string>
     <string name="home_recent_remove_named">সাম্প্রতিক থেকে %1$s সরান</string>
     <string name="home_recent_show_less">কম দেখান</string>
     <plurals name="home_recent_show_more">

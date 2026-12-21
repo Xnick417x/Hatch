@@ -74,4 +74,6 @@
     <string name="ui_name_slash">नावांमध्ये / असू शकत नाही.</string>
     <string name="ui_folder_read_failed">हे फोल्डर वाचता आले नाही.</string>
     <string name="ui_create_failed">ते इथे तयार करता आले नाही.</string>
+    <string name="ui_editor_not_found">फाइल सापडली नाही.</string>
+    <string name="ui_editor_cant_read">ही फाइल वाचता येत नाही.</string>
 </resources>

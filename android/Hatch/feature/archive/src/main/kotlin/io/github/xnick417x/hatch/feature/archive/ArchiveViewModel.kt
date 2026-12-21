@@ -401,7 +401,7 @@ class ArchiveViewModel(
             _state.update { it.copy(extractingEntry = null) }
             result.fold(
                 onSuccess = { _effects.send(ArchiveEffect.OpenFile(dest.path, entry.name, openAsText)) },
-                onFailure = { _effects.send(ArchiveEffect.Message(it.message ?: "Could not open ${entry.name}.")) },
+                onFailure = { _effects.send(it.message?.let(ArchiveEffect::Message) ?: ArchiveEffect.MessageId(R.string.archive_open_entry_failed, entry.name)) },
             )
         }
     }
@@ -455,7 +455,7 @@ class ArchiveViewModel(
             _state.update { it.copy(extractingEntry = null) }
             result.fold(
                 onSuccess = { made -> _effects.send(ArchiveEffect.Share(made.map { it.path })) },
-                onFailure = { _effects.send(ArchiveEffect.Message(it.message ?: "Could not read the files.")) },
+                onFailure = { _effects.send(it.message?.let(ArchiveEffect::Message) ?: ArchiveEffect.MessageId(R.string.archive_read_files_failed)) },
             )
         }
     }

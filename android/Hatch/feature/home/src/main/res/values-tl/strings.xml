@@ -124,6 +124,7 @@
     <string name="home_recent_menu">Higit pang opsyon para sa %1$s</string>
     <string name="home_recent_remove">Alisin sa kamakailan</string>
     <string name="home_go_to_location">Pumunta sa lokasyon</string>
+    <string name="home_properties">Mga property</string>
     <string name="home_recent_remove_named">Alisin ang %1$s sa kamakailan</string>
     <string name="home_recent_show_less">Ipakita ang mas kaunti</string>
     <plurals name="home_recent_show_more">

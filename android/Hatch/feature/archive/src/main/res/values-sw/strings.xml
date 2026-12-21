@@ -195,4 +195,7 @@
         <item quantity="one">Kipengee %1$d kimenakiliwa</item>
         <item quantity="other">Vipengee %1$d vimenakiliwa</item>
     </plurals>
+    <string name="archive_server_gone">Seva haikupatikana.</string>
+    <string name="archive_open_entry_failed">%1$s haikuweza kufunguliwa.</string>
+    <string name="archive_read_files_failed">Faili hazikuweza kusomwa.</string>
 </resources>

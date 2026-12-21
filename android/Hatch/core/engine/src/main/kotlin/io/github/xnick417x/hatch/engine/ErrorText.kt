@@ -21,6 +21,8 @@ fun errorText(context: Context, detail: ErrorDetail?): String? {
         "refusedName" -> r.getString(R.string.engine_error_refused_name)
         "unsupported" -> r.getString(R.string.engine_error_unsupported)
         "heldGone" -> r.getString(R.string.engine_error_held_gone)
+        "fileBusy" -> r.getString(R.string.engine_error_file_busy)
+        "stoppedUnexplained" -> r.getString(R.string.engine_error_stopped_unexplained)
         else -> null
     }
 }

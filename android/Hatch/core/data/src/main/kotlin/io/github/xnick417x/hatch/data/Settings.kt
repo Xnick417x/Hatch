@@ -398,7 +398,7 @@ class DataStorePlacesRepository(context: Context) : PlacesRepository {
     }
 
     private companion object {
-        const val MAX_RECENTS = 32
+        const val MAX_RECENTS = 48
         const val MAX_REMOVED = 96
         const val MAX_SPANS = 50
     }

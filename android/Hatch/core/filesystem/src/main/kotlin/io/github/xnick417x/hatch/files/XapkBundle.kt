@@ -168,7 +168,7 @@ object XapkCodec {
     }
 
     fun inspect(file: File, device: DeviceMatchProfile): Result<PackageBundleInfo> = runCatching {
-        if (!file.isFile) throw IOException("Bundle file does not exist.")
+        if (!file.isFile) throw IOException(Words.get(R.string.files_bundle_gone))
         val format = formatOf(file.name)
         ZipFile(file).use { zip ->
             val entries = zip.entries().asSequence().filterNot { it.isDirectory }.toList()
@@ -199,7 +199,7 @@ object XapkCodec {
                     apkMap[entry.name] = fallbackId to entry
                 }
             }
-            if (apkMap.isEmpty()) throw IOException("No APK files were found inside this bundle.")
+            if (apkMap.isEmpty()) throw IOException(Words.get(R.string.files_bundle_no_apk))
 
             val obbMap = linkedMapOf<String, BundleObbEntry>()
             for ((obbFile, installPath) in parsed.expansions) {
@@ -350,9 +350,9 @@ object XapkCodec {
         selectedEntries: Set<String>? = null,
         onProgress: (done: Int, total: Int, name: String) -> Unit = { _, _, _ -> },
     ): Result<Int> = runCatching {
-        if (!bundleFile.isFile) throw IOException("Bundle file does not exist.")
+        if (!bundleFile.isFile) throw IOException(Words.get(R.string.files_bundle_gone))
         if (!outputDir.exists() && !outputDir.mkdirs()) {
-            throw IOException("Could not create destination folder.")
+            throw IOException(Words.get(R.string.files_bundle_no_dest))
         }
         val rootCanonical = outputDir.canonicalFile
         ZipFile(bundleFile).use { zip ->
@@ -396,16 +396,16 @@ object XapkCodec {
     ): Result<File> = runCatching {
         val name = outputFile.name
         if (name.isBlank() || name == "." || name == ".." || '/' in name || '\\' in name || '\u0000' in name) {
-            throw IllegalArgumentException("The file name can't contain / or \\.")
+            throw IllegalArgumentException(Words.get(R.string.files_bundle_name_slash))
         }
         if (!Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+").matches(metadata.packageName)) {
-            throw IllegalArgumentException("The package name should look like com.example.app.")
+            throw IllegalArgumentException(Words.get(R.string.files_bundle_package_form))
         }
         // A name already taken gets "(2)" instead of replacing that file.
         val outputFile = if (outputFile.exists()) LocalOperationsRepository.uniqueName(outputFile) else outputFile
         val validApks = apkFiles.filter { it.isFile }
         val validObbs = obbFiles.filter { it.isFile }
-        if (validApks.isEmpty()) throw IllegalArgumentException("Select at least one APK file.")
+        if (validApks.isEmpty()) throw IllegalArgumentException(Words.get(R.string.files_bundle_pick_apk))
         outputFile.parentFile?.mkdirs()
 
         val totalSteps = validApks.size + validObbs.size + 1

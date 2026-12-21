@@ -171,6 +171,7 @@ internal sealed interface BrowserMessage {
     // Some items failed while the rest went on; "Details" lists them.
     data class PartlyFailed(val kind: OperationKind, val errors: List<String>) : BrowserMessage
     data class Failed(val kind: OperationKind, val reason: String?) : BrowserMessage
+    data class ServerGone(val kind: OperationKind) : BrowserMessage
     data class Cancelled(val kind: OperationKind) : BrowserMessage
 
     // A message from a repository, already written to be shown.

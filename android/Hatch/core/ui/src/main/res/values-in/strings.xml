@@ -73,4 +73,6 @@
     <string name="ui_name_slash">Nama tidak boleh berisi /.</string>
     <string name="ui_folder_read_failed">Folder ini tidak dapat dibaca.</string>
     <string name="ui_create_failed">Tidak dapat dibuat di sini.</string>
+    <string name="ui_editor_not_found">File tidak ditemukan.</string>
+    <string name="ui_editor_cant_read">File ini tidak dapat dibaca.</string>
 </resources>

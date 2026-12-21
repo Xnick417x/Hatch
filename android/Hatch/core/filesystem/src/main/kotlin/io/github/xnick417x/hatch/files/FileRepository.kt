@@ -147,11 +147,11 @@ class LocalFileRepository(
     override suspend fun list(path: String, showHidden: Boolean): Result<List<FileItem>> = withContext(io) {
         runCatching {
             val dir = File(path)
-            if (!dir.exists()) throw IOException("This folder no longer exists.")
-            if (!dir.isDirectory) throw IOException("This is not a folder.")
+            if (!dir.exists()) throw IOException(Words.get(R.string.files_err_folder_gone))
+            if (!dir.isDirectory) throw IOException(Words.get(R.string.files_err_not_folder))
             val direct = dir.list()
             val names = direct ?: fallbackEntries(dir)
-                ?: throw SecurityException("HatchZip is not allowed to read this folder.")
+                ?: throw SecurityException(Words.get(R.string.files_err_no_read))
             val synthesized = direct == null
             names.asSequence()
                 .filter { showHidden || !it.startsWith(".") }
@@ -254,7 +254,7 @@ class LocalFileRepository(
         runCatching {
             nameProblem(parent, name)?.let { throw IllegalArgumentException(describe(it)) }
             val dir = File(parent, name.trim())
-            if (!dir.mkdir()) throw IOException("The folder could not be created here.")
+            if (!dir.mkdir()) throw IOException(Words.get(R.string.files_err_folder_not_made_here))
             invalidateFolderSizes(parent)
             FileItem.from(dir)
         }
@@ -264,7 +264,7 @@ class LocalFileRepository(
         runCatching {
             nameProblem(parent, name)?.let { throw IllegalArgumentException(describe(it)) }
             val file = File(parent, name.trim())
-            if (!file.createNewFile()) throw IOException("The file could not be created here.")
+            if (!file.createNewFile()) throw IOException(Words.get(R.string.files_err_file_not_made_here))
             invalidateFolderSizes(parent)
             FileItem.from(file)
         }
@@ -273,7 +273,7 @@ class LocalFileRepository(
     override suspend fun rename(path: String, newName: String, overwrite: Boolean): Result<FileItem> = withContext(io) {
         runCatching {
             val from = File(path)
-            val parent = from.parentFile ?: throw IOException("This can't be renamed.")
+            val parent = from.parentFile ?: throw IOException(Words.get(R.string.files_err_cant_rename))
             val trimmed = newName.trim()
             if (trimmed == from.name) return@runCatching FileItem.from(from)
             // A case-only rename finds itself on case-insensitive volumes.
@@ -287,14 +287,14 @@ class LocalFileRepository(
                     ?.let { throw IllegalArgumentException(describe(it)) }
             }
             if (replaces && HalfExtracted.isArchive(other)) {
-                throw IOException("${other.name} is half extracted. Finish or restore the extraction before replacing it.")
+                throw IOException(Words.get(R.string.files_err_half_replace, other.name))
             }
             if (from.isDirectory && HalfExtracted.within(from)) {
-                throw IOException("${from.name} holds a half-extracted archive. Finish or restore that extraction before renaming the folder.")
+                throw IOException(Words.get(R.string.files_err_holds_half_rename, from.name))
             }
             // Renaming a half-extracted archive would lose its progress.
             if (!from.isDirectory && HalfExtracted.isArchive(from)) {
-                throw IOException("${from.name} is half extracted. Finish or restore the extraction before renaming it.")
+                throw IOException(Words.get(R.string.files_err_half_rename, from.name))
             }
             val to = File(parent, trimmed)
             val ok = if (caseOnly) {
@@ -303,7 +303,7 @@ class LocalFileRepository(
             } else {
                 from.renameTo(to)
             }
-            if (!ok) throw IOException("It could not be renamed. It may be in use, or the folder may be read only.")
+            if (!ok) throw IOException(Words.get(R.string.files_err_rename_failed))
             invalidateFolderSizes(parent.path)
             FileItem.from(to)
         }
@@ -356,12 +356,12 @@ class LocalFileRepository(
         private const val MAX_ROW_MEASURE_NS = 500_000_000L
 
         fun describe(p: NameProblem): String = when (p) {
-            NameProblem.EMPTY -> "Enter a name."
-            NameProblem.DOT -> "That name is reserved."
-            NameProblem.SLASH -> "Names can't contain /."
-            NameProblem.TOO_LONG -> "That name is too long."
-            NameProblem.RESERVED_CHARACTERS -> "Names can't contain \\ : * ? \" < > or |."
-            NameProblem.EXISTS -> "Something with that name is already here."
+            NameProblem.EMPTY -> Words.get(R.string.files_name_empty)
+            NameProblem.DOT -> Words.get(R.string.files_name_dot)
+            NameProblem.SLASH -> Words.get(R.string.files_name_slash)
+            NameProblem.TOO_LONG -> Words.get(R.string.files_name_too_long)
+            NameProblem.RESERVED_CHARACTERS -> Words.get(R.string.files_name_reserved)
+            NameProblem.EXISTS -> Words.get(R.string.files_name_exists)
         }
 
         // Another app's private folders, which no app may read on Android 11 and later.

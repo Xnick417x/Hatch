@@ -331,9 +331,9 @@ internal fun RemoteBrowserPane(
                         is StorageDestination.Network -> {
                             val dstSrv = files.network.findServer(dest.serverId)
                             if (dstSrv == null) {
-                                Result.failure(IllegalArgumentException("Destination server not found."))
+                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_dest_server_gone)))
                             } else if (move && dstSrv.id == srv.id && RemotePaths.normalize(dest.path) == RemotePaths.normalize(activePath)) {
-                                Result.failure(IllegalArgumentException("Already in this folder."))
+                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
                             } else {
                                 files.network.transferRemoteItems(srv, targets, dstSrv, dest.path, move, context.cacheDir)
                             }
@@ -348,7 +348,7 @@ internal fun RemoteBrowserPane(
                             onDone()
                             snackbar.showFastSnackbar(if (move) msgMoved else msgCopied)
                         },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Transfer failed.") },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_transfer_failed)) },
                     )
                 } finally {
                     busyJobs--
@@ -402,7 +402,7 @@ internal fun RemoteBrowserPane(
         if (srv == null) {
             loading = false
             refreshing = false
-            error = "Server not found."
+            error = context.getString(R.string.browser_msg_server_gone)
             listedPath = activePath
             return@LaunchedEffect
         }
@@ -412,7 +412,7 @@ internal fun RemoteBrowserPane(
             val resolved = files.network.resolveInitialPath(srv)
             val start = resolved.getOrElse { err ->
                 if (err is UntrustedHostKeyException) keyToConfirm = err
-                error = err.message ?: "Could not connect to server."
+                error = err.message ?: context.getString(R.string.browser_connect_failed)
                 listedPath = activePath
                 loading = false
                 refreshing = false
@@ -453,7 +453,7 @@ internal fun RemoteBrowserPane(
             },
             onFailure = {
                 if (it is UntrustedHostKeyException) keyToConfirm = it
-                error = it.message ?: "Could not list remote folder."
+                error = it.message ?: context.getString(R.string.browser_list_remote_failed)
                 listedPath = targetPath
                 loading = false
                 refreshing = false
@@ -963,9 +963,9 @@ internal fun RemoteBrowserPane(
                                         is ClipSource.Network -> {
                                             val srcSrv = files.network.findServer(src.serverId)
                                             if (srcSrv == null) {
-                                                Result.failure(IllegalArgumentException("Source server not found."))
+                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_source_server_gone)))
                                             } else if (move && srcSrv.id == srv.id && RemotePaths.normalize(src.parentPath) == RemotePaths.normalize(activePath)) {
-                                                Result.failure(IllegalArgumentException("Already in this folder."))
+                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
                                             } else {
                                                 files.network.transferRemoteItems(srcSrv, src.items, srv, activePath, move, context.cacheDir)
                                             }
@@ -978,7 +978,7 @@ internal fun RemoteBrowserPane(
                                             // On the screen's own scope: once it has gone, no message waits forever.
                                             scope.launch { snackbar.showFastSnackbar(if (move) msgMoved else msgCopied) }
                                         },
-                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Paste failed.") } },
+                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_paste_failed)) } },
                                     )
                                 } finally {
                                     busyJobs--
@@ -1107,7 +1107,7 @@ internal fun RemoteBrowserPane(
                                                     },
                                                     onFailure = {
                                                         BookmarkReturn.disarm()
-                                                        snackbar.showFastSnackbar(it.message ?: "Download failed.")
+                                                        snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_download_failed))
                                                     },
                                                 )
                                             } finally {
@@ -1134,7 +1134,7 @@ internal fun RemoteBrowserPane(
                                         try {
                                             files.network.downloadToCache(srv, item, context.cacheDir).fold(
                                                 onSuccess = { downloaded -> if (shown.get()) action(downloaded) },
-                                                onFailure = { snackbar.showFastSnackbar(it.message ?: "Download failed.") },
+                                                onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_download_failed)) },
                                             )
                                         } finally {
                                             busyJobs--
@@ -1381,7 +1381,7 @@ internal fun RemoteBrowserPane(
                     try {
                         files.network.createFolder(server, activePath, name).fold(
                             onSuccess = { reloadKey++ },
-                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not create folder.") },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_folder_failed)) },
                         )
                     } finally {
                         busyJobs--
@@ -1411,7 +1411,7 @@ internal fun RemoteBrowserPane(
                     try {
                         files.network.rename(srv, target.path, newName).fold(
                             onSuccess = { reloadKey++ },
-                            onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Could not rename.") } },
+                            onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_rename_failed)) } },
                         )
                         renaming = renaming - target.path
                     } finally {
@@ -1440,7 +1440,7 @@ internal fun RemoteBrowserPane(
                     try {
                         files.network.delete(srv, listOf(target)).fold(
                             onSuccess = { reloadKey++ },
-                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not delete.") },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_delete_failed)) },
                         )
                     } finally {
                         busyJobs--
@@ -1491,7 +1491,7 @@ internal fun RemoteBrowserPane(
                                 files.network.invalidateFolderSummaries(srv.id)
                                 reloadKey++
                             },
-                            onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not delete.") },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_delete_failed)) },
                         )
                     } finally {
                         busyJobs--
@@ -1577,7 +1577,7 @@ internal fun RemoteBrowserPane(
                                 writable = srv != null && !truncated,
                             )
                         }.getOrElse { err ->
-                            EditorLoaded("", 0L, false, false, err.message ?: "Could not read file.")
+                            EditorLoaded("", 0L, false, false, err.message ?: context.getString(R.string.browser_text_cant_read))
                         }
                     }
                 },
@@ -1658,7 +1658,7 @@ private fun RemotePropertiesDialog(
                 val currentStats = stats
                 val sizeText = when {
                     !item.isDirectory && item.size > 1024L ->
-                        "${formats.size(item.size)} (${java.text.NumberFormat.getIntegerInstance().format(item.size)} bytes)"
+                        "${formats.size(item.size)} (${context.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(item.size))})"
                     !item.isDirectory -> formats.size(item.size)
                     currentStats == null -> stringResource(R.string.browser_props_counting)
                     else -> formats.size(currentStats.bytes)

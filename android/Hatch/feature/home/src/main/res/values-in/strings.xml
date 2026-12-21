@@ -116,6 +116,7 @@
     <string name="home_recent_menu">Opsi lainnya untuk %1$s</string>
     <string name="home_recent_remove">Hapus dari terbaru</string>
     <string name="home_go_to_location">Buka lokasi</string>
+    <string name="home_properties">Properti</string>
     <string name="home_recent_remove_named">Hapus %1$s dari terbaru</string>
     <string name="home_recent_show_less">Tampilkan lebih sedikit</string>
     <plurals name="home_recent_show_more">

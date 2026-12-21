@@ -197,7 +197,7 @@ class TextViewerActivity : ComponentActivity() {
                             // Unknown size: read up to the limit, then read-only.
                             val buffer = java.io.ByteArrayOutputStream()
                             val chunk = ByteArray(64 * 1024)
-                            val stream = contentResolver.openInputStream(uri) ?: error("Can't read this file.")
+                            val stream = contentResolver.openInputStream(uri) ?: error(getString(R.string.browser_text_cant_read))
                             stream.use { input ->
                                 while (buffer.size() <= MAX_EDITOR_BYTES) {
                                     val n = input.read(chunk)
@@ -220,7 +220,7 @@ class TextViewerActivity : ComponentActivity() {
                                 writable = canWrite && !truncated && utf8,
                                 notUtf8 = !utf8,
                             )
-                        }.getOrElse { EditorLoaded("", 0, false, false, it.message ?: "Can't read this file.") }
+                        }.getOrElse { EditorLoaded("", 0, false, false, it.message ?: getString(R.string.browser_text_cant_read)) }
                     }
                 },
                 save = if (canWrite) {
@@ -231,7 +231,7 @@ class TextViewerActivity : ComponentActivity() {
                                 val old = contentResolver.openInputStream(uri)?.use { it.readBytes() }
                                 try {
                                     contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                                        ?: error("Can't write to this file.")
+                                        ?: error(getString(R.string.browser_text_cant_write))
                                 } catch (e: Exception) {
                                     if (old != null) runCatching { contentResolver.openOutputStream(uri, "wt")?.use { it.write(old) } }
                                     throw e

@@ -78,4 +78,6 @@
     <string name="ui_name_slash">لا يمكن أن تحتوي الأسماء على /.</string>
     <string name="ui_folder_read_failed">تعذّرت قراءة هذا المجلد.</string>
     <string name="ui_create_failed">تعذّر إنشاؤه هنا.</string>
+    <string name="ui_editor_not_found">لم يُعثر على الملف.</string>
+    <string name="ui_editor_cant_read">تتعذر قراءة هذا الملف.</string>
 </resources>

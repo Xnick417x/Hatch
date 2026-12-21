@@ -337,7 +337,7 @@ class AudioPlayerActivity : ComponentActivity() {
         if (intent.action != Intent.ACTION_VIEW) return
         if (uri.scheme == "file" && !isSharedStoragePath(uri.path)) return
         if (uri.scheme != "file" && uri.scheme != "content") return
-        var name = uri.lastPathSegment?.substringAfterLast('/') ?: "Audio"
+        var name = uri.lastPathSegment?.substringAfterLast('/') ?: getString(R.string.browser_audio_name)
         runCatching {
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0)?.let { name = it }

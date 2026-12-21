@@ -55,4 +55,6 @@
     <string name="engine_error_missing_part">ไฟล์บีบอัดนี้ขาดไปหนึ่งส่วน: %1$s ให้วางทุกส่วนไว้ในโฟลเดอร์เดียวกัน แล้วลองอีกครั้ง</string>
     <string name="engine_waiting_space">กำลังรอพื้นที่ว่างเพิ่มอีก %1$s จะทำต่อเอง</string>
     <string name="engine_error_held_gone">Hatch อ่านไฟล์นี้ไม่ได้แล้ว แชร์หรือเปิดด้วย Hatch อีกครั้งจากแอปที่ส่งมา</string>
+    <string name="engine_error_file_busy">มีการคัดลอก ย้าย หรือลบกำลังทำงานกับไฟล์บีบอัดนี้หรือโฟลเดอร์ของมัน เรียกใช้อีกครั้งเมื่อเสร็จแล้ว</string>
+    <string name="engine_error_stopped_unexplained">งานหยุดโดยไม่ระบุสาเหตุ เรียกใช้อีกครั้งเพื่อทำต่อ</string>
 </resources>

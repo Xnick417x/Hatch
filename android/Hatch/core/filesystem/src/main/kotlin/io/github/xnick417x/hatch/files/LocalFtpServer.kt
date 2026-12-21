@@ -101,7 +101,7 @@ class LocalFtpServer(
                 readOnly = config.readOnly,
                 anonymous = config.anonymous,
                 username = config.username,
-                error = err.message ?: "Could not start FTP server.",
+                error = err.message ?: Words.get(R.string.files_ftp_start_failed),
             ),
         )
     }

@@ -124,6 +124,7 @@
     <string name="home_recent_menu">گزینه‌های بیشتر برای %1$s</string>
     <string name="home_recent_remove">حذف از موارد اخیر</string>
     <string name="home_go_to_location">رفتن به مکان</string>
+    <string name="home_properties">ویژگی‌ها</string>
     <string name="home_recent_remove_named">حذف %1$s از موارد اخیر</string>
     <string name="home_recent_show_less">نمایش کمتر</string>
     <plurals name="home_recent_show_more">

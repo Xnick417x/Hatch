@@ -57,7 +57,7 @@ class FileOpener(private val context: Context) {
             .setDataAndType(uri, mimeType)
             .apply { clipData = ClipData.newRawUri(null, uri) }
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val chooser = Intent.createChooser(intent, title ?: "Open with")
+        val chooser = Intent.createChooser(intent, title ?: context.getString(R.string.files_open_with))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return start(chooser)
     }

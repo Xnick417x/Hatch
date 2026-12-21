@@ -670,7 +670,7 @@ internal class BrowserViewModel(
             is ClipSource.Network -> {
                 val net = deps.network ?: return
                 val server = net.findServer(source.serverId) ?: run {
-                    show(BrowserMessage.Failed(if (move) OperationKind.MOVE else OperationKind.COPY, "Server not found."))
+                    show(BrowserMessage.ServerGone(if (move) OperationKind.MOVE else OperationKind.COPY))
                     return
                 }
                 LocalTransfers.run(listOf(s.path)) {
@@ -731,7 +731,7 @@ internal class BrowserViewModel(
         if (refusedInUse(paths, move)) return
         val net = deps.network ?: return
         val server = net.findServer(serverId) ?: run {
-            show(BrowserMessage.Failed(if (move) OperationKind.MOVE else OperationKind.COPY, "Server not found."))
+            show(BrowserMessage.ServerGone(if (move) OperationKind.MOVE else OperationKind.COPY))
             return
         }
         val kind = if (move) OperationKind.MOVE else OperationKind.COPY

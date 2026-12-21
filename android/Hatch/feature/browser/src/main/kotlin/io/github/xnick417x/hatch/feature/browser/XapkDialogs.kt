@@ -102,7 +102,7 @@ internal fun XapkInspectorDialog(
                 selectedObbs = decoded.obbs.mapTo(LinkedHashSet()) { it.entryPath }
             },
             onFailure = { err ->
-                loadError = err.message ?: "Invalid bundle."
+                loadError = err.message ?: context.getString(R.string.browser_xapk_invalid)
             },
         )
         loading = false
@@ -341,7 +341,7 @@ internal fun XapkInspectorDialog(
                                         onExtracted(context.getString(R.string.browser_xapk_extracted, count, outDir.name))
                                     },
                                     onFailure = { err ->
-                                        extractError = err.message ?: "Extraction failed."
+                                        extractError = err.message ?: context.getString(R.string.browser_xapk_extract_failed)
                                     },
                                 )
                             }
@@ -623,7 +623,7 @@ internal fun PackXapkDialog(
                                 onPacked(created.path, context.getString(R.string.browser_pack_xapk_created, created.name))
                             },
                             onFailure = { err ->
-                                error = err.message ?: "Could not create XAPK."
+                                error = err.message ?: context.getString(R.string.browser_xapk_create_failed)
                             },
                         )
                     }

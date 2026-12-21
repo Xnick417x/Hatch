@@ -195,4 +195,7 @@
         <item quantity="one">%1$d مورد کپی شد</item>
         <item quantity="other">%1$d مورد کپی شد</item>
     </plurals>
+    <string name="archive_server_gone">سرور پیدا نشد.</string>
+    <string name="archive_open_entry_failed">%1$s باز نشد.</string>
+    <string name="archive_read_files_failed">فایل‌ها خوانده نشدند.</string>
 </resources>

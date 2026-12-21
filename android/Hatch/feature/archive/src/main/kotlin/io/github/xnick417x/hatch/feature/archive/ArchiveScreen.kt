@@ -184,6 +184,7 @@ fun ArchiveScreen(
                 }
                 is ArchiveEffect.Share -> if (!filesGraph.opener.share(effect.paths)) snackbar.showFastSnackbar(noAppMsg)
                 is ArchiveEffect.Message -> snackbar.showFastSnackbar(effect.text)
+                is ArchiveEffect.MessageId -> snackbar.showFastSnackbar(resources.getString(effect.id, effect.arg))
             }
         }
     }
@@ -279,7 +280,7 @@ fun ArchiveScreen(
                     is StorageDestination.Network -> sendTo(pending) { paths ->
                         val server = filesGraph.network.findServer(dest.serverId)
                         if (server == null) {
-                            Result.failure<Unit>(IllegalArgumentException("Server not found."))
+                            Result.failure<Unit>(IllegalArgumentException(resources.getString(R.string.archive_server_gone)))
                         } else {
                             filesGraph.network.uploadLocalPaths(server, dest.path, paths, move = true)
                         }

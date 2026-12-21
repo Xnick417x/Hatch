@@ -67,4 +67,6 @@
     <string name="engine_error_missing_part">Не хватает части архива: %1$s. Положите все части в одну папку и попробуйте снова.</string>
     <string name="engine_waiting_space">Ожидание ещё %1$s свободного места. Продолжится само.</string>
     <string name="engine_error_held_gone">Hatch больше не может прочитать этот файл. Снова поделитесь им или откройте его в Hatch из приложения, откуда он пришёл.</string>
+    <string name="engine_error_file_busy">С этим архивом или его папкой сейчас выполняется копирование, перемещение или удаление. Запустите снова, когда оно закончится.</string>
+    <string name="engine_error_stopped_unexplained">Задача остановилась без объяснения причины. Запустите её снова, чтобы продолжить.</string>
 </resources>

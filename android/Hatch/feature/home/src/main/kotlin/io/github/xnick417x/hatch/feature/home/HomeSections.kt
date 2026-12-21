@@ -130,6 +130,7 @@ internal fun continueTasks(tasks: List<TaskState>, volumes: List<Volume>): List<
                 bytesTotal = t.bytesTotal,
                 canRestore = t.canRestore,
                 message = t.message,
+                detail = t.detail,
             )
         }
         .toList()
@@ -248,7 +249,7 @@ internal fun recentEntries(
 
 private fun isWithin(path: String, folder: String): Boolean = path == folder || path.startsWith(folder.trimEnd('/') + "/")
 
-private const val MAX_RECENT_ROWS = 32
+private const val MAX_RECENT_ROWS = 48
 
 // Volume root shown by name, like "Internal storage/Download".
 internal fun displayPath(path: String, volumes: List<Volume>): String {

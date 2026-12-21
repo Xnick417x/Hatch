@@ -195,4 +195,7 @@
         <item quantity="one">Nakopya ang %1$d item</item>
         <item quantity="other">Nakopya ang %1$d item</item>
     </plurals>
+    <string name="archive_server_gone">Hindi nakita ang server.</string>
+    <string name="archive_open_entry_failed">Hindi mabuksan ang %1$s.</string>
+    <string name="archive_read_files_failed">Hindi mabasa ang mga file.</string>
 </resources>

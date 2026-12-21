@@ -74,4 +74,6 @@
     <string name="ui_name_slash">పేర్లలో / ఉండకూడదు.</string>
     <string name="ui_folder_read_failed">ఈ ఫోల్డర్‌ను చదవలేకపోయాము.</string>
     <string name="ui_create_failed">దీన్ని ఇక్కడ సృష్టించలేకపోయాము.</string>
+    <string name="ui_editor_not_found">ఫైల్ కనుగొనబడలేదు.</string>
+    <string name="ui_editor_cant_read">ఈ ఫైల్‌ను చదవడం సాధ్యం కాదు.</string>
 </resources>

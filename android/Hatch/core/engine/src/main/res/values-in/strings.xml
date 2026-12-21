@@ -55,4 +55,6 @@
     <string name="engine_error_missing_part">Satu bagian arsip ini tidak ada: %1$s. Taruh semua bagian di folder yang sama, lalu coba lagi.</string>
     <string name="engine_waiting_space">Menunggu %1$s ruang kosong lagi. Akan lanjut sendiri.</string>
     <string name="engine_error_held_gone">Hatch tidak bisa lagi membaca file ini. Bagikan atau buka lagi dengan Hatch dari aplikasi asalnya.</string>
+    <string name="engine_error_file_busy">Proses salin, pindah, atau hapus sedang berjalan pada arsip ini atau foldernya. Jalankan lagi setelah selesai.</string>
+    <string name="engine_error_stopped_unexplained">Tugas berhenti tanpa alasan. Jalankan lagi untuk melanjutkan.</string>
 </resources>

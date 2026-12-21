@@ -116,6 +116,7 @@
     <string name="home_recent_menu">Tùy chọn khác cho %1$s</string>
     <string name="home_recent_remove">Xóa khỏi mục gần đây</string>
     <string name="home_go_to_location">Đi đến vị trí</string>
+    <string name="home_properties">Thuộc tính</string>
     <string name="home_recent_remove_named">Xóa %1$s khỏi mục gần đây</string>
     <string name="home_recent_show_less">Thu gọn</string>
     <plurals name="home_recent_show_more">

@@ -195,4 +195,7 @@
         <item quantity="one">%1$d آئٹم کاپی ہو گیا</item>
         <item quantity="other">%1$d آئٹمز کاپی ہو گئے</item>
     </plurals>
+    <string name="archive_server_gone">سرور نہیں ملا۔</string>
+    <string name="archive_open_entry_failed">%1$s نہیں کھل سکا۔</string>
+    <string name="archive_read_files_failed">فائلیں پڑھی نہیں جا سکیں۔</string>
 </resources>

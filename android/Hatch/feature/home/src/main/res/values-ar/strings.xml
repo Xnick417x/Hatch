@@ -156,6 +156,7 @@
     <string name="home_recent_menu">خيارات إضافية لـ %1$s</string>
     <string name="home_recent_remove">إزالة من العناصر الأخيرة</string>
     <string name="home_go_to_location">الانتقال إلى موقع</string>
+    <string name="home_properties">الخصائص</string>
     <string name="home_recent_remove_named">إزالة %1$s من العناصر الأخيرة</string>
     <string name="home_recent_show_less">عرض أقل</string>
     <plurals name="home_recent_show_more">

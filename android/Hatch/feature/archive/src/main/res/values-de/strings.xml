@@ -195,4 +195,7 @@
         <item quantity="one">%1$d Element kopiert</item>
         <item quantity="other">%1$d Elemente kopiert</item>
     </plurals>
+    <string name="archive_server_gone">Server nicht gefunden.</string>
+    <string name="archive_open_entry_failed">%1$s konnte nicht geöffnet werden.</string>
+    <string name="archive_read_files_failed">Die Dateien konnten nicht gelesen werden.</string>
 </resources>

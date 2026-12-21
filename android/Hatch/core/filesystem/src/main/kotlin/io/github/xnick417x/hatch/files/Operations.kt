@@ -427,7 +427,7 @@ class LocalOperationsRepository(
             update(id) {
                 it.copy(
                     status = if (it.errors.isEmpty()) OperationStatus.DONE else OperationStatus.FAILED,
-                    message = if (it.errors.isEmpty()) null else "${it.errors.size} could not be done.",
+                    message = if (it.errors.isEmpty()) null else Words.get(R.string.files_err_some_failed, it.errors.size),
                     finishedAt = now(),
                     currentName = null,
                     conflict = null,
@@ -447,7 +447,7 @@ class LocalOperationsRepository(
         // Sources may be shrinking, and restores may write into outputs.
         val touched = pathsOf(op)
         touched.firstOrNull { busy(it) }?.let {
-            throw IOException("${File(it).name} is in use by an extraction. Wait for it to finish or pause it first.")
+            throw IOException(Words.get(R.string.files_err_in_use, File(it).name))
         }
     }
 
@@ -521,16 +521,16 @@ class LocalOperationsRepository(
 
     private suspend fun transfer(ctx: RunContext, sources: List<String>, destination: String, move: Boolean) {
         val dest = File(destination)
-        if (!dest.isDirectory) throw IOException("The destination folder no longer exists.")
+        if (!dest.isDirectory) throw IOException(Words.get(R.string.files_err_dest_gone))
         val files = sources.map(::File).filter { it.exists() || isLink(it) }
-        if (files.isEmpty()) throw IOException("Nothing to paste: the files are gone.")
+        if (files.isEmpty()) throw IOException(Words.get(R.string.files_err_paste_gone))
         // A half-extracted archive only works beside its progress files.
         for (f in files) {
             if (HalfExtracted.isArchive(f)) {
-                throw IOException("${f.name} is half extracted. Finish or restore the extraction before moving or copying it.")
+                throw IOException(Words.get(R.string.files_err_half_copy, f.name))
             }
             if (move && f.isDirectory && !isLink(f) && HalfExtracted.within(f)) {
-                throw IOException("${f.name} holds a half-extracted archive. Finish or restore that extraction before moving the folder.")
+                throw IOException(Words.get(R.string.files_err_holds_half_move, f.name))
             }
         }
         clearStaleCopies(dest)
@@ -538,7 +538,7 @@ class LocalOperationsRepository(
             // Compared by path components, so "/a/bc" is not inside "/a/b".
             val inside = dest.canonicalFile.toPath().startsWith(f.canonicalFile.toPath())
             if (f.isDirectory && !isLink(f) && inside) {
-                throw IOException("${f.name} can't be pasted inside itself.")
+                throw IOException(Words.get(R.string.files_err_inside_itself, f.name))
             }
         }
         val plan = measure(files)
@@ -550,7 +550,7 @@ class LocalOperationsRepository(
             val free = freeSpace(dest)
             if (plan.bytes > free) {
                 throw IOException(
-                    "Not enough space: needs ${human(plan.bytes)}, ${human(free)} free. Nothing was copied.",
+                    Words.get(R.string.files_err_no_space, human(plan.bytes), human(free)),
                 )
             }
         }
@@ -601,12 +601,12 @@ class LocalOperationsRepository(
                 }
                 ConflictChoice.KEEP_BOTH -> target = uniqueName(target)
                 ConflictChoice.REPLACE -> if (HalfExtracted.isArchive(target)) {
-                    ctx.error("${target.name} is half extracted, so it can't be replaced. Finish or restore that extraction first.")
+                    ctx.error(Words.get(R.string.files_err_half_no_replace, target.name))
                     return
                 } else if (isLink(target)) {
                     // Replacing a link replaces the link, not what it points to.
                     if (!runCatching { Files.deleteIfExists(target.toPath()) }.getOrDefault(false)) {
-                        ctx.error("${target.name}: the link in the way could not be removed.")
+                        ctx.error(Words.get(R.string.files_err_link_in_way, target.name))
                         return
                     }
                     copyOrMove(ctx, source, target, move, renameable)
@@ -616,10 +616,10 @@ class LocalOperationsRepository(
                     mergeInto(ctx, source, target, move, renameable)
                     return
                 } else if (target.isDirectory && !isLink(target) && !source.isDirectory) {
-                    ctx.error("${target.name}: a folder with this name is in the way.")
+                    ctx.error(Words.get(R.string.files_err_folder_in_way, target.name))
                     return
                 } else if (!target.isDirectory && source.isDirectory) {
-                    ctx.error("${target.name}: a file with this name is in the way.")
+                    ctx.error(Words.get(R.string.files_err_file_in_way, target.name))
                     return
                 }
             }
@@ -639,7 +639,7 @@ class LocalOperationsRepository(
         }
         if (source.isDirectory) {
             if (!target.exists() && !target.mkdirs()) {
-                ctx.error("${target.name}: the folder could not be created.")
+                ctx.error(Words.get(R.string.files_err_folder_not_made, target.name))
                 return
             }
             mergeInto(ctx, source, target, move, renameable)
@@ -647,7 +647,7 @@ class LocalOperationsRepository(
         }
         val ok = copyFile(ctx, source, target, replace = exists && target == wanted)
         if (ok && move) {
-            if (!source.delete()) ctx.error("${source.name}: copied, but the original could not be removed.")
+            if (!source.delete()) ctx.error(Words.get(R.string.files_err_original_kept, source.name))
         }
         ctx.itemDone(source.name)
     }
@@ -664,7 +664,7 @@ class LocalOperationsRepository(
     private suspend fun mergeInto(ctx: RunContext, source: File, target: File, move: Boolean, renameable: Boolean) {
         val children = source.listFiles()
         if (children == null) {
-            ctx.error("${source.name}: the folder could not be read.")
+            ctx.error(Words.get(R.string.files_err_folder_unreadable, source.name))
             return
         }
         for (child in children) copyOrMove(ctx, child, File(target, child.name), move, renameable)
@@ -698,12 +698,12 @@ class LocalOperationsRepository(
                     output.force(false)
                 }
             }
-            if (tmp.length() != source.length()) throw IOException("the copy came out the wrong size")
+            if (tmp.length() != source.length()) throw IOException(Words.get(R.string.files_err_wrong_size))
             tmp.setLastModified(source.lastModified())
             if (replace) {
                 Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             } else if (!tmp.renameTo(target)) {
-                throw IOException("the copy could not be named ${target.name}")
+                throw IOException(Words.get(R.string.files_err_copy_not_named, target.name))
             }
             return true
         } catch (e: CancellationException) {
@@ -711,7 +711,7 @@ class LocalOperationsRepository(
             throw e
         } catch (e: Exception) {
             tmp.delete()
-            val why = if (e.message?.contains("ENOSPC") == true) "the disk is full" else e.message ?: e.toString()
+            val why = if (e.message?.contains("ENOSPC") == true) Words.get(R.string.files_err_disk_full) else e.message ?: e.toString()
             ctx.error("${source.name}: $why")
             return false
         } finally {
@@ -743,7 +743,7 @@ class LocalOperationsRepository(
         Files.createSymbolicLink(target.toPath(), to)
         true
     } catch (e: Exception) {
-        ctx.error("${source.name}: this volume can't hold links.")
+        ctx.error(Words.get(R.string.files_err_no_links, source.name))
         false
     }
 
@@ -770,7 +770,7 @@ class LocalOperationsRepository(
             f.listFiles()?.forEach { deleteTree(ctx, it) }
         }
         val gone = runCatching { Files.deleteIfExists(f.toPath()); true }.getOrDefault(false)
-        if (!gone) ctx.error("${f.name}: it could not be deleted.")
+        if (!gone) ctx.error(Words.get(R.string.files_err_not_deleted, f.name))
         // A half-extracted archive's progress files go with it.
         if (gone && !folder) {
             File(Archives.journalOf(f.path)).delete()
@@ -786,7 +786,7 @@ class LocalOperationsRepository(
             val f = File(p)
             // Another volume of a half-extracted set; the set would break.
             if (HalfExtracted.isArchive(f) && !HalfExtracted.carriesJournal(f)) {
-                ctx.error("${f.name} belongs to a half-extracted archive. Finish or restore that extraction first.")
+                ctx.error(Words.get(R.string.files_err_belongs_half, f.name))
                 ctx.itemDone(f.name)
                 continue
             }
@@ -815,7 +815,7 @@ class LocalOperationsRepository(
                         // A half-extracted archive's progress needs its own name.
                         val stored = File(item.storedPath)
                         if (File(item.storedPath + ".hatchzip").exists() || (stored.isDirectory && HalfExtracted.within(stored))) {
-                            ctx.error("${item.name}: it is half extracted, so it can only go back under its own name.")
+                            ctx.error(Words.get(R.string.files_err_half_own_name, item.name))
                             ctx.itemDone(item.name)
                             continue
                         }
@@ -823,18 +823,18 @@ class LocalOperationsRepository(
                     }
                     ConflictChoice.REPLACE -> {
                         if (HalfExtracted.isArchive(target) || (target.isDirectory && HalfExtracted.within(target))) {
-                            ctx.error("${target.name} is or holds a half-extracted archive, so it can't be replaced.")
+                            ctx.error(Words.get(R.string.files_err_holds_half_no_replace, target.name))
                             ctx.itemDone(item.name)
                             continue
                         }
                         if (busy(target.path)) {
-                            ctx.error("${target.name} is in use by an extraction now.")
+                            ctx.error(Words.get(R.string.files_err_in_use_now, target.name))
                             ctx.itemDone(item.name)
                             continue
                         }
                         // What is in the way goes to the trash rather than away for good.
                         trash.put(target).onFailure {
-                            ctx.error("${target.name}: it could not be moved out of the way (${it.message}).")
+                            ctx.error(Words.get(R.string.files_err_not_moved_aside, target.name, it.message.orEmpty()))
                             ctx.itemDone(item.name)
                             continue
                         }
@@ -860,17 +860,17 @@ class LocalOperationsRepository(
 
     private suspend fun compress(ctx: RunContext, op: FileOperation.Compress) {
         val sources = op.sources.map(::File).filter { it.exists() }
-        if (sources.isEmpty()) throw IOException("Nothing to compress: the files are gone.")
+        if (sources.isEmpty()) throw IOException(Words.get(R.string.files_err_compress_gone))
         val target = File(op.zipPath)
-        if (target.isDirectory) throw IOException("${target.name} is a folder.")
-        if (target.exists() && !op.overwrite) throw IOException("${target.name} already exists.")
+        if (target.isDirectory) throw IOException(Words.get(R.string.files_err_is_folder, target.name))
+        if (target.exists() && !op.overwrite) throw IOException(Words.get(R.string.files_err_exists, target.name))
         // Deleting a folder that holds the new archive would delete the archive too.
         if ((op.deleteSource || op.removeSources) && sources.any { it.isDirectory && within(op.resultPath(), it.path) }) {
-            throw IOException("${target.name} is inside a folder that would be deleted.")
+            throw IOException(Words.get(R.string.files_err_inside_deleted, target.name))
         }
         val native = backend
         if (op.removeSources) {
-            compressNative(ctx, op, native ?: throw IOException("Native compression engine is unavailable."))
+            compressNative(ctx, op, native ?: throw IOException(Words.get(R.string.files_err_no_compressor)))
             return
         }
         if (native != null && (op.format != ArchiveFormat.ZIP || !op.password.isNullOrEmpty() || op.level >= 0 || op.splitBytes != null)) {
@@ -880,7 +880,7 @@ class LocalOperationsRepository(
             return
         }
         if (op.format != ArchiveFormat.ZIP || !op.password.isNullOrEmpty() || op.splitBytes != null) {
-            throw IOException("Native compression engine is unavailable for ${op.format.label}.")
+            throw IOException(Words.get(R.string.files_err_no_compressor_for, op.format.label))
         }
         val plan = measure(sources)
         update(ctx.id) { it.copy(bytesTotal = plan.bytes, itemsTotal = plan.items) }
@@ -902,7 +902,7 @@ class LocalOperationsRepository(
                 if (op.overwrite && target.exists()) target.delete()
                 tmp.renameTo(target)
             }
-            if (!replaced) throw IOException("the archive could not be named ${target.name}")
+            if (!replaced) throw IOException(Words.get(R.string.files_err_archive_not_named, target.name))
         } catch (e: Exception) {
             tmp.delete()
             throw e
@@ -970,12 +970,12 @@ class LocalOperationsRepository(
 
     // Runs native streaming extraction for .tar.lz4 and single-stream formats.
     private suspend fun extractExtra(ctx: RunContext, op: FileOperation.ExtractExtra) = coroutineScope {
-        val native = backend ?: throw IOException("The archive engine is not available.")
+        val native = backend ?: throw IOException(Words.get(R.string.files_err_no_engine))
         if (op.salvage) {
             update(ctx.id) { it.copy(currentName = File(op.archivePath).name) }
             // It reads the archive once and can't be stopped halfway, so it runs to its end.
             val got = withContext(NonCancellable) { native.salvageZip(op.archivePath, op.outputDir) }.getOrThrow()
-            val lost = got.lost + if (got.indexReached) emptyList() else listOf(SALVAGE_CUT)
+            val lost = got.lost + if (got.indexReached) emptyList() else listOf(Words.get(R.string.files_err_salvage_cut))
             update(ctx.id) { it.copy(itemsDone = (got.files + got.already).toInt(), itemsTotal = (got.files + got.already).toInt(), errors = lost.take(MAX_ERRORS)) }
             return@coroutineScope
         }
@@ -1088,7 +1088,7 @@ class LocalOperationsRepository(
             out.closeEntry()
         } catch (e: IOException) {
             // A half-written entry would make a ZIP that looks whole but is not.
-            throw IOException("${f.name} could not be read (${e.message}). No archive was made.", e)
+            throw IOException(Words.get(R.string.files_err_unreadable_no_archive, f.name, e.message.orEmpty()), e)
         }
         ctx.itemDone(f.name)
     }
@@ -1099,7 +1099,6 @@ class LocalOperationsRepository(
         const val MAX_CONCURRENT_OPS = 3
         private const val CHUNK = 8L shl 20
         private const val MAX_ERRORS = 200
-        private const val SALVAGE_CUT = "The archive ends before its index, so files stored after that point are not in it."
 
         private fun samePath(a: String, b: String): Boolean =
             File(a).absoluteFile.toPath().normalize() == File(b).absoluteFile.toPath().normalize()

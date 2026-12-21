@@ -75,4 +75,6 @@
     <string name="engine_error_missing_part">جزء من هذا الأرشيف مفقود: %1$s. ضع كل الأجزاء في المجلد نفسه، ثم حاول مرة أخرى.</string>
     <string name="engine_waiting_space">في انتظار %1$s إضافية من المساحة الفارغة. سيتابع تلقائيًا.</string>
     <string name="engine_error_held_gone">لم يعد بإمكان Hatch قراءة هذا الملف. شاركه أو افتحه مرة أخرى باستخدام Hatch من التطبيق الذي جاء منه.</string>
+    <string name="engine_error_file_busy">هناك عملية نسخ أو نقل أو حذف تعمل على هذا الأرشيف أو مجلده. شغّله مرة أخرى بعد انتهائها.</string>
+    <string name="engine_error_stopped_unexplained">توقفت المهمة دون ذكر السبب. شغّلها مرة أخرى للمتابعة.</string>
 </resources>

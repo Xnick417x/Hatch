@@ -204,4 +204,7 @@
         <item quantity="many">%1$d elementos copiados</item>
         <item quantity="other">%1$d elementos copiados</item>
     </plurals>
+    <string name="archive_server_gone">No se encontró el servidor.</string>
+    <string name="archive_open_entry_failed">No se pudo abrir %1$s.</string>
+    <string name="archive_read_files_failed">No se pudieron leer los archivos.</string>
 </resources>

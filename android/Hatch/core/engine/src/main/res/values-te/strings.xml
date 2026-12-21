@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">ఈ ఆర్కైవ్‌లో ఒక భాగం లేదు: %1$s. అన్ని భాగాలను ఒకే ఫోల్డర్‌లో ఉంచి, మళ్లీ ప్రయత్నించండి.</string>
     <string name="engine_waiting_space">మరో %1$s ఖాళీ స్థలం కోసం వేచి ఉంది. అది దానంతటదే కొనసాగుతుంది.</string>
     <string name="engine_error_held_gone">Hatch ఇకపై ఈ ఫైల్‌ను చదవలేదు. ఇది వచ్చిన యాప్ నుండి మళ్లీ Hatch‌తో షేర్ చేయండి లేదా తెరవండి.</string>
+    <string name="engine_error_file_busy">ఈ ఆర్కైవ్ లేదా దాని ఫోల్డర్‌పై కాపీ, తరలింపు లేదా తొలగింపు జరుగుతోంది. అది పూర్తయిన తర్వాత మళ్లీ రన్ చేయండి.</string>
+    <string name="engine_error_stopped_unexplained">కారణం చెప్పకుండా పని ఆగిపోయింది. కొనసాగించడానికి మళ్లీ రన్ చేయండి.</string>
 </resources>

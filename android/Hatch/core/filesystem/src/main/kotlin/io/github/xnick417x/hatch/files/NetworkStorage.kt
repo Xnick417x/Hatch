@@ -97,11 +97,11 @@ internal class PinnedCertificateTrustManager(private val trusted: String) : java
     @Volatile var offeredFacts: CertificateFacts? = null
 
     override fun checkServerTrusted(chain: Array<out java.security.cert.X509Certificate>?, authType: String?) {
-        val leaf = chain?.firstOrNull() ?: throw java.security.cert.CertificateException("The server sent no certificate.")
+        val leaf = chain?.firstOrNull() ?: throw java.security.cert.CertificateException(Words.get(R.string.files_net_no_cert))
         val fingerprint = TrustedHostKeyRepository.sshFingerprint(leaf.encoded)
         offeredFingerprint = fingerprint
         offeredFacts = CertificateFacts(leaf.subjectX500Principal.name, leaf.issuerX500Principal.name, leaf.notAfter.time)
-        if (trusted.isEmpty() || trusted != fingerprint) throw java.security.cert.CertificateException("Untrusted server certificate.")
+        if (trusted.isEmpty() || trusted != fingerprint) throw java.security.cert.CertificateException(Words.get(R.string.files_net_untrusted_cert))
     }
 
     override fun checkClientTrusted(chain: Array<out java.security.cert.X509Certificate>?, authType: String?) =
@@ -584,7 +584,7 @@ class NetworkRepository {
         withContext(Dispatchers.IO) {
             runCatching {
                 val clean = name.trim()
-                require(clean.isNotEmpty() && clean != "." && clean != ".." && clean.none { it == '/' || it == '\r' || it == '\n' || it == '\u0000' }) { "Invalid folder name." }
+                require(clean.isNotEmpty() && clean != "." && clean != ".." && clean.none { it == '/' || it == '\r' || it == '\n' || it == '\u0000' }) { Words.get(R.string.files_invalid_folder_name) }
                 val target = RemotePaths.join(parentDir, clean)
                 when (server.protocol) {
                     NetworkProtocol.SFTP -> withSftp(server) { sftp ->
@@ -592,7 +592,7 @@ class NetworkRepository {
                     }
                     NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
                         if (!ftp.makeDirectory(target)) {
-                            throw java.io.IOException(ftp.replyString?.trim() ?: "Could not create folder.")
+                            throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_folder_failed))
                         }
                     }
                 }
@@ -605,7 +605,7 @@ class NetworkRepository {
         withContext(Dispatchers.IO) {
             runCatching {
                 val clean = newName.trim()
-                require(clean.isNotEmpty() && clean != "." && clean != ".." && clean.none { it == '/' || it == '\r' || it == '\n' || it == '\u0000' }) { "Invalid name." }
+                require(clean.isNotEmpty() && clean != "." && clean != ".." && clean.none { it == '/' || it == '\r' || it == '\n' || it == '\u0000' }) { Words.get(R.string.files_invalid_name) }
                 val normOld = RemotePaths.normalize(oldPath)
                 val parent = RemotePaths.parent(normOld) ?: "/"
                 val target = RemotePaths.join(parent, clean)
@@ -615,7 +615,7 @@ class NetworkRepository {
                     }
                     NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
                         if (!ftp.rename(normOld, target)) {
-                            throw java.io.IOException(ftp.replyString?.trim() ?: "Could not rename item.")
+                            throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_rename_item_failed))
                         }
                     }
                 }
@@ -655,7 +655,7 @@ class NetworkRepository {
     ): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val destRoot = File(destDir).apply { mkdirs() }
-            require(destRoot.isDirectory) { "Destination folder is unavailable." }
+            require(destRoot.isDirectory) { Words.get(R.string.files_net_dest_unavailable) }
             var count = 0
             when (server.protocol) {
                 NetworkProtocol.SFTP -> withSftp(server) { sftp ->
@@ -700,7 +700,7 @@ class NetworkRepository {
                         if (!src.exists()) continue
                         val target = RemotePaths.join(remoteRoot, freeRemoteName(src.name, src.isDirectory, taken))
                         uploadSftpItem(sftp, src, target)
-                        if (move && !src.deleteRecursively()) throw java.io.IOException("Uploaded ${src.name}, but could not remove the original.")
+                        if (move && !src.deleteRecursively()) throw java.io.IOException(Words.get(R.string.files_net_uploaded_kept, src.name))
                         count++
                     }
                 }
@@ -711,7 +711,7 @@ class NetworkRepository {
                         if (!src.exists()) continue
                         val target = RemotePaths.join(remoteRoot, freeRemoteName(src.name, src.isDirectory, taken))
                         uploadFtpItem(ftp, src, target)
-                        if (move && !src.deleteRecursively()) throw java.io.IOException("Uploaded ${src.name}, but could not remove the original.")
+                        if (move && !src.deleteRecursively()) throw java.io.IOException(Words.get(R.string.files_net_uploaded_kept, src.name))
                         count++
                     }
                 }
@@ -724,7 +724,7 @@ class NetworkRepository {
     suspend fun downloadToCache(server: NetworkServer, item: RemoteFileItem, cacheDir: File): Result<File> =
         withContext(Dispatchers.IO) {
             runCatching {
-                require(!item.isDirectory) { "Cannot open a remote folder as a file." }
+                require(!item.isDirectory) { Words.get(R.string.files_net_remote_folder) }
                 // Kept per server file, so reopening needs no download.
                 val root = File(cacheDir, "network_files")
                 val key = java.security.MessageDigest.getInstance("SHA-1")
@@ -744,7 +744,7 @@ class NetworkRepository {
                     NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
                         intoFile(out) { output ->
                             if (!ftp.retrieveFile(item.path, output)) {
-                                throw java.io.IOException(ftp.replyString?.trim() ?: "Download failed.")
+                                throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_download_failed))
                             }
                         }
                     }
@@ -773,7 +773,7 @@ class NetworkRepository {
         NetworkProtocol.SFTP -> withSftp(server) { sftp -> sftp.get(path).use { it.readNBytesCompat(maxBytes) } }
         NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server, reuse = false) { ftp ->
             // Closing early ends the transfer; the session is dropped after.
-            val input = ftp.retrieveFileStream(path) ?: throw java.io.IOException(ftp.replyString?.trim() ?: "Download failed.")
+            val input = ftp.retrieveFileStream(path) ?: throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_download_failed))
             input.use { it.readNBytesCompat(maxBytes) }
         }
     }
@@ -784,7 +784,7 @@ class NetworkRepository {
         val part = File(out.parentFile, ".${UUID.randomUUID()}.hatch-part")
         try {
             BufferedOutputStream(FileOutputStream(part)).use(write)
-            if (!part.renameTo(out)) throw java.io.IOException("Could not save ${out.name}.")
+            if (!part.renameTo(out)) throw java.io.IOException(Words.get(R.string.files_save_failed_named, out.name))
         } finally {
             if (part.exists()) part.delete()
         }
@@ -814,7 +814,7 @@ class NetworkRepository {
                         try {
                             uploadFtpItem(ftp, localFile, part)
                             if (!ftp.rename(part, target) && !(ftp.deleteFile(target) && ftp.rename(part, target))) {
-                                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not save ${localFile.name}.")
+                                throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_save_failed_named, localFile.name))
                             }
                         } catch (e: Exception) {
                             runCatching { ftp.deleteFile(part) }
@@ -854,7 +854,7 @@ class NetworkRepository {
                             if (RemotePaths.join(destNorm, item.name) == RemotePaths.normalize(item.path)) continue
                             val target = RemotePaths.join(destNorm, freeRemoteName(item.name, item.isDirectory, taken))
                             if (!ftp.rename(item.path, target)) {
-                                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not move ${item.name}.")
+                                throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_move_failed_named, item.name))
                             }
                             moved++
                         }
@@ -915,7 +915,7 @@ class NetworkRepository {
                 val uploaded = uploadLocalPaths(server, destDir, staged, move = false).getOrThrow()
                 if (move) {
                     val kept = items.count { appStorage.delete(treeUri, it.documentId).isFailure }
-                    if (kept > 0) throw java.io.IOException("Uploaded $uploaded, but could not remove $kept of the originals.")
+                    if (kept > 0) throw java.io.IOException(Words.get(R.string.files_net_uploaded_some_kept, uploaded, kept))
                 }
                 uploaded
             } finally {
@@ -940,7 +940,7 @@ class NetworkRepository {
 
     private fun openFtp(server: NetworkServer): FTPClient {
         val mainHost = server.host.trim()
-        require(mainHost.isNotEmpty()) { "Host is required." }
+        require(mainHost.isNotEmpty()) { Words.get(R.string.files_net_host_required) }
         val host = ServerAddresses.hostFor(server)
         val pinned = if (server.protocol == NetworkProtocol.FTPS) PinnedCertificateTrustManager(server.hostKey) else null
         val client: FTPClient = if (pinned != null) {
@@ -976,7 +976,7 @@ class NetworkRepository {
                 throw e
             }
             if (!FTPReply.isPositiveCompletion(client.replyCode)) {
-                throw java.io.IOException("Server refused connection (${client.replyCode}).")
+                throw java.io.IOException(Words.get(R.string.files_net_refused, client.replyCode))
             }
             client.soTimeout = IO_TIMEOUT_MS
             if (client is FTPSClient) {
@@ -986,7 +986,7 @@ class NetworkRepository {
             val user = if (server.anonymous) "anonymous" else server.username.ifBlank { "anonymous" }
             val pass = if (server.anonymous) "hatchzip@local" else server.password
             if (!client.login(user, pass)) {
-                throw java.io.IOException("Authentication failed: ${client.replyString?.trim().orEmpty()}")
+                throw java.io.IOException(Words.get(R.string.files_net_auth_failed, client.replyString?.trim().orEmpty()))
             }
             client.setFileType(FTP.BINARY_FILE_TYPE)
             if (server.passiveMode) client.enterLocalPassiveMode() else client.enterLocalActiveMode()
@@ -1015,13 +1015,13 @@ class NetworkRepository {
 
     private fun openSftp(server: NetworkServer): SftpLink {
         val mainHost = server.host.trim()
-        require(mainHost.isNotEmpty()) { "Host is required." }
+        require(mainHost.isNotEmpty()) { Words.get(R.string.files_net_host_required) }
         val host = ServerAddresses.hostFor(server)
         val jsch = JSch()
         val keyPath = server.privateKeyPath.trim()
         if (keyPath.isNotEmpty()) {
             val keyFile = File(keyPath)
-            require(keyFile.isFile && keyFile.canRead()) { "Private key file cannot be read." }
+            require(keyFile.isFile && keyFile.canRead()) { Words.get(R.string.files_net_key_unreadable) }
             if (server.password.isNotEmpty()) {
                 jsch.addIdentity(keyFile.path, server.password)
             } else {
@@ -1066,7 +1066,7 @@ class NetworkRepository {
                 }
                 val msg = e.message.orEmpty()
                 if (msg.startsWith("Auth") || msg.contains("authentication failures", ignoreCase = true)) {
-                    throw java.io.IOException("Wrong username or password.", e)
+                    throw java.io.IOException(Words.get(R.string.files_net_wrong_login), e)
                 }
                 throw e
             }
@@ -1219,7 +1219,7 @@ class NetworkRepository {
     private fun deleteFtpRecursive(ftp: FTPClient, path: String, isDir: Boolean) {
         if (!isDir) {
             if (!ftp.deleteFile(path)) {
-                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not delete $path.")
+                throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_delete_failed_named, path))
             }
             return
         }
@@ -1228,7 +1228,7 @@ class NetworkRepository {
             deleteFtpRecursive(ftp, child.path, child.isDirectory && !child.isSymlink)
         }
         if (!ftp.removeDirectory(path)) {
-            throw java.io.IOException(ftp.replyString?.trim() ?: "Could not remove folder $path.")
+            throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_remove_folder_failed_named, path))
         }
     }
 
@@ -1247,7 +1247,7 @@ class NetworkRepository {
         if (!isDir) {
             intoFile(outFile) { out ->
                 if (!ftp.retrieveFile(remotePath, out)) {
-                    throw java.io.IOException(ftp.replyString?.trim() ?: "Could not download ${outFile.name}.")
+                    throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_download_failed_named, outFile.name))
                 }
             }
             return
@@ -1278,7 +1278,7 @@ class NetworkRepository {
         if (src.isDirectory) {
             // Only an existing folder may refuse mkdir.
             if (!ftp.makeDirectory(remotePath) && !isFtpDir(ftp, remotePath)) {
-                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not create ${src.name}.")
+                throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_create_failed_named, src.name))
             }
             src.listFiles()?.forEach { child ->
                 uploadFtpItem(ftp, child, RemotePaths.join(remotePath, child.name))
@@ -1287,7 +1287,7 @@ class NetworkRepository {
         }
         BufferedInputStream(FileInputStream(src)).use { input ->
             if (!ftp.storeFile(remotePath, input)) {
-                throw java.io.IOException(ftp.replyString?.trim() ?: "Could not upload ${src.name}.")
+                throw java.io.IOException(ftp.replyString?.trim() ?: Words.get(R.string.files_upload_failed_named, src.name))
             }
         }
     }
@@ -1346,7 +1346,7 @@ internal fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
 // A server name with a slash or ".." would land outside the folder.
 internal fun safeRemoteName(name: String): String {
     if (name.isEmpty() || name == "." || name == ".." || name.any { it == '/' || it == '\\' || it == '\u0000' || it == '\r' || it == '\n' }) {
-        throw java.io.IOException("The server sent an unsafe file name: $name")
+        throw java.io.IOException(Words.get(R.string.files_net_unsafe_name, name))
     }
     return name
 }

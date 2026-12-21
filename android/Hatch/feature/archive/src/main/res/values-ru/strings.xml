@@ -213,4 +213,7 @@
         <item quantity="many">Скопировано %1$d объектов</item>
         <item quantity="other">Скопировано %1$d объектов</item>
     </plurals>
+    <string name="archive_server_gone">Сервер не найден.</string>
+    <string name="archive_open_entry_failed">Не удалось открыть %1$s.</string>
+    <string name="archive_read_files_failed">Не удалось прочитать файлы.</string>
 </resources>

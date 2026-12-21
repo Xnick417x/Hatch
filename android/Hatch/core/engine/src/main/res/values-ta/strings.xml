@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">இந்தக் காப்பகத்தின் ஒரு பகுதி இல்லை: %1$s. எல்லாப் பகுதிகளையும் ஒரே கோப்புறையில் வைத்து, மீண்டும் முயலவும்.</string>
     <string name="engine_waiting_space">மேலும் %1$s காலி இடத்திற்காகக் காத்திருக்கிறது. தானாகவே தொடரும்.</string>
     <string name="engine_error_held_gone">Hatch இனி இந்தக் கோப்பைப் படிக்க முடியாது. அது வந்த ஆப்பிலிருந்து மீண்டும் Hatch மூலம் பகிரவும் அல்லது திறக்கவும்.</string>
+    <string name="engine_error_file_busy">இந்தக் காப்பகத்தில் அல்லது அதன் கோப்புறையில் நகலெடுத்தல், நகர்த்தல் அல்லது நீக்குதல் நடக்கிறது. அது முடிந்ததும் மீண்டும் இயக்கவும்.</string>
+    <string name="engine_error_stopped_unexplained">காரணம் சொல்லாமல் பணி நின்றது. தொடர மீண்டும் இயக்கவும்.</string>
 </resources>

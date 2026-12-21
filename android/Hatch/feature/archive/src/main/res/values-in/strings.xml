@@ -186,4 +186,7 @@
     <plurals name="archive_msg_copied">
         <item quantity="other">%1$d item disalin</item>
     </plurals>
+    <string name="archive_server_gone">Server tidak ditemukan.</string>
+    <string name="archive_open_entry_failed">%1$s tidak dapat dibuka.</string>
+    <string name="archive_read_files_failed">File tidak dapat dibaca.</string>
 </resources>

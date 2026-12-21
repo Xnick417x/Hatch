@@ -216,4 +216,7 @@
         <item quantity="one">Copied %1$d item</item>
         <item quantity="other">Copied %1$d items</item>
     </plurals>
+    <string name="archive_server_gone">Server not found.</string>
+    <string name="archive_open_entry_failed">Could not open %1$s.</string>
+    <string name="archive_read_files_failed">Could not read the files.</string>
 </resources>

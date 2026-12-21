@@ -132,6 +132,7 @@
     <string name="home_recent_menu">Plus d\'options pour %1$s</string>
     <string name="home_recent_remove">Retirer des récents</string>
     <string name="home_go_to_location">Aller à l\'emplacement</string>
+    <string name="home_properties">Propriétés</string>
     <string name="home_recent_remove_named">Retirer %1$s des récents</string>
     <string name="home_recent_show_less">Afficher moins</string>
     <plurals name="home_recent_show_more">

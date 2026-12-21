@@ -63,4 +63,6 @@
     <string name="engine_error_missing_part">Une partie de cette archive est manquante : %1$s. Placez toutes les parties dans le même dossier, puis réessayez.</string>
     <string name="engine_waiting_space">En attente de %1$s d\'espace libre en plus. Reprend tout seul.</string>
     <string name="engine_error_held_gone">Hatch ne peut plus lire ce fichier. Partagez-le ou ouvrez-le à nouveau avec Hatch depuis l\'app d\'origine.</string>
+    <string name="engine_error_file_busy">Une copie, un déplacement ou une suppression est en cours sur cette archive ou son dossier. Relancez-la une fois l\'opération terminée.</string>
+    <string name="engine_error_stopped_unexplained">La tâche s\'est arrêtée sans en donner la raison. Relancez-la pour continuer.</string>
 </resources>

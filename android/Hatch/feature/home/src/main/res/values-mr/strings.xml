@@ -124,6 +124,7 @@
     <string name="home_recent_menu">%1$s साठी आणखी पर्याय</string>
     <string name="home_recent_remove">अलीकडीलमधून काढा</string>
     <string name="home_go_to_location">लोकेशनवर जा</string>
+    <string name="home_properties">गुणधर्म</string>
     <string name="home_recent_remove_named">अलीकडीलमधून %1$s काढा</string>
     <string name="home_recent_show_less">कमी दाखवा</string>
     <plurals name="home_recent_show_more">

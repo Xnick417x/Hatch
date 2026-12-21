@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">या आर्काइव्हचा एक भाग सापडत नाही: %1$s. सर्व भाग एकाच फोल्डरमध्ये ठेवा, मग पुन्हा प्रयत्न करा.</string>
     <string name="engine_waiting_space">आणखी %1$s मोकळ्या जागेची वाट. हे आपोआप पुढे जाईल.</string>
     <string name="engine_error_held_gone">Hatch आता ही फाइल वाचू शकत नाही. ती ज्या अ‍ॅपमधून आली तिथून पुन्हा Hatch सह शेअर करा किंवा उघडा.</string>
+    <string name="engine_error_file_busy">या आर्काइव्हवर किंवा त्याच्या फोल्डरवर कॉपी, हलवणे किंवा हटवणे सुरू आहे. ते पूर्ण झाल्यावर पुन्हा चालवा.</string>
+    <string name="engine_error_stopped_unexplained">काम कारण न सांगता थांबले. पुढे सुरू ठेवण्यासाठी पुन्हा चालवा.</string>
 </resources>

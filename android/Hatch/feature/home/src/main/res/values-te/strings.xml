@@ -124,6 +124,7 @@
     <string name="home_recent_menu">%1$s కోసం మరిన్ని ఎంపికలు</string>
     <string name="home_recent_remove">ఇటీవలివాటి నుండి తీసివేయండి</string>
     <string name="home_go_to_location">లొకేషన్‌కు వెళ్లండి</string>
+    <string name="home_properties">ప్రాపర్టీలు</string>
     <string name="home_recent_remove_named">ఇటీవలివాటి నుండి %1$sను తీసివేయండి</string>
     <string name="home_recent_show_less">తక్కువ చూపించు</string>
     <plurals name="home_recent_show_more">

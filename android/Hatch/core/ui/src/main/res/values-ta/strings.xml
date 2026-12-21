@@ -74,4 +74,6 @@
     <string name="ui_name_slash">பெயர்களில் / இருக்கக்கூடாது.</string>
     <string name="ui_folder_read_failed">இந்தக் கோப்புறையைப் படிக்க முடியவில்லை.</string>
     <string name="ui_create_failed">இதை இங்கே உருவாக்க முடியவில்லை.</string>
+    <string name="ui_editor_not_found">கோப்பு கிடைக்கவில்லை.</string>
+    <string name="ui_editor_cant_read">இந்தக் கோப்பைப் படிக்க முடியவில்லை.</string>
 </resources>

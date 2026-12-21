@@ -142,7 +142,7 @@ object XapkInstaller {
         val app = context.applicationContext
         val apksToInstall = bundle.apks.filter { it.entryPath in selectedApkEntries }
         if (apksToInstall.isEmpty()) {
-            _state.value = XapkInstallState.Failed("Select at least one APK split to install.")
+            _state.value = XapkInstallState.Failed(app.getString(R.string.files_xapk_pick_one))
             return@withContext
         }
         val obbsToCopy = bundle.obbs.filter { it.entryPath in selectedObbEntries }
@@ -168,7 +168,7 @@ object XapkInstaller {
                     apksToInstall.forEachIndexed { index, apk ->
                         _state.value = XapkInstallState.Preparing(index + 1, steps, apk.fileName)
                         val zipEntry = zip.getEntry(apk.entryPath)
-                            ?: throw IOException("Missing APK entry: ${apk.fileName}")
+                            ?: throw IOException(Words.get(R.string.files_xapk_missing_apk, apk.fileName))
                         val sizeBytes = zipEntry.size.takeIf { it > 0L } ?: -1L
                         val splitName = "${index}_${apk.fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")}"
                         s.openWrite(splitName, 0, sizeBytes).use { out ->
@@ -205,7 +205,7 @@ object XapkInstaller {
         } catch (e: Exception) {
             if (sessionId >= 0) runCatching { installer.abandonSession(sessionId) }
             discardStagedObbs(sessionId)
-            _state.value = XapkInstallState.Failed(e.message ?: "Could not start package installation.")
+            _state.value = XapkInstallState.Failed(e.message ?: Words.get(R.string.files_xapk_start_failed))
         }
     }
 
@@ -215,7 +215,7 @@ object XapkInstaller {
         val needed = obbs.sumOf { obb -> zip.getEntry(obb.entryPath)?.size?.coerceAtLeast(0L) ?: obb.sizeBytes }
         val free = runCatching { StatFs(externalRoot.path).availableBytes }.getOrDefault(Long.MAX_VALUE)
         if (needed + OBB_SPACE_MARGIN > free) {
-            throw IOException("Not enough free space for the game data: it needs ${formatBytes(needed)}, ${formatBytes(free)} is free.")
+            throw IOException(Words.get(R.string.files_xapk_obb_space, formatBytes(needed), formatBytes(free)))
         }
         val entry = Staging()
         staging[sessionId] = entry
@@ -225,14 +225,14 @@ object XapkInstaller {
         obbs.forEachIndexed { index, obb ->
             val step = firstStep + index
             val target = resolveObbTarget(externalRoot, obb, pkg)
-            val dir = target.parentFile ?: throw IOException("Invalid game data path: ${obb.installPath}")
+            val dir = target.parentFile ?: throw IOException(Words.get(R.string.files_xapk_obb_path, obb.installPath))
             created += missingDirs(dir, externalRoot)
             if (!dir.isDirectory && !dir.mkdirs()) {
-                throw IOException("Android did not allow writing game data to ${dir.path.removePrefix(externalRoot.path + "/")}.")
+                throw IOException(Words.get(R.string.files_xapk_obb_denied, dir.path.removePrefix(externalRoot.path + "/")))
             }
             val part = File(dir, ".${target.name}$OBB_PART_SUFFIX")
             staged += StagedObb(part, target)
-            val entry = zip.getEntry(obb.entryPath) ?: throw IOException("Missing game data entry: ${obb.fileName}")
+            val entry = zip.getEntry(obb.entryPath) ?: throw IOException(Words.get(R.string.files_xapk_missing_obb, obb.fileName))
             val size = entry.size.coerceAtLeast(1L)
             var copied = 0L
             var lastShown = -1
@@ -270,7 +270,7 @@ object XapkInstaller {
     }
 
     // Moves staged OBBs in place with a quick same-folder rename.
-    private fun finishStagedObbs(sessionId: Int): String? {
+    private fun finishStagedObbs(context: Context, sessionId: Int): String? {
         val staged = staging.remove(sessionId)?.obbs.orEmpty()
         if (staged.isEmpty()) return null
         var failed = 0
@@ -291,9 +291,9 @@ object XapkInstaller {
             }
         }
         return if (failed == 0) {
-            "Copied ${staged.size} OBB expansion file(s)."
+            context.getString(R.string.files_xapk_obb_copied, staged.size)
         } else {
-            "App installed, but $failed game data file(s) could not be moved into Android/obb. Use Extract to unpack them manually."
+            context.getString(R.string.files_xapk_obb_failed, failed)
         }
     }
 
@@ -335,41 +335,41 @@ object XapkInstaller {
                     runCatching { context.startActivity(confirm) }
                         .onFailure {
                             discardStagedObbs(sessionId)
-                            _state.value = XapkInstallState.Failed(it.message ?: "Could not open system installer.")
+                            _state.value = XapkInstallState.Failed(it.message ?: Words.get(R.string.files_xapk_installer_failed))
                         }
                 } else {
                     discardStagedObbs(sessionId)
-                    _state.value = XapkInstallState.Failed("System installer prompt was unavailable.")
+                    _state.value = XapkInstallState.Failed(context.getString(R.string.files_xapk_prompt_unavailable))
                 }
                 pendingResult?.finish()
             }
             PackageInstaller.STATUS_SUCCESS -> {
-                val appLabel = activeAppName.ifBlank { "App" }
-                _state.value = XapkInstallState.Succeeded(appLabel, finishStagedObbs(sessionId))
+                val appLabel = activeAppName.ifBlank { context.getString(R.string.files_xapk_app) }
+                _state.value = XapkInstallState.Succeeded(appLabel, finishStagedObbs(context, sessionId))
                 pendingResult?.finish()
             }
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                _state.value = XapkInstallState.Failed("Installation was cancelled.")
+                _state.value = XapkInstallState.Failed(context.getString(R.string.files_xapk_cancelled))
                 pendingResult?.finish()
             }
             PackageInstaller.STATUS_FAILURE_CONFLICT -> {
-                _state.value = XapkInstallState.Failed("Conflicts with an existing app (different signature or newer version installed).")
+                _state.value = XapkInstallState.Failed(context.getString(R.string.files_xapk_conflict))
                 pendingResult?.finish()
             }
             PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> {
-                _state.value = XapkInstallState.Failed("This package is incompatible with this device (CPU ABI or Android version).")
+                _state.value = XapkInstallState.Failed(context.getString(R.string.files_xapk_incompatible))
                 pendingResult?.finish()
             }
             PackageInstaller.STATUS_FAILURE_INVALID -> {
-                _state.value = XapkInstallState.Failed("The bundle contains an invalid or corrupted APK.")
+                _state.value = XapkInstallState.Failed(context.getString(R.string.files_xapk_invalid))
                 pendingResult?.finish()
             }
             PackageInstaller.STATUS_FAILURE_STORAGE -> {
-                _state.value = XapkInstallState.Failed("Not enough free storage space to install.")
+                _state.value = XapkInstallState.Failed(context.getString(R.string.files_xapk_no_storage))
                 pendingResult?.finish()
             }
             else -> {
-                _state.value = XapkInstallState.Failed(rawMessage?.takeIf { it.isNotBlank() } ?: "Installation failed (status $status).")
+                _state.value = XapkInstallState.Failed(rawMessage?.takeIf { it.isNotBlank() } ?: context.getString(R.string.files_xapk_failed_status, status))
                 pendingResult?.finish()
             }
         }
@@ -377,7 +377,7 @@ object XapkInstaller {
 
     private fun resolveObbTarget(externalRoot: File, obb: BundleObbEntry, pkg: String?): File {
         val clean = obb.installPath.replace('\\', '/').trimStart('/')
-        val folder = pkg?.takeIf { PACKAGE_NAME.matches(it) } ?: throw IOException("The bundle's package name isn't valid.")
+        val folder = pkg?.takeIf { PACKAGE_NAME.matches(it) } ?: throw IOException(Words.get(R.string.files_xapk_bad_package))
         // Only the bundle's own data folder, never another app's.
         return if (clean.startsWith("Android/obb/$folder/") && !clean.contains("..") && clean.count { it == '/' } == 3 && !clean.endsWith("/")) {
             File(externalRoot, clean)

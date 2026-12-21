@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">بخشی از این آرشیو موجود نیست: %1$s. همه بخش‌ها را در یک پوشه بگذارید و دوباره امتحان کنید.</string>
     <string name="engine_waiting_space">در انتظار %1$s فضای خالی بیشتر. خودش ادامه می‌دهد.</string>
     <string name="engine_error_held_gone">Hatch دیگر نمی‌تواند این فایل را بخواند. آن را دوباره از برنامه‌ای که از آن آمده با Hatch هم‌رسانی کنید یا باز کنید.</string>
+    <string name="engine_error_file_busy">یک کپی، انتقال یا حذف روی این بایگانی یا پوشه‌اش در حال انجام است. پس از پایان آن دوباره اجرا کنید.</string>
+    <string name="engine_error_stopped_unexplained">کار بدون گفتن دلیل متوقف شد. برای ادامه دوباره اجرا کنید.</string>
 </resources>

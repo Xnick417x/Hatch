@@ -116,6 +116,7 @@
     <string name="home_recent_menu">ตัวเลือกเพิ่มเติมสำหรับ %1$s</string>
     <string name="home_recent_remove">ลบออกจากรายการล่าสุด</string>
     <string name="home_go_to_location">ไปที่ตำแหน่ง</string>
+    <string name="home_properties">คุณสมบัติ</string>
     <string name="home_recent_remove_named">ลบ %1$s ออกจากรายการล่าสุด</string>
     <string name="home_recent_show_less">แสดงน้อยลง</string>
     <plurals name="home_recent_show_more">

@@ -87,6 +87,7 @@ import io.github.xnick417x.hatch.feature.browser.BrowseStart
 import io.github.xnick417x.hatch.feature.browser.BrowserOpenTarget
 import io.github.xnick417x.hatch.feature.browser.BrowserScreen
 import io.github.xnick417x.hatch.feature.browser.FileViewers
+import io.github.xnick417x.hatch.feature.browser.LocalPropertiesSheet
 import io.github.xnick417x.hatch.feature.browser.MiniPlayerBar
 import io.github.xnick417x.hatch.feature.browser.NetworkScreen
 import io.github.xnick417x.hatch.feature.browser.RemoteBrowserScreen
@@ -404,6 +405,7 @@ private fun AppNavHost(
             })
         }
         composable<HomeRoute> {
+            var propertiesPath by rememberSaveable { mutableStateOf<String?>(null) }
             HomeScreen(
                 onOpenFolder = openFolder,
                 onOpenArchive = { nav.navigate(ArchiveRoute(it)) },
@@ -466,7 +468,9 @@ private fun AppNavHost(
                     BrowseStart.revealLocal(path)
                     openFolder(path.substringBeforeLast('/'))
                 },
+                onProperties = { propertiesPath = it },
             )
+            propertiesPath?.let { LocalPropertiesSheet(it) { propertiesPath = null } }
         }
         composable<BrowseRoute> { back ->
             val route = back.toRoute<BrowseRoute>()

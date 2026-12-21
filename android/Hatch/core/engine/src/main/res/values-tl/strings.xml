@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">May kulang na bahagi ng archive na ito: %1$s. Ilagay ang lahat ng bahagi sa iisang folder, saka subukan ulit.</string>
     <string name="engine_waiting_space">Naghihintay ng %1$s pang bakanteng espasyo. Kusa itong magpapatuloy.</string>
     <string name="engine_error_held_gone">Hindi na mabasa ng Hatch ang file na ito. Ibahagi o buksan ito ulit gamit ang Hatch mula sa app na pinanggalingan nito.</string>
+    <string name="engine_error_file_busy">May kopya, paglipat o pagbura na tumatakbo sa archive na ito o sa folder nito. Patakbuhin ulit kapag tapos na iyon.</string>
+    <string name="engine_error_stopped_unexplained">Huminto ang gawain nang walang sinabing dahilan. Patakbuhin ulit para magpatuloy.</string>
 </resources>

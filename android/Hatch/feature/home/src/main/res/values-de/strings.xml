@@ -124,6 +124,7 @@
     <string name="home_recent_menu">Weitere Optionen für %1$s</string>
     <string name="home_recent_remove">Aus „Zuletzt verwendet“ entfernen</string>
     <string name="home_go_to_location">Zum Speicherort</string>
+    <string name="home_properties">Eigenschaften</string>
     <string name="home_recent_remove_named">%1$s aus „Zuletzt verwendet“ entfernen</string>
     <string name="home_recent_show_less">Weniger anzeigen</string>
     <plurals name="home_recent_show_more">

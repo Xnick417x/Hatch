@@ -1,5 +1,6 @@
 package io.github.xnick417x.hatch.feature.home
 
+import io.github.xnick417x.hatch.engine.ErrorDetail
 import io.github.xnick417x.hatch.engine.TaskKind
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.files.AppStorageProvider
@@ -77,6 +78,7 @@ data class ResumableTask(
     val bytesTotal: Long,
     val canRestore: Boolean,
     val message: String?,
+    val detail: ErrorDetail? = null,
 ) {
     val fraction: Float?
         get() = if (bytesTotal > 0 && bytesDone > 0) (bytesDone.toFloat() / bytesTotal).coerceIn(0f, 1f) else null

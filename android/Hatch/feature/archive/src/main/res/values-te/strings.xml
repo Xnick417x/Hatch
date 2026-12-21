@@ -195,4 +195,7 @@
         <item quantity="one">%1$d అంశం కాపీ అయింది</item>
         <item quantity="other">%1$d అంశాలు కాపీ అయ్యాయి</item>
     </plurals>
+    <string name="archive_server_gone">సర్వర్ కనుగొనబడలేదు.</string>
+    <string name="archive_open_entry_failed">%1$sను తెరవడం సాధ్యం కాలేదు.</string>
+    <string name="archive_read_files_failed">ఫైల్‌లను చదవడం సాధ్యం కాలేదు.</string>
 </resources>

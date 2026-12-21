@@ -157,10 +157,10 @@ sealed interface EditorSource {
     ) : EditorSource
 }
 
-private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, maxBytes: Int = MAX_EDITOR_BYTES): EditorLoaded {
+private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: String, cantRead: String, maxBytes: Int = MAX_EDITOR_BYTES): EditorLoaded {
     val file = File(path)
     if (!file.exists() || !file.isFile) {
-        return EditorLoaded("", 0, false, false, "File not found.")
+        return EditorLoaded("", 0, false, false, notFound)
     }
     return runCatching {
         val total = file.length()
@@ -185,7 +185,7 @@ private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, maxBytes: 
             notUtf8 = notUtf8,
         )
     }.getOrElse { e ->
-        EditorLoaded("", 0, false, false, e.message ?: "Could not read file.")
+        EditorLoaded("", 0, false, false, e.message ?: cantRead)
     }
 }
 
@@ -256,10 +256,13 @@ fun FileEditorDialog(
     }
     val savedLabel = stringResource(R.string.ui_editor_saved)
     val saveErrorLabel = stringResource(R.string.ui_editor_save_failed)
+    val notFoundLabel = stringResource(R.string.ui_editor_not_found)
+    val cantReadLabel = stringResource(R.string.ui_editor_cant_read)
+    val readOnlyLabel = stringResource(R.string.ui_editor_read_only)
 
     LaunchedEffect(source.key) {
         val result = when (source) {
-            is EditorSource.LocalFile -> withContext(Dispatchers.IO) { loadLocalEditorFile(source.path, source.readOnly, source.maxBytes) }
+            is EditorSource.LocalFile -> withContext(Dispatchers.IO) { loadLocalEditorFile(source.path, source.readOnly, notFoundLabel, cantReadLabel, source.maxBytes) }
             is EditorSource.Custom -> source.load()
         }
         loaded = result
@@ -279,7 +282,7 @@ fun FileEditorDialog(
             val result = when (source) {
                 is EditorSource.LocalFile -> withContext(Dispatchers.IO) { saveLocalEditorFile(source.path, contentToWrite) }
                 is EditorSource.Custom -> source.save?.invoke(contentToWrite)
-                    ?: Result.failure(UnsupportedOperationException("Read-only file."))
+                    ?: Result.failure(UnsupportedOperationException(readOnlyLabel))
             }
             saving = false
             result.fold(

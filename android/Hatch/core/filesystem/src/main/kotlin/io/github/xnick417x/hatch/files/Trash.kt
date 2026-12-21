@@ -39,8 +39,8 @@ class TrashRepository(private val volumes: VolumeRepository) {
     fun supports(path: String): Boolean = rootFor(path) != null && !path.contains("/$TRASH_DIR/")
 
     fun put(file: File): Result<TrashItem> = runCatching {
-        if (!file.exists()) throw IOException("it no longer exists")
-        val root = rootFor(file.path) ?: throw IOException("this volume has no trash; delete it instead")
+        if (!file.exists()) throw IOException(Words.get(R.string.files_err_trash_gone))
+        val root = rootFor(file.path) ?: throw IOException(Words.get(R.string.files_err_trash_none))
         val files = File(root, "files").apply { mkdirs() }
         val info = File(root, "info").apply { mkdirs() }
         File(root, ".nomedia").let { if (!it.exists()) runCatching { it.createNewFile() } }
@@ -58,11 +58,11 @@ class TrashRepository(private val volumes: VolumeRepository) {
         tmp.writeText(json.encodeToString(TrashItem.serializer(), item))
         if (!tmp.renameTo(record)) {
             tmp.delete()
-            throw IOException("the trash could not be written to")
+            throw IOException(Words.get(R.string.files_err_trash_write))
         }
         if (!file.renameTo(stored)) {
             record.delete()
-            throw IOException("it could not be moved to the trash")
+            throw IOException(Words.get(R.string.files_err_trash_move))
         }
         // Progress files go along, so a restore brings it back whole.
         Archives.progressSuffixes.forEach { suffix ->
@@ -75,7 +75,7 @@ class TrashRepository(private val volumes: VolumeRepository) {
 
     fun restore(item: TrashItem, target: File): Result<Unit> = runCatching {
         target.parentFile?.mkdirs()
-        if (!File(item.storedPath).renameTo(target)) throw IOException("it could not be put back")
+        if (!File(item.storedPath).renameTo(target)) throw IOException(Words.get(R.string.files_err_trash_back))
         Archives.progressSuffixes.forEach { suffix ->
             val side = File(item.storedPath + suffix)
             if (side.exists()) side.renameTo(File(target.path + suffix))

@@ -186,4 +186,7 @@
     <plurals name="archive_msg_copied">
         <item quantity="other">항목 %1$d개를 복사했습니다</item>
     </plurals>
+    <string name="archive_server_gone">서버를 찾을 수 없습니다.</string>
+    <string name="archive_open_entry_failed">%1$s을(를) 열 수 없습니다.</string>
+    <string name="archive_read_files_failed">파일을 읽을 수 없습니다.</string>
 </resources>

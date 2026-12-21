@@ -88,6 +88,7 @@ fun HomeScreen(
         { uri, label, _, _ -> onOpenAppStorage(uri, label) },
     onOpenLocalFile: (path: String) -> Unit = { path -> onOpenFolder(path.substringBeforeLast('/')) },
     onRevealLocal: (path: String) -> Unit = { path -> onOpenFolder(path.substringBeforeLast('/')) },
+    onProperties: (path: String) -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext
     val viewModel: HomeViewModel = viewModel { HomeViewModel.create(app) }
@@ -166,6 +167,7 @@ fun HomeScreen(
             openRecent = viewModel::openRecent,
             removeRecent = viewModel::removeRecent,
             goToLocation = { viewModel.goToLocation(it) },
+            properties = onProperties,
             clearRecents = viewModel::requestClearRecents,
             confirmClearRecents = viewModel::confirmClearRecents,
             openOrGrantAppStorage = { provider ->
@@ -219,6 +221,7 @@ class HomeActions(
     val openRecent: (path: String, isArchive: Boolean, isFile: Boolean) -> Unit,
     val removeRecent: (String) -> Unit,
     val goToLocation: (String) -> Unit = {},
+    val properties: (String) -> Unit = {},
     val clearRecents: () -> Unit,
     val confirmClearRecents: () -> Unit,
     val openOrGrantAppStorage: (AppStorageProvider) -> Unit = {},

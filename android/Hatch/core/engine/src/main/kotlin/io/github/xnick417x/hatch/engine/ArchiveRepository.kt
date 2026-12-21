@@ -118,8 +118,8 @@ class EngineArchiveRepository(
                     when ((e as? EngineException)?.kind) {
                         ErrorKind.PASSWORD_NEEDED -> OpenResult.PasswordNeeded
                         ErrorKind.WRONG_PASSWORD -> OpenResult.WrongPassword
-                        null -> OpenResult.Failed(ErrorKind.FAILED, e.message ?: "The archive could not be opened.")
-                        else -> OpenResult.Failed(e.kind, e.message ?: "The archive could not be opened.", e.detail)
+                        null -> OpenResult.Failed(ErrorKind.FAILED, e.message.orEmpty())
+                        else -> OpenResult.Failed(e.kind, e.message.orEmpty(), e.detail)
                     }
                 },
             )

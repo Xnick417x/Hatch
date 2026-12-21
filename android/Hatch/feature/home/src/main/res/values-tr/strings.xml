@@ -124,6 +124,7 @@
     <string name="home_recent_menu">%1$s için diğer seçenekler</string>
     <string name="home_recent_remove">Son kullanılanlardan kaldır</string>
     <string name="home_go_to_location">Konuma git</string>
+    <string name="home_properties">Özellikler</string>
     <string name="home_recent_remove_named">%1$s öğesini son kullanılanlardan kaldır</string>
     <string name="home_recent_show_less">Daha az göster</string>
     <plurals name="home_recent_show_more">

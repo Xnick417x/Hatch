@@ -55,4 +55,6 @@
     <string name="engine_error_missing_part">このアーカイブの一部が見つかりません: %1$s。すべてのパートを同じフォルダーに置いてから、もう一度お試しください。</string>
     <string name="engine_waiting_space">空き容量があと %1$s 必要です。空けば自動で続行します。</string>
     <string name="engine_error_held_gone">Hatch はこのファイルを読めなくなりました。元のアプリからもう一度 Hatch で共有するか開いてください。</string>
+    <string name="engine_error_file_busy">このアーカイブまたはそのフォルダでコピー、移動、削除のいずれかが実行中です。完了してからもう一度実行してください。</string>
+    <string name="engine_error_stopped_unexplained">タスクが理由を示さずに停止しました。続行するにはもう一度実行してください。</string>
 </resources>

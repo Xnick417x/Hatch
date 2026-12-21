@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">Ein Teil dieses Archivs fehlt: %1$s. Lege alle Teile in denselben Ordner und versuche es erneut.</string>
     <string name="engine_waiting_space">Warte auf %1$s mehr freien Speicher. Es geht dann von selbst weiter.</string>
     <string name="engine_error_held_gone">Hatch kann diese Datei nicht mehr lesen. Teile oder öffne sie erneut mit Hatch aus der App, aus der sie stammt.</string>
+    <string name="engine_error_file_busy">Ein Kopier-, Verschiebe- oder Löschvorgang arbeitet an diesem Archiv oder seinem Ordner. Starte es erneut, wenn er fertig ist.</string>
+    <string name="engine_error_stopped_unexplained">Die Aufgabe wurde ohne Angabe von Gründen beendet. Starte sie erneut, um fortzufahren.</string>
 </resources>

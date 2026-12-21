@@ -124,6 +124,7 @@
     <string name="home_recent_menu">%1$s க்கான கூடுதல் விருப்பங்கள்</string>
     <string name="home_recent_remove">சமீபத்தியவற்றிலிருந்து அகற்று</string>
     <string name="home_go_to_location">இருப்பிடத்திற்குச் செல்</string>
+    <string name="home_properties">பண்புகள்</string>
     <string name="home_recent_remove_named">சமீபத்தியவற்றிலிருந்து %1$s ஐ அகற்று</string>
     <string name="home_recent_show_less">குறைவாகக் காட்டு</string>
     <plurals name="home_recent_show_more">

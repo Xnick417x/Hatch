@@ -186,4 +186,7 @@
     <plurals name="archive_msg_copied">
         <item quantity="other">%1$d 件をコピーしました</item>
     </plurals>
+    <string name="archive_server_gone">サーバーが見つかりません。</string>
+    <string name="archive_open_entry_failed">%1$s を開けませんでした。</string>
+    <string name="archive_read_files_failed">ファイルを読み取れませんでした。</string>
 </resources>

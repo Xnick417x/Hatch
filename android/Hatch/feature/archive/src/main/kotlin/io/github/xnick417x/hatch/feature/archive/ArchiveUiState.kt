@@ -185,4 +185,5 @@ sealed interface ArchiveEffect {
     data class OpenFile(val path: String, val name: String, val openAsText: Boolean = false) : ArchiveEffect
     data class Share(val paths: List<String>) : ArchiveEffect
     data class Message(val text: String) : ArchiveEffect
+    data class MessageId(val id: Int, val arg: String = "") : ArchiveEffect
 }

@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">इस आर्काइव का एक हिस्सा नहीं मिला: %1$s। सभी हिस्से एक ही फ़ोल्डर में रखें, फिर दोबारा कोशिश करें।</string>
     <string name="engine_waiting_space">%1$s और खाली जगह का इंतज़ार। यह अपने आप जारी होगा।</string>
     <string name="engine_error_held_gone">Hatch अब यह फ़ाइल नहीं पढ़ सकता। जिस ऐप से यह आई है, वहाँ से इसे फिर से Hatch के साथ शेयर करें या खोलें।</string>
+    <string name="engine_error_file_busy">इस आर्काइव या इसके फ़ोल्डर पर कॉपी, मूव या डिलीट चल रहा है। वह पूरा होने के बाद फिर से चलाएं।</string>
+    <string name="engine_error_stopped_unexplained">काम बिना वजह बताए रुक गया। जारी रखने के लिए इसे फिर से चलाएं।</string>
 </resources>

@@ -73,4 +73,6 @@
     <string name="ui_name_slash">ชื่อต้องไม่มีเครื่องหมาย /</string>
     <string name="ui_folder_read_failed">อ่านโฟลเดอร์นี้ไม่ได้</string>
     <string name="ui_create_failed">สร้างที่นี่ไม่ได้</string>
+    <string name="ui_editor_not_found">ไม่พบไฟล์</string>
+    <string name="ui_editor_cant_read">อ่านไฟล์นี้ไม่ได้</string>
 </resources>

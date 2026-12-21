@@ -73,4 +73,6 @@
     <string name="ui_name_slash">名前に / は使用できません。</string>
     <string name="ui_folder_read_failed">このフォルダを読み込めませんでした。</string>
     <string name="ui_create_failed">ここには作成できませんでした。</string>
+    <string name="ui_editor_not_found">ファイルが見つかりません。</string>
+    <string name="ui_editor_cant_read">このファイルを読み込めません。</string>
 </resources>

@@ -140,6 +140,7 @@
     <string name="home_recent_menu">Ещё для «%1$s»</string>
     <string name="home_recent_remove">Удалить из недавних</string>
     <string name="home_go_to_location">Перейти к расположению</string>
+    <string name="home_properties">Свойства</string>
     <string name="home_recent_remove_named">Удалить «%1$s» из недавних</string>
     <string name="home_recent_show_less">Показать меньше</string>
     <plurals name="home_recent_show_more">

@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,11 +58,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.files.ArchiveEncryption
 import io.github.xnick417x.hatch.files.ArchiveFormat
 import io.github.xnick417x.hatch.files.CompressionLevel
 import io.github.xnick417x.hatch.files.FileItem
+import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.files.NameProblem
 import io.github.xnick417x.hatch.ui.components.FileIcon
 import io.github.xnick417x.hatch.ui.components.FolderPickerDialog
@@ -641,6 +644,22 @@ private fun DeleteDialog(d: BrowserDialog.Delete, onConfirm: (permanent: Boolean
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.browser_cancel)) } },
     )
+}
+
+// The Properties sheet for one local item, shown over another screen.
+@Composable
+fun LocalPropertiesSheet(path: String, onDismiss: () -> Unit) {
+    val app = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    val controller = remember(path) { FilesGraph.get(app).let { PropertiesController(scope, it.files, it.volumes) } }
+    DisposableEffect(controller) {
+        controller.show(listOf(path))
+        onDispose { controller.close() }
+    }
+    val state by controller.state.collectAsStateWithLifecycle()
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        state?.let { PropertiesContent(it, onHash = controller::hash, modifier = Modifier.padding(bottom = 16.dp)) }
+    }
 }
 
 // Properties of one or more items, in a sheet or side panel.

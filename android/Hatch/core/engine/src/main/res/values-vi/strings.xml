@@ -55,4 +55,6 @@
     <string name="engine_error_missing_part">Thiếu một phần của tệp nén này: %1$s. Hãy để mọi phần trong cùng một thư mục rồi thử lại.</string>
     <string name="engine_waiting_space">Đang chờ thêm %1$s dung lượng trống. Sẽ tự tiếp tục.</string>
     <string name="engine_error_held_gone">Hatch không còn đọc được tệp này. Hãy chia sẻ hoặc mở lại tệp bằng Hatch từ ứng dụng gốc.</string>
+    <string name="engine_error_file_busy">Một thao tác sao chép, di chuyển hoặc xóa đang chạy trên tệp nén này hoặc thư mục của nó. Hãy chạy lại khi thao tác đó xong.</string>
+    <string name="engine_error_stopped_unexplained">Tác vụ đã dừng mà không cho biết lý do. Hãy chạy lại để tiếp tục.</string>
 </resources>

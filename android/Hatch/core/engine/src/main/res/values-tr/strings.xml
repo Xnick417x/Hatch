@@ -59,4 +59,6 @@
     <string name="engine_error_missing_part">Bu arşivin bir parçası eksik: %1$s. Tüm parçaları aynı klasöre koyup yeniden deneyin.</string>
     <string name="engine_waiting_space">%1$s daha boş alan bekleniyor. Kendiliğinden devam eder.</string>
     <string name="engine_error_held_gone">Hatch bu dosyayı artık okuyamıyor. Geldiği uygulamadan Hatch ile yeniden paylaşın veya açın.</string>
+    <string name="engine_error_file_busy">Bu arşiv veya klasörü üzerinde bir kopyalama, taşıma ya da silme işlemi sürüyor. Bittiğinde yeniden çalıştırın.</string>
+    <string name="engine_error_stopped_unexplained">Görev bir neden belirtmeden durdu. Devam etmek için yeniden çalıştırın.</string>
 </resources>

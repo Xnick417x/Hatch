@@ -9,6 +9,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Resources
 import android.os.IBinder
 import android.os.PowerManager
 import android.text.format.Formatter
@@ -253,9 +254,21 @@ class FileOperationService : Service() {
     }
 }
 
+// The app's words for messages made away from a screen; FilesGraph sets them.
+object Words {
+    @Volatile private var res: Resources? = null
+
+    fun use(resources: Resources) {
+        res = resources
+    }
+
+    // Unit tests have no resources, so they get the string's id and arguments.
+    fun get(id: Int, vararg args: Any): String = res?.getString(id, *args) ?: listOf(id, *args).joinToString(" ")
+}
+
 // The file manager's objects, made once per process.
 class FilesGraph private constructor(context: Context) {
-    private val app = context.applicationContext
+    private val app = context.applicationContext.also { Words.use(it.resources) }
     val files: FileRepository = LocalFileRepository()
     val volumes: VolumeRepository = AndroidVolumeRepository(app)
     val appStorage = AndroidAppStorageRepository(app)

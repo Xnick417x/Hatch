@@ -330,7 +330,7 @@ internal fun AppStoragePane(
                     is StorageDestination.Local -> LocalTransfers.holding(listOf(dest.path)) { repo.exportItemsToLocal(treeUri, targets, dest.path, move) }
                     is StorageDestination.AppStorage -> {
                         if (move && dest.treeUri == treeUri && dest.documentId == current?.first) {
-                            Result.failure(IllegalArgumentException("Already in this folder."))
+                            Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
                         } else {
                             repo.transferSafItems(treeUri, targets, dest.treeUri, dest.documentId, move)
                         }
@@ -338,7 +338,7 @@ internal fun AppStoragePane(
                     is StorageDestination.Network -> {
                         val server = filesGraph.network.findServer(dest.serverId)
                         if (server == null) {
-                            Result.failure(IllegalArgumentException("Server not found."))
+                            Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_server_gone)))
                         } else {
                             filesGraph.network.importFromAppStorage(
                                 server,
@@ -362,7 +362,7 @@ internal fun AppStoragePane(
                         onDone()
                         scope.launch { snackbar.showFastSnackbar(if (move) msgMoved else msgCopied) }
                     },
-                    onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Transfer failed.") } },
+                    onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_transfer_failed)) } },
                 )
             } finally {
                 busy = false
@@ -409,7 +409,7 @@ internal fun AppStoragePane(
             loading = false
             refreshing = false
             rereading = false
-            error = "Invalid app storage URI."
+            error = context.getString(R.string.browser_app_storage_invalid)
             listedFor = null
             return@LaunchedEffect
         }
@@ -453,7 +453,7 @@ internal fun AppStoragePane(
                 rereading = false
             },
             onFailure = {
-                error = it.message ?: "Could not list app storage."
+                error = it.message ?: context.getString(R.string.browser_list_app_failed)
                 listedFor = docId
                 loading = false
                 refreshing = false
@@ -1084,7 +1084,7 @@ internal fun AppStoragePane(
                                         }
                                         is ClipSource.AppStorage -> {
                                             if (move && src.treeUri == treeUri && src.parentDocId == parentId) {
-                                                Result.failure(IllegalArgumentException("Already in this folder."))
+                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
                                             } else {
                                                 repo.transferSafItems(src.treeUri, src.items, treeUri, parentId, move)
                                             }
@@ -1092,7 +1092,7 @@ internal fun AppStoragePane(
                                         is ClipSource.Network -> {
                                             val server = filesGraph.network.findServer(src.serverId)
                                             if (server == null) {
-                                                Result.failure(IllegalArgumentException("Server not found."))
+                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_server_gone)))
                                             } else {
                                                 filesGraph.network.exportToAppStorage(
                                                     server,
@@ -1112,7 +1112,7 @@ internal fun AppStoragePane(
                                             reloadKey++
                                             scope.launch { snackbar.showFastSnackbar(if (move) msgMoved else msgCopied) }
                                         },
-                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Paste failed.") } },
+                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_paste_failed)) } },
                                     )
                                 } finally {
                                     busy = false
@@ -1427,7 +1427,7 @@ internal fun AppStoragePane(
                 scope.launch {
                     repo.createFolder(treeUri, current.first, folderName).fold(
                         onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not create folder.") },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_folder_failed)) },
                     )
                 }
             },
@@ -1451,7 +1451,7 @@ internal fun AppStoragePane(
                     busy = true
                     repo.createFile(treeUri, current.first, fileName).fold(
                         onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: "Could not create file.") },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_file_failed)) },
                     )
                     busy = false
                 }
@@ -1480,7 +1480,7 @@ internal fun AppStoragePane(
                             selection = emptySet()
                             reloadKey++
                         },
-                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: "Could not rename.") } },
+                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_rename_failed)) } },
                     )
                     renaming = renaming - target.documentId
                     busy = false
@@ -1525,7 +1525,7 @@ internal fun AppStoragePane(
                         onFailure = { err ->
                             selection = emptySet()
                             reloadKey++
-                            snackbar.showFastSnackbar(err.message ?: "Could not delete.")
+                            snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_delete_failed))
                         },
                     )
                     busy = false
@@ -1631,7 +1631,7 @@ private fun AppStoragePropertiesDialog(
                 val currentStats = stats
                 val sizeText = when {
                     !item.isDirectory && item.size > 1024L ->
-                        "${formats.size(item.size)} (${java.text.NumberFormat.getIntegerInstance().format(item.size)} bytes)"
+                        "${formats.size(item.size)} (${context.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(item.size))})"
                     !item.isDirectory && item.size >= 0L -> formats.size(item.size)
                     !item.isDirectory -> "—"
                     currentStats == null -> stringResource(R.string.browser_props_counting)
@@ -1739,7 +1739,7 @@ private fun AppStorageMultiPropertiesDialog(
                 val sizeText = when {
                     stats == null -> stringResource(R.string.browser_props_counting)
                     stats.bytes > 1024L ->
-                        "${formats.size(stats.bytes)} (${java.text.NumberFormat.getIntegerInstance().format(stats.bytes)} bytes)"
+                        "${formats.size(stats.bytes)} (${context.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(stats.bytes))})"
                     else -> formats.size(stats.bytes)
                 }
                 SafPropRow(stringResource(R.string.browser_props_size), sizeText)

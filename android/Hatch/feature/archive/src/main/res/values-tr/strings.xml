@@ -195,4 +195,7 @@
         <item quantity="one">%1$d öğe kopyalandı</item>
         <item quantity="other">%1$d öğe kopyalandı</item>
     </plurals>
+    <string name="archive_server_gone">Sunucu bulunamadı.</string>
+    <string name="archive_open_entry_failed">%1$s açılamadı.</string>
+    <string name="archive_read_files_failed">Dosyalar okunamadı.</string>
 </resources>

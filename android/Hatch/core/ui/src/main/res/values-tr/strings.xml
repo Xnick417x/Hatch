@@ -74,4 +74,6 @@
     <string name="ui_name_slash">Adlar / içeremez.</string>
     <string name="ui_folder_read_failed">Bu klasör okunamadı.</string>
     <string name="ui_create_failed">Burada oluşturulamadı.</string>
+    <string name="ui_editor_not_found">Dosya bulunamadı.</string>
+    <string name="ui_editor_cant_read">Bu dosya okunamıyor.</string>
 </resources>

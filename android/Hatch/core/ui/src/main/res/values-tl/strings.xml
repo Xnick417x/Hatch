@@ -74,4 +74,6 @@
     <string name="ui_name_slash">Hindi maaaring maglaman ng / ang mga pangalan.</string>
     <string name="ui_folder_read_failed">Hindi mabasa ang folder na ito.</string>
     <string name="ui_create_failed">Hindi ito magawa rito.</string>
+    <string name="ui_editor_not_found">Hindi nakita ang file.</string>
+    <string name="ui_editor_cant_read">Hindi mabasa ang file na ito.</string>
 </resources>

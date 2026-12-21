@@ -71,6 +71,10 @@ object Licenses {
             "unrar", R.string.settings_lib_unrar, R.string.settings_spdx_unrar,
             "https://www.rarlab.com/rar_add.htm", listOf(LicenseText.UNRAR), rarOnly = true,
         ),
+        LicenseEntry(
+            "openrar", R.string.settings_lib_openrar, R.string.settings_spdx_mit,
+            "https://github.com/geometric-dev/openrar", listOf(LicenseText.MIT), holder = "OpenRAR",
+        ),
         apache("androidx", R.string.settings_lib_androidx, "https://developer.android.com/jetpack/androidx"),
         apache("compose", R.string.settings_lib_compose, "https://developer.android.com/compose"),
         apache("material", R.string.settings_lib_material, "https://github.com/material-components/material-components-android"),

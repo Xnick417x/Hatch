@@ -1009,6 +1009,7 @@ internal class BrowserViewModel(
                 separateArchives = true,
                 overwrite = false,
                 splitBytes = dialog.splitBytes,
+                solid = dialog.solid,
             )
             return
         }
@@ -1030,6 +1031,7 @@ internal class BrowserViewModel(
                     initialDeleteSource = dialog.deleteSource,
                     initialSeparateArchives = false,
                     initialSplitBytes = dialog.splitBytes,
+                    initialSolid = dialog.solid,
                 ),
             )
         }
@@ -1059,6 +1061,7 @@ internal class BrowserViewModel(
         overwrite: Boolean? = null,
         splitBytes: Long? = null,
         removeSources: Boolean = false,
+        solid: Boolean = false,
     ) {
         val s = _state.value
         val selected = itemsFor(sources)
@@ -1100,6 +1103,7 @@ internal class BrowserViewModel(
                             allRegularFiles = allRegularFiles,
                             singleSourceName = singleSourceName,
                             splitBytes = splitBytes,
+                            solid = solid,
                         ),
                     )
                 }
@@ -1129,6 +1133,7 @@ internal class BrowserViewModel(
                         deleteSource = deleteSource,
                         overwrite = shouldOverwrite,
                         splitBytes = splitBytes,
+                        solid = solid,
                     ),
                 )
             }
@@ -1153,6 +1158,7 @@ internal class BrowserViewModel(
                             allRegularFiles = allRegularFiles,
                             singleSourceName = singleSourceName,
                             splitBytes = splitBytes,
+                            solid = solid,
                         ),
                     )
                 }
@@ -1175,6 +1181,7 @@ internal class BrowserViewModel(
                     overwrite = shouldOverwrite,
                     splitBytes = splitBytes,
                     removeSources = removeSources,
+                    solid = solid,
                 ),
             )
         }

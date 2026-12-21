@@ -281,10 +281,16 @@ internal fun InfoRow(
     value: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    note: String? = null,
 ) {
     ListItem(
         headlineContent = { Text(title) },
-        supportingContent = { Text(value) },
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(value)
+                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall)
+            }
+        },
         leadingContent = icon?.let { { RowIcon(it) } },
         modifier = modifier,
     )

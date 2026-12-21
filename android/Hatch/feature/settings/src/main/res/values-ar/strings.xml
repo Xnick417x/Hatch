@@ -95,8 +95,6 @@
     <string name="settings_loading">جارٍ التحميل</string>
     <string name="settings_engine_not_loaded">تعذّر تحميله على هذا الجهاز</string>
     <string name="settings_rar_support">دعم RAR</string>
-    <string name="settings_rar_included">مضمّن في هذا الإصدار</string>
-    <string name="settings_rar_not_included">غير مضمّن في هذا الإصدار</string>
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_privacy_body">لا يحتوي Hatch على تحليلات أو إعلانات أو قياس عن بُعد. يُستخدم الوصول إلى الشبكة فقط لخوادم FTP/SFTP التي تُعدّها أو لخادم Wi-Fi FTP المحلي الذي تبدأ تشغيله؛ وتبقى بيانات الاعتماد على هذا الجهاز.</string>
     <string name="settings_android_repo">Hatch على Android</string>
@@ -125,4 +123,7 @@
     <string name="settings_extract_remembered_value">المحفوظ: %1$s. انقر للمسح.</string>
     <string name="settings_extract_remembered_here">بجوار الأرشيف</string>
     <string name="settings_extract_remembered_new">مجلد جديد باسم الأرشيف</string>
+    <string name="settings_rar_extract_create">استخراج وإنشاء</string>
+    <string name="settings_rar_create_only">الإنشاء فقط؛ يتطلب الاستخراج الإصدار الكامل</string>
+    <string name="settings_rar_openrar_note">تُنشأ أرشيفات RAR باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
 </resources>

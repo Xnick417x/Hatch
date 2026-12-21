@@ -529,4 +529,5 @@
     <string name="browser_xapk_invalid">இந்தத் தொகுப்பு செல்லாது.</string>
     <string name="browser_xapk_extract_failed">பிரித்தெடுத்தல் தோல்வியடைந்தது.</string>
     <string name="browser_xapk_create_failed">XAPK-ஐ உருவாக்க முடியவில்லை.</string>
+    <string name="browser_compress_solid">திட காப்பகம் (சிறியது, ஆனால் ஒரு கோப்பைத் திறப்பது மெதுவானது)</string>
 </resources>

@@ -496,4 +496,5 @@
     <string name="browser_xapk_invalid">此套件組合無效。</string>
     <string name="browser_xapk_extract_failed">解壓縮失敗。</string>
     <string name="browser_xapk_create_failed">無法建立 XAPK。</string>
+    <string name="browser_compress_solid">固實壓縮檔（更小，但單獨開啟某個檔案較慢）</string>
 </resources>

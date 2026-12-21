@@ -496,4 +496,5 @@
     <string name="browser_xapk_invalid">이 번들은 올바르지 않습니다.</string>
     <string name="browser_xapk_extract_failed">압축을 풀지 못했습니다.</string>
     <string name="browser_xapk_create_failed">XAPK를 만들 수 없습니다.</string>
+    <string name="browser_compress_solid">솔리드 압축 (더 작지만 파일 하나를 여는 데 더 느림)</string>
 </resources>

@@ -556,4 +556,5 @@
     <string name="browser_xapk_invalid">This bundle is not valid.</string>
     <string name="browser_xapk_extract_failed">Extraction failed.</string>
     <string name="browser_xapk_create_failed">Could not create the XAPK.</string>
+    <string name="browser_compress_solid">Solid archive (smaller, but slower to open one file)</string>
 </resources>

@@ -130,8 +130,8 @@ internal fun PaneDialogs(
             defaultDeleteSource = state.settings.deleteSourceAfterCompress,
             defaultSeparateArchives = state.settings.createSeparateArchives,
             validate = { name, format -> checks.compress(name, format)?.let { nameProblemText(res, it) } },
-            onConfirm = { name, format, level, password, encryption, deleteSource, separateArchives, splitBytes, removeSources ->
-                onEvent(PaneEvent.Compress(d.sources, name, format, level, password, encryption, deleteSource, separateArchives, splitBytes = splitBytes, removeSources = removeSources))
+            onConfirm = { name, format, level, password, encryption, deleteSource, separateArchives, splitBytes, removeSources, solid ->
+                onEvent(PaneEvent.Compress(d.sources, name, format, level, password, encryption, deleteSource, separateArchives, splitBytes = splitBytes, removeSources = removeSources, solid = solid))
             },
             onDismiss = dismiss,
         )
@@ -150,6 +150,7 @@ internal fun PaneDialogs(
                         separateArchives = d.separateArchives,
                         overwrite = true,
                         splitBytes = d.splitBytes,
+                        solid = d.solid,
                     ),
                 )
             },
@@ -227,6 +228,7 @@ private fun CompressDialog(
         separateArchives: Boolean,
         splitBytes: Long?,
         removeSources: Boolean,
+        solid: Boolean,
     ) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -236,6 +238,7 @@ private fun CompressDialog(
     }
     var deleteSource by remember(dialog) { mutableStateOf(dialog.initialDeleteSource ?: defaultDeleteSource) }
     var removeSources by remember(dialog) { mutableStateOf(false) }
+    var solid by remember(dialog) { mutableStateOf(dialog.initialSolid) }
     var split by remember(dialog) { mutableStateOf(SplitSize.from(dialog.initialSplitBytes)) }
     var customSplitMb by remember(dialog) { mutableStateOf(dialog.initialSplitBytes?.takeIf { split == SplitSize.CUSTOM }?.let { (it / MB).toString() }.orEmpty()) }
     var splitExpanded by remember { mutableStateOf(false) }
@@ -464,6 +467,18 @@ private fun CompressDialog(
                         )
                     }
                 }
+                if (activeFormat == ArchiveFormat.RAR) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { solid = !solid },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = solid, onCheckedChange = { solid = it })
+                        Text(
+                            stringResource(R.string.browser_compress_solid),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
                 if (canRemoveAsAddedNow(dialog, activeFormat, password, splitBytes)) Row(
                     modifier = Modifier.fillMaxWidth().clickable {
                         removeSources = !removeSources
@@ -505,6 +520,7 @@ private fun CompressDialog(
                         separateArchives,
                         splitBytes,
                         removeSources && canRemoveAsAddedNow(dialog, activeFormat, password, splitBytes),
+                        solid && activeFormat == ArchiveFormat.RAR,
                     )
                 },
                 enabled = error == null && splitError == null,
@@ -565,7 +581,7 @@ private fun OverwriteDialog(
 }
 
 private fun encryptionLabel(format: ArchiveFormat, encryption: ArchiveEncryption): Int = when {
-    format == ArchiveFormat.SEVEN_Z && encryption == ArchiveEncryption.AES_256 -> R.string.browser_enc_aes256_headers
+    format != ArchiveFormat.ZIP && encryption == ArchiveEncryption.AES_256 -> R.string.browser_enc_aes256_headers
     encryption == ArchiveEncryption.AES_256_DATA_ONLY -> R.string.browser_enc_aes256_data
     encryption == ArchiveEncryption.AES_128 -> R.string.browser_enc_aes128
     encryption == ArchiveEncryption.ZIP_CRYPTO -> R.string.browser_enc_zipcrypto

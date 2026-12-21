@@ -93,8 +93,6 @@
     <string name="settings_loading">Загрузка</string>
     <string name="settings_engine_not_loaded">Не удалось загрузить на этом устройстве</string>
     <string name="settings_rar_support">Поддержка RAR</string>
-    <string name="settings_rar_included">Входит в эту сборку</string>
-    <string name="settings_rar_not_included">Не входит в эту сборку</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_privacy_body">В Hatch нет аналитики, рекламы и телеметрии. Сеть используется только для настроенных вами FTP/SFTP-серверов или запущенного локального FTP-сервера по Wi-Fi; учётные данные остаются на этом устройстве.</string>
     <string name="settings_android_repo">Hatch на Android</string>
@@ -123,4 +121,7 @@
     <string name="settings_extract_remembered_value">Запомнено: %1$s. Нажмите, чтобы сбросить.</string>
     <string name="settings_extract_remembered_here">рядом с архивом</string>
     <string name="settings_extract_remembered_new">новая папка с названием архива</string>
+    <string name="settings_rar_extract_create">Распаковка и создание</string>
+    <string name="settings_rar_create_only">Только создание; для распаковки нужна версия Full</string>
+    <string name="settings_rar_openrar_note">RAR-архивы создаются с помощью OpenRAR — открытой реализации RAR 5, написанной методом «чистой комнаты», без кода UnRAR и WinRAR. Не связано с RARLAB; RAR и WinRAR — товарные знаки их владельцев.</string>
 </resources>

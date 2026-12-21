@@ -24,6 +24,7 @@ Needs:
 - JDK 21 or later
 - Android SDK platform 37
 - NDK 29.0.14206865
+- CMake 3.22 or later, for OpenRAR
 - Rust from `rust-toolchain.toml`, with the Android targets and cargo-ndk:
 
 ```sh
@@ -31,29 +32,31 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 cargo install cargo-ndk --version 4.1.2 --locked
 ```
 
+OpenRAR, which makes RAR archives in both flavors, is a submodule, so clone with `git clone --recurse-submodules` or run `git submodule update --init` once.
+
 Then, in this folder:
 
 ```sh
-# With RAR
+# With RAR extraction (UnRAR)
 ./gradlew assembleFullDebug -Phatchzip.rar=true
 
-# Free software only, without any UnRAR code
+# Free software only, without any UnRAR code (still makes RAR archives)
 ./gradlew assembleFossDebug -Phatchzip.rar=false
 ```
 
-The engine is built first, through cargo-ndk. Use the flavor and the `hatchzip.rar` value together as shown: the flavor alone does not decide whether RAR is included.
+The engine is built first, through cargo-ndk. Use the flavor and the `hatchzip.rar` value together as shown: the flavor alone does not decide whether RAR extraction is included.
 
 | Property | Default | Does |
 |---|---|---|
 | `hatchzip.abis` | `arm64-v8a,armeabi-v7a,x86_64` | Processor types to build for; `x86_64` alone is enough for an emulator |
-| `hatchzip.rar` | `auto` | RAR support. `auto` turns it on, except on Windows, where UnRAR can't be built for Android |
+| `hatchzip.rar` | `auto` | RAR extraction (UnRAR). `auto` turns it on, except on Windows, where UnRAR can't be built for Android |
 | `hatchzip.buildRust` | `true` | `false` skips the engine and builds only the Kotlin side |
 
 ## Tests
 
 ```sh
 # In the repository's main folder: the bridge and the driver
-cargo test -p hatchzip-driver -p hatch-android --features hatch-android/rar --locked
+cargo test -p hatchzip-driver -p hatch-android --features hatch-android/rar,hatch-android/openrar --locked
 
 # In this folder: unit tests and lint
 ./gradlew testFullDebugUnitTest lintFullDebug -Phatchzip.rar=true

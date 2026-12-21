@@ -103,8 +103,6 @@
     <string name="settings_loading">Loading</string>
     <string name="settings_engine_not_loaded">Could not be loaded on this device</string>
     <string name="settings_rar_support">RAR support</string>
-    <string name="settings_rar_included">Included in this build</string>
-    <string name="settings_rar_not_included">Not included in this build</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_body">Hatch has no analytics, ads or telemetry. Network access is used only for FTP/SFTP servers you configure or the local Wi-Fi FTP server you start; credentials stay on this device.</string>
     <string name="settings_android_repo">Hatch on Android</string>
@@ -148,6 +146,7 @@
     <string name="settings_lib_fs4" translatable="false">fs4</string>
     <string name="settings_lib_libc" translatable="false">libc</string>
     <string name="settings_lib_jni" translatable="false">jni</string>
+    <string name="settings_lib_openrar" translatable="false">OpenRAR</string>
     <string name="settings_lib_unrar" translatable="false">UnRAR</string>
     <string name="settings_lib_androidx" translatable="false">AndroidX</string>
     <string name="settings_lib_compose" translatable="false">Jetpack Compose</string>
@@ -174,4 +173,7 @@
     <string name="settings_extract_remembered_value">Remembered: %1$s. Tap to clear.</string>
     <string name="settings_extract_remembered_here">next to the archive</string>
     <string name="settings_extract_remembered_new">a new folder named after the archive</string>
+    <string name="settings_rar_extract_create">Extract and create</string>
+    <string name="settings_rar_create_only">Create only; extracting needs the Full build</string>
+    <string name="settings_rar_openrar_note">RAR archives are made with OpenRAR, an open-source, clean-room RAR 5 implementation with no UnRAR or WinRAR code. Not affiliated with RARLAB; RAR and WinRAR are trademarks of their owners.</string>
 </resources>

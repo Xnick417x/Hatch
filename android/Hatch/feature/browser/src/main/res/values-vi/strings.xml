@@ -496,4 +496,5 @@
     <string name="browser_xapk_invalid">Gói này không hợp lệ.</string>
     <string name="browser_xapk_extract_failed">Giải nén không thành công.</string>
     <string name="browser_xapk_create_failed">Không thể tạo XAPK.</string>
+    <string name="browser_compress_solid">Tệp nén liền khối (nhỏ hơn, nhưng mở một tệp chậm hơn)</string>
 </resources>

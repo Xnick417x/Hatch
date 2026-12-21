@@ -91,8 +91,6 @@
     <string name="settings_loading">లోడ్ అవుతోంది</string>
     <string name="settings_engine_not_loaded">ఈ పరికరంలో లోడ్ చేయడం సాధ్యం కాలేదు</string>
     <string name="settings_rar_support">RAR మద్దతు</string>
-    <string name="settings_rar_included">ఈ బిల్డ్‌లో చేర్చబడింది</string>
-    <string name="settings_rar_not_included">ఈ బిల్డ్‌లో చేర్చబడలేదు</string>
     <string name="settings_privacy">గోప్యత</string>
     <string name="settings_privacy_body">Hatchలో అనలిటిక్స్, ప్రకటనలు లేదా టెలిమెట్రీ లేవు. మీరు కాన్ఫిగర్ చేసే FTP/SFTP సర్వర్‌ల కోసం లేదా మీరు ప్రారంభించే లోకల్ Wi-Fi FTP సర్వర్ కోసం మాత్రమే నెట్‌వర్క్ యాక్సెస్ వాడబడుతుంది; క్రెడెన్షియల్‌లు ఈ పరికరంలోనే ఉంటాయి.</string>
     <string name="settings_android_repo">Androidలో Hatch</string>
@@ -121,4 +119,7 @@
     <string name="settings_extract_remembered_value">గుర్తుంచుకున్నది: %1$s. క్లియర్ చేయడానికి నొక్కండి.</string>
     <string name="settings_extract_remembered_here">ఆర్కైవ్ పక్కనే</string>
     <string name="settings_extract_remembered_new">ఆర్కైవ్ పేరుతో కొత్త ఫోల్డర్</string>
+    <string name="settings_rar_extract_create">ఎక్స్‌ట్రాక్ట్ చేయడం మరియు సృష్టించడం</string>
+    <string name="settings_rar_create_only">సృష్టించడం మాత్రమే; ఎక్స్‌ట్రాక్ట్ చేయడానికి Full బిల్డ్ అవసరం</string>
+    <string name="settings_rar_openrar_note">RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
 </resources>

@@ -661,4 +661,5 @@
     <string name="browser_xapk_invalid">هذه الحزمة غير صالحة.</string>
     <string name="browser_xapk_extract_failed">فشل الاستخراج.</string>
     <string name="browser_xapk_create_failed">تعذّر إنشاء ملف XAPK.</string>
+    <string name="browser_compress_solid">أرشيف متصل (أصغر حجمًا، لكن فتح ملف واحد أبطأ)</string>
 </resources>

@@ -90,8 +90,6 @@
     <string name="settings_loading">Memuat</string>
     <string name="settings_engine_not_loaded">Tidak dapat dimuat di perangkat ini</string>
     <string name="settings_rar_support">Dukungan RAR</string>
-    <string name="settings_rar_included">Disertakan dalam build ini</string>
-    <string name="settings_rar_not_included">Tidak disertakan dalam build ini</string>
     <string name="settings_privacy">Privasi</string>
     <string name="settings_privacy_body">Hatch tidak memiliki analitik, iklan, atau telemetri. Akses jaringan hanya digunakan untuk server FTP/SFTP yang Anda atur atau server FTP Wi-Fi lokal yang Anda mulai; kredensial tetap di perangkat ini.</string>
     <string name="settings_android_repo">Hatch di Android</string>
@@ -120,4 +118,7 @@
     <string name="settings_extract_remembered_value">Diingat: %1$s. Ketuk untuk menghapus.</string>
     <string name="settings_extract_remembered_here">di samping arsip</string>
     <string name="settings_extract_remembered_new">folder baru dengan nama arsip</string>
+    <string name="settings_rar_extract_create">Ekstrak dan buat</string>
+    <string name="settings_rar_create_only">Hanya membuat; ekstrak memerlukan versi Full</string>
+    <string name="settings_rar_openrar_note">Arsip RAR dibuat dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
 </resources>

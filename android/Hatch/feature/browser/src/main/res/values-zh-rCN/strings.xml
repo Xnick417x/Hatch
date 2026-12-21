@@ -496,4 +496,5 @@
     <string name="browser_xapk_invalid">此包无效。</string>
     <string name="browser_xapk_extract_failed">解压失败。</string>
     <string name="browser_xapk_create_failed">无法创建 XAPK。</string>
+    <string name="browser_compress_solid">固实压缩包（更小，但单独打开某个文件更慢）</string>
 </resources>

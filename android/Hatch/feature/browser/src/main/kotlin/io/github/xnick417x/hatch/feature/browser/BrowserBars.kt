@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.files.ClipMode
+import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.FileOperationService
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.SortField
@@ -668,6 +669,10 @@ internal fun SelectionBottomBar(
     }
 }
 
+// Native compression names its archive as the current item; the title has it.
+private fun compressTarget(op: OperationState): String? =
+    (op.operation as? FileOperation.Compress)?.let { java.io.File(it.zipPath).name }
+
 // A slim bar with the running operation's progress and a way to stop it.
 @Composable
 internal fun OperationStrip(op: OperationState, onCancel: () -> Unit, modifier: Modifier = Modifier) {
@@ -683,7 +688,7 @@ internal fun OperationStrip(op: OperationState, onCancel: () -> Unit, modifier: 
             }
             Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    listOfNotNull(title, op.currentName).joinToString(", "),
+                    listOfNotNull(title, op.currentName?.takeUnless { it == compressTarget(op) }).joinToString(", "),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.MiddleEllipsis,

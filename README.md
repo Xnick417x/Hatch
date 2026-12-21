@@ -37,7 +37,7 @@ Hatchzip for Android</h1>
 
 - **In-place archive extraction** — Checks free space up front, extracts from the end, truncates or deletes finished archive bytes as files land safely on disk (using per-file and per-directory `fsync` for Android FUSE safety), and supports crash-safe **pause, resume, and restore** (ZIP, 7z, RAR 4/5 in Full builds, TAR, `.tar.gz`, `.tar.bz2`, `.tar.xz`, `.tar.zst`, `.tar.lz4`, double-compressed streams, `.ar` / `.deb` packages, `.iso` disc images (ISO 9660 and UDF), and split `.001` / `.z01` / `.partN.rar` volumes). `.rpm` packages extract with the archive kept.
 - **Separate extract modes** — **Extract here**, **Extract to folder**, and **Extract to…** folder picker, plus inspecting archives and extracting single files or folders directly.
-- **Multi-format archive creation** — Create `ZIP`, `7Z`, `TAR`, `TAR.GZ`, `TAR.BZ2`, `TAR.XZ`, `TAR.ZST`, `TAR.LZ4`, and single-stream compressed files with configurable compression levels and password encryption (`AES-256`, `AES-128`, `ZipCrypto`, and 7z encrypted filenames).
+- **Multi-format archive creation** — Create `ZIP`, `7Z`, `RAR`, `TAR`, `TAR.GZ`, `TAR.BZ2`, `TAR.XZ`, `TAR.ZST`, `TAR.LZ4`, and single-stream compressed files with configurable compression levels and password encryption (`AES-256`, `AES-128`, `ZipCrypto`, and 7z/RAR encrypted filenames). RAR archives (RAR 5, optionally solid and split into parts) are made in **both** flavors with [OpenRAR](#about-rar-creation).
 - **Simultaneous tasks** — Run several compressions and extractions at once; each one can be paused or cancelled on its own, and tasks touching the same files wait their turn. Copies and moves keep running alongside them.
 - **Built-in viewers & editor** — Swipeable Material 3 **image, video, and audio viewer** (pinch-zoom, rotate, Fit/Fill, scrubbing, speed, loop, mute, metadata sheet), **text editor** (find, word wrap, atomic save), and **offline sandboxed HTML viewer**. An **Edit** button hands the current photo or video to your editor app.
 - **Material 3 file manager** — Adaptive single/dual-pane layout, real APK icons, media thumbnails, pull-to-refresh, bookmarks, Recents (files you opened, new downloads, photos and screenshots, extracted folders and new archives), **Go to location** from Recents, bookmarks and search, recursive search, Trash with a permanent-delete toggle, Properties with SHA-256 hashing, and OLED pure-black + Dynamic Color themes.
@@ -70,10 +70,17 @@ Download signed release APKs with verified `SHA256SUMS.txt` checksums directly f
 
 | Flavor | File | RAR Support | Intended Distribution |
 |---|---|---|---|
-| **Full** | `Hatch-android-vX.Y.Z-full.apk` | Included (via UnRAR) | GitHub Releases & Google Play |
-| **FOSS** | `Hatch-android-vX.Y.Z-foss.apk` | Excluded (100% FOSS) | F-Droid & GitHub Releases |
+| **Full** | `Hatch-android-vX.Y.Z-full.apk` | Extract (UnRAR) and create (OpenRAR) | GitHub Releases & Google Play |
+| **FOSS** | `Hatch-android-vX.Y.Z-foss.apk` | Create only (OpenRAR, 100% FOSS) | F-Droid & GitHub Releases |
 
 Every release includes `SHA256SUMS.txt` so you can verify downloads before installing.
+
+### About RAR creation
+
+> [!NOTE]
+> Hatch makes RAR archives with **[OpenRAR](https://github.com/geometric-dev/openrar)** (MIT), an independent, open-source, **clean-room** implementation of the published RAR 5.0 format. It contains no UnRAR or WinRAR code, so it is in both flavors, including the 100% FOSS build. Hatch's own changes to it (in the [Xnick417x/openrar](https://github.com/Xnick417x/openrar) fork Hatch builds from, and offered upstream) were written only from OpenRAR's own code and documentation, and tested with 7-Zip, unrar and bsdtar as outside tools; no other RAR implementation's source was read.
+>
+> Neither Hatch nor OpenRAR is affiliated with or endorsed by RARLAB or win.rar GmbH. "RAR" and "WinRAR" are trademarks of their respective owners and are named here only to describe the file format. RAR creation is new in Hatch: archives are checked against 7-Zip, unrar and bsdtar, but keep a copy of anything important until you have checked the archive opens.
 
 ## Screenshots
 
@@ -112,7 +119,7 @@ With JDK 21+, the Android SDK and NDK, Rust and `cargo-ndk` installed, run this 
 ./gradlew assembleFullDebug -Phatchzip.rar=true
 ```
 
-[android/Hatch/README.md](android/Hatch/README.md) has the exact versions, the build without UnRAR, tests and signed releases.
+Clone with `git clone --recurse-submodules` (or run `git submodule update --init` in an existing clone): OpenRAR is a submodule. [android/Hatch/README.md](android/Hatch/README.md) has the exact versions, the build without UnRAR, tests and signed releases.
 
 ## Contributing
 
@@ -136,6 +143,7 @@ Hatch for Android is dual-licensed under either:
 at your option. See [NOTICE](NOTICE) for full upstream attribution.
 
 - **Upstream Engine:** Built on **[HatchZip](https://github.com/xevrion/hatchzip)** by [Yash Bavadiya](https://github.com/xevrion) ([hatchzip.dev](https://hatchzip.dev)), dual-licensed under `MIT OR Apache-2.0`.
+- **OpenRAR (both flavors):** RAR creation uses [OpenRAR](https://github.com/geometric-dev/openrar) by geometric-dev under the `MIT` License, built from the `third_party/openrar` submodule. See [About RAR creation](#about-rar-creation).
 - **UnRAR (`full` flavor only):** Builds compiled with `-Phatchzip.rar=true` include UnRAR source code under the **[UnRAR License](LICENSE-UNRAR)**. Builds compiled with `-Phatchzip.rar=false` (`foss` flavor) exclude UnRAR completely and contain only open-source software.
 - **Networking (`core:filesystem`):** Uses [Apache Commons Net](https://commons.apache.org/proper/commons-net/) (`Apache-2.0`), [mwiede/jsch](https://github.com/mwiede/jsch) (`BSD-3-Clause`) and [Bouncy Castle](https://www.bouncycastle.org) (`MIT`).
 - **Hatch Mode graphics (`hatch-extraction.webp`, `hatch-info.webp`):** By [biplov13b](https://github.com/biplov13b) / [KaiHatch](https://github.com/biplov13b/KaiHatch).

@@ -562,4 +562,5 @@
     <string name="browser_xapk_invalid">Este paquete no es válido.</string>
     <string name="browser_xapk_extract_failed">Error en la extracción.</string>
     <string name="browser_xapk_create_failed">No se pudo crear el XAPK.</string>
+    <string name="browser_compress_solid">Archivo sólido (más pequeño, pero abrir un solo archivo es más lento)</string>
 </resources>

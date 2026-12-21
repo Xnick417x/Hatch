@@ -60,9 +60,8 @@ abstract class CargoNdkTask @Inject constructor(
         abis.get().forEach { args += listOf("-t", it) }
         args += listOf("-P", minSdk.get().toString(), "-o", out.absolutePath)
         args += listOf("build", "--release", "-p", "hatch-android")
-        if (rar.get()) {
-            args += listOf("--features", "rar")
-        }
+        // openrar makes RAR archives in both flavours; UnRAR only in full.
+        args += listOf("--features", if (rar.get()) "openrar,rar" else "openrar")
         logger.lifecycle("cargo ${args.joinToString(" ")}")
         exec.exec {
             workingDir = workspace.get().asFile

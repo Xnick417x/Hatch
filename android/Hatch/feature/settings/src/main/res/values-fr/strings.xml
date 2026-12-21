@@ -92,8 +92,6 @@
     <string name="settings_loading">Chargement</string>
     <string name="settings_engine_not_loaded">Impossible de le charger sur cet appareil</string>
     <string name="settings_rar_support">Prise en charge de RAR</string>
-    <string name="settings_rar_included">Incluse dans cette version</string>
-    <string name="settings_rar_not_included">Non incluse dans cette version</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="settings_privacy_body">Hatch n\'a ni statistiques, ni publicité, ni télémétrie. L\'accès réseau sert uniquement aux serveurs FTP/SFTP que vous configurez ou au serveur FTP Wi-Fi local que vous démarrez ; les identifiants restent sur cet appareil.</string>
     <string name="settings_android_repo">Hatch sur Android</string>
@@ -122,4 +120,7 @@
     <string name="settings_extract_remembered_value">Mémorisé : %1$s. Appuyez pour effacer.</string>
     <string name="settings_extract_remembered_here">à côté de l\'archive</string>
     <string name="settings_extract_remembered_new">un nouveau dossier portant le nom de l\'archive</string>
+    <string name="settings_rar_extract_create">Extraire et créer</string>
+    <string name="settings_rar_create_only">Création uniquement ; l\'extraction nécessite la version Full</string>
+    <string name="settings_rar_openrar_note">Les archives RAR sont créées avec OpenRAR, une implémentation open source en salle blanche de RAR 5, sans code d\'UnRAR ni de WinRAR. Sans lien avec RARLAB ; RAR et WinRAR sont des marques de leurs propriétaires.</string>
 </resources>

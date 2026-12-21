@@ -794,8 +794,9 @@ private fun AboutSection(state: SettingsUiState, actions: SettingsActions) {
         if (about != null && about.engineAvailable) {
             InfoRow(
                 title = stringResource(R.string.settings_rar_support),
-                value = stringResource(if (about.rarIncluded) R.string.settings_rar_included else R.string.settings_rar_not_included),
+                value = stringResource(if (about.rarIncluded) R.string.settings_rar_extract_create else R.string.settings_rar_create_only),
                 icon = Icons.Outlined.Inventory2,
+                note = stringResource(R.string.settings_rar_openrar_note),
             )
         }
         InfoRow(

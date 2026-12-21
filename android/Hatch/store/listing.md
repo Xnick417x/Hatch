@@ -28,9 +28,10 @@ Extracting
 - Test an archive without extracting it
 
 Compressing
-- Compress files and folders into ZIP, 7z, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ4, and single-stream formats
+- Compress files and folders into ZIP, 7z, RAR, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ4, and single-stream formats
 - Choose compression levels (Store through Maximum)
-- Optional password encryption with AES-256, AES-128, or ZipCrypto
+- Optional password encryption with AES-256, AES-128, or ZipCrypto, with hidden file names for 7z and RAR
+- RAR archives come from OpenRAR, an open-source, clean-room RAR 5 implementation with no WinRAR code; not affiliated with RARLAB
 - Run several compressions and extractions at the same time, each with its own Cancel, while copies and moves keep going
 
 Built-in viewers & editor

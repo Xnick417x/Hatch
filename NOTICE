@@ -22,6 +22,15 @@ Modifications in this repository include:
   Storage Access Framework (SAF) app storage browsing, and optional FTP/SFTP
   remote server support.
 
+RAR Creation (All builds):
+
+Both flavors make RAR archives with OpenRAR (third_party/openrar), an
+independent, clean-room implementation of the published RAR 5.0 format,
+Copyright (c) 2026 geometric-dev, under the MIT License
+(third_party/openrar/LICENSE). OpenRAR contains no UnRAR or WinRAR code and is
+not affiliated with or endorsed by RARLAB or win.rar GmbH. "RAR" and "WinRAR"
+are trademarks of their respective owners.
+
 Optional Non-Free Component (Excluded from FOSS / F-Droid builds):
 
 Builds compiled with the Cargo `rar` feature (`-Phatchzip.rar=true`) include

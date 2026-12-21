@@ -496,4 +496,5 @@
     <string name="browser_xapk_invalid">Bundel ini tidak valid.</string>
     <string name="browser_xapk_extract_failed">Ekstraksi gagal.</string>
     <string name="browser_xapk_create_failed">XAPK tidak dapat dibuat.</string>
+    <string name="browser_compress_solid">Arsip solid (lebih kecil, tetapi membuka satu file lebih lambat)</string>
 </resources>

@@ -529,4 +529,5 @@
     <string name="browser_xapk_invalid">यह बंडल मान्य नहीं है।</string>
     <string name="browser_xapk_extract_failed">एक्सट्रैक्शन विफल रहा।</string>
     <string name="browser_xapk_create_failed">XAPK नहीं बनाया जा सका।</string>
+    <string name="browser_compress_solid">सॉलिड आर्काइव (छोटा, लेकिन एक फ़ाइल खोलना धीमा)</string>
 </resources>

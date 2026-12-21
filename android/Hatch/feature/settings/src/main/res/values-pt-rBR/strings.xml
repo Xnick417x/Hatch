@@ -92,8 +92,6 @@
     <string name="settings_loading">Carregando</string>
     <string name="settings_engine_not_loaded">Não foi possível carregar neste dispositivo</string>
     <string name="settings_rar_support">Suporte a RAR</string>
-    <string name="settings_rar_included">Incluído nesta versão</string>
-    <string name="settings_rar_not_included">Não incluído nesta versão</string>
     <string name="settings_privacy">Privacidade</string>
     <string name="settings_privacy_body">O Hatch não tem análises, anúncios nem telemetria. O acesso à rede é usado apenas para os servidores FTP/SFTP que você configurar ou o servidor FTP por Wi-Fi local que você iniciar; as credenciais ficam neste dispositivo.</string>
     <string name="settings_android_repo">Hatch no Android</string>
@@ -122,4 +120,7 @@
     <string name="settings_extract_remembered_value">Lembrado: %1$s. Toque para limpar.</string>
     <string name="settings_extract_remembered_here">ao lado do arquivo compactado</string>
     <string name="settings_extract_remembered_new">uma nova pasta com o nome do arquivo compactado</string>
+    <string name="settings_rar_extract_create">Extrair e criar</string>
+    <string name="settings_rar_create_only">Apenas criar; extrair requer a versão Full</string>
+    <string name="settings_rar_openrar_note">Os arquivos RAR são criados com o OpenRAR, uma implementação de código aberto e em sala limpa do RAR 5, sem código do UnRAR ou do WinRAR. Não é afiliado à RARLAB; RAR e WinRAR são marcas de seus proprietários.</string>
 </resources>

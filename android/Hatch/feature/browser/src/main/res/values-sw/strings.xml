@@ -529,4 +529,5 @@
     <string name="browser_xapk_invalid">Bando hili si sahihi.</string>
     <string name="browser_xapk_extract_failed">Utoaji umeshindwa.</string>
     <string name="browser_xapk_create_failed">XAPK haikuweza kuundwa.</string>
+    <string name="browser_compress_solid">Kumbukumbu imara (ndogo zaidi, lakini kufungua faili moja ni polepole)</string>
 </resources>

@@ -90,8 +90,6 @@
     <string name="settings_loading">読み込み中</string>
     <string name="settings_engine_not_loaded">このデバイスでは読み込めませんでした</string>
     <string name="settings_rar_support">RAR 対応</string>
-    <string name="settings_rar_included">このビルドに含まれています</string>
-    <string name="settings_rar_not_included">このビルドには含まれていません</string>
     <string name="settings_privacy">プライバシー</string>
     <string name="settings_privacy_body">Hatch には分析、広告、テレメトリがありません。ネットワークは、設定した FTP/SFTP サーバー、または自分で起動したローカルの Wi-Fi FTP サーバーにのみ使用され、認証情報はこのデバイスから外に出ません。</string>
     <string name="settings_android_repo">Android 版 Hatch</string>
@@ -120,4 +118,7 @@
     <string name="settings_extract_remembered_value">記憶中: %1$s。タップして消去します。</string>
     <string name="settings_extract_remembered_here">アーカイブと同じ場所</string>
     <string name="settings_extract_remembered_new">アーカイブ名の新しいフォルダ</string>
+    <string name="settings_rar_extract_create">展開と作成</string>
+    <string name="settings_rar_create_only">作成のみ（展開には Full 版が必要）</string>
+    <string name="settings_rar_openrar_note">RAR 書庫は OpenRAR で作成されます。OpenRAR は UnRAR や WinRAR のコードを含まない、オープンソースのクリーンルーム方式による RAR 5 の実装です。RARLAB とは無関係です。RAR と WinRAR は各所有者の商標です。</string>
 </resources>

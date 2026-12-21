@@ -91,8 +91,6 @@
     <string name="settings_loading">ஏற்றுகிறது</string>
     <string name="settings_engine_not_loaded">இந்தச் சாதனத்தில் ஏற்ற முடியவில்லை</string>
     <string name="settings_rar_support">RAR ஆதரவு</string>
-    <string name="settings_rar_included">இந்த உருவாக்கத்தில் உள்ளது</string>
-    <string name="settings_rar_not_included">இந்த உருவாக்கத்தில் இல்லை</string>
     <string name="settings_privacy">தனியுரிமை</string>
     <string name="settings_privacy_body">Hatch இல் பகுப்பாய்வு, விளம்பரங்கள், தொலைமானி எதுவும் இல்லை. நீங்கள் அமைக்கும் FTP/SFTP சேவையகங்களுக்கும் நீங்கள் தொடங்கும் உள்ளூர் Wi-Fi FTP சேவையகத்திற்கும் மட்டுமே நெட்வொர்க் அணுகல் பயன்படுத்தப்படுகிறது; சான்றுகள் இந்தச் சாதனத்திலேயே இருக்கும்.</string>
     <string name="settings_android_repo">Android இல் Hatch</string>
@@ -121,4 +119,7 @@
     <string name="settings_extract_remembered_value">நினைவில் உள்ளது: %1$s. அழிக்கத் தட்டவும்.</string>
     <string name="settings_extract_remembered_here">காப்பகத்திற்கு அருகில்</string>
     <string name="settings_extract_remembered_new">காப்பகத்தின் பெயரில் புதிய கோப்புறை</string>
+    <string name="settings_rar_extract_create">பிரித்தெடுத்தல் மற்றும் உருவாக்குதல்</string>
+    <string name="settings_rar_create_only">உருவாக்க மட்டும்; பிரித்தெடுக்க Full பதிப்பு தேவை</string>
+    <string name="settings_rar_openrar_note">RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
 </resources>

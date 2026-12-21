@@ -90,8 +90,6 @@
     <string name="settings_loading">Đang tải</string>
     <string name="settings_engine_not_loaded">Không thể tải trên thiết bị này</string>
     <string name="settings_rar_support">Hỗ trợ RAR</string>
-    <string name="settings_rar_included">Có trong bản dựng này</string>
-    <string name="settings_rar_not_included">Không có trong bản dựng này</string>
     <string name="settings_privacy">Quyền riêng tư</string>
     <string name="settings_privacy_body">Hatch không có phân tích, quảng cáo hay đo từ xa. Quyền truy cập mạng chỉ dùng cho máy chủ FTP/SFTP bạn thiết lập hoặc máy chủ FTP Wi-Fi cục bộ bạn khởi chạy; thông tin xác thực luôn nằm trên thiết bị này.</string>
     <string name="settings_android_repo">Hatch trên Android</string>
@@ -120,4 +118,7 @@
     <string name="settings_extract_remembered_value">Đã ghi nhớ: %1$s. Nhấn để xóa.</string>
     <string name="settings_extract_remembered_here">bên cạnh tập tin lưu trữ</string>
     <string name="settings_extract_remembered_new">một thư mục mới đặt theo tên tập tin lưu trữ</string>
+    <string name="settings_rar_extract_create">Giải nén và tạo</string>
+    <string name="settings_rar_create_only">Chỉ tạo; giải nén cần bản Full</string>
+    <string name="settings_rar_openrar_note">Tệp RAR được tạo bằng OpenRAR, một bản triển khai RAR 5 mã nguồn mở theo phương pháp phòng sạch, không chứa mã của UnRAR hay WinRAR. Không liên kết với RARLAB; RAR và WinRAR là nhãn hiệu của chủ sở hữu.</string>
 </resources>

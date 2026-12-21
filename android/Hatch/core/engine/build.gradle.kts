@@ -39,9 +39,10 @@ val cargoNdk = tasks.register<CargoNdkTask>("cargoNdk") {
     workspace.set(workspaceDir)
     sources.from(
         fileTree(workspaceDir.dir("crates")) {
-            include("core/src/**", "core/Cargo.toml", "core/build.rs", "driver/**", "hatch-android/src/**", "hatch-android/Cargo.toml", "hatch-android/build.rs")
+            include("core/src/**", "core/Cargo.toml", "core/build.rs", "driver/**", "hatch-android/src/**", "hatch-android/Cargo.toml", "hatch-android/build.rs", "hatch-android/openrar/**")
         },
         workspaceDir.dir("vendor"),
+        workspaceDir.dir("third_party/openrar"),
         workspaceDir.file("Cargo.toml"),
         workspaceDir.file("Cargo.lock"),
         workspaceDir.file("rust-toolchain.toml"),

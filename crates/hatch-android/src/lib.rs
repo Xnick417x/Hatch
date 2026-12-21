@@ -2,6 +2,8 @@
 
 pub mod bridge;
 pub mod compress;
+#[cfg(feature = "openrar")]
+mod openrar;
 mod split;
 pub mod tree;
 

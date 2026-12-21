@@ -91,8 +91,6 @@
     <string name="settings_loading">लोड होत आहे</string>
     <string name="settings_engine_not_loaded">या डिव्हाइसवर लोड करता आले नाही</string>
     <string name="settings_rar_support">RAR सपोर्ट</string>
-    <string name="settings_rar_included">या बिल्डमध्ये समाविष्ट</string>
-    <string name="settings_rar_not_included">या बिल्डमध्ये समाविष्ट नाही</string>
     <string name="settings_privacy">गोपनीयता</string>
     <string name="settings_privacy_body">Hatch मध्ये कोणतेही अ‍ॅनालिटिक्स, जाहिराती किंवा टेलिमेट्री नाही. नेटवर्कचा वापर फक्त तुम्ही कॉन्फिगर केलेल्या FTP/SFTP सर्व्हरसाठी किंवा तुम्ही सुरू केलेल्या लोकल Wi-Fi FTP सर्व्हरसाठी होतो; क्रेडेन्शियल्स याच डिव्हाइसवर राहतात.</string>
     <string name="settings_android_repo">Android वर Hatch</string>
@@ -121,4 +119,7 @@
     <string name="settings_extract_remembered_value">लक्षात ठेवले: %1$s. साफ करण्यासाठी टॅप करा.</string>
     <string name="settings_extract_remembered_here">आर्काइव्हच्या शेजारी</string>
     <string name="settings_extract_remembered_new">आर्काइव्हच्या नावाचा नवीन फोल्डर</string>
+    <string name="settings_rar_extract_create">एक्स्ट्रॅक्ट करणे आणि तयार करणे</string>
+    <string name="settings_rar_create_only">फक्त तयार करणे; एक्स्ट्रॅक्ट करण्यासाठी Full बिल्ड लागते</string>
+    <string name="settings_rar_openrar_note">RAR आर्काइव्ह OpenRAR ने तयार होतात; हे RAR 5 चे ओपन-सोर्स क्लीन-रूम अंमलबजावणी असून यात UnRAR किंवा WinRAR चा कोणताही कोड नाही. RARLAB शी संबंधित नाही; RAR आणि WinRAR हे त्यांच्या मालकांचे ट्रेडमार्क आहेत.</string>
 </resources>

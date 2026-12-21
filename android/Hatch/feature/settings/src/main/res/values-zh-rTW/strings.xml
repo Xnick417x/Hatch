@@ -90,8 +90,6 @@
     <string name="settings_loading">載入中</string>
     <string name="settings_engine_not_loaded">無法在這部裝置上載入</string>
     <string name="settings_rar_support">RAR 支援</string>
-    <string name="settings_rar_included">此版本已包含</string>
-    <string name="settings_rar_not_included">此版本未包含</string>
     <string name="settings_privacy">隱私權</string>
     <string name="settings_privacy_body">Hatch 沒有分析、廣告或遙測功能。網路存取僅用於你設定的 FTP/SFTP 伺服器，或你啟動的區域 Wi-Fi FTP 伺服器；憑證只會保留在這部裝置上。</string>
     <string name="settings_android_repo">Android 版 Hatch</string>
@@ -120,4 +118,7 @@
     <string name="settings_extract_remembered_value">已記住：%1$s。輕觸即可清除。</string>
     <string name="settings_extract_remembered_here">壓縮檔所在位置</string>
     <string name="settings_extract_remembered_new">以壓縮檔命名的新資料夾</string>
+    <string name="settings_rar_extract_create">解壓縮和建立</string>
+    <string name="settings_rar_create_only">僅建立；解壓縮需要 Full 版</string>
+    <string name="settings_rar_openrar_note">RAR 壓縮檔由 OpenRAR 建立。OpenRAR 是 RAR 5 的開源淨室實作，不含任何 UnRAR 或 WinRAR 程式碼。與 RARLAB 無關；RAR 和 WinRAR 是其各自擁有者的商標。</string>
 </resources>

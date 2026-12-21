@@ -529,4 +529,5 @@
     <string name="browser_xapk_invalid">Bu paket geçerli değil.</string>
     <string name="browser_xapk_extract_failed">Çıkarma başarısız oldu.</string>
     <string name="browser_xapk_create_failed">XAPK oluşturulamadı.</string>
+    <string name="browser_compress_solid">Katı arşiv (daha küçük ama tek bir dosyayı açmak daha yavaş)</string>
 </resources>

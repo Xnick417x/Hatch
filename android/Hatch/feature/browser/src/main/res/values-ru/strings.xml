@@ -595,4 +595,5 @@
     <string name="browser_xapk_invalid">Этот набор недействителен.</string>
     <string name="browser_xapk_extract_failed">Не удалось распаковать.</string>
     <string name="browser_xapk_create_failed">Не удалось создать XAPK.</string>
+    <string name="browser_compress_solid">Непрерывный архив (меньше, но открывать отдельный файл дольше)</string>
 </resources>

@@ -34,6 +34,11 @@ zstd = { workspace = true, features = ["zstdmt"] }
 
 [features]
 rar = ["hatchzip-core/rar", "hatchzip-driver/rar"]
+# Makes RAR archives with openrar (third_party/openrar, MIT).
+openrar = ["dep:cmake"]
+
+[build-dependencies]
+cmake = { version = "0.1.58", optional = true }
 
 [dev-dependencies]
 tempfile.workspace = true

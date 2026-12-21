@@ -156,6 +156,9 @@ pub struct CompressRequest {
     // Deletes each file once it is checked in the ZIP: one folder, no password or split.
     #[serde(default)]
     pub remove_sources: bool,
+    // RAR only: all files in one compressed stream.
+    #[serde(default)]
+    pub solid: bool,
 }
 
 fn default_level() -> i32 {
@@ -396,6 +399,36 @@ fn write_7z(tmp: &Path, entries: &[InputEntry], req: &CompressRequest, state: &A
     Ok(())
 }
 
+// openrar writes whole files itself, so a split RAR is cut into parts afterwards.
+#[cfg(feature = "openrar")]
+fn write_rar(tmp: &Path, entries: &[InputEntry], req: &CompressRequest, state: &Arc<CompressState>) -> Result<()> {
+    let whole = if req.split.is_some() { tmp.with_extension("hatch-rar") } else { tmp.to_path_buf() };
+    let list: Vec<(PathBuf, String)> = entries.iter().map(|e| (e.disk_path.clone(), e.archive_path.clone())).collect();
+    let opts = crate::openrar::Options {
+        method: crate::openrar::method_for(req.level),
+        password: req.password.as_deref(),
+        encrypt_names: req.encryption.as_deref() != Some("aes256_no_headers"),
+        solid: req.solid,
+        threads: worker_threads(),
+    };
+    let mut progress = |done: u64, total: u64| {
+        state.done.store(done, Ordering::Relaxed);
+        state.total.store(total, Ordering::Relaxed);
+    };
+    let stopped = || state.stop.load(Ordering::Relaxed);
+    crate::openrar::create(&whole, &list, &opts, &mut progress, &stopped)?;
+    if req.split.is_some() {
+        let copied = (|| -> io::Result<()> {
+            let mut out = BufWriter::with_capacity(IO_BUF_SIZE, PartWriter::create(tmp, req.split)?);
+            copy_buffered(&mut File::open(&whole)?, &mut out, &mut vec![0u8; IO_BUF_SIZE])?;
+            out.flush()
+        })();
+        let _ = fs::remove_file(&whole);
+        copied?;
+    }
+    Ok(())
+}
+
 fn write_single_stream(
     tmp: &Path,
     sources: &[PathBuf],
@@ -503,6 +536,8 @@ pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
         match fmt.as_str() {
             "zip" => write_zip(&tmp, &entries, total, &req, &state)?,
             "7z" => write_7z(&tmp, &entries, &req, &state)?,
+            #[cfg(feature = "openrar")]
+            "rar" => write_rar(&tmp, &entries, &req, &state)?,
             "tar" => {
                 let mut builder = tar::Builder::new(BufWriter::with_capacity(IO_BUF_SIZE, PartWriter::create(&tmp, req.split)?));
                 append_tar(&mut builder, &entries, &state)?;
@@ -1416,6 +1451,7 @@ mod tests {
             overwrite: true,
             split: None,
             remove_sources: false,
+            solid: false,
         };
         write_zip(&zip_out, &entries, 5_000_000_000, &req, &state).unwrap();
         op_free(id);

@@ -91,8 +91,6 @@
     <string name="settings_loading">Yükleniyor</string>
     <string name="settings_engine_not_loaded">Bu cihazda yüklenemedi</string>
     <string name="settings_rar_support">RAR desteği</string>
-    <string name="settings_rar_included">Bu sürümde var</string>
-    <string name="settings_rar_not_included">Bu sürümde yok</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_privacy_body">Hatch\'te analiz, reklam veya telemetri yoktur. Ağ erişimi yalnızca yapılandırdığınız FTP/SFTP sunucuları veya başlattığınız yerel Wi-Fi FTP sunucusu için kullanılır; kimlik bilgileri bu cihazda kalır.</string>
     <string name="settings_android_repo">Android\'de Hatch</string>
@@ -121,4 +119,7 @@
     <string name="settings_extract_remembered_value">Hatırlanan: %1$s. Temizlemek için dokunun.</string>
     <string name="settings_extract_remembered_here">arşivin yanına</string>
     <string name="settings_extract_remembered_new">arşivin adını taşıyan yeni bir klasöre</string>
+    <string name="settings_rar_extract_create">Çıkarma ve oluşturma</string>
+    <string name="settings_rar_create_only">Yalnızca oluşturma; çıkarmak için Full sürümü gerekir</string>
+    <string name="settings_rar_openrar_note">RAR arşivleri, UnRAR veya WinRAR kodu içermeyen, açık kaynaklı ve temiz oda yöntemiyle yazılmış bir RAR 5 uygulaması olan OpenRAR ile oluşturulur. RARLAB ile bağlantılı değildir; RAR ve WinRAR sahiplerinin ticari markalarıdır.</string>
 </resources>

@@ -10,8 +10,9 @@ Extracting (FOSS build):
 - Optional "Keep archives" mode for standard extraction and archive integrity testing
 
 Compressing:
-- Create ZIP, 7z, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ4, and single-stream archives
+- Create ZIP, 7z, RAR, TAR, TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, TAR.LZ4, and single-stream archives
 - Select compression levels and optional password encryption (AES-256, AES-128, ZipCrypto)
+- RAR archives come from OpenRAR, an open-source, clean-room RAR 5 implementation with no WinRAR code; not affiliated with RARLAB
 - Run several compressions and extractions at the same time, each with its own Cancel, while copies and moves keep going
 
 Built-in viewers & editor:

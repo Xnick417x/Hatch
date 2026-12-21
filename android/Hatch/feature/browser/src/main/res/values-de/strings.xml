@@ -529,4 +529,5 @@
     <string name="browser_xapk_invalid">Dieses Bundle ist ungültig.</string>
     <string name="browser_xapk_extract_failed">Entpacken fehlgeschlagen.</string>
     <string name="browser_xapk_create_failed">Die XAPK konnte nicht erstellt werden.</string>
+    <string name="browser_compress_solid">Solides Archiv (kleiner, aber einzelne Dateien öffnen langsamer)</string>
 </resources>

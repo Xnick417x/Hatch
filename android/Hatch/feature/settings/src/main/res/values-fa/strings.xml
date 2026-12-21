@@ -91,8 +91,6 @@
     <string name="settings_loading">در حال بارگیری</string>
     <string name="settings_engine_not_loaded">در این دستگاه بارگیری نشد</string>
     <string name="settings_rar_support">پشتیبانی RAR</string>
-    <string name="settings_rar_included">در این نسخه گنجانده شده است</string>
-    <string name="settings_rar_not_included">در این نسخه گنجانده نشده است</string>
     <string name="settings_privacy">حریم خصوصی</string>
     <string name="settings_privacy_body">Hatch تحلیل‌گر، تبلیغات یا داده‌سنجی از راه دور ندارد. دسترسی به شبکه فقط برای سرورهای FTP/SFTP که پیکربندی می‌کنید یا سرور FTP محلی روی Wi-Fi که راه می‌اندازید استفاده می‌شود؛ اطلاعات ورود در همین دستگاه می‌ماند.</string>
     <string name="settings_android_repo">Hatch در Android</string>
@@ -121,4 +119,7 @@
     <string name="settings_extract_remembered_value">به خاطر سپرده شده: %1$s. برای پاک کردن بزنید.</string>
     <string name="settings_extract_remembered_here">کنار بایگانی</string>
     <string name="settings_extract_remembered_new">پوشهٔ جدید به نام بایگانی</string>
+    <string name="settings_rar_extract_create">استخراج و ساخت</string>
+    <string name="settings_rar_create_only">فقط ساخت؛ برای استخراج نسخهٔ Full لازم است</string>
+    <string name="settings_rar_openrar_note">بایگانی‌های RAR با OpenRAR ساخته می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
 </resources>

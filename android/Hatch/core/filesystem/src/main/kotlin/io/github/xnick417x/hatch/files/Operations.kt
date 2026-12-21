@@ -52,6 +52,7 @@ enum class ArchiveFormat(
 ) {
     ZIP("zip", ".zip", "ZIP", true, true, false),
     SEVEN_Z("7z", ".7z", "7Z", true, true, false),
+    RAR("rar", ".rar", "RAR", true, true, false),
     TAR("tar", ".tar", "TAR", false, false, false),
     TAR_GZ("tar.gz", ".tar.gz", "TAR.GZ", false, true, false),
     TAR_BZ2("tar.bz2", ".tar.bz2", "TAR.BZ2", false, true, false),
@@ -71,7 +72,7 @@ enum class ArchiveFormat(
     }
 }
 
-// Encryption methods supported for password-protected ZIP and 7Z archives.
+// Encryption methods supported for password-protected ZIP, 7Z and RAR archives.
 enum class ArchiveEncryption(val id: String) {
     AES_256("aes256"),
     AES_128("aes128"),
@@ -82,7 +83,7 @@ enum class ArchiveEncryption(val id: String) {
     companion object {
         fun forFormat(format: ArchiveFormat): List<ArchiveEncryption> = when (format) {
             ArchiveFormat.ZIP -> listOf(AES_256, AES_128, ZIP_CRYPTO)
-            ArchiveFormat.SEVEN_Z -> listOf(AES_256, AES_256_DATA_ONLY)
+            ArchiveFormat.SEVEN_Z, ArchiveFormat.RAR -> listOf(AES_256, AES_256_DATA_ONLY)
             else -> emptyList()
         }
     }
@@ -109,6 +110,7 @@ private data class NativeCompressRequest(
     val overwrite: Boolean = false,
     val split: Long? = null,
     val removeSources: Boolean = false,
+    val solid: Boolean = false,
 )
 
 // A compress split into parts starts at name.001.
@@ -140,6 +142,8 @@ sealed interface FileOperation {
         val splitBytes: Long? = null,
         // One folder to a plain ZIP: each file goes once it is checked in the archive.
         val removeSources: Boolean = false,
+        // RAR only: all files in one compressed stream.
+        val solid: Boolean = false,
     ) : FileOperation
 
     // Streams and .tar.lz4; `layer`: inner file, `salvage`: damaged ZIP, `picks`: only those.
@@ -945,6 +949,7 @@ class LocalOperationsRepository(
                 overwrite = op.overwrite,
                 split = op.splitBytes,
                 removeSources = op.removeSources,
+                solid = op.solid && op.format == ArchiveFormat.RAR,
             ),
         )
         val poller = launch {

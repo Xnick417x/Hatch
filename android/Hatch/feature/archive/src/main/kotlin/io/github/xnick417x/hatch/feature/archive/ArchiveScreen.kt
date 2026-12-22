@@ -507,7 +507,7 @@ fun ArchiveContent(
                         .padding(horizontal = 16.dp)
                         .padding(bottom = 8.dp),
                 ) {
-                    ExtractPanel(state = state, actions = panelActions)
+                    PanelScale { ExtractPanel(state = state, actions = panelActions) }
                 }
             }
         }

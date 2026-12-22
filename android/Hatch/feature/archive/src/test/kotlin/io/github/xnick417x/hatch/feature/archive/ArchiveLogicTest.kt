@@ -45,6 +45,15 @@ class ArchiveLogicTest {
     }
 
     @Test
+    fun `the extract panel shrinks to a smaller phone only`() {
+        assertEquals(1f, panelScale(428, 932, 0.9f), 0f)
+        assertEquals(0.885f, panelScale(381, 825, 1f), 0.001f)
+        assertEquals("never too small to read", 0.85f, panelScale(320, 640, 1f), 0f)
+        assertEquals("larger text stays large", 1f, panelScale(381, 825, 1.3f), 0f)
+        assertEquals("landscape", 1f, panelScale(825, 381, 1f), 0f)
+    }
+
+    @Test
     fun `phases read by kind`() {
         assertEquals(R.string.archive_phase_extracting, phaseLabel(task(1, ARCHIVE, TaskPhase.WORKING)))
         assertEquals(R.string.archive_phase_testing, phaseLabel(task(1, ARCHIVE, TaskPhase.WORKING, kind = TaskKind.TEST)))

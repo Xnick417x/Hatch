@@ -40,6 +40,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,17 +51,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ArchiveState
 import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.AllFilesAccessCard
 import io.github.xnick417x.hatch.ui.components.rememberFormats
+
+// The upright phone screen the panel is laid out for, in dp.
+private const val PANEL_WIDTH = 428f
+private const val PANEL_HEIGHT = 932f
+private const val MIN_PANEL_SCALE = 0.85f
+
+// Smaller on a smaller phone; larger text and landscape keep their size and scroll.
+internal fun panelScale(widthDp: Int, heightDp: Int, fontScale: Float): Float =
+    if (fontScale > 1f || widthDp > heightDp) 1f else minOf(widthDp / PANEL_WIDTH, heightDp / PANEL_HEIGHT).coerceIn(MIN_PANEL_SCALE, 1f)
+
+@Composable
+internal fun PanelScale(content: @Composable () -> Unit) {
+    val screen = LocalConfiguration.current
+    val density = LocalDensity.current
+    val scale = panelScale(screen.screenWidthDp, screen.screenHeightDp, density.fontScale)
+    CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale), content = content)
+}
 
 // Where to, how and whether it fits, or how to continue.
 @Composable
@@ -389,14 +410,18 @@ private fun DestinationMenu(opts: ExtractOptions, onChoose: (Destination) -> Uni
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         }
-        val menuWidth = with(LocalDensity.current) { rowWidth.toDp() }
+        val panelDensity = LocalDensity.current
+        // The menu is its own window, which goes back to the phone's own density.
+        val menuWidth = (rowWidth / LocalContext.current.resources.displayMetrics.density).dp
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.width(menuWidth)) {
             choices.forEach { (dest, title, detail) ->
                 DropdownMenuItem(
                     text = {
-                        Column {
-                            Text(title, style = MaterialTheme.typography.bodyLarge)
-                            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        CompositionLocalProvider(LocalDensity provides panelDensity) {
+                            Column {
+                                Text(title, style = MaterialTheme.typography.bodyLarge)
+                                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     },
                     leadingIcon = { RadioButton(selected = dest == opts.destination, onClick = null) },

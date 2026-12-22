@@ -31,9 +31,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class ArchiveViewModelTest {
+    @get:Rule
+    val folders = TemporaryFolder()
+
     private val dispatcher = StandardTestDispatcher()
     private val archives = FakeArchiveRepository()
     private val tasks = FakeTaskRepository()
@@ -217,7 +222,7 @@ class ArchiveViewModelTest {
     fun `reading progress shows while a compressed tar is read`() = runVm {
         val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
         val slow = object : io.github.xnick417x.hatch.engine.ArchiveRepository by archives {
-            override suspend fun open(path: String, password: String?, onReading: (Long, Long) -> Unit): OpenResult {
+            override suspend fun openNamed(path: String, password: String?, names: String?, onReading: (Long, Long) -> Unit): OpenResult {
                 onReading(25, 100)
                 gate.await()
                 return OpenResult.PasswordNeeded
@@ -366,10 +371,10 @@ class ArchiveViewModelTest {
         val vm = viewModel()
         advanceUntilIdle()
         val o = vm.state.value.options!!
-        assertFalse(o.hereAvailable)
+        assertTrue(o.hereAvailable)
         assertEquals(Destination.NEW_FOLDER, o.destination)
         vm.setDestination(Destination.HERE)
-        assertEquals(Destination.NEW_FOLDER, vm.state.value.options!!.destination)
+        assertEquals(Destination.HERE, vm.state.value.options!!.destination)
     }
 
     @Test
@@ -450,7 +455,7 @@ class ArchiveViewModelTest {
         vm.effects.test {
             vm.start()
             advanceUntilIdle()
-            assertEquals(ArchiveEffect.OpenTask(10), awaitItem())
+            assertEquals(ArchiveEffect.OpenFolder("/storage/emulated/0/Download"), awaitItem())
         }
         assertTrue(session.closed)
         assertEquals(listOf(ARCHIVE to true), places.recorded)
@@ -459,13 +464,12 @@ class ArchiveViewModelTest {
         assertEquals(
             TaskRequest.Extract(
                 archive = ARCHIVE,
-                output = null,
+                output = "/storage/emulated/0/Download",
                 keepFree = 100,
                 verifyFirst = false,
                 keepArchive = false,
                 password = null,
-                here = true,
-                writes = "/storage/emulated/0/Download/photos",
+                here = false,
             ),
             request,
         )
@@ -492,16 +496,17 @@ class ArchiveViewModelTest {
         val session = opened(FakeSession(info()))
         val vm = viewModel()
         advanceUntilIdle()
-        vm.chooseFolder("/storage/emulated/0/Movies/")
+        val movies = folders.newFolder("Movies").path
+        vm.chooseFolder("$movies/")
         advanceUntilIdle()
         assertEquals(Destination.CUSTOM, vm.state.value.options!!.destination)
-        assertEquals("/storage/emulated/0/Movies", session.planCalls.last().output)
+        assertEquals(movies, session.planCalls.last().output)
         vm.setKeepArchive(true)
         advanceUntilIdle()
         vm.start()
         advanceUntilIdle()
         val request = tasks.submitted.single().first as TaskRequest.Extract
-        assertEquals("/storage/emulated/0/Movies", request.output)
+        assertEquals(movies, request.output)
         assertFalse(request.here)
         assertTrue(request.keepArchive)
     }

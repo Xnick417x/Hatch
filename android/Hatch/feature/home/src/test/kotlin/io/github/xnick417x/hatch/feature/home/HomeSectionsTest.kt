@@ -85,7 +85,7 @@ class HomeSectionsTest {
 
     @Test
     fun `a blank bookmark label falls back to the folder name`() {
-        val entries = bookmarkEntries(listOf(io.github.xnick417x.hatch.data.Bookmark("$ROOT/Work", " ")), volumes) { false }
+        val entries = bookmarkEntries(listOf(io.github.xnick417x.hatch.data.Bookmark("$ROOT/Work", " ")), volumes, missing = { false })
         assertEquals("Work", entries.single().label)
     }
 }

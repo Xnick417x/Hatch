@@ -70,7 +70,8 @@ fun extensionOf(name: String): String {
 fun mimeTypeOf(name: String): String {
     val ext = extensionOf(name)
     if (ext.isEmpty()) return "application/octet-stream"
-    MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)?.let { return it }
+    // Null only in plain unit tests.
+    MimeTypeMap.getSingleton()?.getMimeTypeFromExtension(ext)?.let { return it }
     return when (ext) {
         "7z" -> "application/x-7z-compressed"
         "rar" -> "application/vnd.rar"

@@ -43,17 +43,16 @@ class OnboardingViewModelTest {
 
     private fun viewModel(
         settings: SettingsRepository = FakeSettings(),
-        rar: Boolean = true,
         engine: Boolean = true,
         sdk: Int = 34,
         saved: SavedStateHandle = SavedStateHandle(),
-    ) = OnboardingViewModel(settings, rar, engine, sdk, saved)
+    ) = OnboardingViewModel(settings, engine, sdk, saved)
 
     @Test
     fun `initial state reflects the device and the engine`() {
-        val state = viewModel(rar = false, engine = false, sdk = 31).state.value
+        val state = viewModel(engine = false, sdk = 31).state.value
         assertEquals(onboardingPages(31), state.pages)
-        assertFalse(FormatLabel.RAR in state.formats)
+        assertEquals(FormatLabel.entries, state.formats)
         assertFalse(state.engineAvailable)
         assertFalse(state.storageDeferred)
         assertFalse(state.finishing)

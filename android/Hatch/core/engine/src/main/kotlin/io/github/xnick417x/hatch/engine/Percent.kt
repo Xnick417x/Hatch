@@ -5,7 +5,8 @@ import java.util.Locale
 
 // "42%" as the language writes it (Turkish "%42", Arabic digits); tenths below 1%.
 fun percentText(fraction: Float, locale: Locale = Locale.getDefault()): String {
-    val f = fraction.coerceIn(0f, 1f).toDouble()
+    // Through text, as 0.42f widens to 0.4199… and would show 41%.
+    val f = fraction.coerceIn(0f, 1f).toString().toDouble()
     val format = NumberFormat.getPercentInstance(locale)
     val small = f > 0 && f < 0.01
     format.minimumFractionDigits = if (small) 1 else 0

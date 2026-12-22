@@ -101,6 +101,6 @@ class ActionsTest {
         assertTrue(isEditableTextFile("config.ini"))
         assertTrue(isEditableTextFile(".bashrc"))
         assertFalse(isEditableTextFile("photo.png"))
-        assertEquals(listOf(0, 7), findMatches("foo bar FOO", "foo"))
+        assertEquals(listOf(0, 8), findMatches("foo bar FOO", "foo"))
     }
 }

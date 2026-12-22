@@ -73,6 +73,7 @@ internal class BrowserDeps(
     val engineAvailable: Boolean,
     // Sorting 50,000 names is real work; it never runs on the main thread.
     val compute: CoroutineDispatcher = Dispatchers.Default,
+    val io: CoroutineDispatcher = Dispatchers.IO,
     val appStorage: AndroidAppStorageRepository? = null,
     val network: NetworkRepository? = null,
     // Whether a file with an unknown name opens as an archive, by its contents.
@@ -129,7 +130,7 @@ internal class BrowserViewModel(
     private val _effects = Channel<BrowserEffect>(Channel.BUFFERED)
     val effects: Flow<BrowserEffect> = _effects.receiveAsFlow()
 
-    val properties = PropertiesController(viewModelScope, files, volumes)
+    val properties = PropertiesController(viewModelScope, files, volumes, io = deps.io)
 
     private val scroll = HashMap<String, ScrollPosition>()
 

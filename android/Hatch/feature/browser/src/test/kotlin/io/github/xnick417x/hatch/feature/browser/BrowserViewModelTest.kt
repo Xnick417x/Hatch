@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -63,7 +64,7 @@ class BrowserViewModelTest {
     private fun vm(path: String = ROOT, engine: Boolean = true) = BrowserViewModel(
         SavedStateHandle(),
         path,
-        BrowserDeps(files, volumes, operations, clipboard, trash, settings, places, tasks, launcher, engine, compute = dispatcher),
+        BrowserDeps(files, volumes, operations, clipboard, trash, settings, places, tasks, launcher, engine, compute = dispatcher, io = dispatcher),
     )
 
     private fun TestScope.effectsOf(vm: BrowserViewModel): List<BrowserEffect> {
@@ -134,14 +135,12 @@ class BrowserViewModelTest {
     }
 
     @Test
-    fun pasteRefusesMovingIntoTheSameFolder() = runTest(dispatcher) {
+    fun pastingACutIntoItsOwnFolderMakesACopy() = runTest(dispatcher) {
         val vm = vm()
-        val effects = effectsOf(vm)
         vm.cutToClipboard(listOf("$ROOT/a.txt"))
         vm.paste()
-        assertTrue(operations.enqueued.isEmpty())
-        assertEquals(BrowserEffect.Show(BrowserMessage.CantPaste(PasteProblem.SameFolder(1))), effects.single())
-        assertTrue(clipboard.content.value != null)
+        assertEquals(FileOperation.Copy(listOf("$ROOT/a.txt"), ROOT), operations.enqueued.single())
+        assertNull(clipboard.content.value)
     }
 
     @Test
@@ -266,16 +265,15 @@ class BrowserViewModelTest {
     }
 
     @Test
-    fun outsideFolderIsOpenedOnceAndRecorded() = runTest(dispatcher) {
+    fun outsideFolderIsOpenedOnceAndNotRecorded() = runTest(dispatcher) {
         val vm = vm()
-        assertEquals(ROOT, places.recentList.value.single().path)
         vm.open(vm.state.value.items.first { it.name == "b" })
         // The app echoing back its first folder must not pull the pane back there.
         vm.openFromOutside(ROOT)
         assertEquals("$ROOT/b", vm.state.value.path)
         vm.openFromOutside("$ROOT/A")
         assertEquals("$ROOT/A", vm.state.value.path)
-        assertEquals("$ROOT/A", places.recentList.value.first().path)
+        assertTrue(places.recentList.value.isEmpty())
     }
 
     @Test

@@ -37,6 +37,8 @@ data class LocalFtpConfig(
     val passwordUnreadable: Boolean = false,
     // Address to serve on with two Wi-Fi networks; empty picks one.
     val preferredAddress: String = "",
+    // Stops after this long with nobody connected; 0 never stops.
+    val idleMinutes: Int = 2,
 )
 
 // Live status emitted by the local Wi-Fi FTP server.
@@ -158,7 +160,7 @@ class LocalFtpServer(
             }
             if (!running) return
             // A forgotten server stops itself once nobody has been connected for a while.
-            if (activeClients.get() == 0 && System.currentTimeMillis() - idleSince >= IDLE_TIMEOUT_MS) {
+            if (activeClients.get() == 0 && idleTooLong(config.idleMinutes, System.currentTimeMillis() - idleSince)) {
                 stop(IDLE_MESSAGE)
                 return
             }
@@ -681,8 +683,7 @@ class LocalFtpServer(
 
         const val NO_NETWORK_MESSAGE = "Connect to Wi-Fi or turn on the hotspot to share files."
         const val NO_PASSWORD_MESSAGE = "Set a password for the Wi-Fi server, or turn on anonymous access, then start it again."
-        const val IDLE_MESSAGE = "Wi-Fi server stopped after 2 minutes of inactivity."
-        private const val IDLE_TIMEOUT_MS = 2 * 60_000L
+        const val IDLE_MESSAGE = "Wi-Fi server stopped due to inactivity."
         private const val NETWORK_CHECK_MS = 3_000L
         private const val PASSIVE_ACCEPT_TRIES = 3
         private const val FAILED_LOGIN_DELAY_MS = 1_500L
@@ -695,6 +696,8 @@ class LocalFtpServer(
         // LAN interfaces only; mobile data and VPN are never served.
         private val WIFI_PREFIXES = listOf("wlan", "swlan", "ap", "softap")
         private val LAN_INTERFACE_PREFIXES = listOf("wlan", "swlan", "ap", "softap", "wigig", "eth", "rndis", "usb", "ncm")
+
+        fun idleTooLong(idleMinutes: Int, idleMs: Long): Boolean = idleMinutes > 0 && idleMs >= idleMinutes * 60_000L
 
         fun isLanInterface(name: String): Boolean =
             LAN_INTERFACE_PREFIXES.any { name.startsWith(it, ignoreCase = true) }

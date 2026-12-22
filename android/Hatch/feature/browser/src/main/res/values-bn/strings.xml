@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">অসমর্থিত অডিও ফরম্যাট (কোড %1$s)।</string>
     <string name="browser_ftp_no_network">ফাইল শেয়ার করতে Wi-Fi-তে কানেক্ট করুন বা হটস্পট চালু করুন।</string>
     <string name="browser_ftp_no_password">Wi-Fi সার্ভারের জন্য একটি পাসওয়ার্ড সেট করুন বা অ্যানোনিমাস অ্যাক্সেস চালু করুন, তারপর আবার চালু করুন।</string>
-    <string name="browser_ftp_idle">২ মিনিট নিষ্ক্রিয় থাকার পর Wi-Fi সার্ভার বন্ধ হয়েছে।</string>
+    <string name="browser_ftp_idle">নিষ্ক্রিয়তার কারণে Wi-Fi সার্ভার বন্ধ হয়েছে।</string>
+    <string name="browser_network_ftp_idle_label">নিষ্ক্রিয় থাকলে বন্ধ করুন</string>
+    <string name="browser_network_ftp_idle_never">কখনও নয়</string>
     <string name="browser_text_cant_read">এই ফাইলটি পড়া যাচ্ছে না।</string>
     <string name="browser_text_cant_write">এই ফাইলে লেখা যাচ্ছে না।</string>
     <string name="browser_transfer_failed">স্থানান্তর ব্যর্থ হয়েছে।</string>

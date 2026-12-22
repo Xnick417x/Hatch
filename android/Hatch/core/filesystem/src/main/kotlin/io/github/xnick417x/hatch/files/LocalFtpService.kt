@@ -93,7 +93,7 @@ class LocalFtpService : Service() {
                     this,
                     NOTIFICATION_ID,
                     buildNotification(LocalFtpStatus()),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
                 )
             }
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -107,7 +107,7 @@ class LocalFtpService : Service() {
                 this,
                 NOTIFICATION_ID,
                 buildNotification(initial),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
             )
         } catch (_: Exception) {
             stopServer(controller)
@@ -116,7 +116,7 @@ class LocalFtpService : Service() {
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HatchZip:localftp").apply {
             setReferenceCounted(false)
-            acquire(6L * 60 * 60 * 1000)
+            acquire(WAKE_LOCK_MS)
         }
         // Not restarted by Android: it would come up with no setup.
         return START_NOT_STICKY
@@ -202,6 +202,8 @@ class LocalFtpService : Service() {
         const val ACTION_STOP = "io.github.xnick417x.hatch.files.FTP_STOP"
         const val EXTRA_OPEN_NETWORK = "io.github.xnick417x.hatch.files.OPEN_NETWORK"
         private const val NOTIFICATION_ID = 1102
+        // A backstop only: the lock is released when the server stops.
+        private const val WAKE_LOCK_MS = 365L * 24 * 60 * 60 * 1000
 
         fun createChannel(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java) ?: return

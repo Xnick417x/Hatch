@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">ஆதரிக்கப்படாத ஆடியோ வடிவம் (குறியீடு %1$s).</string>
     <string name="browser_ftp_no_network">கோப்புகளைப் பகிர Wi-Fi உடன் இணைக்கவும் அல்லது ஹாட்ஸ்பாட்டை இயக்கவும்.</string>
     <string name="browser_ftp_no_password">Wi-Fi சேவையகத்துக்குக் கடவுச்சொல்லை அமைக்கவும் அல்லது அநாமதேய அணுகலை இயக்கவும், பிறகு மீண்டும் தொடங்கவும்.</string>
-    <string name="browser_ftp_idle">2 நிமிடங்கள் செயல்பாடு இல்லாததால் Wi-Fi சேவையகம் நின்றது.</string>
+    <string name="browser_ftp_idle">செயல்பாடு இல்லாததால் Wi-Fi சேவையகம் நின்றது.</string>
+    <string name="browser_network_ftp_idle_label">செயல்பாடு இல்லாதபோது நிறுத்து</string>
+    <string name="browser_network_ftp_idle_never">ஒருபோதும் இல்லை</string>
     <string name="browser_text_cant_read">இந்தக் கோப்பைப் படிக்க முடியவில்லை.</string>
     <string name="browser_text_cant_write">இந்தக் கோப்பில் எழுத முடியவில்லை.</string>
     <string name="browser_transfer_failed">இடமாற்றம் தோல்வியடைந்தது.</string>

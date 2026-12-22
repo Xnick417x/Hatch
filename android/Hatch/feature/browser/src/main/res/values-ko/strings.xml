@@ -476,7 +476,9 @@
     <string name="browser_media_unsupported_audio">지원되지 않는 오디오 형식입니다(코드 %1$s).</string>
     <string name="browser_ftp_no_network">파일을 공유하려면 Wi-Fi에 연결하거나 핫스팟을 켜세요.</string>
     <string name="browser_ftp_no_password">Wi-Fi 서버의 비밀번호를 설정하거나 익명 액세스를 켠 다음 다시 시작하세요.</string>
-    <string name="browser_ftp_idle">2분 동안 활동이 없어 Wi-Fi 서버가 중지되었습니다.</string>
+    <string name="browser_ftp_idle">활동이 없어 Wi-Fi 서버가 중지되었습니다.</string>
+    <string name="browser_network_ftp_idle_label">활동이 없으면 중지</string>
+    <string name="browser_network_ftp_idle_never">안 함</string>
     <string name="browser_text_cant_read">이 파일을 읽을 수 없습니다.</string>
     <string name="browser_text_cant_write">이 파일에 쓸 수 없습니다.</string>
     <string name="browser_transfer_failed">전송하지 못했습니다.</string>

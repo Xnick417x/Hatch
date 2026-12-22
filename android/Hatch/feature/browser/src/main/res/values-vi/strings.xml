@@ -476,7 +476,9 @@
     <string name="browser_media_unsupported_audio">Định dạng âm thanh không được hỗ trợ (mã %1$s).</string>
     <string name="browser_ftp_no_network">Kết nối Wi-Fi hoặc bật điểm phát sóng để chia sẻ tệp.</string>
     <string name="browser_ftp_no_password">Đặt mật khẩu cho máy chủ Wi-Fi hoặc bật truy cập ẩn danh, rồi khởi động lại.</string>
-    <string name="browser_ftp_idle">Máy chủ Wi-Fi đã dừng sau 2 phút không hoạt động.</string>
+    <string name="browser_ftp_idle">Máy chủ Wi-Fi đã dừng do không hoạt động.</string>
+    <string name="browser_network_ftp_idle_label">Dừng khi không hoạt động</string>
+    <string name="browser_network_ftp_idle_never">Không bao giờ</string>
     <string name="browser_text_cant_read">Không thể đọc tệp này.</string>
     <string name="browser_text_cant_write">Không thể ghi vào tệp này.</string>
     <string name="browser_transfer_failed">Chuyển không thành công.</string>

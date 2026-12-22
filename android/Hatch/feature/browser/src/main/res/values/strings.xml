@@ -536,7 +536,9 @@
     <string name="browser_media_unsupported_audio">Unsupported audio format (code %1$s).</string>
     <string name="browser_ftp_no_network">Connect to Wi-Fi or turn on the hotspot to share files.</string>
     <string name="browser_ftp_no_password">Set a password for the Wi-Fi server, or turn on anonymous access, then start it again.</string>
-    <string name="browser_ftp_idle">Wi-Fi server stopped after 2 minutes of inactivity.</string>
+    <string name="browser_ftp_idle">Wi-Fi server stopped due to inactivity.</string>
+    <string name="browser_network_ftp_idle_label">Stop after inactivity</string>
+    <string name="browser_network_ftp_idle_never">Never</string>
     <string name="browser_text_cant_read">Can\'t read this file.</string>
     <string name="browser_text_cant_write">Can\'t write to this file.</string>
     <string name="browser_transfer_failed">Transfer failed.</string>

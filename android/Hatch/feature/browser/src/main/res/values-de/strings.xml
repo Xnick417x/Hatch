@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">Nicht unterstütztes Audioformat (Code %1$s).</string>
     <string name="browser_ftp_no_network">Verbinde dich mit einem WLAN oder schalte den Hotspot ein, um Dateien freizugeben.</string>
     <string name="browser_ftp_no_password">Lege ein Passwort für den WLAN-Server fest oder aktiviere den anonymen Zugriff und starte ihn dann erneut.</string>
-    <string name="browser_ftp_idle">WLAN-Server nach 2 Minuten Inaktivität beendet.</string>
+    <string name="browser_ftp_idle">WLAN-Server wegen Inaktivität beendet.</string>
+    <string name="browser_network_ftp_idle_label">Bei Inaktivität beenden nach</string>
+    <string name="browser_network_ftp_idle_never">Nie</string>
     <string name="browser_text_cant_read">Diese Datei kann nicht gelesen werden.</string>
     <string name="browser_text_cant_write">In diese Datei kann nicht geschrieben werden.</string>
     <string name="browser_transfer_failed">Übertragung fehlgeschlagen.</string>

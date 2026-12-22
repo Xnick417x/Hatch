@@ -97,6 +97,16 @@ class NetworkStorageTest {
     }
 
     @Test
+    fun localFtpServerStopsOnlyAfterTheChosenIdleTime() {
+        assertEquals(2, LocalFtpConfig().idleMinutes)
+        assertFalse(LocalFtpServer.idleTooLong(2, 119_999))
+        assertTrue(LocalFtpServer.idleTooLong(2, 120_000))
+        assertFalse(LocalFtpServer.idleTooLong(24 * 60, 23 * 60 * 60_000L))
+        assertTrue(LocalFtpServer.idleTooLong(24 * 60, 24 * 60 * 60_000L))
+        assertFalse("0 is Never", LocalFtpServer.idleTooLong(0, Long.MAX_VALUE))
+    }
+
+    @Test
     fun localFtpServerRefusesToStartWithoutLan() {
         val root = temp.newFolder("ftp_nolan")
         var lastError: String? = null

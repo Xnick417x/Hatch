@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">మద్దతు లేని ఆడియో ఫార్మాట్ (కోడ్ %1$s).</string>
     <string name="browser_ftp_no_network">ఫైల్‌లను షేర్ చేయడానికి Wi-Fiకి కనెక్ట్ చేయండి లేదా హాట్‌స్పాట్ ఆన్ చేయండి.</string>
     <string name="browser_ftp_no_password">Wi-Fi సర్వర్‌కు పాస్‌వర్డ్ సెట్ చేయండి లేదా అనామక యాక్సెస్‌ను ఆన్ చేయండి, ఆపై మళ్లీ ప్రారంభించండి.</string>
-    <string name="browser_ftp_idle">2 నిమిషాలు ఏ కార్యాచరణ లేకపోవడంతో Wi-Fi సర్వర్ ఆగిపోయింది.</string>
+    <string name="browser_ftp_idle">కార్యాచరణ లేకపోవడంతో Wi-Fi సర్వర్ ఆగిపోయింది.</string>
+    <string name="browser_network_ftp_idle_label">నిష్క్రియత తర్వాత ఆపు</string>
+    <string name="browser_network_ftp_idle_never">ఎప్పుడూ వద్దు</string>
     <string name="browser_text_cant_read">ఈ ఫైల్‌ను చదవడం సాధ్యం కాదు.</string>
     <string name="browser_text_cant_write">ఈ ఫైల్‌లో రాయడం సాధ్యం కాదు.</string>
     <string name="browser_transfer_failed">బదిలీ విఫలమైంది.</string>

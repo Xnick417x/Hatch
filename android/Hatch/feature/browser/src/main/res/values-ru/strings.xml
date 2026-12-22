@@ -575,7 +575,9 @@
     <string name="browser_media_unsupported_audio">Неподдерживаемый формат аудио (код %1$s).</string>
     <string name="browser_ftp_no_network">Подключитесь к Wi-Fi или включите точку доступа, чтобы открыть доступ к файлам.</string>
     <string name="browser_ftp_no_password">Задайте пароль для Wi-Fi-сервера или включите анонимный доступ, затем запустите его снова.</string>
-    <string name="browser_ftp_idle">Wi-Fi-сервер остановлен после 2 минут бездействия.</string>
+    <string name="browser_ftp_idle">Wi-Fi-сервер остановлен из-за бездействия.</string>
+    <string name="browser_network_ftp_idle_label">Остановка при бездействии</string>
+    <string name="browser_network_ftp_idle_never">Никогда</string>
     <string name="browser_text_cant_read">Не удаётся прочитать этот файл.</string>
     <string name="browser_text_cant_write">Не удаётся записать в этот файл.</string>
     <string name="browser_transfer_failed">Не удалось передать.</string>

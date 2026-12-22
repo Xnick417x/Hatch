@@ -641,7 +641,9 @@
     <string name="browser_media_unsupported_audio">تنسيق صوت غير مدعوم (الرمز %1$s).</string>
     <string name="browser_ftp_no_network">اتصل بشبكة Wi-Fi أو شغّل نقطة الاتصال لمشاركة الملفات.</string>
     <string name="browser_ftp_no_password">عيّن كلمة مرور لخادم Wi-Fi أو شغّل الوصول المجهول، ثم شغّله مرة أخرى.</string>
-    <string name="browser_ftp_idle">توقف خادم Wi-Fi بعد دقيقتين من عدم النشاط.</string>
+    <string name="browser_ftp_idle">توقف خادم Wi-Fi بسبب عدم النشاط.</string>
+    <string name="browser_network_ftp_idle_label">الإيقاف بعد عدم النشاط</string>
+    <string name="browser_network_ftp_idle_never">أبدًا</string>
     <string name="browser_text_cant_read">تتعذر قراءة هذا الملف.</string>
     <string name="browser_text_cant_write">تتعذر الكتابة في هذا الملف.</string>
     <string name="browser_transfer_failed">فشل النقل.</string>

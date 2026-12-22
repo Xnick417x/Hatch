@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">قالب صوتی پشتیبانی نمی‌شود (کد %1$s).</string>
     <string name="browser_ftp_no_network">برای هم‌رسانی فایل‌ها به Wi-Fi وصل شوید یا نقطهٔ اتصال را روشن کنید.</string>
     <string name="browser_ftp_no_password">برای سرور Wi-Fi گذرواژه بگذارید یا دسترسی ناشناس را روشن کنید، سپس دوباره راه‌اندازی کنید.</string>
-    <string name="browser_ftp_idle">سرور Wi-Fi پس از ۲ دقیقه بی‌کاری متوقف شد.</string>
+    <string name="browser_ftp_idle">سرور Wi-Fi به دلیل بی‌کاری متوقف شد.</string>
+    <string name="browser_network_ftp_idle_label">توقف پس از بی‌کاری</string>
+    <string name="browser_network_ftp_idle_never">هرگز</string>
     <string name="browser_text_cant_read">این فایل خوانده نمی‌شود.</string>
     <string name="browser_text_cant_write">در این فایل نمی‌توان نوشت.</string>
     <string name="browser_transfer_failed">انتقال ناموفق بود.</string>

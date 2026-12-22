@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">Muundo wa sauti usiotumika (msimbo %1$s).</string>
     <string name="browser_ftp_no_network">Unganisha kwenye Wi-Fi au washa mtandao-hewa ili kushiriki faili.</string>
     <string name="browser_ftp_no_password">Weka nenosiri la seva ya Wi-Fi, au washa ufikiaji bila jina, kisha uianzishe tena.</string>
-    <string name="browser_ftp_idle">Seva ya Wi-Fi imesimama baada ya dakika 2 bila shughuli.</string>
+    <string name="browser_ftp_idle">Seva ya Wi-Fi imesimama kwa kutotumika.</string>
+    <string name="browser_network_ftp_idle_label">Simamisha baada ya kutotumika</string>
+    <string name="browser_network_ftp_idle_never">Kamwe</string>
     <string name="browser_text_cant_read">Haiwezekani kusoma faili hii.</string>
     <string name="browser_text_cant_write">Haiwezekani kuandika kwenye faili hii.</string>
     <string name="browser_transfer_failed">Uhamisho umeshindwa.</string>

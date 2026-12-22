@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">Desteklenmeyen ses biçimi (kod %1$s).</string>
     <string name="browser_ftp_no_network">Dosya paylaşmak için Wi-Fi\'a bağlanın veya hotspot\'u açın.</string>
     <string name="browser_ftp_no_password">Wi-Fi sunucusu için bir parola belirleyin veya anonim erişimi açın, ardından yeniden başlatın.</string>
-    <string name="browser_ftp_idle">Wi-Fi sunucusu 2 dakika işlem yapılmadığı için durdu.</string>
+    <string name="browser_ftp_idle">Wi-Fi sunucusu işlem yapılmadığı için durdu.</string>
+    <string name="browser_network_ftp_idle_label">İşlem yapılmazsa durdur</string>
+    <string name="browser_network_ftp_idle_never">Hiçbir zaman</string>
     <string name="browser_text_cant_read">Bu dosya okunamıyor.</string>
     <string name="browser_text_cant_write">Bu dosyaya yazılamıyor.</string>
     <string name="browser_transfer_failed">Aktarım başarısız oldu.</string>

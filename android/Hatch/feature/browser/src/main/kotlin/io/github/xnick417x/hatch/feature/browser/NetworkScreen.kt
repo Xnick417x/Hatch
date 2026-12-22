@@ -2,6 +2,9 @@ package io.github.xnick417x.hatch.feature.browser
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -67,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -337,7 +342,8 @@ private fun LocalFtpCard(
                     Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.browser_network_ftp_configure))
                 }
             }
-            val liveUrl = status.url
+            // The port has its own line below, so it isn't typed into the address.
+            val liveUrl = status.url?.substringBeforeLast(':')
             if (status.running && liveUrl != null) {
                 Row(
                     modifier = Modifier
@@ -815,6 +821,17 @@ private fun ServerEditorDialog(
     )
 }
 
+// Minutes without a connection before the server stops; 0 is Never.
+private val IDLE_CHOICES = listOf(2, 10, 60, 24 * 60, 0)
+
+// Android words the time itself, such as 2 min or 1 hr.
+@Composable
+private fun idleLabel(minutes: Int): String {
+    if (minutes <= 0) return stringResource(R.string.browser_network_ftp_idle_never)
+    val time = if (minutes % 60 == 0) Measure(minutes / 60, MeasureUnit.HOUR) else Measure(minutes, MeasureUnit.MINUTE)
+    return MeasureFormat.getInstance(LocalConfiguration.current.locales[0], MeasureFormat.FormatWidth.SHORT).format(time)
+}
+
 @Composable
 private fun LocalFtpConfigDialog(
     initial: LocalFtpConfig,
@@ -832,6 +849,8 @@ private fun LocalFtpConfigDialog(
     var password by remember(initial) { mutableStateOf(initial.password) }
     var showFtpPassword by remember { mutableStateOf(false) }
     var readOnly by remember(initial) { mutableStateOf(initial.readOnly) }
+    var idleMinutes by remember(initial) { mutableStateOf(initial.idleMinutes) }
+    var idleMenu by remember { mutableStateOf(false) }
     var rootPath by remember(initial) { mutableStateOf(initial.rootPath.ifBlank { StorageAccess.internalRoot }) }
     var pickingRoot by remember { mutableStateOf(false) }
 
@@ -901,6 +920,34 @@ private fun LocalFtpConfigDialog(
                     Text(stringResource(R.string.browser_network_ftp_readonly), style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = readOnly, onCheckedChange = { readOnly = it })
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        stringResource(R.string.browser_network_ftp_idle_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box {
+                        TextButton(onClick = { idleMenu = true }) {
+                            Text(idleLabel(idleMinutes))
+                            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                        }
+                        DropdownMenu(expanded = idleMenu, onDismissRequest = { idleMenu = false }) {
+                            IDLE_CHOICES.forEach { minutes ->
+                                DropdownMenuItem(
+                                    text = { Text(idleLabel(minutes)) },
+                                    onClick = {
+                                        idleMinutes = minutes
+                                        idleMenu = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
                 if (addresses.size > 1 || (preferredAddress.isNotEmpty() && preferredAddress !in addresses)) {
                     Text(stringResource(R.string.browser_network_ftp_address), style = MaterialTheme.typography.bodyMedium)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -944,6 +991,7 @@ private fun LocalFtpConfigDialog(
                             password = password,
                             rootPath = rootPath,
                             readOnly = readOnly,
+                            idleMinutes = idleMinutes,
                         ),
                     )
                 },

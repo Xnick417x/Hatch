@@ -542,7 +542,9 @@
     <string name="browser_media_unsupported_audio">Formato de audio no compatible (código %1$s).</string>
     <string name="browser_ftp_no_network">Conéctate a una red Wi-Fi o activa el punto de acceso para compartir archivos.</string>
     <string name="browser_ftp_no_password">Establece una contraseña para el servidor Wi-Fi o activa el acceso anónimo y vuelve a iniciarlo.</string>
-    <string name="browser_ftp_idle">El servidor Wi-Fi se detuvo tras 2 minutos de inactividad.</string>
+    <string name="browser_ftp_idle">El servidor Wi-Fi se detuvo por inactividad.</string>
+    <string name="browser_network_ftp_idle_label">Detener tras inactividad</string>
+    <string name="browser_network_ftp_idle_never">Nunca</string>
     <string name="browser_text_cant_read">No se puede leer este archivo.</string>
     <string name="browser_text_cant_write">No se puede escribir en este archivo.</string>
     <string name="browser_transfer_failed">Error en la transferencia.</string>

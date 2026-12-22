@@ -509,7 +509,9 @@
     <string name="browser_media_unsupported_audio">Hindi suportadong format ng audio (code %1$s).</string>
     <string name="browser_ftp_no_network">Kumonekta sa Wi-Fi o i-on ang hotspot para magbahagi ng mga file.</string>
     <string name="browser_ftp_no_password">Magtakda ng password para sa Wi-Fi server, o i-on ang anonymous na access, saka ito simulan ulit.</string>
-    <string name="browser_ftp_idle">Huminto ang Wi-Fi server matapos ang 2 minutong walang aktibidad.</string>
+    <string name="browser_ftp_idle">Huminto ang Wi-Fi server dahil walang aktibidad.</string>
+    <string name="browser_network_ftp_idle_label">Ihinto kapag walang aktibidad</string>
+    <string name="browser_network_ftp_idle_never">Huwag kailanman</string>
     <string name="browser_text_cant_read">Hindi mabasa ang file na ito.</string>
     <string name="browser_text_cant_write">Hindi masulatan ang file na ito.</string>
     <string name="browser_transfer_failed">Nabigo ang paglilipat.</string>

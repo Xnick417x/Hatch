@@ -476,7 +476,9 @@
     <string name="browser_media_unsupported_audio">不支持的音频格式（代码 %1$s）。</string>
     <string name="browser_ftp_no_network">请连接 Wi-Fi 或打开热点以共享文件。</string>
     <string name="browser_ftp_no_password">请为 Wi-Fi 服务器设置密码或开启匿名访问，然后重新启动。</string>
-    <string name="browser_ftp_idle">Wi-Fi 服务器在 2 分钟无活动后已停止。</string>
+    <string name="browser_ftp_idle">Wi-Fi 服务器因无活动已停止。</string>
+    <string name="browser_network_ftp_idle_label">无活动后停止</string>
+    <string name="browser_network_ftp_idle_never">从不</string>
     <string name="browser_text_cant_read">无法读取此文件。</string>
     <string name="browser_text_cant_write">无法写入此文件。</string>
     <string name="browser_transfer_failed">传输失败。</string>

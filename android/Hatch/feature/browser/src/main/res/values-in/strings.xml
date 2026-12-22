@@ -476,7 +476,9 @@
     <string name="browser_media_unsupported_audio">Format audio tidak didukung (kode %1$s).</string>
     <string name="browser_ftp_no_network">Sambungkan ke Wi-Fi atau aktifkan hotspot untuk berbagi file.</string>
     <string name="browser_ftp_no_password">Setel kata sandi untuk server Wi-Fi, atau aktifkan akses anonim, lalu mulai lagi.</string>
-    <string name="browser_ftp_idle">Server Wi-Fi berhenti setelah 2 menit tidak aktif.</string>
+    <string name="browser_ftp_idle">Server Wi-Fi berhenti karena tidak aktif.</string>
+    <string name="browser_network_ftp_idle_label">Berhenti setelah tidak aktif</string>
+    <string name="browser_network_ftp_idle_never">Jangan pernah</string>
     <string name="browser_text_cant_read">File ini tidak dapat dibaca.</string>
     <string name="browser_text_cant_write">Tidak dapat menulis ke file ini.</string>
     <string name="browser_transfer_failed">Transfer gagal.</string>

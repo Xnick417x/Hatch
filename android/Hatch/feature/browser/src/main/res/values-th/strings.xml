@@ -476,7 +476,9 @@
     <string name="browser_media_unsupported_audio">รูปแบบเสียงที่ไม่รองรับ (รหัส %1$s)</string>
     <string name="browser_ftp_no_network">เชื่อมต่อ Wi-Fi หรือเปิดฮอตสปอตเพื่อแชร์ไฟล์</string>
     <string name="browser_ftp_no_password">ตั้งรหัสผ่านสำหรับเซิร์ฟเวอร์ Wi-Fi หรือเปิดการเข้าถึงแบบไม่ระบุตัวตน แล้วเริ่มใหม่</string>
-    <string name="browser_ftp_idle">เซิร์ฟเวอร์ Wi-Fi หยุดทำงานหลังไม่มีการใช้งาน 2 นาที</string>
+    <string name="browser_ftp_idle">เซิร์ฟเวอร์ Wi-Fi หยุดทำงานเนื่องจากไม่มีการใช้งาน</string>
+    <string name="browser_network_ftp_idle_label">หยุดเมื่อไม่มีการใช้งาน</string>
+    <string name="browser_network_ftp_idle_never">ไม่เลย</string>
     <string name="browser_text_cant_read">อ่านไฟล์นี้ไม่ได้</string>
     <string name="browser_text_cant_write">เขียนลงไฟล์นี้ไม่ได้</string>
     <string name="browser_transfer_failed">โอนไม่สำเร็จ</string>

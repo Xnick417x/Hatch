@@ -128,7 +128,7 @@
     <string name="settings_rar5_extract_create">استخراج RAR 5 وإنشاء؛ يتطلب RAR 4 الإصدار الكامل</string>
     <string name="settings_rar_openrar_note_foss">تُنشأ أرشيفات RAR وتُستخرج باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
     <string name="settings_delete_source_during_compress">حذف المصدر أثناء الضغط</string>
-    <string name="settings_delete_source_during_compress_summary">إزالة الملفات أثناء إضافتها، فتقل المساحة الحرة المطلوبة (مجلد واحد إلى ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">إزالة الملفات أثناء إضافتها، فتقل المساحة الحرة المطلوبة (ZIP فقط)</string>
     <string name="settings_category_network">الشبكة</string>
     <string name="settings_category_network_summary">خوادم FTP/SFTP والصور المصغرة</string>
 </resources>

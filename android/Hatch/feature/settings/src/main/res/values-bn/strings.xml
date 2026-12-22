@@ -124,7 +124,7 @@
     <string name="settings_rar5_extract_create">RAR 5 এক্সট্র্যাক্ট ও তৈরি; RAR 4-এর জন্য Full বিল্ড লাগে</string>
     <string name="settings_rar_openrar_note_foss">RAR আর্কাইভ তৈরি ও এক্সট্র্যাক্ট হয় OpenRAR দিয়ে, যা RAR 5-এর একটি ওপেন-সোর্স ক্লিন-রুম বাস্তবায়ন এবং এতে UnRAR বা WinRAR-এর কোনো কোড নেই। RARLAB-এর সঙ্গে সম্পর্কিত নয়; RAR ও WinRAR তাদের মালিকদের ট্রেডমার্ক।</string>
     <string name="settings_delete_source_during_compress">কম্প্রেস করার সময় সোর্স মুছুন</string>
-    <string name="settings_delete_source_during_compress_summary">যোগ হওয়ার সঙ্গে সঙ্গে ফাইল সরিয়ে দিন, তাই কম খালি জায়গা লাগে (একটি ফোল্ডার থেকে ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">যোগ হওয়ার সঙ্গে সঙ্গে ফাইল সরিয়ে দিন, তাই কম খালি জায়গা লাগে (শুধু ZIP)</string>
     <string name="settings_category_network">নেটওয়ার্ক</string>
     <string name="settings_category_network_summary">FTP/SFTP সার্ভার ও থাম্বনেইল</string>
 </resources>

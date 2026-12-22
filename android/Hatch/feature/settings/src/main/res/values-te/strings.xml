@@ -124,7 +124,7 @@
     <string name="settings_rar5_extract_create">RAR 5 ఎక్స్‌ట్రాక్ట్ చేయడం మరియు సృష్టించడం; RAR 4కి Full బిల్డ్ అవసరం</string>
     <string name="settings_rar_openrar_note_foss">RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి మరియు ఎక్స్‌ట్రాక్ట్ అవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
     <string name="settings_delete_source_during_compress">కంప్రెస్ చేస్తూనే మూలాన్ని తొలగించండి</string>
-    <string name="settings_delete_source_during_compress_summary">ఫైళ్లు జోడించిన వెంటనే తీసివేయండి, అందువల్ల తక్కువ ఖాళీ స్థలం సరిపోతుంది (ఒక ఫోల్డర్ నుండి ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">ఫైళ్లు జోడించిన వెంటనే తీసివేయండి, అందువల్ల తక్కువ ఖాళీ స్థలం సరిపోతుంది (ZIP మాత్రమే)</string>
     <string name="settings_category_network">నెట్‌వర్క్</string>
     <string name="settings_category_network_summary">FTP/SFTP సర్వర్‌లు మరియు థంబ్‌నెయిల్‌లు</string>
 </resources>

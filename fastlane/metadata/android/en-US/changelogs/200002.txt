@@ -1,0 +1,9 @@
+- Make RAR archives, with passwords, solid and split parts
+- FOSS build opens RAR 5
+- Text editor: line by line, undo, find & replace, syntax colors, encodings
+- Delete files during ZIP compression for several items too
+- Extract and Compress panels fit smaller phones
+- FTP server: choose when it stops if unused
+- 48 recents with Properties; more messages translated
+- ZIP and 7z with a top folder entry and labelled tars extract
+- Many engine safety fixes

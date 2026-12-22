@@ -178,7 +178,7 @@
     <string name="settings_rar5_extract_create">Extract RAR 5 and create; RAR 4 needs the Full build</string>
     <string name="settings_rar_openrar_note_foss">RAR archives are made and extracted with OpenRAR, an open-source, clean-room RAR 5 implementation with no UnRAR or WinRAR code. Not affiliated with RARLAB; RAR and WinRAR are trademarks of their owners.</string>
     <string name="settings_delete_source_during_compress">Delete source during compression</string>
-    <string name="settings_delete_source_during_compress_summary">Remove files as they are added, so less free space is needed (one folder to ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">Remove files as they are added, so less free space is needed (ZIP only)</string>
     <string name="settings_category_network">Network</string>
     <string name="settings_category_network_summary">FTP/SFTP servers and thumbnails</string>
 </resources>

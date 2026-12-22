@@ -123,7 +123,7 @@
     <string name="settings_rar5_extract_create">แตกไฟล์ RAR 5 และสร้าง ส่วน RAR 4 ต้องใช้รุ่น Full</string>
     <string name="settings_rar_openrar_note_foss">ไฟล์ RAR สร้างและแตกไฟล์ด้วย OpenRAR ซึ่งเป็นการพัฒนา RAR 5 แบบโอเพนซอร์สและคลีนรูม ไม่มีโค้ดจาก UnRAR หรือ WinRAR ไม่เกี่ยวข้องกับ RARLAB โดย RAR และ WinRAR เป็นเครื่องหมายการค้าของเจ้าของ</string>
     <string name="settings_delete_source_during_compress">ลบต้นฉบับระหว่างบีบอัด</string>
-    <string name="settings_delete_source_during_compress_summary">ลบไฟล์ทันทีที่เพิ่มแล้ว จึงใช้พื้นที่ว่างน้อยลง (หนึ่งโฟลเดอร์เป็น ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">ลบไฟล์ทันทีที่เพิ่มแล้ว จึงใช้พื้นที่ว่างน้อยลง (เฉพาะ ZIP)</string>
     <string name="settings_category_network">เครือข่าย</string>
     <string name="settings_category_network_summary">เซิร์ฟเวอร์ FTP/SFTP และภาพขนาดย่อ</string>
 </resources>

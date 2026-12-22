@@ -37,7 +37,7 @@ Compressing
 Built-in viewers & editor
 - Swipeable image, video, and audio viewer with pinch-to-zoom, rotate, Fit/Fill, playback speed, loop, mute, scrubbing, and media metadata details
 - Edit button that opens the current photo or video in your editor app
-- Built-in text editor (with find, word wrap, and save) and offline HTML viewer
+- Built-in text editor (line-by-line mode, undo, find and replace, syntax highlighting, encodings) and offline HTML viewer
 
 Managing files
 - Internal storage, SD cards, USB drives, and App Storage (SAF) for apps like Termux and emulators

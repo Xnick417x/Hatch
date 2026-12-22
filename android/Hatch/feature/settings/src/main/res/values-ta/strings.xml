@@ -124,7 +124,7 @@
     <string name="settings_rar5_extract_create">RAR 5 பிரித்தெடுத்தல் மற்றும் உருவாக்குதல்; RAR 4-க்கு Full பதிப்பு தேவை</string>
     <string name="settings_rar_openrar_note_foss">RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்பட்டு பிரித்தெடுக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
     <string name="settings_delete_source_during_compress">சுருக்கும்போதே மூலத்தை நீக்கு</string>
-    <string name="settings_delete_source_during_compress_summary">கோப்புகள் சேர்க்கப்படும்போதே அகற்று, அதனால் குறைந்த காலி இடம் போதும் (ஒரு கோப்புறை ZIP ஆக)</string>
+    <string name="settings_delete_source_during_compress_summary">கோப்புகள் சேர்க்கப்படும்போதே அகற்று, அதனால் குறைந்த காலி இடம் போதும் (ZIP மட்டும்)</string>
     <string name="settings_category_network">நெட்வொர்க்</string>
     <string name="settings_category_network_summary">FTP/SFTP சர்வர்கள் மற்றும் சிறுபடங்கள்</string>
 </resources>

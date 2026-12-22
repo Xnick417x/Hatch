@@ -18,7 +18,7 @@ Compressing:
 
 Built-in viewers & editor:
 - Swipeable image, video, and audio viewer with pinch-zoom, rotate, scrubbing, playback speed, loop, mute, details sheet, and an Edit button for your editor app
-- Built-in text editor (find, word wrap, save) and offline HTML viewer
+- Built-in text editor (line-by-line mode, undo, find and replace, syntax highlighting, encodings) and offline HTML viewer
 
 Managing files & network transfers:
 - Internal storage, SD cards, USB drives, and App Storage (SAF)
@@ -32,3 +32,4 @@ Zero ads, zero analytics, zero telemetry, and zero non-free UnRAR code. Network 
 
 Unofficial community Android app — built on HatchZip (https://github.com/xevrion/hatchzip).
 Source code & releases: https://github.com/Xnick417x/Hatch/releases
+The Full build, which also opens RAR 4, is on Google Play: https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch

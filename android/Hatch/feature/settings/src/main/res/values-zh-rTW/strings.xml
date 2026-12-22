@@ -123,7 +123,7 @@
     <string name="settings_rar5_extract_create">解壓縮 RAR 5 和建立；RAR 4 需要 Full 版</string>
     <string name="settings_rar_openrar_note_foss">RAR 壓縮檔由 OpenRAR 建立和解壓縮。OpenRAR 是 RAR 5 的開源淨室實作，不含任何 UnRAR 或 WinRAR 程式碼。與 RARLAB 無關；RAR 和 WinRAR 是其各自擁有者的商標。</string>
     <string name="settings_delete_source_during_compress">壓縮時刪除來源檔案</string>
-    <string name="settings_delete_source_during_compress_summary">檔案加入後即刪除，所需可用空間更少（單一資料夾壓縮為 ZIP）</string>
+    <string name="settings_delete_source_during_compress_summary">檔案加入後即刪除，所需可用空間更少（僅限 ZIP）</string>
     <string name="settings_category_network">網路</string>
     <string name="settings_category_network_summary">FTP/SFTP 伺服器與縮圖</string>
 </resources>

@@ -9,7 +9,7 @@ val workspaceVersion: String = run {
     val cargo = rootProject.layout.projectDirectory.file("../../Cargo.toml").asFile.readText()
     Regex("""(?m)^version\s*=\s*"([^"]+)"""").find(cargo)?.groupValues?.get(1) ?: "0.0.0"
 }
-val androidVersionSuffix = "a"
+val androidVersionSuffix = "b"
 val suffixCode = androidVersionSuffix.lowercase().firstOrNull()?.takeIf { it in 'a'..'z' }?.let { it - 'a' + 1 } ?: 0
 val versionParts = workspaceVersion.split('.', '-').mapNotNull { it.toIntOrNull() } + listOf(0, 0, 0)
 val computedVersionCode = versionParts[0] * 10_000_000 + versionParts[1] * 100_000 + versionParts[2] * 100 + suffixCode

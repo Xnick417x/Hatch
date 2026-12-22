@@ -10,7 +10,7 @@ Security fixes go into the latest release. Older releases are not patched; updat
 
 ## Verifying a download
 
-Hatch is distributed only through [GitHub Releases](https://github.com/Xnick417x/Hatch/releases), [hatchapp.pages.dev](https://hatchapp.pages.dev) and official store channels once published. Every GitHub release includes `SHA256SUMS.txt`; compare it with the SHA-256 of the APK before installing.
+Hatch is distributed only through [Google Play](https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch), [GitHub Releases](https://github.com/Xnick417x/Hatch/releases) and [hatchapp.pages.dev](https://hatchapp.pages.dev). Every GitHub release includes `SHA256SUMS.txt`; compare it with the SHA-256 of the APK before installing.
 
 ## Privacy
 

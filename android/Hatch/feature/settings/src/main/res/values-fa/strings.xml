@@ -124,7 +124,7 @@
     <string name="settings_rar5_extract_create">استخراج RAR 5 و ساخت؛ RAR 4 به نسخهٔ Full نیاز دارد</string>
     <string name="settings_rar_openrar_note_foss">بایگانی‌های RAR با OpenRAR ساخته و استخراج می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
     <string name="settings_delete_source_during_compress">حذف منبع حین فشرده‌سازی</string>
-    <string name="settings_delete_source_during_compress_summary">فایل‌ها هنگام افزوده شدن حذف شوند تا فضای خالی کمتری لازم باشد (یک پوشه به ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">فایل‌ها هنگام افزوده شدن حذف شوند تا فضای خالی کمتری لازم باشد (فقط ZIP)</string>
     <string name="settings_category_network">شبکه</string>
     <string name="settings_category_network_summary">سرورهای FTP/SFTP و تصاویر بندانگشتی</string>
 </resources>

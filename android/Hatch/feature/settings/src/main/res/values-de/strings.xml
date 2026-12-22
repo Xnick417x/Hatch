@@ -124,7 +124,7 @@
     <string name="settings_rar5_extract_create">RAR 5 entpacken und erstellen; RAR 4 benötigt die Full-Version</string>
     <string name="settings_rar_openrar_note_foss">RAR-Archive werden mit OpenRAR erstellt und entpackt, einer quelloffenen Clean-Room-Implementierung von RAR 5 ohne Code aus UnRAR oder WinRAR. Nicht mit RARLAB verbunden; RAR und WinRAR sind Marken ihrer Inhaber.</string>
     <string name="settings_delete_source_during_compress">Quelle während des Komprimierens löschen</string>
-    <string name="settings_delete_source_during_compress_summary">Dateien beim Hinzufügen entfernen, damit weniger freier Speicher nötig ist (ein Ordner als ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">Dateien beim Hinzufügen entfernen, damit weniger freier Speicher nötig ist (nur ZIP)</string>
     <string name="settings_category_network">Netzwerk</string>
     <string name="settings_category_network_summary">FTP/SFTP-Server und Vorschaubilder</string>
 </resources>

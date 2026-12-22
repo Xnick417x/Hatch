@@ -124,7 +124,7 @@
     <string name="settings_rar5_extract_create">RAR 5 ایکسٹریکٹ اور تخلیق؛ RAR 4 کے لیے Full بلڈ درکار ہے</string>
     <string name="settings_rar_openrar_note_foss">RAR آرکائیوز OpenRAR سے بنتے اور ایکسٹریکٹ ہوتے ہیں، جو RAR 5 کا اوپن سورس کلین روم نفاذ ہے اور اس میں UnRAR یا WinRAR کا کوئی کوڈ نہیں۔ RARLAB سے وابستہ نہیں؛ RAR اور WinRAR اپنے مالکان کے ٹریڈ مارک ہیں۔</string>
     <string name="settings_delete_source_during_compress">کمپریشن کے دوران اصل فائل حذف کریں</string>
-    <string name="settings_delete_source_during_compress_summary">فائلیں شامل ہوتے ہی ہٹا دیں، تاکہ کم خالی جگہ درکار ہو (ایک فولڈر سے ZIP)</string>
+    <string name="settings_delete_source_during_compress_summary">فائلیں شامل ہوتے ہی ہٹا دیں، تاکہ کم خالی جگہ درکار ہو (صرف ZIP)</string>
     <string name="settings_category_network">نیٹ ورک</string>
     <string name="settings_category_network_summary">FTP/SFTP سرورز اور تھمب نیلز</string>
 </resources>

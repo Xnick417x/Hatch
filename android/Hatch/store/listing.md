@@ -93,13 +93,16 @@ Category: Tools. Tags: File manager, Utilities.
 
 ## Foreground service declaration
 
-- Type: `dataSync`, used only for user-initiated local file processing, user-configured FTP/SFTP transfers, and the optional local Wi-Fi FTP server. No data is sent to the developer or any third party.
+- Type: `dataSync`, used only for user-initiated local file processing and user-configured FTP/SFTP transfers. No data is sent to the developer or any third party.
 - Services:
   - `ExtractionService` runs in-place archive extraction, archive testing, or restore.
   - `FileOperationService` runs copy, move, delete, trash, compression, and FTP/SFTP file transfers.
-  - `LocalFtpService` runs the optional local Wi-Fi FTP server when manually started by the user.
-- All three start only on explicit user action, display an ongoing notification with progress and Pause/Cancel/Stop controls, and stop automatically when finished or stopped by the user. If Android stops an extraction due to background time limits, progress is saved so it resumes cleanly from where it stopped.
-- Video: start an extraction or file copy (and optionally start the Wi-Fi FTP server), turn the screen off and back on, and show the active notification with Pause/Cancel/Stop controls.
+- Both start only on explicit user action, display an ongoing notification with progress and Pause/Cancel controls, and stop automatically when finished or stopped by the user. If Android stops an extraction due to background time limits, progress is saved so it resumes cleanly from where it stopped.
+- Video: start an extraction or file copy, turn the screen off and back on, and show the active notification with Pause/Cancel controls.
+
+- Type: `connectedDevice`, used only by the optional local Wi-Fi FTP server, which lets the user's own computer or another phone on the same Wi-Fi or hotspot browse, copy and add files. No data is sent to the developer or any third party.
+- Service: `LocalFtpService` starts only when the user taps Start, shows an ongoing notification with a Stop button, and stops by itself after the inactivity time the user chose (2 minutes by default).
+- Video: start the server in the Network tab, connect to it from a second device, copy a file, then show the notification and stop the server.
 
 ## Screenshots to take
 

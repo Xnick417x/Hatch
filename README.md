@@ -19,6 +19,10 @@ Hatchzip for Android</h1>
 </p>
 
 <p align="center">
+  <a href="https://ko-fi.com/xnick417x"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_blue.png" width="200" alt="Support me on Ko-fi" /></a>
+</p>
+
+<p align="center">
   <a href="#downloads">Downloads</a> ·
   <a href="#features">Features</a> ·
   <a href="#flavors">Full vs FOSS</a> ·
@@ -155,11 +159,15 @@ at your option. See [NOTICE](NOTICE) for full upstream attribution.
 
 ## Support Hatch
 
+<p align="center">
+  <a href="https://ko-fi.com/xnick417x"><img src="https://storage.ko-fi.com/cdn/brandasset/v2/support_me_on_kofi_blue.png" width="260" alt="Support me on Ko-fi" /></a>
+</p>
+
 Thank you to everyone who uses Hatch, reports bugs, shares ideas, and helps improve it. It means a lot.
 
 Hatch is free and has no ads. If it has been useful to you and you feel like supporting its development, you can leave a tip on Ko-fi. It's completely optional and always appreciated.
 
-**[Support Hatch on Ko-fi](https://ko-fi.com/xnick417x)**
+<br>
 
 ---
 

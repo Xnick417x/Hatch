@@ -530,6 +530,6 @@
     <string name="browser_xapk_extract_failed">এক্সট্র্যাক্ট ব্যর্থ হয়েছে।</string>
     <string name="browser_xapk_create_failed">XAPK তৈরি করা যায়নি।</string>
     <string name="browser_compress_solid">সলিড আর্কাইভ (আকারে ছোট, তবে একটি ফাইল খুলতে বেশি সময় লাগে)</string>
-    <string name="browser_compress_during_note">আলগা আইটেম একটি ফোল্ডারে থাকতে হবে। শুধু ZIP। পাসওয়ার্ড নয়, ভাগ নয়।</string>
+    <string name="browser_compress_during_note">শুধু ZIP। পাসওয়ার্ড নয়, ভাগ নয়।</string>
     <string name="browser_enc_none">এনক্রিপশন নেই</string>
 </resources>

@@ -279,9 +279,8 @@ private fun CompressDialog(
     val activeEncryption = if (encryption in encryptions) encryption else encryptions.firstOrNull() ?: ArchiveEncryption.AES_256
     // Formats without encryption keep the field, greyed out.
     val canEncrypt = activeFormat.supportsPassword && encryptions.isNotEmpty()
-    // Plain ZIPs only: one folder, or each item with separate archives.
-    val canRemove = (separateArchives || (dialog.allFolders && dialog.sources.size == 1)) &&
-        activeFormat == ArchiveFormat.ZIP && password.isEmpty() && split == SplitSize.NONE
+    // Plain ZIPs only, of any items in one folder.
+    val canRemove = activeFormat == ArchiveFormat.ZIP && password.isEmpty() && split == SplitSize.NONE
 
     AlertDialog(
         onDismissRequest = onDismiss,

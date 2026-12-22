@@ -530,6 +530,6 @@
     <string name="browser_xapk_extract_failed">Çıkarma başarısız oldu.</string>
     <string name="browser_xapk_create_failed">XAPK oluşturulamadı.</string>
     <string name="browser_compress_solid">Katı arşiv (daha küçük ama tek bir dosyayı açmak daha yavaş)</string>
-    <string name="browser_compress_during_note">Tek tek öğeler bir klasörde olmalı. Yalnızca ZIP. Parola yok, bölme yok.</string>
+    <string name="browser_compress_during_note">Yalnızca ZIP. Parola yok, bölme yok.</string>
     <string name="browser_enc_none">Şifreleme yok</string>
 </resources>

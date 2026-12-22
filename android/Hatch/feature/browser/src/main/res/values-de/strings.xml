@@ -530,6 +530,6 @@
     <string name="browser_xapk_extract_failed">Entpacken fehlgeschlagen.</string>
     <string name="browser_xapk_create_failed">Die XAPK konnte nicht erstellt werden.</string>
     <string name="browser_compress_solid">Solides Archiv (kleiner, aber einzelne Dateien öffnen langsamer)</string>
-    <string name="browser_compress_during_note">Einzelne Dateien müssen in einem Ordner liegen. Nur ZIP. Kein Passwort, keine Aufteilung.</string>
+    <string name="browser_compress_during_note">Nur ZIP. Kein Passwort, keine Aufteilung.</string>
     <string name="browser_enc_none">Keine Verschlüsselung</string>
 </resources>

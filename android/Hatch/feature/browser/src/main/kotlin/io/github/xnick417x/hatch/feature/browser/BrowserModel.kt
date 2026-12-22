@@ -69,8 +69,6 @@ internal sealed interface BrowserDialog {
         val suggested: String,
         val singleRegularFile: Boolean = false,
         val allRegularFiles: Boolean = singleRegularFile,
-        // Every item is a folder, so each can be deleted as it is packed.
-        val allFolders: Boolean = false,
         val singleSourceName: String? = null,
         val initialFormat: ArchiveFormat = ArchiveFormat.ZIP,
         val initialLevel: Int? = null,

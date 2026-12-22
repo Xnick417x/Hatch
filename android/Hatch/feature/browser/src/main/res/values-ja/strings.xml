@@ -497,6 +497,6 @@
     <string name="browser_xapk_extract_failed">展開に失敗しました。</string>
     <string name="browser_xapk_create_failed">XAPK を作成できませんでした。</string>
     <string name="browser_compress_solid">ソリッド書庫（小さくなるが、1 ファイルを開くのが遅くなる）</string>
-    <string name="browser_compress_during_note">単独の項目はフォルダーに入れてください。ZIPのみ。パスワードなし、分割なし。</string>
+    <string name="browser_compress_during_note">ZIPのみ。パスワードなし、分割なし。</string>
     <string name="browser_enc_none">暗号化なし</string>
 </resources>

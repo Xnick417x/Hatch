@@ -557,6 +557,6 @@
     <string name="browser_xapk_extract_failed">Extraction failed.</string>
     <string name="browser_xapk_create_failed">Could not create the XAPK.</string>
     <string name="browser_compress_solid">Solid archive (smaller, but slower to open one file)</string>
-    <string name="browser_compress_during_note">Loose items must be in a folder. Only ZIPs. No passwords, no splits.</string>
+    <string name="browser_compress_during_note">Only ZIPs. No passwords, no splits.</string>
     <string name="browser_enc_none">No encryption</string>
 </resources>

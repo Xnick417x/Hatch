@@ -153,7 +153,7 @@ pub struct CompressRequest {
     // Part size in bytes when the archive is split into name.001, name.002 and on.
     #[serde(default)]
     pub split: Option<u64>,
-    // Deletes each file once it is checked in the ZIP: one folder, no password or split.
+    // Deletes files once they are in the ZIP: items of one folder, no password or split.
     #[serde(default)]
     pub remove_sources: bool,
     // RAR only: all files in one compressed stream.
@@ -480,16 +480,37 @@ fn write_single_stream(
     Ok(())
 }
 
+// The folder the picked items share, and their names in it.
+fn items_of(sources: &[String]) -> Result<(PathBuf, Vec<String>)> {
+    let mut folder: Option<&Path> = None;
+    let mut items = Vec::with_capacity(sources.len());
+    for source in sources {
+        let path = Path::new(source);
+        let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else { bail!("{source} is not in a folder") };
+        if folder.is_some_and(|f| f != parent) {
+            bail!("deleting files as they are added needs items from one folder");
+        }
+        folder = Some(parent);
+        items.push(name.to_str().ok_or_else(|| anyhow!("{source}: the name is not valid Unicode"))?.to_owned());
+    }
+    Ok((folder.ok_or_else(|| anyhow!("no source files provided"))?.to_path_buf(), items))
+}
+
 // Upstream's pack: each batch is written, flushed and read back before its files go.
 fn pack_removing(req: &CompressRequest, output: &Path, state: &CompressState) -> Result<bool> {
     use hatchzip_core::pack::{Method, remove};
-    let [source] = req.sources.as_slice() else { bail!("pick one folder to delete files as they are added") };
     if !req.format.eq_ignore_ascii_case("zip") || req.password.is_some() || req.split.is_some() {
         bail!("deleting files as they are added needs a plain ZIP");
     }
     let method = match req.level { l if l <= 0 => Method::Store, l => Method::Deflate(l.clamp(1, 9) as u32) };
     let opts = remove::Options { method, encrypt: false, keep_free: 256 << 20, keep_hard_links: false, drop_metadata: false, allow_sparse: false };
-    let plan = remove::plan(Path::new(source), output, &opts)?;
+    let plan = match req.sources.as_slice() {
+        [source] if Path::new(source).is_dir() => remove::plan(Path::new(source), output, &opts)?,
+        sources => {
+            let (folder, items) = items_of(sources)?;
+            remove::plan_items(&folder, &items, output, &opts)?
+        }
+    };
     state.total.store(plan.bytes, Ordering::Relaxed);
     let mut read = |n: u64| {
         state.done.fetch_add(n, Ordering::Relaxed);
@@ -1502,5 +1523,37 @@ mod tests {
             assert_eq!(fs::read(got).unwrap(), b"hello split world");
             assert_eq!(fs::read(noise_out).unwrap(), noise);
         }
+    }
+
+    #[test]
+    fn several_items_are_deleted_as_they_are_packed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("pick");
+        fs::create_dir_all(dir.join("a/d")).unwrap();
+        fs::write(dir.join("a/d/x.txt"), b"in a folder").unwrap();
+        fs::write(dir.join("b.txt"), b"loose").unwrap();
+        fs::write(dir.join("keep.txt"), b"not picked").unwrap();
+        let out = dir.join("out.zip");
+        let req = serde_json::json!({
+            "sources": [dir.join("a"), dir.join("b.txt")],
+            "output": out,
+            "format": "zip",
+            "level": 6,
+            "removeSources": true,
+        })
+        .to_string();
+        let id = op_new();
+        assert!(compress_run(&req, id).unwrap());
+        op_free(id);
+        assert!(!dir.join("a").exists() && !dir.join("b.txt").exists());
+        assert_eq!(fs::read(dir.join("keep.txt")).unwrap(), b"not picked");
+        let opened = crate::bridge::open(&out.to_string_lossy(), None, 0).unwrap();
+        let got = tmp.path().join("x.txt");
+        crate::bridge::extract_entry(opened.handle, "a/d/x.txt", &got.to_string_lossy()).unwrap();
+        let loose = tmp.path().join("b.txt");
+        crate::bridge::extract_entry(opened.handle, "b.txt", &loose.to_string_lossy()).unwrap();
+        crate::bridge::close(opened.handle);
+        assert_eq!(fs::read(got).unwrap(), b"in a folder");
+        assert_eq!(fs::read(loose).unwrap(), b"loose");
     }
 }

@@ -497,6 +497,6 @@
     <string name="browser_xapk_extract_failed">압축을 풀지 못했습니다.</string>
     <string name="browser_xapk_create_failed">XAPK를 만들 수 없습니다.</string>
     <string name="browser_compress_solid">솔리드 압축 (더 작지만 파일 하나를 여는 데 더 느림)</string>
-    <string name="browser_compress_during_note">낱개 항목은 폴더 안에 있어야 합니다. ZIP만 가능. 비밀번호 없이, 분할 없이.</string>
+    <string name="browser_compress_during_note">ZIP만 가능. 비밀번호 없이, 분할 없이.</string>
     <string name="browser_enc_none">암호화 없음</string>
 </resources>

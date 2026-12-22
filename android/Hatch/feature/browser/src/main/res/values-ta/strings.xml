@@ -530,6 +530,6 @@
     <string name="browser_xapk_extract_failed">பிரித்தெடுத்தல் தோல்வியடைந்தது.</string>
     <string name="browser_xapk_create_failed">XAPK-ஐ உருவாக்க முடியவில்லை.</string>
     <string name="browser_compress_solid">திட காப்பகம் (சிறியது, ஆனால் ஒரு கோப்பைத் திறப்பது மெதுவானது)</string>
-    <string name="browser_compress_during_note">தனி உருப்படிகள் ஒரு கோப்புறையில் இருக்க வேண்டும். ZIP மட்டும். கடவுச்சொல் இல்லை, பிரிப்பு இல்லை.</string>
+    <string name="browser_compress_during_note">ZIP மட்டும். கடவுச்சொல் இல்லை, பிரிப்பு இல்லை.</string>
     <string name="browser_enc_none">குறியாக்கம் இல்லை</string>
 </resources>

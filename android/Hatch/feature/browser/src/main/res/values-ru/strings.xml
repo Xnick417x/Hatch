@@ -596,6 +596,6 @@
     <string name="browser_xapk_extract_failed">Не удалось распаковать.</string>
     <string name="browser_xapk_create_failed">Не удалось создать XAPK.</string>
     <string name="browser_compress_solid">Непрерывный архив (меньше, но открывать отдельный файл дольше)</string>
-    <string name="browser_compress_during_note">Отдельные файлы должны быть в папке. Только ZIP. Без пароля и разбиения.</string>
+    <string name="browser_compress_during_note">Только ZIP. Без пароля и разбиения.</string>
     <string name="browser_enc_none">Без шифрования</string>
 </resources>

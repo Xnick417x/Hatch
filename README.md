@@ -15,14 +15,18 @@ Hatchzip for Android</h1>
 </p>
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="240" alt="Get it on Google Play" /></a>
+</p>
+
+<p align="center">
   <a href="#downloads">Downloads</a> ·
   <a href="#features">Features</a> ·
   <a href="#flavors">Full vs FOSS</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#languages">Languages</a> ·
   <a href="#building-from-source">Build from Source</a> ·
-  <a href="#support-hatch">Support</a> ·
-  <a href="#license-and-attribution">Licenses &amp; Upstream</a>
+  <a href="#license-and-attribution">Licenses &amp; Upstream</a> ·
+  <a href="#support-hatch">Support</a>
 </p>
 
 <p align="center">
@@ -55,7 +59,7 @@ Hatchzip for Android</h1>
 The official website for **Hatch for Android** is **[hatchapp.pages.dev](https://hatchapp.pages.dev)** — static, ad-free, and zero telemetry, with direct links to releases, [download verification](https://hatchapp.pages.dev/verify), and the [privacy policy](https://hatchapp.pages.dev/privacy).
 
 > [!IMPORTANT]
-> **Official sources only:** Hatch is distributed **only** through **[github.com/Xnick417x/Hatch/releases](https://github.com/Xnick417x/Hatch/releases)** and **[hatchapp.pages.dev](https://hatchapp.pages.dev)** (and official store channels once published). Any other website claiming to be Hatch or offering Hatch APKs is **not affiliated with this project** and should not be trusted. Always verify downloaded APKs against `SHA256SUMS.txt`.
+> **Official sources only:** Hatch is distributed **only** through **[Google Play](https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch)**, **[github.com/Xnick417x/Hatch/releases](https://github.com/Xnick417x/Hatch/releases)** and **[hatchapp.pages.dev](https://hatchapp.pages.dev)**. Any other website claiming to be Hatch or offering Hatch APKs is **not affiliated with this project** and should not be trusted. Always verify APKs downloaded outside Google Play against `SHA256SUMS.txt`.
 >
 > *(Upstream HatchZip's official website is [hatchzip.dev](https://hatchzip.dev). Hatch is an independent, unofficial Android app built on HatchZip.)*
 
@@ -64,7 +68,15 @@ The official website for **Hatch for Android** is **[hatchapp.pages.dev](https:/
 
 ## Downloads
 
-Download signed release APKs with verified `SHA256SUMS.txt` checksums directly from the **[GitHub Releases](https://github.com/Xnick417x/Hatch/releases)** page.
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="320" alt="Get it on Google Play" /></a>
+</p>
+
+- **[Google Play](https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch)**: the Full version, free, with automatic updates.
+- **[GitHub Releases](https://github.com/Xnick417x/Hatch/releases)**: signed Full and FOSS APKs with `SHA256SUMS.txt` checksums.
+
+> [!NOTE]
+> Google Play and GitHub installs are signed with different keys, so one can't update the other. To switch, uninstall Hatch first, which also removes its settings and saved servers.
 
 ### Flavors
 
@@ -73,14 +85,7 @@ Download signed release APKs with verified `SHA256SUMS.txt` checksums directly f
 | **Full** | `Hatch-android-vX.Y.Z-full.apk` | Extract (UnRAR) and create (OpenRAR) | GitHub Releases & Google Play |
 | **FOSS** | `Hatch-android-vX.Y.Z-foss.apk` | Extract RAR 5 and create (OpenRAR, 100% FOSS); RAR 4 needs Full | F-Droid & GitHub Releases |
 
-Every release includes `SHA256SUMS.txt` so you can verify downloads before installing.
-
-### About RAR support
-
-> [!NOTE]
-> Hatch makes RAR archives with **[OpenRAR](https://github.com/geometric-dev/openrar)** (MIT), an independent, open-source, **clean-room** implementation of the published RAR 5.0 format. It contains no UnRAR or WinRAR code, so it is in both flavors, including the 100% FOSS build. The FOSS build also uses it to open and extract RAR 5 archives, with the archive always kept; older RAR 4 archives need the Full build, which extracts with UnRAR. Hatch's own changes to it (in the [Xnick417x/openrar](https://github.com/Xnick417x/openrar) fork Hatch builds from, and offered upstream) were written only from OpenRAR's own code and documentation, and tested with 7-Zip, unrar and bsdtar as outside tools; no other RAR implementation's source was read.
->
-> Neither Hatch nor OpenRAR is affiliated with or endorsed by RARLAB or win.rar GmbH. "RAR" and "WinRAR" are trademarks of their respective owners and are named here only to describe the file format. RAR creation is new in Hatch: archives are checked against 7-Zip, unrar and bsdtar, but keep a copy of anything important until you have checked the archive opens.
+Every GitHub release includes `SHA256SUMS.txt` so you can verify downloads before installing.
 
 ## Screenshots
 
@@ -111,6 +116,13 @@ Hatch follows your phone's language. To use a different language for Hatch only,
 
 The translations were written with AI assistance and checked automatically for missing strings, placeholders and plural forms, but not yet by native speakers, so some wording may feel off. Corrections are very welcome: each screen's text lives in `android/<module>/src/main/res/values-<code>/strings.xml`, next to the English original in `values/strings.xml`. Open an issue or a pull request with the improved text.
 
+## About RAR support
+
+> [!NOTE]
+> Hatch makes RAR archives with **[OpenRAR](https://github.com/geometric-dev/openrar)** (MIT), an independent, open-source, **clean-room** implementation of the published RAR 5.0 format. It contains no UnRAR or WinRAR code, so it is in both flavors, including the 100% FOSS build. The FOSS build also uses it to open and extract RAR 5 archives, with the archive always kept; older RAR 4 archives need the Full build, which extracts with UnRAR. Hatch's own changes to it (in the [Xnick417x/openrar](https://github.com/Xnick417x/openrar) fork Hatch builds from, and offered upstream) were written only from OpenRAR's own code and documentation, and tested with 7-Zip, unrar and bsdtar as outside tools; no other RAR implementation's source was read.
+>
+> Neither Hatch nor OpenRAR is affiliated with or endorsed by RARLAB or win.rar GmbH. "RAR" and "WinRAR" are trademarks of their respective owners and are named here only to describe the file format. RAR creation is new in Hatch: archives are checked against 7-Zip, unrar and bsdtar, but keep a copy of anything important until you have checked the archive opens.
+
 ## Building from Source
 
 With JDK 21+, the Android SDK and NDK, Rust and `cargo-ndk` installed, run this in the `android/Hatch/` folder:
@@ -124,14 +136,6 @@ Clone with `git clone --recurse-submodules` (or run `git submodule update --init
 ## Contributing
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/android-architecture.md](docs/android-architecture.md) for architecture details and project conventions.
-
-## Support Hatch
-
-Thank you to everyone who uses Hatch, reports bugs, shares ideas, and helps improve it. It means a lot.
-
-Hatch is free and has no ads. If it has been useful to you and you feel like supporting its development, you can leave a tip on Ko-fi. It's completely optional and always appreciated.
-
-**[Support Hatch on Ko-fi](https://ko-fi.com/xnick417x)**
 
 ## License and Attribution
 
@@ -149,6 +153,16 @@ at your option. See [NOTICE](NOTICE) for full upstream attribution.
 - **Hatch Mode graphics (`hatch-extraction.webp`, `hatch-info.webp`):** By [biplov13b](https://github.com/biplov13b) / [KaiHatch](https://github.com/biplov13b/KaiHatch).
 - **Helped start this journey** - [Biosprite](https://github.com/biosprite) Helped with the ui and design flow during initial development. 
 
+## Support Hatch
+
+Thank you to everyone who uses Hatch, reports bugs, shares ideas, and helps improve it. It means a lot.
+
+Hatch is free and has no ads. If it has been useful to you and you feel like supporting its development, you can leave a tip on Ko-fi. It's completely optional and always appreciated.
+
+**[Support Hatch on Ko-fi](https://ko-fi.com/xnick417x)**
+
 ---
 
 Hatch, an Unofficial Android version of HatchZip, is publicly maintained by Xnick417x.
+
+Google Play and the Google Play logo are trademarks of Google LLC.

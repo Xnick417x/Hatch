@@ -520,6 +520,15 @@ msgstr "ज़रूरी जगह का ज़्यादातर हि�
 msgid "The destination is on another drive, so removing the archive does not free space there."
 msgstr "गंतव्य दूसरी ड्राइव पर है, इसलिए आर्काइव हटाने से वहाँ जगह खाली नहीं होगी।"
 
+msgid "A copy of the archive or a snapshot shares {} of its data, so removing the archive does not free that space."
+msgstr "आर्काइव की कोई कॉपी या स्नैपशॉट उसका {} डेटा साझा करता है, इसलिए आर्काइव हटाने से वह जगह खाली नहीं होगी।"
+
+msgid "A snapshot holds {} of the archive's data. macOS normally deletes it by itself when space runs short, so the required space does not count it."
+msgstr "एक स्नैपशॉट में आर्काइव का {} डेटा है। जगह कम पड़ने पर macOS आम तौर पर उसे अपने आप हटा देता है, इसलिए ज़रूरी जगह में इसे नहीं गिना गया है।"
+
+msgid "Without the copy or the snapshot that shares the archive's data, there would be enough space. Delete it, or extract to another drive."
+msgstr "आर्काइव का डेटा साझा करने वाली कॉपी या स्नैपशॉट न हो तो जगह पर्याप्त होगी। उसे हटाएँ, या दूसरी ड्राइव पर एक्सट्रैक्ट करें।"
+
 msgid "This drive cannot release space inside a file, so the compressed archive remains whole until extraction completes."
 msgstr "यह ड्राइव किसी फ़ाइल के अंदर जगह खाली नहीं कर सकती, इसलिए एक्सट्रैक्शन पूरा होने तक संपीड़ित आर्काइव पूरा रहता है।"
 
@@ -1133,3 +1142,15 @@ msgstr "दिन में एक बार, अलग प्रोग्रा
 
 msgid "Check for updates automatically"
 msgstr "अपडेट अपने आप देखें"
+
+msgid "Archive format"
+msgstr "संग्रह प्रारूप"
+
+msgid "7z keeps the source files and does not support passwords."
+msgstr "7z मूल फ़ाइलें रखता है और पासवर्ड का समर्थन नहीं करता।"
+
+msgid "ZIP"
+msgstr "ZIP"
+
+msgid "7z"
+msgstr "7z"

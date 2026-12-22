@@ -2,7 +2,9 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use hatchzip_core::archive::{BlockRestarts, Item, Kind, Restarts, Unmapped};
+use hatchzip_core::extracted::{Outcome, Report, Why};
 use hatchzip_core::journal::{Damage, DamagedEntry};
+use hatchzip_core::shown_path;
 use serde::Serialize;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
@@ -245,11 +247,119 @@ pub struct CheckSpacePlan {
     pub needed_bytes: u64,
     pub in_place_needed_bytes: Option<u64>,
     pub archive_kept_needed_bytes: Option<u64>,
+    pub archive_shared_bytes: u64,
     pub available_bytes: u64,
     pub reserved_bytes: u64,
     pub fits_in_place: Option<bool>,
     pub fits_with_archive_kept: Option<bool>,
     pub in_place_refusal_reason: Option<String>,
+}
+
+/// One archive as `cleanup --json` reports it.
+#[derive(Serialize)]
+pub struct CleanupArchive {
+    pub archive_path: String,
+    pub format: Option<String>,
+    pub archive_size_bytes: u64,
+    pub entry_count: Option<usize>,
+    pub status: CleanupStatus,
+    /// Whether removing the archive would lose nothing: everything in it
+    /// was compared with files that stay.
+    pub removable: bool,
+    /// For an identical archive that is not removable: the archive that can
+    /// go instead.
+    pub kept_for: Option<String>,
+    pub extracted_to: Option<String>,
+    /// Whether the contents were compared. Otherwise the counts go by name,
+    /// kind and size.
+    pub contents_compared: bool,
+    pub entries_matched: usize,
+    pub entries_different: usize,
+    pub entries_missing: usize,
+    pub mac_metadata_entries: usize,
+    pub reason: Option<SkipReason>,
+    pub message: Option<String>,
+}
+
+#[derive(Serialize, Clone, Copy)]
+#[serde(rename_all = "snake_case")]
+pub enum CleanupStatus {
+    Identical,
+    MacMetadata,
+    Different,
+    NotExtracted,
+    Skipped,
+}
+
+#[derive(Serialize, Clone, Copy)]
+#[serde(rename_all = "snake_case")]
+pub enum SkipReason {
+    Placeholder,
+    InProgress,
+    Recent,
+    Link,
+    HardLinked,
+    Encrypted,
+    WrongPassword,
+    Damaged,
+    Unlisted,
+    Attributes,
+    SameName,
+    Empty,
+    Changed,
+    Unreadable,
+}
+
+impl From<Why> for SkipReason {
+    fn from(why: Why) -> Self {
+        match why {
+            Why::Placeholder => Self::Placeholder,
+            Why::InProgress => Self::InProgress,
+            Why::Recent => Self::Recent,
+            Why::Link => Self::Link,
+            Why::HardLinked => Self::HardLinked,
+            Why::Encrypted => Self::Encrypted,
+            Why::WrongPassword => Self::WrongPassword,
+            Why::Damaged => Self::Damaged,
+            Why::Unlisted => Self::Unlisted,
+            Why::Attributes => Self::Attributes,
+            Why::SameName => Self::SameName,
+            Why::Empty => Self::Empty,
+            Why::Changed => Self::Changed,
+            Why::Unreadable => Self::Unreadable,
+        }
+    }
+}
+
+impl From<&Report> for CleanupArchive {
+    fn from(r: &Report) -> Self {
+        let path = |p: &Path| shown_path(p);
+        let (status, reason) = match r.outcome {
+            Outcome::Identical => (CleanupStatus::Identical, None),
+            Outcome::MacMetadata => (CleanupStatus::MacMetadata, None),
+            Outcome::Different => (CleanupStatus::Different, None),
+            Outcome::NotExtracted => (CleanupStatus::NotExtracted, None),
+            Outcome::Skipped(why) => (CleanupStatus::Skipped, Some(why.into())),
+        };
+        let tally = r.tally.clone().unwrap_or_default();
+        Self {
+            archive_path: path(&r.archive),
+            format: r.format.map(str::to_string),
+            archive_size_bytes: r.size,
+            entry_count: r.entries,
+            status,
+            removable: r.removable(),
+            kept_for: r.kept_for.as_deref().map(path),
+            extracted_to: r.tally.as_ref().map(|t| path(&t.root)),
+            contents_compared: tally.compared,
+            entries_matched: tally.matched,
+            entries_different: tally.different,
+            entries_missing: tally.missing,
+            mac_metadata_entries: tally.mac,
+            reason,
+            message: r.detail.clone(),
+        }
+    }
 }
 
 pub fn archive_path(path: &Path) -> String {
@@ -259,7 +369,9 @@ pub fn archive_path(path: &Path) -> String {
 }
 
 pub fn member_path(path: &Path) -> String {
-    path.to_string_lossy().replace('\\', "/")
+    // Only Windows separates folders with `\`. Elsewhere it is part of a name.
+    path.to_string_lossy()
+        .replace(std::path::MAIN_SEPARATOR, "/")
 }
 
 fn format_modified_at(value: SystemTime) -> Option<String> {
@@ -347,7 +459,7 @@ mod tests {
             (Kind::Dir, "directory", Value::Null),
             (Kind::Symlink, "symlink", Value::Null),
             (
-                Kind::HardLink(PathBuf::from("dir\\target")),
+                Kind::HardLink(Path::new("dir").join("target")),
                 "hard_link",
                 json!("dir/target"),
             ),
@@ -362,7 +474,7 @@ mod tests {
     #[test]
     fn damaged_entry_names_its_saved_file_only_when_bytes_were_saved() {
         let mut entry = DamagedEntry {
-            path: PathBuf::from("dir\\big.bin"),
+            path: Path::new("dir").join("big.bin"),
             size: 1000,
             saved: 600,
             why: Damage::Decode,
@@ -489,6 +601,13 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn a_backslash_in_a_unix_name_is_kept() {
+        let name = r"system/dev-disk-by\x2duuid.swap";
+        assert_eq!(member_path(Path::new(name)), name);
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn non_utf8_names_become_replacement_characters() {
         use std::ffi::OsStr;
         use std::os::unix::ffi::OsStrExt;
@@ -565,6 +684,7 @@ mod tests {
             needed_bytes: 0,
             in_place_needed_bytes: None,
             archive_kept_needed_bytes: None,
+            archive_shared_bytes: 0,
             available_bytes: 0,
             reserved_bytes: 0,
             fits_in_place: None,
@@ -572,6 +692,23 @@ mod tests {
             in_place_refusal_reason: None,
         };
         let solid = block(Restarts::Unmapped(Unmapped::Lzma));
+        let cleanup = CleanupArchive {
+            archive_path: "a.zip".into(),
+            format: None,
+            archive_size_bytes: 0,
+            entry_count: None,
+            status: CleanupStatus::NotExtracted,
+            removable: false,
+            kept_for: None,
+            extracted_to: None,
+            contents_compared: false,
+            entries_matched: 0,
+            entries_different: 0,
+            entries_missing: 0,
+            mac_metadata_entries: 0,
+            reason: None,
+            message: None,
+        };
         assert_eq!(
             tables,
             vec![
@@ -579,6 +716,7 @@ mod tests {
                 keys(&to_json(&entry)),
                 keys(&to_json(&plan)),
                 keys(&solid),
+                keys(&to_json(&cleanup)),
             ]
         );
 

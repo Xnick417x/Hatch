@@ -11,12 +11,16 @@
 //! a linker's symbol table and extract to nothing, like `//`.
 
 use std::io::{Read, Seek, SeekFrom};
+use std::ops::Range;
 use std::sync::Arc;
 
 use anyhow::{Context, Result, anyhow, bail};
 
+use super::accounted::Accounted;
 use super::storage::{Reader, Storage, Tail};
-use super::{Codec, Damaged, Format, Item, Kind, Opened, Sink, Stream, Unit, Worker, safe_path};
+use super::{
+    Codec, Damaged, Format, Item, Kind, Opened, Sink, Stream, Unit, Worker, safe_unix_path,
+};
 use crate::fsutil;
 
 pub const NAME: &str = "ar";
@@ -33,6 +37,9 @@ struct Member {
 struct Ar {
     storage: Arc<Storage>,
     members: Vec<Member>,
+    /// The signature, and every member with its header, a linker's tables
+    /// included.
+    spans: Vec<Range<u64>>,
 }
 
 /// The fields of one member header that matter here.
@@ -58,6 +65,7 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
     let mut members = Vec::new();
     let mut long_names: Vec<u8> = Vec::new();
     let mut end = MAGIC.len() as u64;
+    let mut spans: Vec<_> = std::iter::once(0..end).collect();
     loop {
         if resuming.is_some_and(|r| end >= r) {
             break;
@@ -82,6 +90,7 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
         }
         // Some writers leave out the pad byte after an odd last member.
         end = end.min(len.max(data_start + size));
+        spans.push(start..data_start + size);
         let raw = trimmed(&header.name);
         let name = match raw {
             b"/" | b"/SYM64/" | b"__.SYMDEF" | b"__.SYMDEF SORTED" => None,
@@ -128,7 +137,7 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
         };
         if let Some(name) = name {
             let name = String::from_utf8_lossy(&name).into_owned();
-            let path = safe_path(&name).ok_or_else(|| {
+            let path = safe_unix_path(&name).ok_or_else(|| {
                 anyhow!(
                     "'{name}' would be written outside the destination folder; extraction refused"
                 )
@@ -156,6 +165,7 @@ pub fn open(storage: &Arc<Storage>, tail: Option<Arc<Tail>>) -> Result<Opened> {
         format: Box::new(Ar {
             storage: storage.clone(),
             members,
+            spans,
         }),
         units,
         tail_start: resuming.unwrap_or(end),
@@ -243,6 +253,23 @@ fn damaged(why: &str) -> Damaged {
 }
 
 impl Format for Ar {
+    fn accounted(&self, _units: &[Unit]) -> Result<Option<Accounted>> {
+        let mut spans = self.spans.clone();
+        let mut reader = self.storage.reader(None);
+        // A member of odd length is padded with a newline.
+        for end in self.spans.iter().map(|s| s.end).filter(|e| e % 2 == 1) {
+            let mut pad = [0];
+            reader.seek(SeekFrom::Start(end))?;
+            if super::read_up_to(&mut reader, &mut pad)? == 1 && pad == *b"\n" {
+                spans.push(end..end + 1);
+            }
+        }
+        Ok(Some(Accounted {
+            spans,
+            attributes: false,
+        }))
+    }
+
     fn worker(&self, _threads: u32) -> Result<Box<dyn Worker + '_>> {
         Ok(Box::new(ArWorker {
             fmt: self,
@@ -326,6 +353,16 @@ mod tests {
         let sizes: Vec<_> = o.units.iter().map(|u| u.items[0].size).collect();
         assert_eq!(sizes, [4, 3, 8, 4]);
         assert_eq!(o.tail_start, b.len() as u64);
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_backslash_in_a_name_is_part_of_it() -> Result<()> {
+        let mut b = MAGIC.to_vec();
+        member(&mut b, r"a\x2db/", b"unit");
+        let (_dir, o) = opened(&b)?;
+        assert_eq!(o.units[0].items[0].path, std::path::Path::new(r"a\x2db"));
         Ok(())
     }
 

@@ -556,6 +556,15 @@ msgstr "معظم المساحة المطلوبة كتلة مصمتة واحدة 
 msgid "The destination is on another drive, so removing the archive does not free space there."
 msgstr "الوجهة على محرك أقراص آخر، لذا لا يحرر حذف الأرشيف أي مساحة فيه."
 
+msgid "A copy of the archive or a snapshot shares {} of its data, so removing the archive does not free that space."
+msgstr "تشترك نسخة من الأرشيف أو لقطة في {} من بياناته، لذا لا يحرر حذف الأرشيف تلك المساحة."
+
+msgid "A snapshot holds {} of the archive's data. macOS normally deletes it by itself when space runs short, so the required space does not count it."
+msgstr "تحتفظ لقطة بـ {} من بيانات الأرشيف. عادةً ما يحذفها macOS تلقائيًا عندما تقل المساحة، لذا لا تُحتسب ضمن المساحة المطلوبة."
+
+msgid "Without the copy or the snapshot that shares the archive's data, there would be enough space. Delete it, or extract to another drive."
+msgstr "لولا النسخة أو اللقطة التي تشترك في بيانات الأرشيف لكانت المساحة كافية. احذفها، أو استخرج إلى محرك أقراص آخر."
+
 msgid "This drive cannot release space inside a file, so the compressed archive remains whole until extraction completes."
 msgstr "لا يستطيع محرك الأقراص هذا تحرير مساحة داخل ملف، لذا يبقى الأرشيف المضغوط كاملًا حتى اكتمال الاستخراج."
 
@@ -1241,3 +1250,15 @@ msgstr "مرة واحدة يوميًا، ينزّل البرنامج المنف�
 
 msgid "Check for updates automatically"
 msgstr "التحقق من وجود تحديثات تلقائيًا"
+
+msgid "Archive format"
+msgstr "تنسيق الأرشيف"
+
+msgid "7z keeps the source files and does not support passwords."
+msgstr "يحتفظ تنسيق 7z بالملفات الأصلية ولا يدعم كلمات المرور."
+
+msgid "ZIP"
+msgstr "ZIP"
+
+msgid "7z"
+msgstr "7z"

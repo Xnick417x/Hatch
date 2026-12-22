@@ -45,6 +45,13 @@ export struct PlanView {
     note-solid: bool,
     note-other-drive: bool,
     note-kept-whole: bool,
+    // How much of the archive a copy or a snapshot shares, or empty, and
+    // whether that is why it does not fit.
+    note-shared: string,
+    note-shared-bound: bool,
+    // How much of it only a snapshot holds that macOS deletes by itself, or
+    // empty.
+    note-snapshot: string,
     // The size of the one file that holds the space until all of it is
     // out, such as "104.9 GB", or empty. The parts of the archive it runs
     // across, and whether it is all the archive holds.
@@ -202,6 +209,30 @@ export component SpaceNotes inherits VerticalLayout {
         color: Theme.muted;
         font-size: Theme.small-size;
     }
+    if root.plan.note-shared != "": Text {
+        horizontal-alignment: Theme.text-lead;
+        text: @tr("A copy of the archive or a snapshot shares {} of its data, so removing the archive does not free that space.", root.plan.note-shared);
+        wrap: word-wrap;
+        height: self.preferred-height;
+        color: Theme.muted;
+        font-size: Theme.small-size;
+    }
+    if root.plan.note-snapshot != "": Text {
+        horizontal-alignment: Theme.text-lead;
+        text: @tr("A snapshot holds {} of the archive's data. macOS normally deletes it by itself when space runs short, so the required space does not count it.", root.plan.note-snapshot);
+        wrap: word-wrap;
+        height: self.preferred-height;
+        color: Theme.muted;
+        font-size: Theme.small-size;
+    }
+    if root.plan.note-shared-bound: Text {
+        horizontal-alignment: Theme.text-lead;
+        text: @tr("Without the copy or the snapshot that shares the archive's data, there would be enough space. Delete it, or extract to another drive.");
+        wrap: word-wrap;
+        height: self.preferred-height;
+        color: Theme.muted;
+        font-size: Theme.small-size;
+    }
     if root.plan.note-file != "": Text {
         horizontal-alignment: Theme.text-lead;
         text: root.plan.note-file-parts > 1
@@ -225,8 +256,8 @@ export component SpacePanel inherits VerticalLayout {
     // A run has finished: the plan is from before it, so it steps back and
     // the outcome in the footer leads.
     in property <bool> stale;
-    padding: 16px;
-    spacing: 6px;
+    padding: self.width > 300px ? 22px : 14px;
+    spacing: 10px;
     alignment: start;
 
     // A refusal is the heading when extraction is blocked.
@@ -255,12 +286,17 @@ export component SpacePanel inherits VerticalLayout {
         }
     }
     if root.plan.ready: VerticalLayout {
-        spacing: 6px;
+        spacing: root.width > 300px ? 12px : 6px;
         SpaceVerdict {
             // Keep a three-line warning above the fade in a narrow panel.
             font-size: root.width < 260px ? 15px : Theme.heading-size;
             plan: root.plan;
             stale: root.stale;
+        }
+        Meter {
+            value: root.plan.meter;
+            bad: !root.plan.fits;
+            opacity: root.stale ? 0.5 : 1;
         }
         Row {
             label: @tr("Available");
@@ -293,13 +329,8 @@ export component SpacePanel inherits VerticalLayout {
             bad: root.plan.refusal == "" && !root.plan.fits;
             stale: root.stale;
         }
-        Meter {
-            value: root.plan.meter;
-            bad: !root.plan.fits;
-            opacity: root.stale ? 0.5 : 1;
-        }
         // Advice about the archive no longer applies once the run is over.
-        if !root.stale && (root.plan.note-in-place != "" || root.plan.note-keep || root.plan.note-solid || root.plan.note-other-drive || root.plan.note-kept-whole || root.plan.note-file != ""): SpaceNotes {
+        if !root.stale && (root.plan.note-in-place != "" || root.plan.note-keep || root.plan.note-solid || root.plan.note-other-drive || root.plan.note-kept-whole || root.plan.note-shared != "" || root.plan.note-snapshot != "" || root.plan.note-file != ""): SpaceNotes {
             plan: root.plan;
         }
     }

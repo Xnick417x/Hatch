@@ -1,3 +1,4 @@
+mod cleanup;
 mod cli;
 mod events;
 mod json;
@@ -64,6 +65,9 @@ macro_rules! tell {
     };
 }
 
+// After the macros, which it uses.
+mod convert;
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     QUIET.store(cli.quiet, Ordering::Relaxed);
@@ -120,7 +124,13 @@ fn fail(e: &anyhow::Error) -> u8 {
         return EXIT_PASSWORD;
     }
     error(e);
-    if e.is::<PasswordNeeded>() {
+    if e.is::<convert::ZipPasswordNeeded>() {
+        eprintln!(
+            "Pass --encrypt-password-file with a file that holds it. HATCHZIP_PASSWORD and the \
+             other password options are for the archive, never for the ZIP."
+        );
+        EXIT_PASSWORD
+    } else if e.is::<PasswordNeeded>() {
         if !io::stdin().is_terminal() {
             eprintln!(
                 "Pass --password, --password-file or --password-stdin, or set HATCHZIP_PASSWORD \
@@ -144,6 +154,8 @@ fn resolve(secret: &mut Secret) -> Result<()> {
         // Given on the command line already.
     } else if let Some(file) = &secret.password_file {
         secret.password = Some(session::password_from_file(file)?);
+    } else if secret.for_zip {
+        // Standard input and the variable hold the archive's, if any.
     } else if secret.password_stdin {
         let mut line = String::new();
         io::stdin()
@@ -180,14 +192,22 @@ fn given(secret: &Secret) -> bool {
     secret.password.is_some() || secret.password_file.is_some() || secret.password_stdin
 }
 
-/// The password a new pack encrypts with: as given, from HATCHZIP_PASSWORD,
-/// or typed twice at the prompt. Never echoed and never stored.
-fn new_pack_password(mut secret: Secret) -> Result<pack::Password> {
+/// The password a pack encrypts its first file with: as given, from
+/// HATCHZIP_PASSWORD, or typed twice at the prompt, since nothing could tell
+/// a mistyped one. Never echoed and never stored. `resuming` a pack that
+/// was stopped before that file, it need not be the one it began with.
+fn new_pack_password(mut secret: Secret, resuming: bool) -> Result<pack::Password> {
     resolve(&mut secret)?;
+    if resuming {
+        eprintln!("No file is encrypted yet, so every file gets the password given now.");
+    }
     if let Some(p) = secret.password.take() {
         return pack::Password::new(&p);
     }
     if !can_prompt(&secret) {
+        if resuming {
+            return Err(pack_password_needed(&secret));
+        }
         bail!(
             "--encrypt asks for the password on a terminal. Pass --password-file or \
              --password-stdin, or set HATCHZIP_PASSWORD. Nothing was written"
@@ -201,6 +221,14 @@ fn new_pack_password(mut secret: Secret) -> Result<pack::Password> {
         bail!("the two passwords typed differ. Nothing was written");
     }
     pack::Password::new(&first)
+}
+
+/// The password of a pack that was begun is needed and cannot be asked for.
+fn pack_password_needed(secret: &Secret) -> anyhow::Error {
+    match secret.for_zip {
+        true => convert::ZipPasswordNeeded.into(),
+        false => PasswordNeeded.into(),
+    }
 }
 
 /// The password of a pack that encrypts, for going on with it or putting
@@ -218,12 +246,12 @@ fn known_pack_password(
         return Ok(p);
     }
     if !can_prompt(&secret) {
-        return Err(PasswordNeeded.into());
+        return Err(pack_password_needed(&secret));
     }
     eprintln!("This pack encrypts its files. Enter the password it began with.");
     for tries in 1..=3 {
         let Some(typed) = prompt_password() else {
-            return Err(PasswordNeeded.into());
+            return Err(pack_password_needed(&secret));
         };
         let p = pack::Password::new(&typed)?;
         match check(&p) {
@@ -460,7 +488,9 @@ fn run(mut command: Command) -> Result<u8> {
             target, salvage, ..
         } if !*salvage => resolve(&mut target.secret)?,
         Command::Check { target, .. } => resolve(&mut target.secret)?,
-        Command::List { secret, .. } | Command::Test { secret, .. } => resolve(secret)?,
+        Command::List { secret, .. }
+        | Command::Test { secret, .. }
+        | Command::Cleanup { secret, .. } => resolve(secret)?,
         _ => {}
     }
     match command {
@@ -516,6 +546,7 @@ fn run(mut command: Command) -> Result<u8> {
                 wait_for_space,
                 parts,
                 writers: writers.unwrap_or_default(),
+                converting: None,
             };
             extract_all(target, opts)
         }
@@ -552,6 +583,12 @@ fn run(mut command: Command) -> Result<u8> {
             }
             Ok(code)
         }
+        Command::Cleanup {
+            paths,
+            into,
+            secret,
+            json,
+        } => cleanup::run(paths, &into, &secret, json),
         Command::Restore {
             archive,
             output,
@@ -567,6 +604,7 @@ fn run(mut command: Command) -> Result<u8> {
                 typed: Default::default(),
                 saved_passwords,
                 saved: Default::default(),
+                for_zip: false,
                 name_encoding: None,
             };
             restore(&archive, output.as_deref(), secret)
@@ -603,6 +641,7 @@ fn run(mut command: Command) -> Result<u8> {
                 // typed or given each time.
                 saved_passwords: false,
                 saved: Default::default(),
+                for_zip: false,
                 name_encoding: None,
             };
             // A password given any way means to encrypt with it; one taken
@@ -692,6 +731,46 @@ fn run(mut command: Command) -> Result<u8> {
                     secret,
                 )
             }
+        }
+        Command::Convert {
+            archive,
+            output,
+            level,
+            store,
+            encrypt,
+            no_encrypt,
+            encrypt_password_file,
+            mut secret,
+            no_checksum_file,
+            check,
+            yes,
+            space,
+            restore,
+        } => {
+            resolve(&mut secret)?;
+            let encrypt = if encrypt || encrypt_password_file.is_some() {
+                Some(true)
+            } else if no_encrypt {
+                Some(false)
+            } else {
+                None
+            };
+            convert::convert(convert::Args {
+                archive,
+                output,
+                method: match store {
+                    true => Some(pack::Method::Store),
+                    false => level.map(pack::Method::Deflate),
+                },
+                encrypt,
+                encrypt_password_file,
+                secret,
+                no_checksum_file,
+                check,
+                yes,
+                keep_free: space.keep_free,
+                restore,
+            })
         }
         Command::Passwords(action) => passwords(action),
         Command::Completions { shell } => {
@@ -878,17 +957,25 @@ fn report(
     keep_free: u64,
     keep: bool,
 ) -> Result<bool> {
-    report_short(job, out, journal, keep_free, keep).map(|(fits, _)| fits)
+    report_short(job, out, journal, keep_free, keep).map(|p| p.fits)
 }
 
-/// [`report`], also giving how many bytes more the plan needs (0 if it fits).
+struct Planned {
+    fits: bool,
+    /// How many bytes more the plan needs, 0 if it fits.
+    more: u64,
+    /// See [`session::SpacePlan::snapshot_only`].
+    snapshot_only: bool,
+}
+
+/// [`report`], also giving what a run that has to wait for space asks for.
 fn report_short(
     job: &Job,
     out: &Path,
     journal: Option<&Journal>,
     keep_free: u64,
     keep: bool,
-) -> Result<(bool, u64)> {
+) -> Result<Planned> {
     let plan = session::plan(job, out, journal.is_some(), keep_free, keep)?;
     let left = job.remaining_size();
     let more = plan
@@ -955,6 +1042,18 @@ fn report_short(
                 "  {DIM}note: this drive cannot release space inside a file, so the compressed archive remains whole until extraction completes and room is required for the archive and every extracted file{DIM:#}"
             );
         }
+        if plan.shared > plan.snapshot {
+            say!(
+                "  {DIM}note: a copy of the archive or a snapshot shares {} of its data, so removing the archive does not free that space{DIM:#}",
+                human(plan.shared - plan.snapshot)
+            );
+        }
+        if plan.snapshot > 0 {
+            say!(
+                "  {DIM}note: a snapshot holds {} of the archive's data. macOS normally deletes it by itself when space runs short, so the required space does not count it{DIM:#}",
+                human(plan.snapshot)
+            );
+        }
     }
     if plan.fits {
         say!("  available after              {}", human(plan.free_after));
@@ -975,6 +1074,12 @@ fn report_short(
                 human(plan.in_place_needs)
             );
         }
+        if plan.shared_bound {
+            tell!(
+                "Without the copy or the snapshot that shares the archive's data, there would be \
+                 enough space. Delete it, or extract to another drive."
+            );
+        }
         if plan.solid_block_bound {
             tell!(
                 "{DIM}Most of the required space is one solid block, which can only be released after \
@@ -986,7 +1091,11 @@ fn report_short(
             tell!("{}", file_bound_reason(file, &short));
         }
     }
-    Ok((plan.fits, more))
+    Ok(Planned {
+        fits: plan.fits,
+        more,
+        snapshot_only: !plan.keep_archive && plan.snapshot_only(),
+    })
 }
 
 /// Why one file holds the space, and what to do, in one line.
@@ -1083,6 +1192,7 @@ fn check_json_all(target: Target, keep: bool, space: Space) -> Result<u8> {
                                         .is_none()
                                         .then_some(plan.in_place_needs),
                                     archive_kept_needed_bytes: Some(plan.normal_needs),
+                                    archive_shared_bytes: plan.shared,
                                     available_bytes: plan.free,
                                     reserved_bytes: plan.keep_free,
                                     fits_in_place: if refusal.is_some() {
@@ -1134,6 +1244,7 @@ fn check_json_all(target: Target, keep: bool, space: Space) -> Result<u8> {
                                             needed_bytes: plan.needed,
                                             in_place_needed_bytes: (!keep).then_some(plan.needed),
                                             archive_kept_needed_bytes: keep.then_some(plan.needed),
+                                            archive_shared_bytes: plan.shared,
                                             available_bytes: plan.free,
                                             reserved_bytes: plan.keep_free,
                                             fits_in_place: if keep {
@@ -1855,7 +1966,7 @@ fn pack_folder(
     };
     say!(
         "{BOLD}{}{BOLD:#}  {} in {}, {}, {}",
-        shown_path(&plan.source),
+        what_goes(&plan.source, plan.items.as_deref()),
         human(plan.bytes),
         count(plan.files, "file", "files"),
         count(plan.folders, "folder", "folders"),
@@ -1892,7 +2003,7 @@ fn pack_folder(
             shown_path(&plan.temp)
         );
     }
-    note_outside(&plan.outside);
+    note_outside(&plan.outside, plan.items.is_some());
     if check {
         if plan.fits() {
             say!("Nothing was written.");
@@ -1914,7 +2025,7 @@ fn pack_folder(
         );
     }
     let password = if plan.encrypted {
-        Some(new_pack_password(secret)?)
+        Some(new_pack_password(secret, false)?)
     } else {
         None
     };
@@ -1986,18 +2097,19 @@ fn packed_counts(files: u64, folders: u64, links: u64) -> String {
 }
 
 /// Links stored whose targets the archive does not hold.
-fn note_outside(outside: &[pack::Outside]) {
+fn note_outside(outside: &[pack::Outside], items: bool) {
     if outside.is_empty() {
         return;
     }
     eprintln!(
-        "{DIM}note:{DIM:#} {} outside the folder. Stored as links, never followed; the \
+        "{DIM}note:{DIM:#} {} outside the {}. Stored as links, never followed; the \
          archive does not hold what they point to:",
         if outside.len() == 1 {
             "1 symbolic link points".to_string()
         } else {
             format!("{} symbolic links point", outside.len())
-        }
+        },
+        if items { "items packed" } else { "folder" }
     );
     for s in outside.iter().take(10) {
         eprintln!("  {} -> {}", s.name, shown_path(&s.target));
@@ -2024,11 +2136,19 @@ fn list_files(heading: &str, items: &[(String, String)]) {
     }
 }
 
-/// Whether what was typed is the folder's name, which is what confirms a
-/// pack that removes it. A `y` is not enough: the answer has to show that
-/// the person read which folder goes.
-fn names_folder(answer: &str, source: &Path) -> bool {
-    let name = source.file_name().map(|n| n.to_string_lossy());
+/// What a pack takes: the folder, or the items of it by name.
+fn what_goes(source: &Path, items: Option<&[String]>) -> String {
+    match items {
+        Some(items) => format!("{} in {}", items.join(", "), shown_path(source)),
+        None => shown_path(source).to_string(),
+    }
+}
+
+/// Whether what was typed is the last name of `path`, which is what confirms
+/// a pack that removes its sources. A `y` is not enough: the answer has to
+/// show that the person read what goes, or where.
+fn names_path(answer: &str, path: &Path) -> bool {
+    let name = path.file_name().map(|n| n.to_string_lossy());
     name.is_some_and(|name| answer.trim_end_matches(['\r', '\n']) == name)
 }
 
@@ -2042,26 +2162,28 @@ fn confirm_pack(plan: &pack::remove::Plan) -> Result<()> {
              pass --yes to confirm, or --keep-source to keep them"
         );
     }
-    let name = plan
-        .source
+    // Several items can be at the top of a drive, which has no name to type,
+    // and their folder stays: the archive's name is asked for instead.
+    let (what, named) = match plan.items() {
+        Some(_) => ("archive", &plan.archive),
+        None => ("folder", &plan.source),
+    };
+    let name = named
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let from = match plan.items() {
-        Some(items) => format!("{} in {}", items.join(", "), shown_path(&plan.source)),
-        None => shown_path(&plan.source).to_string(),
-    };
+    let from = what_goes(&plan.source, plan.items());
     print!(
         "\n{BOLD}This is not a backup.{BOLD:#} Each file is permanently removed from {from} as \
          it is packed, not moved to the trash, and {} becomes the only copy.\nTo go ahead, type \
-         the folder's name ({BOLD}{name}{BOLD:#}): ",
+         the {what}'s name ({BOLD}{name}{BOLD:#}): ",
         shown_path(&plan.archive),
     );
     io::stdout().flush()?;
     let mut answer = String::new();
     io::stdin().lock().read_line(&mut answer)?;
-    if !names_folder(&answer, &plan.source) {
-        bail!("that is not the folder's name, so the pack was cancelled. Nothing was modified");
+    if !names_path(&answer, named) {
+        bail!("that is not the {what}'s name, so the pack was cancelled. Nothing was modified");
     }
     Ok(())
 }
@@ -2085,7 +2207,7 @@ fn pack_remove(
     };
     say!(
         "{BOLD}{}{BOLD:#}  {} in {}, {}, {}",
-        shown_path(&plan.source),
+        what_goes(&plan.source, plan.items()),
         human(plan.bytes),
         count(plan.files, "file", "files"),
         count(plan.folders_listed, "folder", "folders"),
@@ -2127,6 +2249,20 @@ fn pack_remove(
         human(plan.largest),
         human(plan.reserve)
     );
+    if plan.shared > 0 {
+        say!(
+            "  {DIM}note: copies of these files or a snapshot share {} of their data, so removing \
+             the files does not free that space{DIM:#}",
+            human(plan.shared)
+        );
+    }
+    if plan.snapshot > 0 {
+        say!(
+            "  {DIM}note: a snapshot holds {} of these files' data. macOS normally deletes it by \
+             itself when space runs short, so the required space does not count it{DIM:#}",
+            human(plan.snapshot)
+        );
+    }
     for note in &plan.notes {
         say!("  {DIM}note: {note}{DIM:#}");
     }
@@ -2146,7 +2282,7 @@ fn pack_remove(
             eprintln!("  {}: {kind}", count(*items, "item", "items"));
         }
     }
-    note_outside(&plan.outside);
+    note_outside(&plan.outside, plan.items().is_some());
     let short = human(
         plan.needed
             .saturating_add(plan.keep_free)
@@ -2177,14 +2313,13 @@ fn pack_remove(
         confirm_pack(&plan)?;
     }
     // A resume goes on with the password the pack began with, checked
-    // against what it already packed; a new pack asks for one twice.
-    let password = if !plan.resuming() {
-        plan.encrypted
-            .then(|| new_pack_password(secret))
-            .transpose()?
+    // against what it already packed. With nothing to check it against, it
+    // is asked for twice, as for a new pack.
+    let password = if plan.password_is_new() {
+        Some(new_pack_password(secret, plan.resuming())?)
     } else if plan.needs_password() {
         Some(known_pack_password(secret, |p| plan.check_password(p))?)
-    } else if let Some(p) = secret.password.as_deref() {
+    } else if let Some(p) = secret.password.as_deref().filter(|_| plan.resuming()) {
         // Refused by the run, before anything is changed, for a pack that
         // began without one.
         Some(pack::Password::new(p)?)
@@ -2201,6 +2336,7 @@ fn pack_remove(
              what is packed so far is kept. Press Ctrl+C again to exit immediately."
         );
     })
+    .or_else(already_handled)
     .context("installing Ctrl+C handler")?;
     let bar = progress_bar(plan.bytes, "Packing");
     let (b1, b2) = (bar.clone(), bar.clone());
@@ -2267,6 +2403,15 @@ fn pack_remove(
     Ok(if whole { 0 } else { EXIT_FAILURE })
 }
 
+/// A Ctrl+C handler set already, by `convert`, which runs a pack after an
+/// extraction in one process, is the one that stays.
+fn already_handled(e: ctrlc::Error) -> Result<(), ctrlc::Error> {
+    match e {
+        ctrlc::Error::MultipleHandlers => Ok(()),
+        e => Err(e),
+    }
+}
+
 /// `pack --finish`: complete the archive as it is and remove nothing more.
 fn pack_finish(archive: &Path, into: Option<&Path>) -> Result<u8> {
     let done = pack::remove::finish(archive, into, &STOP)?;
@@ -2311,6 +2456,7 @@ fn pack_restore(archive: &Path, into: Option<&Path>, keep_free: u64, secret: Sec
              again to exit immediately."
         );
     })
+    .or_else(already_handled)
     .context("installing Ctrl+C handler")?;
     let bar = if QUIET.load(Ordering::Relaxed) {
         ProgressBar::hidden()
@@ -2887,13 +3033,15 @@ enum Ended {
     },
     /// Stopped with the given status; `saved` if a journal holds progress.
     Stopped { code: u8, saved: bool },
-    /// Stopped for want of disk space, with progress saved, and `--wait-for-space`
-    /// may wait for it. `more` is how much is missing, if known. Only
-    /// [`extract_waiting`] sees this: it turns it into `Stopped` when it
-    /// does not wait.
+    /// Stopped for want of disk space, with progress saved, and
+    /// [`extract_waiting`] may wait for it. `more` is how much is missing, if
+    /// known, and `snapshot` says that it may come back by itself, as
+    /// [`engine::snapshot_may_free`] does. Only [`extract_waiting`] sees
+    /// this: it turns it into `Stopped` when it does not wait.
     Full {
         code: u8,
         more: Option<u64>,
+        snapshot: bool,
         output: PathBuf,
     },
 }
@@ -2902,21 +3050,40 @@ enum Ended {
 /// for want of space, wait until that much is free (Ctrl+C or the time limit
 /// end it, with the progress saved, as if the option was not given) and run
 /// it again, which resumes from the journal as running the command would.
+/// Without the option it waits only for space a snapshot held, and not long:
+/// the system gives that back by itself, some seconds after the snapshot is
+/// gone, and by then the next attempt no longer sees one.
 fn extract_waiting(
     archive: &Path,
     output: Option<PathBuf>,
     secret: Secret,
     opts: &Options,
 ) -> Result<Ended> {
+    let mut held = false;
     loop {
         let (code, more, out) = match extract(archive, output.clone(), secret.clone(), opts)? {
-            Ended::Full { code, more, output } => (code, more, output),
+            Ended::Full {
+                code,
+                more,
+                snapshot,
+                output,
+            } => {
+                held |= snapshot;
+                (code, more, output)
+            }
             ended => return Ok(ended),
         };
         let stopped = Ended::Stopped { code, saved: true };
-        let Some(limit) = opts.wait_for_space else {
+        let asked = opts.wait_for_space;
+        let Some(limit) = asked.or_else(|| held.then(session::snapshot_wait)) else {
             return Ok(stopped);
         };
+        if asked.is_none() {
+            eprintln!(
+                "A snapshot held the archive's data. macOS normally deletes it by itself, and the \
+                 space can take some seconds to come back."
+            );
+        }
         // Announced once the wait has read the free space it counts from,
         // so space freed on seeing this line counts as freed.
         let mut said = false;
@@ -2959,7 +3126,10 @@ fn extract_waiting(
                 eprintln!(
                     "Gave up waiting for space. Progress is saved. Run the same command to resume."
                 );
-                events::note_error("gave up waiting for free space".into());
+                // A wait nobody asked for leaves the reason of the stop.
+                if asked.is_some() {
+                    events::note_error("gave up waiting for free space".into());
+                }
                 return Ok(stopped);
             }
         }
@@ -3012,6 +3182,8 @@ struct Options {
     parts: Vec<PathBuf>,
     /// Threads that write the large files of a unit decoded on one.
     writers: Writers,
+    /// The extraction is the first half of this conversion.
+    converting: Option<Arc<convert::Converting>>,
 }
 
 fn extract_all(target: Target, mut opts: Options) -> Result<u8> {
@@ -3448,6 +3620,8 @@ fn extract(
     // With --verify-first the bar fills twice, so each pass is named and
     // the second doesn't read as a restart (issue #154).
     let mut checked_first = false;
+    // Whether only a snapshot shares the archive's data as the run starts.
+    let snapshot_only;
     let (job, journal) = match state {
         State::Orphan(mut journal) => {
             skip_sha256_note(opts, None);
@@ -3502,15 +3676,16 @@ fn extract(
             if opts.skip_damaged {
                 job.plan_skipping_damaged();
             }
-            let (fits, short) =
-                report_short(&job, &journal.output, Some(&journal), keep_free, keep)?;
-            if !fits {
+            let plan = report_short(&job, &journal.output, Some(&journal), keep_free, keep)?;
+            if !plan.fits {
                 return Ok(Ended::Full {
                     code: EXIT_NO_SPACE,
-                    more: Some(short),
+                    more: Some(plan.more),
+                    snapshot: plan.snapshot_only,
                     output: journal.output,
                 });
             }
+            snapshot_only = plan.snapshot_only;
             if opts.skip_damaged {
                 // Asked about once for an extraction, before this run
                 // deletes or writes anything.
@@ -3536,6 +3711,9 @@ fn extract(
             (job, journal)
         }
         State::Fresh(mut job, out) => {
+            if let Some(c) = &opts.converting {
+                c.planned.check(&job)?;
+            }
             in_place_possible(&job, opts.keep)?;
             if opts.implied_keep {
                 say!(
@@ -3561,9 +3739,11 @@ fn extract(
                 session::check_skip_damaged(&job, &out, !found.is_empty())?;
                 job.plan_skipping_damaged();
             }
-            if !report(&job, &out, None, keep_free, opts.keep)? {
+            let plan = report_short(&job, &out, None, keep_free, opts.keep)?;
+            if !plan.fits {
                 return no_space;
             }
+            snapshot_only = plan.snapshot_only;
             if !found.is_empty() && opts.skip_existing {
                 say!(
                     "  {DIM}note: {} will be kept instead of the archive's copies{DIM:#}",
@@ -3744,6 +3924,10 @@ fn extract(
     let (t1, t2) = (ticker.clone(), ticker.clone());
     let mut job = job;
     job.set_writers(opts.writers);
+    if opts.converting.is_some() {
+        // The conversion gives it to the ZIP instead.
+        job.without_download_mark();
+    }
     let run = Run {
         job,
         journal,
@@ -3830,7 +4014,10 @@ fn extract(
                 let partly = locate(archive)
                     .and_then(|(_, paths)| Journal::load(&paths))
                     .is_ok_and(|(journal, _)| journal.resume.is_some());
-                damaged_advice(archive, &output, keep, partly, solid);
+                match &opts.converting {
+                    Some(c) => convert::damaged_advice(archive, &c.zip, &output, partly),
+                    None => damaged_advice(archive, &output, keep, partly, solid),
+                }
             } else if !opts.several {
                 eprintln!("Progress is saved. Run the same command to resume.");
             }
@@ -3841,6 +4028,7 @@ fn extract(
                 return Ok(Ended::Full {
                     code: EXIT_FAILURE,
                     more,
+                    snapshot: engine::snapshot_may_free(&e, snapshot_only),
                     output,
                 });
             }

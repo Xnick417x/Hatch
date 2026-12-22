@@ -1,4 +1,4 @@
-//! Packing a folder into a ZIP, as the main window does it: the plan both
+//! Packing a folder into a ZIP or 7z archive, as the main window does it: the plan both
 //! ways, the run and putting the files back. Everything here runs on a
 //! worker thread and returns plain values; the window words them.
 //!
@@ -9,16 +9,16 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use hatchzip_core::archive::WrongPassword;
 use hatchzip_core::human;
 use hatchzip_core::pack::remove::{self, FolderId};
-use hatchzip_core::pack::{self, Method, Password, Stopped};
+use hatchzip_core::pack::{self, Format, Method, Password, Stopped};
 
 use crate::PlanView;
 
 /// The command line's default, `pack` without `--store` or `--level`.
-const METHOD: Method = Method::Deflate(6);
+pub const METHOD: Method = Method::Deflate(6);
 
 /// What a folder needs, both ways, worked out before anything is written.
 pub struct Planned {
@@ -112,10 +112,30 @@ fn why(e: anyhow::Error) -> String {
 
 /// Plans `folder` both ways into `chosen`, or into the archive an
 /// interrupted pack of it was going into, or into the default name.
-pub fn plan(folder: &Path, chosen: Option<&Path>, keep_free: u64) -> Result<Planned> {
+pub fn plan(folder: &Path, chosen: Option<&Path>, keep_free: u64, seven: bool) -> Result<Planned> {
     let canonical = std::fs::canonicalize(folder)
         .with_context(|| format!("cannot open the folder {}", folder.display()))?;
     let id = FolderId::of(&canonical)?;
+    // Source removal, continuation and restoration are ZIP-only. Never
+    // inspect a removal journal as a possible action on a 7z destination.
+    if seven {
+        let archive = chosen
+            .map(Path::to_owned)
+            .unwrap_or_else(|| default_archive(folder).with_extension("7z"));
+        let plan = pack::plan(folder, &archive, Format::SevenZ, false)?;
+        return Ok(Planned {
+            archive: plan.archive,
+            files: plan.files,
+            bytes: plan.bytes,
+            free: plan.available,
+            keep_free,
+            keep: Ok(plan.needed),
+            remove: Err(String::new()),
+            resuming: false,
+            restoring: false,
+            folder: id,
+        });
+    }
     let archive = match chosen {
         Some(a) => a.to_path_buf(),
         None => remove::interrupted(folder).unwrap_or_else(|| default_archive(folder)),
@@ -213,7 +233,7 @@ pub enum Ran {
 /// never starts one.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum How {
-    Keep,
+    Keep(Format),
     Remove,
     Continue,
 }
@@ -280,7 +300,7 @@ pub fn run(
     let read = |n: u64| {
         counters.done.fetch_add(n, Ordering::Relaxed);
     };
-    if how != How::Keep {
+    let How::Keep(format) = how else {
         let plan = remove::plan(folder, archive, &options(keep_free, password.is_some()))?;
         if plan.source_id != shown {
             return Ok(Ran::FolderChanged);
@@ -296,7 +316,17 @@ pub fn run(
                 folder,
                 Some(archive),
                 keep_free,
+                false,
             )?)));
+        }
+        // The prompt asks once and saved passwords answer it unasked, so it
+        // cannot choose a password that nothing checks.
+        if plan.resuming() && plan.password_is_new() {
+            bail!(
+                "this pack was stopped before it encrypted any file, so nothing can check its \
+                 password, and a mistyped one would lock every file. Put the files back, then \
+                 pack the folder again and type the password there. Nothing was modified"
+            );
         }
         // Going on asks for the password it began with, checked against
         // what is packed; a new pack has the one typed on screen.
@@ -328,8 +358,8 @@ pub fn run(
             Ok(remove::Outcome::Paused) => Ok(Ran::Paused),
             Err(e) => Err(e),
         };
-    }
-    let plan = pack::plan(folder, archive, METHOD, password.is_some())?;
+    };
+    let plan = pack::plan(folder, archive, format, password.is_some())?;
     if FolderId::of(&plan.source)? != shown {
         return Ok(Ran::FolderChanged);
     }
@@ -338,11 +368,12 @@ pub fn run(
             folder,
             Some(archive),
             keep_free,
+            format == Format::SevenZ,
         )?)));
     }
     counters.total.store(plan.bytes, Ordering::Relaxed);
     let mut read = read;
-    match pack::pack(&plan, METHOD, password.as_ref(), &counters.stop, &mut read) {
+    match pack::pack(&plan, format, password.as_ref(), &counters.stop, &mut read) {
         Ok(report) => Ok(Ran::Kept {
             skipped: report.left.into_iter().map(|(name, _)| name).collect(),
         }),
@@ -450,5 +481,46 @@ mod tests {
         std::fs::create_dir(&folder).unwrap();
         let real = std::fs::canonicalize(dir.path()).unwrap();
         assert_eq!(default_archive(&folder), real.join("Photos.zip"));
+    }
+
+    /// Continue never takes a password nothing can check: a mistyped one, or
+    /// a saved one tried unasked, would encrypt every file. The way on the
+    /// message names needs none.
+    #[test]
+    fn a_pack_stopped_before_its_first_file_is_not_continued() {
+        crate::drag::tests::state_dir();
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("Photos");
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(folder.join("a.jpg"), b"a picture").unwrap();
+        let folder = std::fs::canonicalize(&folder).unwrap();
+        let archive = default_archive(&folder);
+        let shown = FolderId::of(&folder).unwrap();
+        // Random, so no password is in the source.
+        let password = dir.path().to_string_lossy().into_owned();
+        let stopped = Counters::default();
+        stopped.stop.store(true, Ordering::Relaxed);
+        let ran = run(
+            &folder,
+            shown,
+            &archive,
+            How::Remove,
+            0,
+            Some(password),
+            &stopped,
+        );
+        assert!(matches!(ran, Ok(Ran::Paused)));
+
+        let go = Counters::default();
+        let Err(e) = run(&folder, shown, &archive, How::Continue, 0, None, &go) else {
+            panic!("the pack went on");
+        };
+        assert!(e.to_string().contains("Put the files back"), "{e:#}");
+        assert_eq!(std::fs::read(folder.join("a.jpg")).unwrap(), b"a picture");
+
+        let back = put_back(&archive, &folder, shown, 0, &go);
+        assert!(matches!(back, Ok(Ran::Restored { both: 0 })));
+        assert_eq!(std::fs::read(folder.join("a.jpg")).unwrap(), b"a picture");
+        assert!(!archive.exists() && !resumable(&archive));
     }
 }

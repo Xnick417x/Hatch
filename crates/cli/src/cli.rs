@@ -89,6 +89,8 @@ Examples:
                                        Read names not marked as UTF-8 as Shift-JIS
   hatchzip test game.7z                Verify every entry without writing files
   hatchzip restore game.zip            Restore a partially extracted archive
+  hatchzip cleanup Downloads           List the archives that are already extracted, each
+                                       compared byte for byte with its files
   hatchzip pack old-site --keep-source Pack a folder into old-site.zip; the folder is kept
   hatchzip pack old-site --remove-sources --check
                                        Show what packing in place would do and need
@@ -127,7 +129,7 @@ Exit status:
   6    the extraction completed, but with --skip-damaged it went past damaged entries,
        which are listed and were not extracted whole; with --salvage, entries were lost
        or the archive ends before its index
-  130  paused with Ctrl+C; run the same command to resume
+  130  paused with Ctrl+C; run the same command to resume (cleanup starts over)
 With several archives, the status is that of the first archive that did not succeed.
 
 Encrypted archives (ZIP with ZipCrypto or AES, 7z with AES): HatchZip prompts for \
@@ -175,6 +177,13 @@ Examples:
   hatchzip test secret.zip --password-file pw.txt
                                        Take the password from the first line of pw.txt";
 
+const CLEANUP_EXAMPLES: &str = "\
+Examples:
+  hatchzip cleanup                     Check the archives in the current folder
+  hatchzip cleanup Downloads --into Games
+                                       Also look for their contents in Games
+  hatchzip cleanup game.zip --json     Check one archive and print the result as JSON";
+
 const PASSWORDS_EXAMPLES: &str = "\
 Examples:
   hatchzip passwords add               Save a password, typed with hidden input
@@ -200,6 +209,15 @@ Examples:
                                        Show what packing in place would do and need
   hatchzip pack old-site --keep-source --encrypt
                                        Pack it with every file protected by a password";
+
+const CONVERT_EXAMPLES: &str = "\
+Examples:
+  hatchzip convert game.7z             Turn game.7z into game.zip next to it, removing game.7z
+  hatchzip convert game.tar.gz --check Show what converting would need, without changing anything
+  hatchzip convert game.rar --store -o /data/game.zip
+                                       Convert it into an uncompressed /data/game.zip
+  hatchzip convert secret.7z --encrypt Convert an encrypted archive into a ZIP with a password
+  hatchzip convert game.7z --restore   Stop a conversion for good and get the files back";
 
 const COMPLETIONS_EXAMPLES: &str = "\
 Examples:
@@ -525,6 +543,69 @@ pub enum Command {
         #[command(flatten)]
         secret: Secret,
     },
+    /// Find archives that are already extracted, by comparing every byte
+    #[command(
+        after_long_help = CLEANUP_EXAMPLES,
+        long_about = "Find archives that are already extracted, by comparing every byte.\n\n\
+            For every archive in the folder, whatever program extracted it, HatchZip looks \
+            for its contents and compares each entry, decoded from the archive, byte for byte \
+            with the file on disk. An archive is listed as identical only when every entry \
+            passed. Nothing is modified and nothing is removed.\n\n\
+            In a folder, the archives directly inside it are checked, not those in folders \
+            below. They are told by name, as extract --nested does, so a .jar, a .docx or a \
+            bare .gz is left alone; an archive given by its path is always checked. The \
+            contents are looked for in the folder extract would use (game for game.zip), then \
+            in the archive's own folder, then in each --into folder and the folder named after \
+            the archive inside it. When a file is missing or has another size, the archive is \
+            reported as different without being decoded.\n\n\
+            Files besides the archive's own do not matter. A file changed since it was \
+            extracted makes the archive different: the archive may be the only original copy. \
+            Not compared, and gone with the archive if it is removed: times, permissions, \
+            owners, access control lists and comments.\n\n\
+            Archives made on a Mac can hold ._ files, which carry extended attributes and \
+            resource forks. Apple's extractors turn them back into attributes, so they are not \
+            on disk as files. An archive identical but for those is listed on its own: what \
+            they hold was not compared.\n\n\
+            Skipped with a reason: an archive or files that are only in the cloud (reading them \
+            would download them), an archive changed within the last minute or with a partial \
+            download next to it, one HatchZip is extracting, a link, one with another hard \
+            link, an encrypted one no password given opens, a damaged one, one that holds data \
+            besides the files it lists, a tar with extended attributes in its headers, and \
+            anything that changes while it is compared. An .iso and an .rpm are always skipped: \
+            HatchZip can't tell what all of their bytes are.\n\n\
+            When one archive is among the files another was compared with, only the larger one \
+            counts as space to free: the other one is then the copy that stays.\n\n\
+            A comparison decodes the whole archive and reads every extracted file, and a \
+            compressed tar is decoded once more to list it. Ctrl+C stops at once. The exit \
+            status is 0 whatever was found, 1 when a path cannot be read and 130 when stopped.",
+        // The shared texts speak of a prompt, which cleanup has none of.
+        mut_arg("password", |a| a.help(
+            "Password to try on every encrypted archive, which is skipped when none given \
+             opens it. Visible to other programs, unlike --password-file. The \
+             HATCHZIP_PASSWORD environment variable is read when no password option is given"
+        )),
+        mut_arg("password_stdin", |a| a.help(
+            "Read the password from the first line of standard input"
+        )),
+        mut_arg("saved_passwords", |a| a.help(
+            "Also try the passwords saved with `hatchzip passwords add`"
+        ))
+    )]
+    Cleanup {
+        /// Folders to look in, and archives to check. The current folder if
+        /// none is given
+        #[arg(value_name = "PATH", value_hint = ValueHint::AnyPath)]
+        paths: Vec<PathBuf>,
+        /// Also look for the contents in this folder. Can be given several
+        /// times
+        #[arg(long, value_name = "FOLDER", value_hint = ValueHint::DirPath)]
+        into: Vec<PathBuf>,
+        #[command(flatten)]
+        secret: Secret,
+        /// Print the result as JSON
+        #[arg(long)]
+        json: bool,
+    },
     /// Restore a partially extracted archive to a standard archive
     #[command(
         after_long_help = RESTORE_EXAMPLES,
@@ -581,7 +662,9 @@ pub enum Command {
         long_about = "Pack a folder into a new archive (ZIP by default). One of --keep-source and \
             --remove-sources is required.\n\n\
             Several files or folders of one folder go into one archive, each at its top level, \
-            when they are named together with -o; the folder they are in stays.\n\n\
+            when they are named together with -o; the folder they are in stays. A symbolic link \
+            named alone is followed and the folder it leads to is packed; one named among \
+            several is packed as the link it is.\n\n\
             With --keep-source the folder is kept unchanged, so free space is required for the \
             whole archive. With --remove-sources each file is removed from the folder once it \
             is safely in the archive, so a folder larger than the free space can be packed: \
@@ -618,7 +701,7 @@ pub enum Command {
             the folder and listed at the end. The exit status is then 1, as it is for a file \
             --keep-hard-links kept: 0 only says the folder went into the archive whole. \
             Outside a terminal --yes is required; in one, the folder's name is typed to \
-            confirm.\n\n\
+            confirm, or the archive's name for several items.\n\n\
             --restore stops such a pack for good: the archive is completed with the files \
             packed so far and extracted in place back into the folder. Give it the archive's \
             name. If it is interrupted, run it again. A file that is in the folder where the \
@@ -674,7 +757,8 @@ pub enum Command {
             file before the file is removed. The password is never stored: the journal only \
             says the pack encrypts, so resuming the pack or putting the files back with \
             --restore asks for it again, and a password that does not decrypt a file already \
-            packed is refused before anything is changed.\n\n\
+            packed is refused before anything is changed. Until a file is packed any password \
+            is taken for the whole ZIP, so a resume asks for it twice.\n\n\
             --check prints what would be packed and the space required, and writes nothing."
     )]
     Pack {
@@ -683,7 +767,8 @@ pub enum Command {
         #[arg(value_name = "FOLDER", value_hint = ValueHint::AnyPath)]
         folder: PathBuf,
         /// More files or folders in the same folder as FOLDER, packed with it
-        /// into one archive, each at its top level. Requires -o
+        /// into one archive, each at its top level. A symbolic link among
+        /// several is packed as a link; FOLDER alone is followed. Requires -o
         #[arg(value_name = "ITEM", value_hint = ValueHint::AnyPath)]
         more: Vec<PathBuf>,
         /// Archive format. 7z requires --keep-source and uses LZMA2
@@ -707,8 +792,9 @@ pub enum Command {
         /// Remove each file from the folder once it is safely in the archive
         #[arg(long)]
         remove_sources: bool,
-        /// With --remove-sources: do not ask. Without it the folder's name
-        /// has to be typed to confirm, which needs a terminal
+        /// With --remove-sources: do not ask. Without it the folder's name,
+        /// or the archive's for several items, has to be typed to confirm,
+        /// which needs a terminal
         #[arg(short, long)]
         yes: bool,
         /// Disk space left free while packing with --remove-sources, and
@@ -784,6 +870,81 @@ pub enum Command {
         /// password ends the run with status 5; --remove-sources needs --yes
         #[arg(long, conflicts_with = "finish")]
         password_stdin: bool,
+    },
+    /// Re-pack an archive into a ZIP, removing the archive as it goes
+    #[command(
+        after_long_help = CONVERT_EXAMPLES,
+        long_about = "Re-pack an archive into a ZIP, removing the archive as it goes.\n\n\
+            convert extracts the archive in place into a work folder next to the ZIP \
+            (ZIP.hatchzip-converting), removing the archive as its files come out, then packs \
+            that folder into the ZIP, removing each file once it is safely in the ZIP, as \
+            `pack --remove-sources` does. The disk never has to hold the archive, the files and \
+            the ZIP at once: it needs the larger of what each half needs, which --check \
+            prints. Every archive extract reads in place can be converted; the result is \
+            always a ZIP, and an existing file is never written over.\n\n\
+            Each half keeps its own progress, and a conversion stopped at any point, by \
+            Ctrl+C, a full disk or a crash, goes on when the same command is run again. \
+            --restore stops it for good: the original archive cannot come back once \
+            extraction has begun, so restore gives what `hatchzip extract` would have given: \
+            the files, in a folder named after the archive, and the archive with the entries \
+            not yet extracted if there are any. Nothing is lost either way.\n\n\
+            For an encrypted archive, the password is taken as extract takes it. Choose \
+            whether the ZIP gets a password too: --encrypt asks for a new one (twice, or \
+            from --encrypt-password-file), and --no-encrypt makes a ZIP anyone can open. \
+            The ZIP's password is never taken from HATCHZIP_PASSWORD or the archive's \
+            password options, and it is not stored, so a conversion that is run again asks \
+            for it. \
+            The extracted files are not encrypted while they wait in the work folder."
+    )]
+    Convert {
+        /// The archive, or any part of a split archive
+        #[arg(value_name = "ARCHIVE", value_hint = ValueHint::FilePath)]
+        archive: PathBuf,
+        /// The ZIP to create [default: the archive's name with .zip, next to
+        /// it]. It has to be on the archive's drive
+        #[arg(short, long, value_name = "ZIP", value_hint = ValueHint::FilePath)]
+        output: Option<PathBuf>,
+        /// Deflate level, from 1 (fastest) to 9 (smallest) [default: 6]
+        #[arg(long, value_name = "N", value_parser = clap::value_parser!(u32).range(1..=9))]
+        level: Option<u32>,
+        /// Store the files without compressing them
+        #[arg(long, conflicts_with = "level")]
+        store: bool,
+        /// Protect every file of the ZIP with a new password (WinZip
+        /// AES-256), asked twice on a terminal
+        #[arg(long)]
+        encrypt: bool,
+        /// Make a ZIP without a password from an encrypted archive
+        #[arg(long, conflicts_with_all = ["encrypt", "encrypt_password_file"])]
+        no_encrypt: bool,
+        /// Read the ZIP's new password from the first line of this file;
+        /// implies --encrypt. On Linux and macOS a file that every user can
+        /// read is refused (chmod 600 it)
+        #[arg(long, value_name = "PATH", value_hint = ValueHint::FilePath)]
+        encrypt_password_file: Option<PathBuf>,
+        #[command(flatten)]
+        secret: Secret,
+        /// Do not check the archive against a checksum file next to it,
+        /// such as archive.sha256
+        #[arg(long)]
+        no_checksum_file: bool,
+        /// Show what would be converted and the space required, without
+        /// changing anything
+        #[arg(long)]
+        check: bool,
+        /// Do not ask before removing the archive
+        #[arg(short, long)]
+        yes: bool,
+        #[command(flatten)]
+        space: Space,
+        /// Stop a conversion for good and get its files back. If its ZIP is
+        /// encrypted, this may ask for the ZIP's password, which
+        /// --encrypt-password-file gives too
+        #[arg(
+            long,
+            conflicts_with_all = ["check", "level", "store", "encrypt", "no_encrypt"]
+        )]
+        restore: bool,
     },
     /// Manage the saved passwords that --saved-passwords tries
     #[command(
@@ -912,6 +1073,10 @@ pub struct Secret {
     /// --saved-passwords is given.
     #[arg(skip)]
     pub saved: Rc<Vec<String>>,
+    /// This is the password of the ZIP `convert` makes. The environment and
+    /// standard input give the archive's, so it is never read from them.
+    #[arg(skip)]
+    pub for_zip: bool,
     /// How to read ZIP entry names that are not marked as UTF-8: cp437,
     /// cp932 (Shift-JIS), gbk, big5, euc-kr, cp866, cp1251 or utf-8.
     /// Detected from the names when omitted. An interrupted extraction

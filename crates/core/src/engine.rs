@@ -52,7 +52,7 @@ use rayon::prelude::*;
 
 use crate::archive::names::{NameEncoding, NameMode};
 use crate::archive::resumable::{self, Decoder};
-use crate::archive::storage::{Reads, Storage, Tail};
+use crate::archive::storage::{Reads, Shared, Storage, Tail};
 use crate::archive::targz::{Event, Profile};
 use crate::archive::{
     self, BlockRestarts, Codec, DamagedData, Fault, Format, Item, Kind, PasswordCheck, Proof, Sink,
@@ -859,6 +859,7 @@ pub(crate) fn writing_suffix(path: &Path) -> Option<&'static str> {
             PIPE_PART_SUFFIX,
             crate::pack::TEMP_SUFFIX,
             crate::pack::remove::WORK_SUFFIX,
+            crate::convert::WORK_SUFFIX,
         ]
         .into_iter()
         .find(|s| name.ends_with(*s))
@@ -898,10 +899,18 @@ pub(crate) fn check_layout(units: &[Unit]) -> Result<CaseClashes> {
             one_line(&item.path)
         );
     }
+    // An entry whose path is longer than this system allows can't be
+    // created in any folder, and every run that includes it refuses it for
+    // that (session::check_path_lengths), so its folders and its name are
+    // left out of what follows. Walking every folder above it costs time in
+    // the square of its depth, which a small archive could make minutes,
+    // and an archive whose run leaves the entry out, with --only or
+    // --exclude, still opens as before.
+    let creatable = |i: &&Item| platform::path_len(&i.path) <= platform::MAX_PATH_LEN;
     // Every folder the extraction creates, with the first entry inside
     // that needs it, or `None` if it has an entry of its own.
     let mut folders: HashMap<&Path, Option<&Path>> = HashMap::new();
-    for item in items() {
+    for item in items().filter(creatable) {
         if item.kind == Kind::Dir {
             folders.insert(&item.path, None);
         }
@@ -948,6 +957,7 @@ pub(crate) fn check_layout(units: &[Unit]) -> Result<CaseClashes> {
         }
     }
     let mut names: Vec<(String, &Path, bool)> = items()
+        .filter(creatable)
         .filter(|i| i.kind != Kind::Dir)
         .map(|i| (key(&i.path), i.path.as_path(), true))
         .chain(folders.keys().map(|f| (key(f), *f, false)))
@@ -1698,6 +1708,13 @@ impl Job {
     /// hands over in order; see [`crate::writers`].
     pub fn set_writers(&mut self, writers: Writers) {
         self.writers = writers;
+    }
+
+    /// Gives no extracted file the archive's download mark. `convert` gives
+    /// it to the ZIP it makes instead: `pack --remove-sources` refuses files
+    /// with a stream it would not keep.
+    pub fn without_download_mark(&mut self) {
+        self.mark = Arc::new(Mark::default());
     }
 
     /// Makes this an extraction into a folder its person goes on using.
@@ -2604,6 +2621,38 @@ impl Job {
         replay(&self.units, self.top, fresh, reclaims, alloc, streamed)
     }
 
+    /// `in_place`, the `(peak, end)` of a run that frees the archive, when a
+    /// copy or a snapshot shares `shared` bytes of it, which freeing them
+    /// does not give back. At no moment is more than that missing from what
+    /// the replay counted as freed. Nor does it cost more than freeing
+    /// nothing at all: `kept`, the same for a run that keeps the archive,
+    /// and what only a stream that frees its input asks for on top, its
+    /// snapshot files and headroom.
+    pub(crate) fn sharing(
+        &self,
+        in_place: (u64, i128),
+        kept: (u64, i128),
+        shared: u64,
+    ) -> (u64, i128) {
+        if shared == 0 {
+            return in_place;
+        }
+        let on_top = (0..self.units.len())
+            .filter_map(|i| match self.streams_solid(i, true) {
+                Some(solid) => Some(solid.profile().side),
+                None => self.streams(i, true).map(|_| 0),
+            })
+            .max()
+            .map_or(0, |side| side.saturating_add(STREAM_HEADROOM));
+        let (peak, end) = in_place;
+        (
+            peak.saturating_add(shared)
+                .min(kept.0.saturating_add(on_top))
+                .max(peak),
+            (end + i128::from(shared)).min(kept.1).max(end),
+        )
+    }
+
     /// Replays whole units of a selected set against the destination drive.
     /// A unit can span several volumes, so the bytes freed at commit may land
     /// on more than one drive, and only those on the destination's count.
@@ -2900,6 +2949,9 @@ impl Job {
             rels,
             zeroed,
             same: HashMap::new(),
+            starts: None,
+            on_bytes: &|_| {},
+            stop: None,
             ours: vec![0; BUF_SIZE],
             theirs: vec![0; BUF_SIZE],
         };
@@ -2914,6 +2966,73 @@ impl Job {
             }
         }
         Ok(sink.same)
+    }
+
+    /// [`Self::compare_existing`] over the whole archive, on as many threads
+    /// as [`Self::verify`] takes: every unit is decoded to its end, so an
+    /// archive with damage anywhere is an error, and an entry not in `rels`
+    /// is read without being compared. `on_bytes` hears of every byte
+    /// decoded, and `stop` ends the pass with an [`is_interrupt`] error.
+    pub(crate) fn compare_all(
+        &self,
+        out: &Path,
+        rels: &HashSet<PathBuf>,
+        on_bytes: &(dyn Fn(u64) + Sync),
+        stop: &AtomicBool,
+    ) -> Result<Compared> {
+        let sink = || CompareSink {
+            out,
+            renamed: &self.renamed,
+            rels,
+            zeroed: false,
+            same: HashMap::new(),
+            starts: Some(HashMap::new()),
+            on_bytes,
+            stop: Some(stop),
+            ours: vec![0; BUF_SIZE],
+            theirs: vec![0; BUF_SIZE],
+        };
+        let take = |sink: &mut CompareSink| Compared {
+            same: std::mem::take(&mut sink.same),
+            starts: sink.starts.replace(HashMap::new()).unwrap_or_default(),
+        };
+        if self.format.serial() {
+            let mut worker = self.format.worker(1)?;
+            let mut sink = sink();
+            for unit in self.units.iter().rev() {
+                worker.extract(self.decodable(unit), &mut sink)?;
+            }
+            return Ok(take(&mut sink));
+        }
+        let threads = threads_per_unit(self.units.len());
+        self.units
+            .par_iter()
+            .map_init(
+                || (self.format.worker(threads), sink()),
+                |(worker, sink), unit| {
+                    let worker = worker.as_mut().map_err(|e| anyhow!("{e:#}"))?;
+                    worker.extract(self.decodable(unit), sink)?;
+                    Ok(take(sink))
+                },
+            )
+            .try_reduce(Compared::default, |mut a, b| {
+                a.same.extend(b.same);
+                a.starts.extend(b.starts);
+                Ok(a)
+            })
+    }
+
+    /// Whether every byte of the archive is an entry, the format's own
+    /// structure or a zero, and then whether its headers hold extended
+    /// attributes: see [`Format::accounted`]. `None` when some byte is none
+    /// of those, or can't be read.
+    pub(crate) fn accounts_for_itself(&self) -> Option<archive::accounted::Accounted> {
+        let reads = self.storage.reads();
+        let gaps = reads.gaps.load(Ordering::Relaxed);
+        let mut found = self.format.accounted(&self.units).ok()??;
+        let spans = std::mem::take(&mut found.spans);
+        let zeros = archive::accounted::zeros_outside(&self.storage, spans).ok()?;
+        (zeros && reads.gaps.load(Ordering::Relaxed) == gaps).then_some(found)
     }
 
     /// Output a crashed stream wrote past its last resume point. It is cut
@@ -3125,12 +3244,14 @@ pub(crate) const PIPE_PART_SUFFIX: &str = ".hatchzip-pipe";
 /// Added to an archive's name for its journal, saved tail and folder list,
 /// and to a split ZIP's `.zip` for its stub; see [`crate::journal::Paths`].
 /// `.hatchzip-pack` is kept for the journal of a pack that removes its
-/// sources, so no archive can bring one along before that exists.
-pub(crate) const PROGRESS_SUFFIXES: [&str; 8] = [
+/// sources, so no archive can bring one along before that exists, and
+/// `.hatchzip-convert` for the journal of `convert`.
+pub(crate) const PROGRESS_SUFFIXES: [&str; 9] = [
     ".hatchzip",
     ".hatchzip-tail",
     ".hatchzip-folders",
     ".hatchzip-pack",
+    ".hatchzip-convert",
     ".hatchzip-state-0",
     ".hatchzip-state-1",
     // Where a snapshot file is written before it is renamed into place.
@@ -4022,7 +4143,7 @@ impl Open<'_> {
 /// Whether two files hold the same bytes, read in chunks so a big target
 /// is not held in memory: the copy fallback for hard links makes a file
 /// that is the run's own without sharing its index.
-fn same_content(a: &Path, b: &Path) -> bool {
+pub(crate) fn same_content(a: &Path, b: &Path) -> bool {
     holds_start_of(a, b, true)
 }
 
@@ -4398,7 +4519,9 @@ impl Run<'_> {
                 next += 1;
                 continue;
             }
-            let end = self.next_batch(next, &out, reclaims)?;
+            let end = self
+                .next_batch(next, &out, reclaims)
+                .map_err(|e| self.say_shared(e))?;
             // The space check plans one unit at a time. A disk can give
             // writes less room than it reports free (APFS holds some back),
             // so after a batch of several fills it the run goes on as
@@ -4582,7 +4705,31 @@ impl Run<'_> {
     /// An error from extracting `what`, before any commit: says so when the
     /// disk filled up or antivirus software refused a file.
     fn not_written(&self, e: anyhow::Error, what: &str) -> anyhow::Error {
-        blocked(out_of_space(e, what), what, self.journal.resume.is_none())
+        let e = self.say_shared(out_of_space(e, what));
+        blocked(e, what, self.journal.resume.is_none())
+    }
+
+    /// A stop for want of space says so when a copy or a snapshot shares the
+    /// archive's data: what the run freed is then still in use.
+    fn say_shared(&self, mut e: anyhow::Error) -> anyhow::Error {
+        if !self.journal.keep
+            && let Some(stop) = e.downcast_mut::<NoRoom>()
+        {
+            stop.shared = self.job.storage.shared_with_others(&self.journal.output);
+            if stop.shared.lasting > 0 {
+                stop.message.push_str(
+                    "\nA copy of the archive or a snapshot shares its data, so removing the \
+                     archive does not free all of its space. Deleting the copy or the snapshot \
+                     does.",
+                );
+            } else if stop.shared.snapshot > 0 {
+                stop.message.push_str(
+                    "\nA snapshot still holds the archive's data. The system normally deletes it \
+                     by itself, and then its space is free.",
+                );
+            }
+        }
+        e
     }
 
     /// Commits `units[start..end]`, all extracted, and truncates the archive
@@ -4788,7 +4935,7 @@ impl Run<'_> {
             let what = describe(batch);
             let more = more.checked_next_multiple_of(4096).unwrap_or(u64::MAX);
             crash_point("journal-not-saved");
-            return Err(e.context(NoRoom {
+            return Err(self.say_shared(e.context(NoRoom {
                 message: format!(
                     "not enough disk space to continue: {what} was written, but the disk has no \
                      room left to save the progress file.\nAt least {} more is required. Progress \
@@ -4796,7 +4943,8 @@ impl Run<'_> {
                     human(more)
                 ),
                 more: Some(more),
-            }));
+                shared: Shared::default(),
+            })));
         }
         crash_point("after-journal");
 
@@ -5152,6 +5300,7 @@ impl Run<'_> {
                                 human(item.size - written),
                             ),
                             more: Some(item.size - written),
+                            shared: Shared::default(),
                         }
                         .into());
                     }
@@ -5528,6 +5677,7 @@ impl Run<'_> {
                                     human(left),
                                 ),
                                 more: Some(left),
+                                shared: Shared::default(),
                             }
                             .into());
                         }
@@ -5824,6 +5974,7 @@ impl Run<'_> {
                     human(need - avail),
                 ),
                 more: Some(need - avail),
+                shared: Shared::default(),
             }
             .into());
         }
@@ -5854,6 +6005,7 @@ impl Run<'_> {
                     human(first - avail),
                 ),
                 more: Some(first - avail),
+                shared: Shared::default(),
             }
             .into());
         }
@@ -8137,6 +8289,16 @@ impl Sink for ProbeSink {
     }
 }
 
+/// What [`Job::compare_all`] found.
+#[derive(Default)]
+pub(crate) struct Compared {
+    /// As [`Job::compare_existing`] returns it.
+    pub same: HashMap<PathBuf, platform::Identity>,
+    /// The first bytes, up to 4, of every entry that was read without being
+    /// compared. A folder's or a hard link's should have none.
+    pub starts: HashMap<PathBuf, Vec<u8>>,
+}
+
 /// Compares entries with what is at their paths; see
 /// [`Job::compare_existing`].
 struct CompareSink<'a> {
@@ -8146,6 +8308,11 @@ struct CompareSink<'a> {
     /// See [`Job::compare_written`].
     zeroed: bool,
     same: HashMap<PathBuf, platform::Identity>,
+    /// With a map here, see [`Compared::starts`].
+    starts: Option<HashMap<PathBuf, Vec<u8>>>,
+    on_bytes: &'a (dyn Fn(u64) + Sync),
+    /// As [`VerifySink::stop`].
+    stop: Option<&'a AtomicBool>,
     ours: Vec<u8>,
     theirs: Vec<u8>,
 }
@@ -8158,10 +8325,14 @@ impl CompareSink<'_> {
         // The file ended before the entry, which only `zeroed` allows.
         let mut ended = false;
         loop {
+            if self.stop.is_some_and(|stop| stop.load(Ordering::Relaxed)) {
+                return Err(io::Error::from(io::ErrorKind::Interrupted).into());
+            }
             let n = read_full(data, &mut self.ours)?;
             if n == 0 {
                 break;
             }
+            (self.on_bytes)(n as u64);
             if equal
                 && !ended
                 && let Some(f) = file.as_mut()
@@ -8208,6 +8379,12 @@ impl Sink for CompareSink<'_> {
         let what = || format!("reading '{}' from the archive", item.path.display());
         let path = self.out.join(&item.path);
         if !self.rels.contains(&item.path) {
+            if let Some(starts) = &mut self.starts {
+                let mut start = [0; 4];
+                let n = read_full(data, &mut start).with_context(what)?;
+                starts.insert(item.path.clone(), start[..n].to_vec());
+                (self.on_bytes)(n as u64);
+            }
             self.file(data, None).with_context(what)?;
             return Ok(());
         }
@@ -8363,7 +8540,7 @@ fn renamed_item<'a>(renamed: &Renames, item: &'a Item) -> Cow<'a, Item> {
     })
 }
 
-fn is_interrupt(e: &anyhow::Error) -> bool {
+pub(crate) fn is_interrupt(e: &anyhow::Error) -> bool {
     e.chain()
         .filter_map(|c| c.downcast_ref::<io::Error>())
         .any(|io| io.kind() == io::ErrorKind::Interrupted)
@@ -8456,6 +8633,7 @@ fn out_of_space(e: anyhow::Error, what: &str) -> anyhow::Error {
              filled up.\nProgress is saved; free up space and resume the extraction"
         ),
         more: None,
+        shared: Shared::default(),
     })
 }
 
@@ -8466,6 +8644,8 @@ fn out_of_space(e: anyhow::Error, what: &str) -> anyhow::Error {
 pub struct NoRoom {
     message: String,
     pub more: Option<u64>,
+    /// What of the archive something else held at the stop.
+    shared: Shared,
 }
 
 impl std::fmt::Display for NoRoom {
@@ -8480,6 +8660,15 @@ impl std::error::Error for NoRoom {}
 /// space (`Some(None)` when the amount is not known).
 pub fn no_room(e: &anyhow::Error) -> Option<Option<u64>> {
     e.downcast_ref::<NoRoom>().map(|n| n.more)
+}
+
+/// Whether the space the stop `e` lacks may come back by itself, because only
+/// a snapshot the system deletes held the archive's data: at the stop, or by
+/// the plan the run started with ([`crate::session::SpacePlan::snapshot_only`]).
+/// The space can come back some seconds after the snapshot is gone.
+pub fn snapshot_may_free(e: &anyhow::Error, at_start: bool) -> bool {
+    e.downcast_ref::<NoRoom>()
+        .is_some_and(|n| n.shared.lasting == 0 && (at_start || n.shared.snapshot > 0))
 }
 
 fn describe(units: &[Unit]) -> String {
@@ -8950,6 +9139,67 @@ mod tests {
         assert_eq!(clashes.met_in.keys().collect::<Vec<_>>(), [Path::new("")]);
     }
 
+    /// `a` as a file next to `long`, which needs `a` to be a folder.
+    fn under_a_file(long: &str) -> Vec<Unit> {
+        vec![unit(0, "a", 1), unit(1, long, 1)]
+    }
+
+    fn refused_for_length(units: &[Unit]) -> bool {
+        crate::session::check_path_lengths(units, Path::new("out"))
+            .is_err_and(|e| e.to_string().contains("longer than this system allows"))
+    }
+
+    /// Whether `a` beside it is refused for being a file where a folder is
+    /// needed, which only walking the other entry's folders finds.
+    fn a_needed_as_folder(units: &[Unit]) -> bool {
+        check_layout(units).is_err_and(|e| {
+            let e = e.to_string();
+            e.starts_with("'a' is a file, but '") && e.contains("requires a folder")
+        })
+    }
+
+    /// An entry 20,000 folders deep is longer than any system allows, so it
+    /// is left out of the layout before its folders are walked, which would
+    /// take seconds: `a`, the file it would need as a folder, passes. A run
+    /// that includes it is still refused, and one that leaves it out is not.
+    #[test]
+    fn entries_too_deep_to_create_are_left_out_of_the_layout() {
+        let deep = format!("{}f", "a/".repeat(19_999));
+        let units = under_a_file(&deep);
+        assert!(!a_needed_as_folder(&units));
+        assert!(check_layout(&units).unwrap().met_in.is_empty());
+        assert!(refused_for_length(&units));
+        assert!(!refused_for_length(&units[..1]));
+    }
+
+    /// 2,048 parts, deeper than macOS or Linux can go, is checked as before
+    /// where the system allows its length, as Windows does, and refused for
+    /// length where it does not.
+    #[test]
+    fn deep_entries_the_system_can_create_are_checked_as_before() {
+        let deep = format!("{}f", "a/".repeat(2047));
+        assert_eq!(Path::new(&deep).components().count(), 2048);
+        let units = under_a_file(&deep);
+        let fits = platform::path_len(Path::new(&deep)) <= platform::MAX_PATH_LEN;
+        assert_eq!(fits, cfg!(windows));
+        assert_eq!(a_needed_as_folder(&units), fits);
+        assert_eq!(refused_for_length(&units), !fits);
+    }
+
+    /// A path longer than the system allows in only two parts is left out
+    /// the same way, and refused by a run that includes it.
+    #[test]
+    fn entries_too_long_to_create_are_left_out_of_the_layout() {
+        let long = format!("a/{}", "x".repeat(platform::MAX_PATH_LEN));
+        let units = under_a_file(&long);
+        assert!(!a_needed_as_folder(&units));
+        assert!(check_layout(&units).is_ok());
+        assert!(refused_for_length(&units));
+        assert!(!refused_for_length(&units[..1]));
+        // The same entry within the limit is still caught.
+        assert!(a_needed_as_folder(&under_a_file("a/x")));
+    }
+
     /// Folders between files must still meet the file on each side. Compare
     /// every mixture of absent paths, folders and files with all real pairs
     /// across three levels, including fileless branches between two files.
@@ -9286,6 +9536,7 @@ mod tests {
             gap: 0,
             side: 0,
             estimated: false,
+            notes: Default::default(),
         };
         // The unit's one file takes its record on top of what the profile
         // measured.

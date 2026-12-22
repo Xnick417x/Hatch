@@ -72,6 +72,9 @@ struct Iso {
     associated: bool,
     /// Every file record gets a file unit size, as interleaved files have.
     interleaved: bool,
+    /// An empty file's record points at the last sector, as mkisofs points
+    /// it at data of another file.
+    empty_placed: bool,
 }
 
 /// One directory record. `extent` is a sector number.
@@ -205,6 +208,11 @@ fn iso_of(files: &Files, opts: Iso) -> Vec<u8> {
         }
     }
     let volume = next;
+    if opts.empty_placed {
+        for at in data_at.values_mut().filter(|at| **at == 0) {
+            *at = volume - 1;
+        }
+    }
     let mut image = vec![0u8; volume * SECTOR];
     for joliet_tree in [false, true] {
         for dir in &dirs {
@@ -834,6 +842,37 @@ fn udf_descriptors(image: &[u8]) -> Option<(&[u8], &[u8])> {
     Some((find(5)?, find(6)?))
 }
 
+/// The names of the ISO 9660 records, in every tree, that point past the
+/// end the image's descriptor gives.
+fn records_past_the_end(image: &[u8]) -> Vec<String> {
+    let volume = u32_at(image, 16 * SECTOR + 80) as usize;
+    let mut past = Vec::new();
+    let mut stack: Vec<(usize, usize)> = (16..)
+        .map(|n| &image[n * SECTOR..(n + 1) * SECTOR])
+        .take_while(|d| d[0] != 255)
+        .filter(|d| matches!(d[0], 1 | 2))
+        .map(|d| (u32_at(d, 158) as usize, u32_at(d, 166) as usize))
+        .collect();
+    while let Some((extent, size)) = stack.pop() {
+        for sector in image[extent * SECTOR..extent * SECTOR + size].chunks(SECTOR) {
+            let mut at = 0;
+            while at < SECTOR && sector[at] != 0 {
+                let r = &sector[at..at + sector[at] as usize];
+                at += r.len();
+                let name = &r[33..33 + r[32] as usize];
+                let (extent, size) = (u32_at(r, 2) as usize, u32_at(r, 10) as usize);
+                if extent + size.div_ceil(SECTOR) > volume || (size == 0 && extent == volume) {
+                    past.push(String::from_utf8_lossy(name).into_owned());
+                }
+                if r[25] & 2 != 0 && name != [0] && name != [1] {
+                    stack.push((extent, size));
+                }
+            }
+        }
+    }
+    past
+}
+
 /// The files `z` lists in the ISO 9660 side of an image, reading it as
 /// ISO 9660 only.
 fn iso_files_by(z: &str, image: &Path) -> BTreeSet<String> {
@@ -1100,6 +1139,27 @@ fn an_iso_resumes_after_a_kill() {
         &files,
         &[1, 3],
     );
+}
+
+/// mkisofs records an empty file at a sector that holds another file's
+/// data. With that data cut, bsdtar refuses to list past such a record.
+#[test]
+fn a_restored_iso_has_no_record_past_its_end() {
+    let files = disc_files();
+    let opts = Iso {
+        empty_placed: true,
+        ..Iso::default()
+    };
+    for after in 1..4 {
+        let tmp = TempDir::new().unwrap();
+        let image = iso_of(&files, opts);
+        assert_eq!(records_past_the_end(&image), [""; 0]);
+        let archive = write(tmp.path(), "game.iso", &image);
+        crash_restore_extract(&archive, &files, after);
+        let restored = fs::read(archive.with_extension("restored")).unwrap();
+        assert!(restored.len() < image.len(), "nothing was cut");
+        assert_eq!(records_past_the_end(&restored), [""; 0], "after {after}");
+    }
 }
 
 #[test]
@@ -1536,6 +1596,122 @@ fn udf_links_keep_their_targets_through_a_kill() {
     }
 }
 
+/// Puts an ISO 9660 tree with Rock Ridge in front of a UDF image, as
+/// `mkisofs -udf -R` writes them, with the folder `game` alone in it: each
+/// name in `modes` with its permissions, and each of `links` with its
+/// target, which UDF has as an empty file.
+#[cfg(unix)]
+fn with_rock_ridge(mut image: Vec<u8>, modes: &[(&str, u32)], links: &[(&str, &str)]) -> Vec<u8> {
+    let px = |mode: u32| -> Vec<u8> {
+        let mut e = [b"PX".to_vec(), vec![36, 1], both32(mode), both32(1)].concat();
+        e.resize(36, 0);
+        e
+    };
+    let nm = |name: &str| [b"NM", &[5 + name.len() as u8, 1, 0][..], name.as_bytes()].concat();
+    let sl = |target: &str| {
+        let n = target.len() as u8;
+        [b"SL", &[7 + n, 1, 0, 0, n][..], target.as_bytes()].concat()
+    };
+    let (root, game) = (21, 22);
+    let sp = b"SP\x07\x01\xBE\xEF\x00".to_vec();
+    let root_records = [
+        record(root, SECTOR, 2, &[0], &[sp, px(0o040755)].concat()),
+        record(root, SECTOR, 2, &[1], &px(0o040755)),
+        record(
+            game,
+            SECTOR,
+            2,
+            b"GAME",
+            &[px(0o040750), nm("game")].concat(),
+        ),
+    ];
+    let mut records = vec![
+        record(game, SECTOR, 2, &[0], &px(0o040750)),
+        record(root, SECTOR, 2, &[1], &px(0o040755)),
+    ];
+    for (n, (name, mode)) in modes.iter().enumerate() {
+        let su = [px(0o100000 | mode), nm(name)].concat();
+        records.push(record(0, 0, 0, format!("F{n};1").as_bytes(), &su));
+    }
+    for (n, (name, target)) in links.iter().enumerate() {
+        let su = [px(0o120777), nm(name), sl(target)].concat();
+        records.push(record(0, 0, 0, format!("L{n};1").as_bytes(), &su));
+    }
+    // The recognition sequence moves behind the ISO 9660 descriptors.
+    let sequence = image[16 * SECTOR..19 * SECTOR].to_vec();
+    let sectors = image.len() / SECTOR;
+    for (at, kind) in [(16, 1), (17, 255)] {
+        let mut d = vec![0u8; SECTOR];
+        d[0] = kind;
+        d[1..6].copy_from_slice(b"CD001");
+        d[6] = 1;
+        d[80..88].copy_from_slice(&both32(sectors as u32));
+        d[128..132].copy_from_slice(&both16(SECTOR as u16));
+        d[156..190].copy_from_slice(&record(root, SECTOR, 2, &[0], &[]));
+        put(&mut image, at * SECTOR, &d);
+    }
+    put(&mut image, 18 * SECTOR, &sequence);
+    put(&mut image, root * SECTOR, &root_records.concat());
+    put(&mut image, game * SECTOR, &records.concat());
+    image
+}
+
+/// mkisofs writes a link into its UDF tree as an empty file, and every file
+/// read-only: only the Rock Ridge tree beside it has the link and the
+/// permissions.
+#[cfg(unix)]
+#[test]
+fn links_only_rock_ridge_has_are_made_from_a_udf_image() {
+    let tool = noise(20_000, 5);
+    let files = Files::from([
+        ("game/run".to_string(), tool.clone()),
+        ("game/pak.bin".into(), noise(50_000, 6)),
+        ("game/empty".into(), Vec::new()),
+        ("game/latest".into(), Vec::new()),
+        ("game/a_b".into(), Vec::new()),
+    ]);
+    // UDF has `_` for the `:`.
+    let links = [("latest", "run"), ("a:b", "pak.bin")];
+    let image = with_rock_ridge(udf_of(&files), &[("run", 0o755), ("empty", 0o644)], &links);
+    for crash in [None, Some("0"), Some("1")] {
+        let tmp = TempDir::new().unwrap();
+        let archive = write(tmp.path(), "game.iso", &image);
+        let out = tmp.path().join("out");
+        if let Some(after) = crash {
+            let env = [
+                ("HATCHZIP_BATCH_ENTRIES", "1"),
+                ("HATCHZIP_CRASH_AT", "after-journal"),
+                ("HATCHZIP_CRASH_AFTER", after),
+            ];
+            assert!(aborted(&extract(&archive, &out, &env)), "crash {after}");
+        }
+        assert_ok(&extract(&archive, &out, &[]));
+        assert_eq!(link_in(&out, "game/latest"), Path::new("run"));
+        assert_eq!(link_in(&out, "game/a_b"), Path::new("pak.bin"));
+        assert_eq!(fs::read(out.join("game/run")).unwrap(), tool);
+        assert_eq!(fs::read(out.join("game/empty")).unwrap(), b"");
+        let bits = |p: &str| mode(&fs::metadata(out.join(p)).unwrap()).map(|m| m & 0o777);
+        assert_eq!(bits("game/run"), Some(0o755));
+        assert_eq!(bits("game"), Some(0o750));
+        assert_consumed(&archive);
+    }
+}
+
+/// A link with no place in the UDF tree would go with the image.
+#[cfg(unix)]
+#[test]
+fn a_link_the_udf_tree_does_not_list_is_refused_in_place() {
+    let files = Files::from([("game/pak.bin".to_string(), noise(50_000, 6))]);
+    let image = with_rock_ridge(udf_of(&files), &[], &[("latest", "pak.bin")]);
+    let tmp = TempDir::new().unwrap();
+    let archive = write(tmp.path(), "game.iso", &image);
+    let refused = extract(&archive, &tmp.path().join("out"), &[]);
+    assert!(!refused.status.success(), "extracted");
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert!(stderr.contains("Rock Ridge"), "{stderr}");
+    assert!(fs::read(&archive).unwrap() == image, "the image changed");
+}
+
 #[test]
 fn a_udf_link_with_no_readable_target_is_refused() {
     let files = disc_files();
@@ -1660,4 +1836,24 @@ fn a_file_only_in_joliet_is_refused_in_place() {
     ));
     assert_eq!(fs::read(out.join("a.txt")).unwrap(), b"shared");
     assert_eq!(fs::read(&archive).unwrap(), bytes);
+}
+
+/// Between an image's files and in the last sector of each lie bytes no
+/// file names, and `cleanup` never calls such an archive extracted.
+#[test]
+fn cleanup_does_not_vouch_for_bytes_between_files() {
+    let tmp = TempDir::new().unwrap();
+    let files = Files::from([("a.txt".to_string(), b"text".to_vec())]);
+    let mut image = iso_of(&files, Iso::default());
+    let at = image.windows(4).rposition(|w| w == b"text").unwrap();
+    image[at + 100..at + 1_100].copy_from_slice(&noise(1_000, 9));
+    let archive = write(tmp.path(), "game.iso", &image);
+    set_mtime(&archive, 1_700_000_000);
+    fs::write(tmp.path().join("a.txt"), b"text").unwrap();
+    fs::create_dir_all(tmp.path().join(EMPTY_DIR)).unwrap();
+    let out = hatchzip(&["cleanup", tmp.path().to_str().unwrap(), "--json"], &[]);
+    assert_ok(&out);
+    let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["archives"][0]["removable"], false, "{v}");
+    assert_eq!(v["archives"][0]["reason"], "unlisted", "{v}");
 }

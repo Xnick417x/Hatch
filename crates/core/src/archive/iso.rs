@@ -15,7 +15,7 @@
 //! records of files already extracted, in every tree the image has, and
 //! shrinks the volume size in each descriptor to what is left.
 
-use std::collections::{BTreeMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -24,7 +24,9 @@ use std::time::SystemTime;
 use anyhow::{Context, Result, anyhow, bail};
 
 use super::storage::{Reader, Storage, Tail};
-use super::{Codec, Damaged, Format, Item, Kind, Opened, Sink, Stream, Unit, Worker, safe_path};
+use super::{
+    Codec, Damaged, Format, Item, Kind, Opened, Sink, Stream, Unit, Worker, safe_unix_path,
+};
 use crate::fsutil;
 
 pub const NAME: &str = "iso";
@@ -462,6 +464,15 @@ fn scan(reader: &mut Reader, len: u64) -> Result<Scan> {
             )?;
         }
     }
+    if udf
+        && let Some(primary) = &primary
+        && let Some((rock_ridge, end)) = rock_ridge_tree(reader, primary, len)
+    {
+        metadata_end = metadata_end.max(end);
+        if !take_links_and_modes(&mut found, &rock_ridge) {
+            unlisted = Some("links that only its Rock Ridge names list");
+        }
+    }
     if associated {
         unlisted = Some("associated files, such as Mac resource forks");
     }
@@ -475,6 +486,78 @@ fn scan(reader: &mut Reader, len: u64) -> Result<Scan> {
         udf,
         udf_folders,
     })
+}
+
+/// The primary tree as its Rock Ridge fields describe it, and where the last
+/// of them ends, for an image whose names come from UDF. `None` when it has
+/// none, or when they can't be read: the UDF tree says what is in the image,
+/// and an image without them is complete.
+fn rock_ridge_tree(reader: &mut Reader, primary: &Volume, len: u64) -> Option<(Vec<Found>, u64)> {
+    let mut budget = MOST_DIRECTORY_BYTES;
+    let root = read_dir(reader, &primary.root, len, &mut budget).ok()?;
+    let skip = susp_skip(&root.first()?.system_use)?;
+    let mut found = Vec::new();
+    let mut metadata_end = 0;
+    walk(
+        reader,
+        primary,
+        true,
+        skip,
+        len,
+        &mut budget,
+        Some(&mut found),
+        &mut Vec::new(),
+        &mut Vec::new(),
+        &mut metadata_end,
+        &mut false,
+    )
+    .ok()?;
+    Some((found, metadata_end))
+}
+
+/// Gives the UDF tree's files what only Rock Ridge records of them. mkisofs
+/// writes both trees with `-udf -R`, but in UDF it records a symbolic link
+/// as an empty file, and every file as read-only and not executable. Returns
+/// whether every link found its place.
+fn take_links_and_modes(found: &mut [Found], rock_ridge: &[Found]) -> bool {
+    // It writes `_` in a UDF name for the characters Joliet can't hold.
+    let key = |path: &Path| -> String {
+        let held = |c: char| !c.is_control() && !"*:;?\\".contains(c);
+        path.components()
+            .map(|c| c.as_os_str().to_string_lossy())
+            .collect::<Vec<_>>()
+            .join("/")
+            .replace(|c| !held(c), "_")
+    };
+    let mut at: HashMap<String, Option<usize>> = HashMap::new();
+    for (i, f) in found.iter().enumerate() {
+        // Two names that read alike could each be either one.
+        at.entry(key(&f.path))
+            .and_modify(|i| *i = None)
+            .or_insert(Some(i));
+    }
+    let mut placed = true;
+    for r in rock_ridge {
+        let same = at.get(&key(&r.path)).copied().flatten();
+        let Some(f) = same.map(|i| &mut found[i]) else {
+            placed &= r.kind != Kind::Symlink;
+            continue;
+        };
+        if r.kind == Kind::Symlink && f.kind == Kind::File {
+            if f.size > 0 {
+                placed = false;
+                continue;
+            }
+            f.kind = Kind::Symlink;
+            f.size = r.size;
+            f.target.clone_from(&r.target);
+            f.extents.clear();
+        }
+        if r.kind == f.kind && r.mode.is_some() {
+            f.mode = r.mode;
+        }
+    }
+    placed
 }
 
 const UDF_NOTE_EXEMPT_BYTES: u64 = 4 * SECTOR;
@@ -657,7 +740,7 @@ fn walk(
 
 fn checked(path: &Path) -> Result<PathBuf> {
     let text = path.to_string_lossy();
-    safe_path(&text).ok_or_else(|| {
+    safe_unix_path(&text).ok_or_else(|| {
         anyhow!("'{text}' would be written outside the destination folder; extraction refused")
     })
 }
@@ -1065,6 +1148,14 @@ pub fn rebuild(storage: &Storage, keep: u64) -> Result<(Vec<u8>, Patches)> {
                     changed = true;
                 } else {
                     out.extend_from_slice(raw);
+                    // mkisofs gives an empty file or a link the sector the
+                    // next file's data starts at. Once that is cut, bsdtar
+                    // refuses the image for it, so it points nowhere.
+                    if r.flags & DIR == 0 && r.size == 0 && r.extent >= keep {
+                        let kept = out.len() - n;
+                        out[kept + 2..kept + 10].fill(0);
+                        changed = true;
+                    }
                 }
                 at += n;
             }
@@ -1245,6 +1336,16 @@ mod tests {
         let storage = Arc::new(Storage::open(&path, false)?);
         let opened = open(&storage, None)?;
         Ok((opened, path, dir))
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_backslash_in_a_rock_ridge_name_is_part_of_it() -> Result<()> {
+        let name = r"a\x2db.mount";
+        let iso = two_tree_iso(&[("A.TXT;1", 23, b"unit", rr_nm(name))], &[], true);
+        let (opened, _path, _dir) = open_iso(&iso)?;
+        assert_eq!(opened.units[0].items[0].path, Path::new(name));
+        Ok(())
     }
 
     #[test]

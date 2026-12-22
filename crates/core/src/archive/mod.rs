@@ -2,6 +2,7 @@
 //! units, byte ranges that can be truncated away once every file in them is
 //! safely on disk, and a way to decode one unit.
 
+pub(crate) mod accounted;
 mod ar;
 pub(crate) mod bound_volume;
 pub(crate) mod iso;
@@ -32,6 +33,16 @@ fn the_workspace_builds_the_patched_ruzstd() {
         "cfg(zstd_snapshot) is off: crates/core/build.rs did not see the patched ruzstd"
     );
 }
+/// The same for the patched UnRAR (vendor/unrar-ng-sys): without it
+/// `rar::snapshot` and its tests would be left out.
+#[cfg(all(test, feature = "rar"))]
+#[test]
+fn the_workspace_builds_the_patched_unrar() {
+    assert!(
+        std::hint::black_box(cfg!(rar_snapshot)),
+        "cfg(rar_snapshot) is off: crates/core/build.rs did not see the patched unrar-ng-sys"
+    );
+}
 /// How long a zstd frame's saved XXH64 state is, for the journal's tests.
 #[cfg(test)]
 pub(crate) fn tarzst_xxh64_len() -> usize {
@@ -59,6 +70,9 @@ mod zip;
 #[cfg(all(test, zstd_snapshot))]
 mod zstd_snapshot_tests;
 
+#[cfg(all(feature = "rar", rar_snapshot))]
+#[doc(hidden)]
+pub use rar::snapshot::fuzz_restore as fuzz_rar_restore;
 pub use sevenz_walk::{ReadChanged, WrongLength};
 pub(crate) use zip::read_back as read_back_zip;
 pub(crate) use zip::zip_password_bytes;
@@ -141,6 +155,15 @@ pub trait SolidWalker {
     fn keep_state(&mut self, _keep: Keep<'_>) -> Result<bool> {
         Ok(true)
     }
+    /// What the walk passed over so far that no event told of.
+    fn notes(&self) -> accounted::Notes {
+        accounted::Notes::UNKNOWN
+    }
+    /// Has the walk itself stop with [`OverBudget`] once everything it
+    /// decoded, events or not, passes `budget`'s bytes or its deadline. A
+    /// tar's skipped entries, dropped headers and trailer are decoded with
+    /// no event to count them by.
+    fn limit(&mut self, _budget: storage::Budget) {}
 }
 
 /// What writes a decoder state for [`SolidWalker::keep_state`], if a state
@@ -785,6 +808,15 @@ pub trait Format: Send + Sync {
         None
     }
 
+    /// What every byte of the archive is, for `cleanup`, which calls an
+    /// archive extracted only when nothing in it is somewhere else: see
+    /// [`accounted`]. `None` when the format can't say, or knows of data
+    /// that is none of the entries in `units`. Only a freshly opened archive
+    /// is asked, and no extraction asks.
+    fn accounted(&self, _units: &[Unit]) -> Result<Option<accounted::Accounted>> {
+        Ok(None)
+    }
+
     /// What names the archive does not mark as UTF-8 were read as, if it
     /// has any. Only a ZIP can say nothing of its names' encoding.
     fn name_encoding(&self) -> Option<names::NameEncoding> {
@@ -1112,6 +1144,9 @@ fn walk_scan(
     let from_byte = from.map_or(0, |r| r.bit / 8);
     let mut decoded = 0u64;
     let mut w = solid.walk(from)?;
+    if let Some(budget) = budget {
+        w.limit(budget);
+    }
     let mut items = Vec::new();
     let mut p = Profile::default();
     let (mut out, mut last) = (0u64, 0u64);
@@ -1157,6 +1192,7 @@ fn walk_scan(
     }
     p.gap = p.gap.max(out.saturating_sub(last));
     p.files = out;
+    p.notes = w.notes();
     size_links(&mut items);
     p.links = items
         .iter()
@@ -1877,14 +1913,29 @@ pub(crate) fn size_links<'a>(items: impl IntoIterator<Item = &'a mut Item>) {
 
 /// Turns an archive member name into a relative path that can't leave the
 /// output folder. Leading slashes are dropped, as tar does; `..`, NUL bytes
-/// and drive letters are refused.
+/// and drive letters are refused. A `\` separates folders like `/`, since
+/// ZIP and 7z archives made on Windows can hold either; where only `/` does,
+/// see [`safe_unix_path`].
 pub fn safe_path(name: &str) -> Option<PathBuf> {
-    if name.contains('\0') {
-        return None;
-    }
+    path_of(name.split(['/', '\\']))
+}
+
+/// [`safe_path`] for the formats that name files as Unix does, with `/`
+/// between folders and `\` a character like any other: tar, ar, cpio and
+/// disc images. systemd's unit files have one, as in
+/// `dev-disk-by\x2duuid.swap`. On Windows, where no name can hold a `\`, it
+/// still separates folders. What [`safe_path`] refuses is refused here too:
+/// `..\x` is a plain name on Unix, but no tool there writes it by accident.
+pub fn safe_unix_path(name: &str) -> Option<PathBuf> {
+    safe_path(name)?;
+    path_of(name.split(std::path::is_separator))
+}
+
+fn path_of<'a>(parts: impl Iterator<Item = &'a str>) -> Option<PathBuf> {
     let mut out = PathBuf::new();
-    for part in name.split(['/', '\\']) {
+    for part in parts {
         match part {
+            p if p.contains('\0') => return None,
             "" | "." => {}
             ".." => return None,
             // A leading `C:` names a drive. Any other `:` is left to
@@ -1915,6 +1966,40 @@ const S_IFLNK: u32 = 0o120000;
 
 fn is_symlink_mode(mode: Option<u32>) -> bool {
     mode.is_some_and(|m| m & S_IFMT == S_IFLNK)
+}
+
+#[cfg(test)]
+mod path_tests {
+    use std::path::Path;
+
+    use super::{safe_path, safe_unix_path};
+
+    #[test]
+    fn only_zip_and_7z_names_separate_folders_with_a_backslash() {
+        let name = r"system/a\x2db.mount";
+        let split = Path::new("system").join("a").join("x2db.mount");
+        assert_eq!(safe_path(name).as_deref(), Some(&*split));
+        let whole = Path::new("system").join(r"a\x2db.mount");
+        assert_eq!(safe_unix_path(name).as_deref(), Some(&*whole));
+    }
+
+    #[test]
+    fn both_refuse_the_same_names() {
+        for name in [
+            "../x",
+            r"..\x",
+            r"a\..\..\x",
+            "C:/x",
+            r"C:\x",
+            "a\0b",
+            "",
+            "./",
+            r"\",
+        ] {
+            assert_eq!(safe_path(name), None, "{name:?}");
+            assert_eq!(safe_unix_path(name), None, "{name:?}");
+        }
+    }
 }
 
 #[cfg(test)]

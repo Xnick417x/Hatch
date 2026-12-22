@@ -95,6 +95,8 @@ jobs:
           disable-animations: true
           disk-size: 2048M
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           working-directory: android/Hatch
           script: ./gradlew --no-configuration-cache --build-cache :app:assembleFullDebug :app:assembleFullDebugAndroidTest -Phatchzip.abis=x86_64 -Phatchzip.rar=true && bash app/ci/walk.sh walk-evidence
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

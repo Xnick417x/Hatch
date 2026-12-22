@@ -19,9 +19,21 @@ echo "runner $runner, app $app"
 marker=/storage/emulated/0/Download/.hatch-walk-running
 status=0
 
+# Waits until the emulator answers; a busy one can drop its connection.
+ready() {
+    for _ in $(seq 1 60); do
+        [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && return 0
+        adb reconnect offline >/dev/null 2>&1
+        sleep 2
+    done
+    echo "FAILED: the emulator stopped answering"
+    return 1
+}
+
 # One test, kept in its own log; fails the job unless it ends OK.
 instrument() {
     local test=$1 log=$out/$2.txt
+    ready || { status=1; return; }
     timeout 900 adb shell am instrument -w -e class "io.github.xnick417x.hatch.app.$test" "$runner" |
         tr -d '\r' | tee "$log"
     grep -q '^OK (' "$log" || { echo "FAILED: $test"; status=1; }
@@ -45,11 +57,14 @@ if [ -n "$seen" ] && [ -n "$pid" ]; then
     adb shell run-as "$app" kill -9 "$pid"
     sleep 2
     if [ -n "$(adb shell pidof "$app" | tr -d '\r')" ]; then
-        adb root >/dev/null 2>&1
-        adb wait-for-device
+        echo "Still running, so killing it as root"
+        adb root
+        sleep 3
+        ready
         adb shell kill -9 "$pid"
         sleep 2
     fi
+    ready || exit 1
     if [ -n "$(adb shell pidof "$app" | tr -d '\r')" ]; then
         echo "FAILED: the app survived kill -9"
         status=1
@@ -62,8 +77,8 @@ else
 fi
 wait "$starting"
 cat "$out/service-start.txt"
-adb logcat -d >"$out/logcat-kill.txt"
+ready && adb logcat -d >"$out/logcat-kill.txt"
 instrument 'ServiceWalkTest#continueAfterDeath' continue-after-kill
 instrument 'ServiceWalkTest#timeoutPauses' timeout-pauses
-adb logcat -d >"$out/logcat.txt"
+ready && adb logcat -d >"$out/logcat.txt"
 exit "$status"

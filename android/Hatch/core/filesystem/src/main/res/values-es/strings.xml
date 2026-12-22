@@ -173,4 +173,5 @@
     <string name="files_remove_folder_failed_named">No se pudo quitar la carpeta %1$s.</string>
     <string name="files_download_failed_named">No se pudo descargar %1$s.</string>
     <string name="files_upload_failed_named">No se pudo subir %1$s.</string>
+    <string name="files_volume_system">Sistema</string>
 </resources>

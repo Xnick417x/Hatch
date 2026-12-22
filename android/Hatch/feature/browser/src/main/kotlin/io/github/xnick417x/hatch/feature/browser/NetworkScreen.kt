@@ -604,8 +604,12 @@ private fun ServerEditorDialog(
                     testMessage = true to msg
                 },
                 onFailure = { err ->
-                    if (err is UntrustedHostKeyException) keyToConfirm = err
-                    testMessage = false to (err.message ?: context.getString(R.string.browser_connection_failed))
+                    testMessage = false to if (err is UntrustedHostKeyException) {
+                        keyToConfirm = err
+                        context.getString(if (err.changed) R.string.browser_network_hostkey_changed_title else R.string.browser_network_hostkey_new_title)
+                    } else {
+                        err.message ?: context.getString(R.string.browser_connection_failed)
+                    }
                 },
             )
             testing = false

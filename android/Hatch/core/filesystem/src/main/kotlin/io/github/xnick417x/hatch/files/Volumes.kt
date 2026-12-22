@@ -103,7 +103,7 @@ class AndroidVolumeRepository(private val context: Context) : VolumeRepository {
         val system = runCatching { StatFs("/") }.getOrNull()
         val root = Volume(
             id = "root",
-            label = "System",
+            label = context.getString(R.string.files_volume_system),
             path = "/",
             kind = VolumeKind.SYSTEM,
             totalBytes = system?.totalBytes ?: 0,

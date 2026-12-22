@@ -159,4 +159,5 @@
     <string name="files_remove_folder_failed_named">無法移除資料夾 %1$s。</string>
     <string name="files_download_failed_named">無法下載 %1$s。</string>
     <string name="files_upload_failed_named">無法上傳 %1$s。</string>
+    <string name="files_volume_system">系統</string>
 </resources>

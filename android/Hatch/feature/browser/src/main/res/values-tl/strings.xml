@@ -384,7 +384,7 @@
     <string name="browser_network_field_user">Pangalan ng user</string>
     <string name="browser_network_field_pass">Password o passphrase ng key</string>
     <string name="browser_network_field_key">Path ng private key (opsyonal)</string>
-    <string name="browser_network_field_passive">Passive mode (PASV)</string>
+    <string name="browser_network_field_passive">Mode na passive (PASV)</string>
     <string name="browser_network_field_implicit_tls">Implicit TLS</string>
     <string name="browser_network_field_path">Paunang folder (opsyonal)</string>
     <string name="browser_network_space">%1$s ang gamit · %2$s ang libre</string>

@@ -166,4 +166,5 @@
     <string name="files_remove_folder_failed_named">फ़ोल्डर %1$s हटाया नहीं जा सका।</string>
     <string name="files_download_failed_named">%1$s डाउनलोड नहीं किया जा सका।</string>
     <string name="files_upload_failed_named">%1$s अपलोड नहीं किया जा सका।</string>
+    <string name="files_volume_system">सिस्टम</string>
 </resources>

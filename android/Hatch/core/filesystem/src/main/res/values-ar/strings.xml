@@ -194,4 +194,5 @@
     <string name="files_remove_folder_failed_named">تعذّرت إزالة المجلد %1$s.</string>
     <string name="files_download_failed_named">تعذّر تنزيل %1$s.</string>
     <string name="files_upload_failed_named">تعذّر رفع %1$s.</string>
+    <string name="files_volume_system">النظام</string>
 </resources>

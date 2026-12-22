@@ -159,4 +159,5 @@
     <string name="files_remove_folder_failed_named">无法移除文件夹 %1$s。</string>
     <string name="files_download_failed_named">无法下载 %1$s。</string>
     <string name="files_upload_failed_named">无法上传 %1$s。</string>
+    <string name="files_volume_system">系统</string>
 </resources>

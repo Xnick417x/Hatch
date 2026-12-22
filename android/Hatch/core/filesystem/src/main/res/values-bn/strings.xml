@@ -166,4 +166,5 @@
     <string name="files_remove_folder_failed_named">%1$s ফোল্ডারটি সরানো যায়নি।</string>
     <string name="files_download_failed_named">%1$s ডাউনলোড করা যায়নি।</string>
     <string name="files_upload_failed_named">%1$s আপলোড করা যায়নি।</string>
+    <string name="files_volume_system">সিস্টেম</string>
 </resources>

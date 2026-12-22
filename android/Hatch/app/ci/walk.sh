@@ -5,6 +5,9 @@ set -uo pipefail
 out=${1:?evidence folder}
 mkdir -p "$out"
 apks=app/build/outputs/apk
+# A frozen launcher's "isn't responding" pop-up would cover Hatch.
+adb shell settings put global hide_error_dialogs 1
+adb shell am force-stop com.google.android.apps.nexuslauncher
 adb install -r -t "$(find "$apks/full/debug" -name '*.apk' | head -1)" || exit 1
 adb install -r -t "$(find "$apks/androidTest" -name '*.apk' | head -1)" || exit 1
 line=$(adb shell pm list instrumentation | tr -d '\r' | grep hatch | head -1)

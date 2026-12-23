@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">深色</string>
     <string name="settings_dynamic_color">動態色彩</string>
     <string name="settings_dynamic_color_summary">使用桌布中的顏色</string>
-    <string name="settings_dynamic_color_off_by_contrast">開啟高對比時不使用</string>
     <string name="settings_pure_black">純黑深色主題</string>
     <string name="settings_pure_black_summary">深色主題使用黑色背景。在 OLED 螢幕上可以省電。</string>
     <string name="settings_high_contrast">高對比</string>
     <string name="settings_high_contrast_summary">更鮮明的顏色，更容易分辨</string>
+    <string name="settings_hatch_green">Hatch 森林綠</string>
+    <string name="settings_hatchzip_yellow">HatchZip 核能黃 (upstream)</string>
     <string name="settings_keep_free">保留的可用空間</string>
     <string name="settings_keep_free_summary">解壓縮期間，Hatch 絕不會讓你的儲存空間超出這個限度。</string>
     <string name="settings_keep_free_value">%1$s GB</string>

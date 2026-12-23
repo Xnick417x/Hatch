@@ -247,6 +247,7 @@ class AudioPlayerActivity : ComponentActivity() {
                         ThemeMode.DARK -> true
                     },
                     dynamicColor = current.dynamicColor,
+                    hatchZipYellow = current.hatchZipYellow,
                     pureBlack = current.pureBlack,
                     highContrast = if (current.highContrast) true else null,
                 )

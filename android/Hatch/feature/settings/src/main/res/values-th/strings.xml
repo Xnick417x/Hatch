@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">มืด</string>
     <string name="settings_dynamic_color">สีแบบไดนามิก</string>
     <string name="settings_dynamic_color_summary">ใช้สีจากวอลเปเปอร์ของคุณ</string>
-    <string name="settings_dynamic_color_off_by_contrast">ไม่ใช้เมื่อเปิดคอนทราสต์สูง</string>
     <string name="settings_pure_black">ธีมมืดสีดำสนิท</string>
     <string name="settings_pure_black_summary">พื้นหลังสีดำในธีมมืด บนหน้าจอ OLED ช่วยประหยัดแบตเตอรี่</string>
     <string name="settings_high_contrast">คอนทราสต์สูง</string>
     <string name="settings_high_contrast_summary">สีที่เข้มขึ้นเพื่อแยกแยะได้ง่ายขึ้น</string>
+    <string name="settings_hatch_green">เขียวป่าของ Hatch</string>
+    <string name="settings_hatchzip_yellow">เหลืองนิวเคลียร์ของ HatchZip (upstream)</string>
     <string name="settings_keep_free">พื้นที่ที่เหลือว่างไว้</string>
     <string name="settings_keep_free_summary">Hatch จะไม่ใช้พื้นที่เก็บข้อมูลของคุณเกินจุดนี้ระหว่างการแตกไฟล์</string>
     <string name="settings_keep_free_value">%1$s GB</string>

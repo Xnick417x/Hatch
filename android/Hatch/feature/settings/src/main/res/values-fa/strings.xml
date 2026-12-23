@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">تیره</string>
     <string name="settings_dynamic_color">رنگ پویا</string>
     <string name="settings_dynamic_color_summary">استفاده از رنگ‌های تصویر زمینه</string>
-    <string name="settings_dynamic_color_off_by_contrast">هنگام روشن بودن کنتراست زیاد استفاده نمی‌شود</string>
     <string name="settings_pure_black">زمینهٔ تیرهٔ سیاه خالص</string>
     <string name="settings_pure_black_summary">پس‌زمینه‌های سیاه در زمینهٔ تیره. در صفحه‌های OLED باتری را ذخیره می‌کند.</string>
     <string name="settings_high_contrast">کنتراست زیاد</string>
     <string name="settings_high_contrast_summary">رنگ‌های پررنگ‌تر که تشخیص‌شان از هم آسان‌تر است</string>
+    <string name="settings_hatch_green">سبز جنگلی Hatch</string>
+    <string name="settings_hatchzip_yellow">زرد هسته‌ای HatchZip (upstream)</string>
     <string name="settings_keep_free">فضایی که باید خالی بماند</string>
     <string name="settings_keep_free_summary">Hatch هنگام استخراج هرگز حافظهٔ شما را بیش از این حد پر نمی‌کند.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

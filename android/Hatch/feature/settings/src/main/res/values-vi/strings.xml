@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Tối</string>
     <string name="settings_dynamic_color">Màu động</string>
     <string name="settings_dynamic_color_summary">Dùng màu từ hình nền của bạn</string>
-    <string name="settings_dynamic_color_off_by_contrast">Không dùng khi độ tương phản cao đang bật</string>
     <string name="settings_pure_black">Chủ đề tối đen tuyền</string>
     <string name="settings_pure_black_summary">Nền màu đen trong chủ đề tối. Trên màn hình OLED, điều này tiết kiệm pin.</string>
     <string name="settings_high_contrast">Độ tương phản cao</string>
     <string name="settings_high_contrast_summary">Màu sắc đậm hơn, dễ phân biệt hơn</string>
+    <string name="settings_hatch_green">Xanh rừng của Hatch</string>
+    <string name="settings_hatchzip_yellow">Vàng hạt nhân của HatchZip (upstream)</string>
     <string name="settings_keep_free">Dung lượng giữ trống</string>
     <string name="settings_keep_free_summary">Hatch không bao giờ làm đầy bộ nhớ của bạn quá mức này trong khi giải nén.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

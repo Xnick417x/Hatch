@@ -3,6 +3,7 @@ package io.github.xnick417x.hatch.ui.theme
 import android.app.UiModeManager
 import android.content.Context
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,8 @@ data class ThemeChoice(
     // Null follows the system.
     val dark: Boolean? = null,
     val dynamicColor: Boolean = true,
+    // Upstream HatchZip's yellow instead of Hatch's green.
+    val hatchZipYellow: Boolean = false,
     // Black surfaces in dark mode, for OLED screens.
     val pureBlack: Boolean = false,
     // Null follows the system's contrast setting (Android 14 and later).
@@ -51,13 +54,54 @@ private fun systemHighContrast(context: Context): Boolean {
 fun resolveScheme(context: Context, dark: Boolean, choice: ThemeChoice): ColorScheme {
     val highContrast = choice.highContrast ?: systemHighContrast(context)
     val base = when {
-        choice.dynamicColor && supportsDynamicColor() && !highContrast ->
+        choice.dynamicColor && supportsDynamicColor() && highContrast ->
+            if (dark) dynamicDarkHighContrast(context) else dynamicLightHighContrast(context)
+        choice.dynamicColor && supportsDynamicColor() ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        choice.hatchZipYellow && highContrast -> if (dark) YellowDarkHighContrastScheme else YellowLightHighContrastScheme
+        choice.hatchZipYellow -> if (dark) YellowDarkScheme else YellowLightScheme
         highContrast -> if (dark) DarkHighContrastScheme else LightHighContrastScheme
         else -> if (dark) DarkScheme else LightScheme
     }
     return if (dark && choice.pureBlack) base.toPureBlack() else base
 }
+
+// The wallpaper's own colors, as far apart in lightness as the green and yellow high contrast schemes.
+@RequiresApi(Build.VERSION_CODES.S)
+private fun dynamicLightHighContrast(context: Context): ColorScheme = dynamicLightColorScheme(context).copy(
+    primary = Color(context.getColor(android.R.color.system_accent1_800)),
+    onPrimary = Color.White,
+    primaryContainer = Color(context.getColor(android.R.color.system_accent1_700)),
+    onPrimaryContainer = Color.White,
+    secondary = Color(context.getColor(android.R.color.system_accent2_800)),
+    onSecondary = Color.White,
+    secondaryContainer = Color(context.getColor(android.R.color.system_accent2_700)),
+    onSecondaryContainer = Color.White,
+    onSurfaceVariant = Color.Black,
+    onSurface = Color.Black,
+    onBackground = Color.Black,
+    outline = Color(context.getColor(android.R.color.system_neutral2_800)),
+    outlineVariant = Color(context.getColor(android.R.color.system_neutral2_700)),
+    error = LightHighContrastScheme.error,
+)
+
+@RequiresApi(Build.VERSION_CODES.S)
+private fun dynamicDarkHighContrast(context: Context): ColorScheme = dynamicDarkColorScheme(context).copy(
+    primary = Color(context.getColor(android.R.color.system_accent1_50)),
+    onPrimary = Color.Black,
+    primaryContainer = Color(context.getColor(android.R.color.system_accent1_200)),
+    onPrimaryContainer = Color.Black,
+    secondary = Color(context.getColor(android.R.color.system_accent2_50)),
+    onSecondary = Color.Black,
+    secondaryContainer = Color(context.getColor(android.R.color.system_accent2_200)),
+    onSecondaryContainer = Color.Black,
+    onSurfaceVariant = Color.White,
+    onSurface = Color.White,
+    onBackground = Color.White,
+    outline = Color(context.getColor(android.R.color.system_neutral2_50)),
+    outlineVariant = Color(context.getColor(android.R.color.system_neutral2_200)),
+    error = DarkHighContrastScheme.error,
+)
 
 private fun ColorScheme.toPureBlack(): ColorScheme = copy(
     background = Color.Black,

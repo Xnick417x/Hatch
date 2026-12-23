@@ -143,6 +143,8 @@ class SettingsActions(
     val retry: () -> Unit,
     val setThemeMode: (ThemeMode) -> Unit,
     val setDynamicColor: (Boolean) -> Unit,
+    val setHatchGreen: (Boolean) -> Unit,
+    val setHatchZipYellow: (Boolean) -> Unit,
     val setPureBlack: (Boolean) -> Unit,
     val setHighContrast: (Boolean) -> Unit,
     val dragKeepFree: (Long) -> Unit,
@@ -244,6 +246,8 @@ fun SettingsScreen(
             retry = viewModel::retry,
             setThemeMode = viewModel::setThemeMode,
             setDynamicColor = viewModel::setDynamicColor,
+            setHatchGreen = viewModel::setHatchGreen,
+            setHatchZipYellow = viewModel::setHatchZipYellow,
             setPureBlack = viewModel::setPureBlack,
             setHighContrast = viewModel::setHighContrast,
             dragKeepFree = viewModel::dragKeepFree,
@@ -516,16 +520,12 @@ private fun AppearanceSection(state: SettingsUiState, actions: SettingsActions, 
             icon = Icons.Outlined.DarkMode,
         )
         if (dynamicColorAvailable) {
-            // High contrast overrides wallpaper colors; say why.
             SwitchRow(
                 title = stringResource(R.string.settings_dynamic_color),
-                summary = stringResource(
-                    if (s.highContrast) R.string.settings_dynamic_color_off_by_contrast else R.string.settings_dynamic_color_summary,
-                ),
+                summary = stringResource(R.string.settings_dynamic_color_summary),
                 checked = s.dynamicColor,
                 onCheckedChange = actions.setDynamicColor,
                 icon = Icons.Outlined.Wallpaper,
-                enabled = !s.highContrast,
             )
         }
         SwitchRow(
@@ -541,6 +541,18 @@ private fun AppearanceSection(state: SettingsUiState, actions: SettingsActions, 
             checked = s.highContrast,
             onCheckedChange = actions.setHighContrast,
             icon = Icons.Outlined.Contrast,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_hatch_green),
+            checked = !s.hatchZipYellow && !(s.dynamicColor && dynamicColorAvailable),
+            onCheckedChange = actions.setHatchGreen,
+            icon = Icons.Outlined.Palette,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_hatchzip_yellow),
+            checked = s.hatchZipYellow,
+            onCheckedChange = actions.setHatchZipYellow,
+            icon = Icons.Outlined.Palette,
         )
         ChoiceRow(
             title = stringResource(R.string.settings_dual_pane),

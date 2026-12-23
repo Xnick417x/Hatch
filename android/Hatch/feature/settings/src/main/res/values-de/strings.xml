@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_dynamic_color">Dynamische Farben</string>
     <string name="settings_dynamic_color_summary">Farben aus deinem Hintergrundbild verwenden</string>
-    <string name="settings_dynamic_color_off_by_contrast">Wird nicht verwendet, solange hoher Kontrast aktiviert ist</string>
     <string name="settings_pure_black">Dunkles Design in reinem Schwarz</string>
     <string name="settings_pure_black_summary">Schwarze Hintergründe im dunklen Design. Auf OLED-Displays spart das Akku.</string>
     <string name="settings_high_contrast">Hoher Kontrast</string>
     <string name="settings_high_contrast_summary">Kräftigere Farben, die sich leichter unterscheiden lassen</string>
+    <string name="settings_hatch_green">Waldgrün von Hatch</string>
+    <string name="settings_hatchzip_yellow">Nukleargelb von HatchZip (Upstream)</string>
     <string name="settings_keep_free">Freizuhaltender Speicher</string>
     <string name="settings_keep_free_summary">Hatch füllt deinen Speicher beim Entpacken nie über diesen Wert hinaus.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

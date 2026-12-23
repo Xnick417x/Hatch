@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">داكن</string>
     <string name="settings_dynamic_color">اللون الديناميكي</string>
     <string name="settings_dynamic_color_summary">استخدام ألوان من خلفيتك</string>
-    <string name="settings_dynamic_color_off_by_contrast">لا يُستخدم أثناء تفعيل التباين العالي</string>
     <string name="settings_pure_black">سمة داكنة بالأسود الخالص</string>
     <string name="settings_pure_black_summary">خلفيات سوداء في السمة الداكنة. على شاشات OLED يوفّر هذا في استهلاك البطارية.</string>
     <string name="settings_high_contrast">تباين عالٍ</string>
     <string name="settings_high_contrast_summary">ألوان أقوى يسهل التمييز بينها</string>
+    <string name="settings_hatch_green">أخضر الغابة من Hatch</string>
+    <string name="settings_hatchzip_yellow">الأصفر النووي من HatchZip (upstream)</string>
     <string name="settings_keep_free">المساحة المطلوب إبقاؤها فارغة</string>
     <string name="settings_keep_free_summary">لا يملأ Hatch مساحة التخزين لديك أبدًا بعد هذا الحد أثناء الاستخراج.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

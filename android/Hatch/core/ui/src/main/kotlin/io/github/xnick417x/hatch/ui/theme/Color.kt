@@ -5,9 +5,119 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Amber palette for devices without dynamic color.
+// Hatch's green, used unless dynamic color or HatchZip's yellow is on.
 
 internal val LightScheme: ColorScheme = lightColorScheme(
+    primary = Color(0xFF226A4C),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFAAF2CC),
+    onPrimaryContainer = Color(0xFF002113),
+    secondary = Color(0xFF4D6357),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD0E8D8),
+    onSecondaryContainer = Color(0xFF0A1F16),
+    tertiary = Color(0xFF3D6473),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFC0E9FB),
+    onTertiaryContainer = Color(0xFF001F29),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFF5FBF5),
+    onBackground = Color(0xFF171D19),
+    surface = Color(0xFFF5FBF5),
+    onSurface = Color(0xFF171D19),
+    surfaceVariant = Color(0xFFDCE5DD),
+    onSurfaceVariant = Color(0xFF404943),
+    outline = Color(0xFF707973),
+    outlineVariant = Color(0xFFC0C9C1),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFF2C322E),
+    inverseOnSurface = Color(0xFFEDF2EC),
+    inversePrimary = Color(0xFF8ED5B0),
+    surfaceDim = Color(0xFFD6DBD6),
+    surfaceBright = Color(0xFFF5FBF5),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF0F5EF),
+    surfaceContainer = Color(0xFFEAEFE9),
+    surfaceContainerHigh = Color(0xFFE4EAE4),
+    surfaceContainerHighest = Color(0xFFDEE4DE),
+)
+
+internal val DarkScheme: ColorScheme = darkColorScheme(
+    primary = Color(0xFF8ED5B0),
+    onPrimary = Color(0xFF003824),
+    primaryContainer = Color(0xFF005236),
+    onPrimaryContainer = Color(0xFFAAF2CC),
+    secondary = Color(0xFFB4CCBD),
+    onSecondary = Color(0xFF20352A),
+    secondaryContainer = Color(0xFF364B40),
+    onSecondaryContainer = Color(0xFFD0E8D8),
+    tertiary = Color(0xFFA5CDDE),
+    onTertiary = Color(0xFF063543),
+    tertiaryContainer = Color(0xFF244C5A),
+    onTertiaryContainer = Color(0xFFC0E9FB),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF0F1511),
+    onBackground = Color(0xFFDEE4DE),
+    surface = Color(0xFF0F1511),
+    onSurface = Color(0xFFDEE4DE),
+    surfaceVariant = Color(0xFF404943),
+    onSurfaceVariant = Color(0xFFC0C9C1),
+    outline = Color(0xFF8A938C),
+    outlineVariant = Color(0xFF404943),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFDEE4DE),
+    inverseOnSurface = Color(0xFF2C322E),
+    inversePrimary = Color(0xFF226A4C),
+    surfaceDim = Color(0xFF0F1511),
+    surfaceBright = Color(0xFF353B37),
+    surfaceContainerLowest = Color(0xFF0A0F0C),
+    surfaceContainerLow = Color(0xFF171D19),
+    surfaceContainer = Color(0xFF1B211D),
+    surfaceContainerHigh = Color(0xFF262B28),
+    surfaceContainerHighest = Color(0xFF303632),
+)
+
+// Stronger contrast for people who turn on high contrast text or the setting.
+internal val LightHighContrastScheme: ColorScheme = LightScheme.copy(
+    primary = Color(0xFF003421),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFF005438),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = Color(0xFF192E24),
+    secondaryContainer = Color(0xFF364B40),
+    onSecondaryContainer = Color(0xFFFFFFFF),
+    onSurfaceVariant = Color(0xFF000000),
+    onSurface = Color(0xFF000000),
+    onBackground = Color(0xFF000000),
+    outline = Color(0xFF212A25),
+    outlineVariant = Color(0xFF3E4641),
+    error = Color(0xFF600004),
+)
+
+internal val DarkHighContrastScheme: ColorScheme = DarkScheme.copy(
+    primary = Color(0xFFBEFFDB),
+    onPrimary = Color(0xFF000000),
+    primaryContainer = Color(0xFF8ED5B0),
+    onPrimaryContainer = Color(0xFF000000),
+    secondary = Color(0xFFDEF7E6),
+    secondaryContainer = Color(0xFFB1CABA),
+    onSecondaryContainer = Color(0xFF000000),
+    onSurfaceVariant = Color(0xFFFFFFFF),
+    onSurface = Color(0xFFFFFFFF),
+    onBackground = Color(0xFFFFFFFF),
+    outline = Color(0xFFEAF3EB),
+    outlineVariant = Color(0xFFBAC3BC),
+    error = Color(0xFFFFECE9),
+)
+
+// Upstream HatchZip's yellow, for people who pick it in Settings.
+internal val YellowLightScheme: ColorScheme = lightColorScheme(
     primary = Color(0xFF785A00),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFFFDF9E),
@@ -45,7 +155,7 @@ internal val LightScheme: ColorScheme = lightColorScheme(
     surfaceContainerHighest = Color(0xFFEBE1D4),
 )
 
-internal val DarkScheme: ColorScheme = darkColorScheme(
+internal val YellowDarkScheme: ColorScheme = darkColorScheme(
     primary = Color(0xFFF2BF48),
     onPrimary = Color(0xFF3F2E00),
     primaryContainer = Color(0xFF5B4300),
@@ -83,8 +193,7 @@ internal val DarkScheme: ColorScheme = darkColorScheme(
     surfaceContainerHighest = Color(0xFF39342B),
 )
 
-// Stronger contrast for people who turn on high contrast text or the setting.
-internal val LightHighContrastScheme: ColorScheme = LightScheme.copy(
+internal val YellowLightHighContrastScheme: ColorScheme = YellowLightScheme.copy(
     primary = Color(0xFF3B2A00),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFF5E4600),
@@ -100,7 +209,7 @@ internal val LightHighContrastScheme: ColorScheme = LightScheme.copy(
     error = Color(0xFF600004),
 )
 
-internal val DarkHighContrastScheme: ColorScheme = DarkScheme.copy(
+internal val YellowDarkHighContrastScheme: ColorScheme = YellowDarkScheme.copy(
     primary = Color(0xFFFFEED3),
     onPrimary = Color(0xFF000000),
     primaryContainer = Color(0xFFF2BF48),

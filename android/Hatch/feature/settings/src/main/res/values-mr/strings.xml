@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">डार्क</string>
     <string name="settings_dynamic_color">डायनॅमिक रंग</string>
     <string name="settings_dynamic_color_summary">तुमच्या वॉलपेपरमधील रंग वापरा</string>
-    <string name="settings_dynamic_color_off_by_contrast">हाय कॉन्ट्रास्ट चालू असताना वापरले जात नाही</string>
     <string name="settings_pure_black">प्युअर ब्लॅक डार्क थीम</string>
     <string name="settings_pure_black_summary">डार्क थीममध्ये काळी पार्श्वभूमी. OLED स्क्रीनवर यामुळे बॅटरी वाचते.</string>
     <string name="settings_high_contrast">हाय कॉन्ट्रास्ट</string>
     <string name="settings_high_contrast_summary">अधिक गडद रंग जे वेगळे ओळखणे सोपे आहे</string>
+    <string name="settings_hatch_green">Hatch चा फॉरेस्ट ग्रीन</string>
+    <string name="settings_hatchzip_yellow">HatchZip चा न्यूक्लियर पिवळा (upstream)</string>
     <string name="settings_keep_free">मोकळी ठेवायची जागा</string>
     <string name="settings_keep_free_summary">एक्स्ट्रॅक्शन दरम्यान Hatch तुमचे स्टोरेज या मर्यादेपलीकडे भरत नाही.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

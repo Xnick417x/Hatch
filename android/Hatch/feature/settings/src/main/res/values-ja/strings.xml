@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_dynamic_color">ダイナミック カラー</string>
     <string name="settings_dynamic_color_summary">壁紙の色を使用します</string>
-    <string name="settings_dynamic_color_off_by_contrast">ハイ コントラストがオンの間は使用されません</string>
     <string name="settings_pure_black">ピュア ブラックのダークテーマ</string>
     <string name="settings_pure_black_summary">ダークテーマで背景を黒にします。OLED 画面ではバッテリーを節約できます。</string>
     <string name="settings_high_contrast">ハイ コントラスト</string>
     <string name="settings_high_contrast_summary">区別しやすい、より強い色を使用します</string>
+    <string name="settings_hatch_green">Hatch のフォレストグリーン</string>
+    <string name="settings_hatchzip_yellow">HatchZip のニュークリアイエロー (upstream)</string>
     <string name="settings_keep_free">確保する空き容量</string>
     <string name="settings_keep_free_summary">展開中も、Hatch はストレージの空きをこの値より減らしません。</string>
     <string name="settings_keep_free_value">%1$s GB</string>

@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">ডার্ক</string>
     <string name="settings_dynamic_color">ডায়নামিক রং</string>
     <string name="settings_dynamic_color_summary">আপনার ওয়ালপেপারের রং ব্যবহার করুন</string>
-    <string name="settings_dynamic_color_off_by_contrast">হাই কন্ট্রাস্ট চালু থাকলে ব্যবহৃত হয় না</string>
     <string name="settings_pure_black">পিউর ব্ল্যাক ডার্ক থিম</string>
     <string name="settings_pure_black_summary">ডার্ক থিমে কালো ব্যাকগ্রাউন্ড। OLED স্ক্রিনে এতে ব্যাটারি বাঁচে।</string>
     <string name="settings_high_contrast">হাই কন্ট্রাস্ট</string>
     <string name="settings_high_contrast_summary">আরও গাঢ় রং যা আলাদা করা সহজ</string>
+    <string name="settings_hatch_green">Hatch-এর ফরেস্ট গ্রিন</string>
+    <string name="settings_hatchzip_yellow">HatchZip-এর নিউক্লিয়ার হলুদ (upstream)</string>
     <string name="settings_keep_free">খালি রাখার জায়গা</string>
     <string name="settings_keep_free_summary">এক্সট্র্যাকশনের সময় Hatch আপনার স্টোরেজ এই সীমার বেশি ভরে না।</string>
     <string name="settings_keep_free_value">%1$s GB</string>

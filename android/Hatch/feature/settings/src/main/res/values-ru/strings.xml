@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_dynamic_color">Динамические цвета</string>
     <string name="settings_dynamic_color_summary">Использовать цвета обоев</string>
-    <string name="settings_dynamic_color_off_by_contrast">Не используется при включённой высокой контрастности</string>
     <string name="settings_pure_black">Чисто чёрная тёмная тема</string>
     <string name="settings_pure_black_summary">Чёрный фон в тёмной теме. На OLED-экранах экономит заряд батареи.</string>
     <string name="settings_high_contrast">Высокая контрастность</string>
     <string name="settings_high_contrast_summary">Более насыщенные цвета, которые легче различать</string>
+    <string name="settings_hatch_green">Лесной зелёный Hatch</string>
+    <string name="settings_hatchzip_yellow">Ядерный жёлтый HatchZip (upstream)</string>
     <string name="settings_keep_free">Резерв свободного места</string>
     <string name="settings_keep_free_summary">Во время распаковки Hatch никогда не заполнит память сильнее этого предела.</string>
     <string name="settings_keep_free_value">%1$s ГБ</string>

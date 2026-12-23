@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">இருட்டு</string>
     <string name="settings_dynamic_color">டைனமிக் வண்ணம்</string>
     <string name="settings_dynamic_color_summary">உங்கள் வால்பேப்பரின் வண்ணங்களைப் பயன்படுத்து</string>
-    <string name="settings_dynamic_color_off_by_contrast">அதிக மாறுபாடு இயக்கத்தில் இருக்கும்போது பயன்படுத்தப்படாது</string>
     <string name="settings_pure_black">தூய கருப்பு இருட்டு தீம்</string>
     <string name="settings_pure_black_summary">இருட்டு தீமில் கருப்புப் பின்னணிகள். OLED திரைகளில் இது பேட்டரியைச் சேமிக்கும்.</string>
     <string name="settings_high_contrast">அதிக மாறுபாடு</string>
     <string name="settings_high_contrast_summary">எளிதில் வேறுபடுத்தி அறியக்கூடிய அழுத்தமான வண்ணங்கள்</string>
+    <string name="settings_hatch_green">Hatch இன் வனப் பச்சை</string>
+    <string name="settings_hatchzip_yellow">HatchZip இன் அணு மஞ்சள் (upstream)</string>
     <string name="settings_keep_free">காலியாக வைக்க வேண்டிய இடம்</string>
     <string name="settings_keep_free_summary">பிரித்தெடுக்கும்போது இந்த அளவைத் தாண்டி Hatch உங்கள் சேமிப்பகத்தை ஒருபோதும் நிரப்பாது.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

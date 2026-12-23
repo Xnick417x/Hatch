@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -25,7 +26,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dns
@@ -302,6 +305,7 @@ fun HatchZipShell(
             "N" -> browseOpenValue?.let { BrowserOpenTarget.Network(it) }
             else -> browseTarget?.let { BrowserOpenTarget.Local(it) }
         }
+        Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().consumeWindowInsets(consumed)) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             AppNavHost(
@@ -328,12 +332,26 @@ fun HatchZipShell(
         // Above the tabs while a song is loaded.
         MiniPlayerBar()
         }
+        // The tab bar already reaches behind the buttons.
+        if (suiteType != NavigationSuiteType.NavigationBar) NavigationButtonsStrip(Modifier.align(Alignment.BottomCenter))
+        }
     }
     val hint by defaultHint.collectAsStateWithLifecycle()
     if (hint) DefaultAppHint(onDismiss = onDefaultHintClosed)
     // Questions from running work, wherever the person is.
     TaskPromptHost()
     OperationConflictHost()
+}
+
+// Keeps Back and Home readable over a list; nothing with gesture navigation.
+@Composable
+private fun NavigationButtonsStrip(modifier: Modifier) {
+    Spacer(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsBottomHeight(WindowInsets.tappableElement)
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.8f)),
+    )
 }
 
 // Hides the bookmarked file's folder until the file shows.

@@ -72,6 +72,29 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun oneOfDynamicGreenAndYellowIsAlwaysOn() {
+        val repo = FakeSettingsRepository()
+        val vm = viewModel(repo)
+        fun on() = repo.current.value.let { if (it.dynamicColor && it.hatchZipYellow) "both" else if (it.dynamicColor) "dynamic" else if (it.hatchZipYellow) "yellow" else "green" }
+        assertEquals("dynamic", on())
+        val steps: List<Pair<() -> Unit, String>> = listOf(
+            { vm.setHatchZipYellow(true) } to "yellow",
+            { vm.setDynamicColor(true) } to "dynamic",
+            { vm.setDynamicColor(false) } to "green",
+            { vm.setHatchZipYellow(true) } to "yellow",
+            { vm.setHatchZipYellow(false) } to "dynamic",
+            { vm.setHatchGreen(true) } to "green",
+            { vm.setHatchGreen(false) } to "dynamic",
+            { vm.setHatchZipYellow(true) } to "yellow",
+            { vm.setHatchGreen(true) } to "green",
+        )
+        steps.forEachIndexed { index, (act, expected) ->
+            act()
+            assertEquals("after step $index", expected, on())
+        }
+    }
+
+    @Test
     fun turningShizukuOnShowsSystemFoldersAndOffLeavesThem() {
         val repo = FakeSettingsRepository()
         val vm = SettingsViewModel(repo, { about }, SavedStateHandle(), requestShizuku = { ShizukuAnswer.GRANTED })

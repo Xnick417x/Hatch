@@ -36,6 +36,8 @@ enum class DualPane { AUTO, ON, OFF }
 data class Settings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    // Upstream HatchZip's yellow; with this and dynamic color off, Hatch is green.
+    val hatchZipYellow: Boolean = false,
     val pureBlack: Boolean = false,
     val highContrast: Boolean = false,
     // Free space HatchZip never fills while extracting, in bytes.
@@ -111,6 +113,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
     private object K {
         val theme = stringPreferencesKey("theme")
         val dynamic = booleanPreferencesKey("dynamic_color")
+        val yellow = booleanPreferencesKey("hatchzip_yellow")
         val black = booleanPreferencesKey("pure_black")
         val contrast = booleanPreferencesKey("high_contrast")
         val keepFree = longPreferencesKey("keep_free")
@@ -160,6 +163,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         return Settings(
             themeMode = enumOf(p[K.theme], d.themeMode),
             dynamicColor = p[K.dynamic] ?: d.dynamicColor,
+            hatchZipYellow = p[K.yellow] ?: d.hatchZipYellow,
             pureBlack = p[K.black] ?: d.pureBlack,
             highContrast = p[K.contrast] ?: d.highContrast,
             keepFree = p[K.keepFree] ?: d.keepFree,
@@ -214,6 +218,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             val n = transform(current)
             p[K.theme] = n.themeMode.name
             p[K.dynamic] = n.dynamicColor
+            p[K.yellow] = n.hatchZipYellow
             p[K.black] = n.pureBlack
             p[K.contrast] = n.highContrast
             p[K.keepFree] = n.keepFree.coerceAtLeast(0)

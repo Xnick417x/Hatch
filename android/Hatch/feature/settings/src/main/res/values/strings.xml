@@ -27,11 +27,12 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_color">Dynamic color</string>
     <string name="settings_dynamic_color_summary">Use colors from your wallpaper</string>
-    <string name="settings_dynamic_color_off_by_contrast">Not used while high contrast is on</string>
     <string name="settings_pure_black">Pure black dark theme</string>
     <string name="settings_pure_black_summary">Black backgrounds in the dark theme. On OLED screens this saves battery.</string>
     <string name="settings_high_contrast">High contrast</string>
     <string name="settings_high_contrast_summary">Stronger colors that are easier to tell apart</string>
+    <string name="settings_hatch_green">Hatch\'s Forest Green</string>
+    <string name="settings_hatchzip_yellow">HatchZip\'s Nuclear Yellow (upstream)</string>
 
     <!-- Extraction -->
     <string name="settings_keep_free">Space to keep free</string>

@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_dynamic_color">Cor dinâmica</string>
     <string name="settings_dynamic_color_summary">Usar as cores do seu plano de fundo</string>
-    <string name="settings_dynamic_color_off_by_contrast">Não é usada enquanto o alto contraste está ativado</string>
     <string name="settings_pure_black">Tema escuro preto puro</string>
     <string name="settings_pure_black_summary">Fundos pretos no tema escuro. Em telas OLED, isso economiza bateria.</string>
     <string name="settings_high_contrast">Alto contraste</string>
     <string name="settings_high_contrast_summary">Cores mais fortes e fáceis de distinguir</string>
+    <string name="settings_hatch_green">Verde-floresta do Hatch</string>
+    <string name="settings_hatchzip_yellow">Amarelo nuclear do HatchZip (upstream)</string>
     <string name="settings_keep_free">Espaço a manter livre</string>
     <string name="settings_keep_free_summary">O Hatch nunca enche seu armazenamento além deste ponto durante uma extração.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

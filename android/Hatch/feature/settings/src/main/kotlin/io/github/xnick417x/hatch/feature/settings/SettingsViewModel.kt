@@ -101,7 +101,12 @@ class SettingsViewModel(
     }
 
     fun setThemeMode(mode: ThemeMode) = write { it.copy(themeMode = mode) }
-    fun setDynamicColor(on: Boolean) = write { it.copy(dynamicColor = on) }
+    // One of dynamic color, green and yellow is always on; green is neither of the others.
+    fun setDynamicColor(on: Boolean) = write { it.copy(dynamicColor = on, hatchZipYellow = false) }
+
+    fun setHatchGreen(on: Boolean) = write { it.copy(dynamicColor = !on, hatchZipYellow = false) }
+
+    fun setHatchZipYellow(on: Boolean) = write { it.copy(dynamicColor = !on, hatchZipYellow = on) }
     fun setPureBlack(on: Boolean) = write { it.copy(pureBlack = on) }
     fun setHighContrast(on: Boolean) = write { it.copy(highContrast = on) }
 

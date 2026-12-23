@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_dynamic_color">Warna dinamis</string>
     <string name="settings_dynamic_color_summary">Gunakan warna dari wallpaper Anda</string>
-    <string name="settings_dynamic_color_off_by_contrast">Tidak dipakai saat kontras tinggi aktif</string>
     <string name="settings_pure_black">Tema gelap hitam pekat</string>
     <string name="settings_pure_black_summary">Latar belakang hitam pada tema gelap. Pada layar OLED ini menghemat baterai.</string>
     <string name="settings_high_contrast">Kontras tinggi</string>
     <string name="settings_high_contrast_summary">Warna lebih tegas yang lebih mudah dibedakan</string>
+    <string name="settings_hatch_green">Hijau Hutan Hatch</string>
+    <string name="settings_hatchzip_yellow">Kuning Nuklir HatchZip (upstream)</string>
     <string name="settings_keep_free">Ruang yang dijaga tetap kosong</string>
     <string name="settings_keep_free_summary">Hatch tidak pernah memenuhi penyimpanan Anda melewati batas ini saat mengekstrak.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

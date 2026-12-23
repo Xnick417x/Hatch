@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Koyu</string>
     <string name="settings_dynamic_color">Dinamik renk</string>
     <string name="settings_dynamic_color_summary">Duvar kağıdınızdaki renkleri kullan</string>
-    <string name="settings_dynamic_color_off_by_contrast">Yüksek karşıtlık açıkken kullanılmaz</string>
     <string name="settings_pure_black">Saf siyah koyu tema</string>
     <string name="settings_pure_black_summary">Koyu temada siyah arka planlar. OLED ekranlarda pil tasarrufu sağlar.</string>
     <string name="settings_high_contrast">Yüksek karşıtlık</string>
     <string name="settings_high_contrast_summary">Ayırt etmesi daha kolay, daha güçlü renkler</string>
+    <string name="settings_hatch_green">Hatch Orman Yeşili</string>
+    <string name="settings_hatchzip_yellow">HatchZip Nükleer Sarısı (upstream)</string>
     <string name="settings_keep_free">Boş bırakılacak alan</string>
     <string name="settings_keep_free_summary">Hatch, çıkarma sırasında depolamanızı bu noktadan fazla doldurmaz.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

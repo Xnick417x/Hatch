@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
                     ThemeMode.DARK -> true
                 },
                 dynamicColor = current.dynamicColor,
+                hatchZipYellow = current.hatchZipYellow,
                 pureBlack = current.pureBlack,
                 highContrast = if (current.highContrast) true else null,
             )
@@ -70,8 +71,10 @@ class MainActivity : ComponentActivity() {
                 DisposableEffect(dark) {
                     enableEdgeToEdge(
                         statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
-                        navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { dark },
+                        navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
                     )
+                    // Android's strip has the wallpaper's tint; the shell draws its own.
+                    window.isNavigationBarContrastEnforced = false
                     onDispose {}
                 }
                 HatchZipShell(
@@ -267,8 +270,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN_FOLDER = "io.github.xnick417x.hatch.app.OPEN_FOLDER"
-        private val LIGHT_SCRIM = Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
-        private val DARK_SCRIM = Color.argb(0x80, 0x1B, 0x1B, 0x1B)
         private const val USB_WAIT_STEPS = 40
         private const val USB_WAIT_STEP_MS = 500L
     }

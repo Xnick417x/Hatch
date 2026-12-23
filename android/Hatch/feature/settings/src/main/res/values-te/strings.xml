@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">డార్క్</string>
     <string name="settings_dynamic_color">డైనమిక్ రంగు</string>
     <string name="settings_dynamic_color_summary">మీ వాల్‌పేపర్ నుండి రంగులను వాడండి</string>
-    <string name="settings_dynamic_color_off_by_contrast">హై కాంట్రాస్ట్ ఆన్‌లో ఉన్నప్పుడు వాడబడదు</string>
     <string name="settings_pure_black">ప్యూర్ బ్లాక్ డార్క్ థీమ్</string>
     <string name="settings_pure_black_summary">డార్క్ థీమ్‌లో నల్లని బ్యాక్‌గ్రౌండ్‌లు. OLED స్క్రీన్‌లపై ఇది బ్యాటరీని ఆదా చేస్తుంది.</string>
     <string name="settings_high_contrast">హై కాంట్రాస్ట్</string>
     <string name="settings_high_contrast_summary">సులభంగా వేరు చేసి గుర్తించగల గాఢమైన రంగులు</string>
+    <string name="settings_hatch_green">Hatch ఫారెస్ట్ గ్రీన్</string>
+    <string name="settings_hatchzip_yellow">HatchZip న్యూక్లియర్ పసుపు (upstream)</string>
     <string name="settings_keep_free">ఖాళీగా ఉంచాల్సిన స్థలం</string>
     <string name="settings_keep_free_summary">ఎక్స్‌ట్రాక్షన్ సమయంలో Hatch మీ స్టోరేజ్‌ను ఈ పరిమితికి మించి నింపదు.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

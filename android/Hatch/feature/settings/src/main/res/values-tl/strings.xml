@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Madilim</string>
     <string name="settings_dynamic_color">Dynamic na kulay</string>
     <string name="settings_dynamic_color_summary">Gamitin ang mga kulay mula sa iyong wallpaper</string>
-    <string name="settings_dynamic_color_off_by_contrast">Hindi ginagamit habang naka-on ang mataas na contrast</string>
     <string name="settings_pure_black">Purong itim na madilim na tema</string>
     <string name="settings_pure_black_summary">Mga itim na background sa madilim na tema. Sa mga OLED na screen, nakakatipid ito ng baterya.</string>
     <string name="settings_high_contrast">Mataas na contrast</string>
     <string name="settings_high_contrast_summary">Mas matitingkad na kulay na mas madaling pagkaiba-ibahin</string>
+    <string name="settings_hatch_green">Forest Green ng Hatch</string>
+    <string name="settings_hatchzip_yellow">Nuclear Yellow ng HatchZip (upstream)</string>
     <string name="settings_keep_free">Espasyong iiwang libre</string>
     <string name="settings_keep_free_summary">Hindi kailanman pupunuin ng Hatch ang storage mo nang lampas dito habang nag-e-extract.</string>
     <string name="settings_keep_free_value">%1$s GB</string>

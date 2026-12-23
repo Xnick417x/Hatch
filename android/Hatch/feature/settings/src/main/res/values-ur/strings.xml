@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">ڈارک</string>
     <string name="settings_dynamic_color">ڈائنامک رنگ</string>
     <string name="settings_dynamic_color_summary">اپنے وال پیپر کے رنگ استعمال کریں</string>
-    <string name="settings_dynamic_color_off_by_contrast">ہائی کنٹراسٹ آن ہونے پر استعمال نہیں ہوتا</string>
     <string name="settings_pure_black">خالص سیاہ ڈارک تھیم</string>
     <string name="settings_pure_black_summary">ڈارک تھیم میں سیاہ پس منظر۔ OLED اسکرینز پر اس سے بیٹری بچتی ہے۔</string>
     <string name="settings_high_contrast">ہائی کنٹراسٹ</string>
     <string name="settings_high_contrast_summary">گہرے رنگ جنہیں الگ پہچاننا آسان ہوتا ہے</string>
+    <string name="settings_hatch_green">Hatch کا فاریسٹ گرین</string>
+    <string name="settings_hatchzip_yellow">HatchZip کا نیوکلیئر پیلا (upstream)</string>
     <string name="settings_keep_free">خالی رکھی جانے والی جگہ</string>
     <string name="settings_keep_free_summary">ایکسٹریکشن کے دوران Hatch آپ کے اسٹوریج کو اس حد سے آگے کبھی نہیں بھرتا۔</string>
     <string name="settings_keep_free_value">%1$s GB</string>

@@ -23,11 +23,12 @@
     <string name="settings_theme_dark">Meusi</string>
     <string name="settings_dynamic_color">Rangi zinazobadilika</string>
     <string name="settings_dynamic_color_summary">Tumia rangi kutoka kwenye mandhari ya skrini yako</string>
-    <string name="settings_dynamic_color_off_by_contrast">Hazitumiki wakati utofautishaji wa juu umewashwa</string>
     <string name="settings_pure_black">Mandhari meusi kabisa</string>
     <string name="settings_pure_black_summary">Mandharinyuma meusi katika mandhari meusi. Kwenye skrini za OLED hii huokoa betri.</string>
     <string name="settings_high_contrast">Utofautishaji wa juu</string>
     <string name="settings_high_contrast_summary">Rangi kali zaidi zinazotofautishwa kwa urahisi</string>
+    <string name="settings_hatch_green">Kijani cha Msitu cha Hatch</string>
+    <string name="settings_hatchzip_yellow">Njano ya Nyuklia ya HatchZip (upstream)</string>
     <string name="settings_keep_free">Nafasi ya kuacha wazi</string>
     <string name="settings_keep_free_summary">Hatch haijazi hifadhi yako kupita kiwango hiki wakati wa kutoa.</string>
     <string name="settings_keep_free_value">GB %1$s</string>

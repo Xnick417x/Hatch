@@ -97,8 +97,10 @@
     <string name="browser_error_missing">Maaaring nailipat, na-delete o na-unmount ito.</string>
     <string name="browser_retry">Subukan ulit</string>
     <string name="browser_go_up">Umakyat</string>
-    <string name="browser_readonly_system">Ito ang sariling mga folder ng device. Maaari kang tumingin-tingin, pero walang mababago rito.</string>
+    <string name="browser_readonly_system">Ito ang sariling mga folder ng device. Maaari kang tumingin-tingin at kumopya ng mga file mula rito, pero walang mababago rito.</string>
+    <string name="browser_readonly_system_shizuku">Ito ang sariling mga folder ng device. Maaari kang tumingin-tingin at kumopya ng mga file mula rito, pero walang mababago rito. I-on ang Shizuku sa Mga Setting para makakita ng higit pang folder at ma-edit ang Android/data at Android/obb.</string>
     <string name="browser_readonly_other_apps">Pinananatiling pribado ng Android ang folder na ito sa app na may-ari nito, kaya walang mababago rito.</string>
+    <string name="browser_readonly_other_apps_shizuku">Pinananatiling pribado ng Android ang folder na ito para sa app na may-ari nito. Para buksan at i-edit ito, i-on ang Shizuku sa Mga Setting.</string>
     <string name="browser_readonly_volume">Naka-mount bilang read-only ang storage na ito, kaya walang mababago rito.</string>
     <string name="browser_readonly_denied">Hindi pinapayagan ng folder na ito ang mga pagbabago.</string>
     <string name="browser_engine_unavailable">Hindi na-load ang archive engine sa device na ito, kaya sa ibang app nagbubukas ang mga archive at hindi ma-extract dito. Kadalasang naaayos ito sa muling pag-install ng Hatch.</string>

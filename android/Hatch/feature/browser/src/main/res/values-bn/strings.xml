@@ -97,8 +97,10 @@
     <string name="browser_error_missing">এটি হয়তো সরানো, মুছে ফেলা বা আনমাউন্ট করা হয়েছে।</string>
     <string name="browser_retry">আবার চেষ্টা করুন</string>
     <string name="browser_go_up">উপরে যান</string>
-    <string name="browser_readonly_system">এগুলি ডিভাইসের নিজস্ব ফোল্ডার। আপনি দেখতে পারেন, কিন্তু এখানে কিছু বদলানো যাবে না।</string>
+    <string name="browser_readonly_system">এগুলি ডিভাইসের নিজস্ব ফোল্ডার। আপনি দেখতে এবং এখান থেকে ফাইল কপি করতে পারেন, কিন্তু এখানে কিছু বদলানো যাবে না।</string>
+    <string name="browser_readonly_system_shizuku">এগুলি ডিভাইসের নিজস্ব ফোল্ডার। আপনি দেখতে এবং এখান থেকে ফাইল কপি করতে পারেন, কিন্তু এখানে কিছু বদলানো যাবে না। আরও ফোল্ডার দেখতে এবং Android/data ও Android/obb সম্পাদনা করতে সেটিংসে Shizuku চালু করুন।</string>
     <string name="browser_readonly_other_apps">Android এই ফোল্ডারটি যে অ্যাপের, শুধু তার জন্যই ব্যক্তিগত রাখে, তাই এখানে কিছু বদলানো যাবে না।</string>
+    <string name="browser_readonly_other_apps_shizuku">Android এই ফোল্ডারটি যে অ্যাপের, শুধু তার জন্যই ব্যক্তিগত রাখে। এটি খুলতে ও সম্পাদনা করতে সেটিংসে Shizuku চালু করুন।</string>
     <string name="browser_readonly_volume">এই স্টোরেজ শুধু পড়ার মোডে মাউন্ট করা, তাই এখানে কিছু বদলানো যাবে না।</string>
     <string name="browser_readonly_denied">এই ফোল্ডারে পরিবর্তনের অনুমতি নেই।</string>
     <string name="browser_engine_unavailable">এই ডিভাইসে আর্কাইভ ইঞ্জিন লোড করা যায়নি, তাই আর্কাইভ অন্য অ্যাপে খোলে এবং এখানে এক্সট্র্যাক্ট করা যায় না। Hatch আবার ইনস্টল করলে সাধারণত এটি ঠিক হয়ে যায়।</string>

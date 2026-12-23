@@ -107,8 +107,10 @@
     <string name="browser_error_missing">Возможно, она перемещена, удалена или отключена.</string>
     <string name="browser_retry">Повторить</string>
     <string name="browser_go_up">Вверх</string>
-    <string name="browser_readonly_system">Это системные папки устройства. Их можно просматривать, но изменить здесь ничего нельзя.</string>
+    <string name="browser_readonly_system">Это системные папки устройства. Их можно просматривать и копировать отсюда файлы, но изменить здесь ничего нельзя.</string>
+    <string name="browser_readonly_system_shizuku">Это системные папки устройства. Их можно просматривать и копировать отсюда файлы, но изменить здесь ничего нельзя. Включите Shizuku в настройках, чтобы видеть больше папок и изменять Android/data и Android/obb.</string>
     <string name="browser_readonly_other_apps">Android хранит эту папку закрытой для приложения, которому она принадлежит, поэтому изменить здесь ничего нельзя.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android оставляет эту папку доступной только приложению, которому она принадлежит. Чтобы открыть и изменить её, включите Shizuku в настройках.</string>
     <string name="browser_readonly_volume">Это хранилище подключено только для чтения, поэтому изменить здесь ничего нельзя.</string>
     <string name="browser_readonly_denied">Эта папка не допускает изменений.</string>
     <string name="browser_engine_unavailable">Не удалось загрузить механизм работы с архивами на этом устройстве, поэтому архивы открываются в других приложениях и не могут быть распакованы здесь. Обычно помогает переустановка Hatch.</string>

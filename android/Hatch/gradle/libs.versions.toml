@@ -24,6 +24,7 @@ coil = "3.6.3"
 profileinstaller = "1.4.1"
 commonsNet = "3.11.1"
 shizuku = "13.1.5"
+playAppUpdate = "2.1.0"
 jsch = "0.2.21"
 bouncycastle = "1.87"
 
@@ -76,6 +77,7 @@ coil-gif = { module = "io.coil-kt.coil3:coil-gif", version.ref = "coil" }
 commons-net = { module = "commons-net:commons-net", version.ref = "commonsNet" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
+play-app-update = { module = "com.google.android.play:app-update", version.ref = "playAppUpdate" }
 jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
 bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 

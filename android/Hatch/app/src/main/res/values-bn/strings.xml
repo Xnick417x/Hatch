@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">প্রতিবার Hatch দিয়ে খুলুন</string>
     <string name="app_default_hint_body">পরেরবার Android যখন জিজ্ঞাসা করবে কোন অ্যাপ দিয়ে আর্কাইভ বা ফোল্ডার খুলবেন, তখন Hatch বেছে নিয়ে সবসময় ট্যাপ করুন।\n\nঅন্য কোনো অ্যাপ জিজ্ঞাসা না করেই সেগুলি খুললে, সেটিংসে ওই অ্যাপের তথ্য খুলুন, ডিফল্টভাবে খুলুন-এ যান এবং তার ডিফল্ট মুছে দিন।</string>
     <string name="app_default_hint_ok">বুঝেছি</string>
+    <string name="app_update_banner">আপডেট পাওয়া যাচ্ছে। Google Play থেকে পেতে ট্যাপ করুন।</string>
     <string name="pdf_viewer_label">Hatch PDF ভিউয়ার</string>
     <string name="pdf_page_of">পৃষ্ঠা %1$d / %2$d</string>
     <string name="pdf_go_to_page">পৃষ্ঠায় যান</string>

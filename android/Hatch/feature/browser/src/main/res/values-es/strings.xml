@@ -102,8 +102,10 @@
     <string name="browser_error_missing">Puede que se haya movido, eliminado o desmontado.</string>
     <string name="browser_retry">Reintentar</string>
     <string name="browser_go_up">Subir</string>
-    <string name="browser_readonly_system">Estas son las carpetas del propio dispositivo. Puedes echar un vistazo, pero no se puede cambiar nada aquí.</string>
+    <string name="browser_readonly_system">Estas son las carpetas del propio dispositivo. Puedes echar un vistazo y copiar archivos desde aquí, pero no se puede cambiar nada aquí.</string>
+    <string name="browser_readonly_system_shizuku">Estas son las carpetas del propio dispositivo. Puedes echar un vistazo y copiar archivos desde aquí, pero no se puede cambiar nada aquí. Activa Shizuku en Ajustes para ver más carpetas y editar Android/data y Android/obb.</string>
     <string name="browser_readonly_other_apps">Android mantiene esta carpeta privada para la app a la que pertenece, así que no se puede cambiar nada aquí.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android mantiene esta carpeta privada para la aplicación a la que pertenece. Para abrirla y editarla, activa Shizuku en Ajustes.</string>
     <string name="browser_readonly_volume">Este almacenamiento está montado como solo lectura, así que no se puede cambiar nada aquí.</string>
     <string name="browser_readonly_denied">Esta carpeta no permite cambios.</string>
     <string name="browser_engine_unavailable">No se pudo cargar el motor de archivos comprimidos en este dispositivo, por lo que los archivos comprimidos se abren en otras apps y no se pueden extraer aquí. Reinstalar Hatch suele solucionarlo.</string>

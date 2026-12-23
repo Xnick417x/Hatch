@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">ప్రతిసారీ Hatchతో తెరవండి</string>
     <string name="app_default_hint_body">తదుపరిసారి ఆర్కైవ్ లేదా ఫోల్డర్‌ను ఏ యాప్‌తో తెరవాలని Android అడిగినప్పుడు, Hatch ఎంచుకుని ఎల్లప్పుడూ నొక్కండి.\n\nమరో యాప్ అడగకుండానే వాటిని తెరుస్తుంటే, సెట్టింగ్‌లలో ఆ యాప్ సమాచారాన్ని తెరిచి, ఇలా తెరవండి విభాగానికి వెళ్లి దాని డిఫాల్ట్‌లను తీసివేయండి.</string>
     <string name="app_default_hint_ok">అర్థమైంది</string>
+    <string name="app_update_banner">అప్‌డేట్ అందుబాటులో ఉంది. Google Play లో పొందడానికి నొక్కండి.</string>
     <string name="pdf_viewer_label">Hatch PDF వ్యూయర్</string>
     <string name="pdf_page_of">పేజీ %1$d / %2$d</string>
     <string name="pdf_go_to_page">పేజీకి వెళ్లండి</string>

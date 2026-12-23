@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">Abrir siempre con Hatch</string>
     <string name="app_default_hint_body">La próxima vez que Android te pregunte con qué app abrir un archivo comprimido o una carpeta, elige Hatch y toca Siempre.\n\nSi otra app los abre sin preguntar, abre la información de esa app en Ajustes, ve a Abrir de forma predeterminada y borra sus valores predeterminados.</string>
     <string name="app_default_hint_ok">Entendido</string>
+    <string name="app_update_banner">Actualización disponible. Toca para obtenerla en Google Play.</string>
     <string name="pdf_viewer_label">Visor de PDF de Hatch</string>
     <string name="pdf_page_of">Página %1$d de %2$d</string>
     <string name="pdf_go_to_page">Ir a la página</string>

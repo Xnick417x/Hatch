@@ -97,8 +97,10 @@
     <string name="browser_error_missing">దీన్ని తరలించి ఉండవచ్చు, తొలగించి ఉండవచ్చు లేదా అన్‌మౌంట్ చేసి ఉండవచ్చు.</string>
     <string name="browser_retry">మళ్లీ ప్రయత్నించండి</string>
     <string name="browser_go_up">పైకి వెళ్లండి</string>
-    <string name="browser_readonly_system">ఇవి పరికరం యొక్క సొంత ఫోల్డర్‌లు. మీరు చూడవచ్చు, కానీ ఇక్కడ ఏదీ మార్చలేరు.</string>
+    <string name="browser_readonly_system">ఇవి పరికరం యొక్క సొంత ఫోల్డర్‌లు. మీరు చూడవచ్చు, ఇక్కడి నుండి ఫైల్‌లను కాపీ చేయవచ్చు, కానీ ఇక్కడ ఏదీ మార్చలేరు.</string>
+    <string name="browser_readonly_system_shizuku">ఇవి పరికరం యొక్క సొంత ఫోల్డర్‌లు. మీరు చూడవచ్చు, ఇక్కడి నుండి ఫైల్‌లను కాపీ చేయవచ్చు, కానీ ఇక్కడ ఏదీ మార్చలేరు. మరిన్ని ఫోల్డర్‌లను చూడటానికి, Android/data మరియు Android/obb ని సవరించడానికి సెట్టింగ్‌లలో Shizuku ని ఆన్ చేయండి.</string>
     <string name="browser_readonly_other_apps">Android ఈ ఫోల్డర్‌ను దాని యాప్‌కు మాత్రమే ప్రైవేట్‌గా ఉంచుతుంది, కాబట్టి ఇక్కడ ఏదీ మార్చలేరు.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android ఈ ఫోల్డర్‌ను అది చెందిన యాప్‌కు మాత్రమే ప్రైవేట్‌గా ఉంచుతుంది. దీన్ని తెరిచి సవరించడానికి, సెట్టింగ్‌లలో Shizuku ని ఆన్ చేయండి.</string>
     <string name="browser_readonly_volume">ఈ స్టోరేజ్ చదవడానికి మాత్రమే మౌంట్ చేయబడింది, కాబట్టి ఇక్కడ ఏదీ మార్చలేరు.</string>
     <string name="browser_readonly_denied">ఈ ఫోల్డర్ మార్పులను అనుమతించదు.</string>
     <string name="browser_engine_unavailable">ఈ పరికరంలో ఆర్కైవ్ ఇంజిన్‌ను లోడ్ చేయలేకపోయింది, కాబట్టి ఆర్కైవ్‌లు ఇతర యాప్‌లలో తెరుచుకుంటాయి, ఇక్కడ ఎక్స్‌ట్రాక్ట్ చేయలేరు. Hatchను మళ్లీ ఇన్‌స్టాల్ చేస్తే సాధారణంగా ఇది సరవుతుంది.</string>

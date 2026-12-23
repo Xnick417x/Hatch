@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">常に Hatch で開く</string>
     <string name="app_default_hint_body">次回 Android がアーカイブやフォルダを開くアプリを尋ねたら、Hatch を選んで「常時」をタップしてください。\n\n他のアプリが確認なしで開いてしまう場合は、「設定」でそのアプリの情報を開き、「デフォルトで開く」からデフォルト設定を消去してください。</string>
     <string name="app_default_hint_ok">OK</string>
+    <string name="app_update_banner">アップデートがあります。タップして Google Play で入手できます。</string>
     <string name="pdf_viewer_label">Hatch PDF ビューア</string>
     <string name="pdf_page_of">%2$d ページ中 %1$d ページ</string>
     <string name="pdf_go_to_page">ページに移動</string>

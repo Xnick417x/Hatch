@@ -92,8 +92,10 @@
     <string name="browser_error_missing">Mungkin sudah dipindahkan, dihapus, atau dilepas.</string>
     <string name="browser_retry">Coba lagi</string>
     <string name="browser_go_up">Naik</string>
-    <string name="browser_readonly_system">Ini adalah folder bawaan perangkat. Anda dapat melihat-lihat, tetapi tidak ada yang bisa diubah di sini.</string>
+    <string name="browser_readonly_system">Ini adalah folder bawaan perangkat. Anda dapat melihat-lihat dan menyalin file dari sini, tetapi tidak ada yang bisa diubah di sini.</string>
+    <string name="browser_readonly_system_shizuku">Ini adalah folder bawaan perangkat. Anda dapat melihat-lihat dan menyalin file dari sini, tetapi tidak ada yang bisa diubah di sini. Aktifkan Shizuku di Setelan untuk melihat lebih banyak folder dan mengedit Android/data dan Android/obb.</string>
     <string name="browser_readonly_other_apps">Android merahasiakan folder ini untuk aplikasi pemiliknya, jadi tidak ada yang bisa diubah di sini.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android menjaga folder ini tetap privat untuk aplikasi pemiliknya. Untuk membuka dan mengeditnya, aktifkan Shizuku di Setelan.</string>
     <string name="browser_readonly_volume">Penyimpanan ini dipasang sebagai hanya-baca, jadi tidak ada yang bisa diubah di sini.</string>
     <string name="browser_readonly_denied">Folder ini tidak mengizinkan perubahan.</string>
     <string name="browser_engine_unavailable">Mesin arsip tidak dapat dimuat di perangkat ini, sehingga arsip dibuka di aplikasi lain dan tidak dapat diekstrak di sini. Menginstal ulang Hatch biasanya memperbaikinya.</string>

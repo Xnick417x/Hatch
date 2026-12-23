@@ -97,8 +97,10 @@
     <string name="browser_error_missing">ممکن است جابه‌جا یا حذف شده باشد یا حافظه جدا شده باشد.</string>
     <string name="browser_retry">تلاش مجدد</string>
     <string name="browser_go_up">رفتن به بالا</string>
-    <string name="browser_readonly_system">این‌ها پوشه‌های خود دستگاه هستند. می‌توانید در آن‌ها گشت بزنید، اما چیزی در اینجا قابل تغییر نیست.</string>
+    <string name="browser_readonly_system">این‌ها پوشه‌های خود دستگاه هستند. می‌توانید در آن‌ها گشت بزنید و از اینجا فایل کپی کنید، اما چیزی در اینجا قابل تغییر نیست.</string>
+    <string name="browser_readonly_system_shizuku">این‌ها پوشه‌های خود دستگاه هستند. می‌توانید در آن‌ها گشت بزنید و از اینجا فایل کپی کنید، اما چیزی در اینجا قابل تغییر نیست. برای دیدن پوشه‌های بیشتر و ویرایش Android/data و Android/obb، Shizuku را در تنظیمات روشن کنید.</string>
     <string name="browser_readonly_other_apps">Android این پوشه را برای برنامه‌ای که به آن تعلق دارد خصوصی نگه می‌دارد، بنابراین چیزی در اینجا قابل تغییر نیست.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android این پوشه را برای برنامه‌ای که به آن تعلق دارد خصوصی نگه می‌دارد. برای باز کردن و ویرایش آن، Shizuku را در تنظیمات روشن کنید.</string>
     <string name="browser_readonly_volume">این حافظه به‌صورت فقط‌خواندنی نصب شده است، بنابراین چیزی در اینجا قابل تغییر نیست.</string>
     <string name="browser_readonly_denied">این پوشه اجازهٔ تغییر نمی‌دهد.</string>
     <string name="browser_engine_unavailable">موتور بایگانی در این دستگاه بارگیری نشد، بنابراین بایگانی‌ها در برنامه‌های دیگر باز می‌شوند و در اینجا قابل استخراج نیستند. نصب مجدد Hatch معمولاً این مشکل را برطرف می‌کند.</string>

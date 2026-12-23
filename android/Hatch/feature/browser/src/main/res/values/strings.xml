@@ -106,8 +106,10 @@
     <string name="browser_error_missing">It may have been moved, deleted or unmounted.</string>
     <string name="browser_retry">Try again</string>
     <string name="browser_go_up">Go up</string>
-    <string name="browser_readonly_system">These are the device\'s own folders. You can look around, but nothing here can be changed.</string>
+    <string name="browser_readonly_system">These are the device\'s own folders. You can look around and copy files from here, but nothing here can be changed.</string>
+    <string name="browser_readonly_system_shizuku">These are the device\'s own folders. You can look around and copy files from here, but nothing here can be changed. Turn on Shizuku in Settings to see more folders and to edit Android/data and Android/obb.</string>
     <string name="browser_readonly_other_apps">Android keeps this folder private to the app it belongs to, so nothing here can be changed.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android keeps this folder private to the app it belongs to. To open and edit it, turn on Shizuku in Settings.</string>
     <string name="browser_readonly_volume">This storage is mounted read only, so nothing here can be changed.</string>
     <string name="browser_readonly_denied">This folder doesn\'t allow changes.</string>
     <string name="browser_engine_unavailable">The archive engine could not be loaded on this device, so archives open in other apps and can\'t be extracted here. Reinstalling Hatch usually fixes this.</string>

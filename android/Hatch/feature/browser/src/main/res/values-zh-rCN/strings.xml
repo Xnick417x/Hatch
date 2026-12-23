@@ -92,8 +92,10 @@
     <string name="browser_error_missing">它可能已被移动、删除或卸载。</string>
     <string name="browser_retry">重试</string>
     <string name="browser_go_up">返回上一级</string>
-    <string name="browser_readonly_system">这些是设备自带的文件夹。你可以查看，但此处的任何内容都无法更改。</string>
+    <string name="browser_readonly_system">这些是设备自带的文件夹。你可以查看并从此处复制文件，但此处的任何内容都无法更改。</string>
+    <string name="browser_readonly_system_shizuku">这些是设备自带的文件夹。你可以查看并从此处复制文件，但此处的任何内容都无法更改。在设置中开启 Shizuku，即可查看更多文件夹并编辑 Android/data 和 Android/obb。</string>
     <string name="browser_readonly_other_apps">Android 将此文件夹设为所属应用的私有目录，因此此处的任何内容都无法更改。</string>
+    <string name="browser_readonly_other_apps_shizuku">Android 将此文件夹设为仅供其所属应用使用。如需打开和编辑，请在设置中开启 Shizuku。</string>
     <string name="browser_readonly_volume">此存储空间以只读方式挂载，因此此处的任何内容都无法更改。</string>
     <string name="browser_readonly_denied">此文件夹不允许更改。</string>
     <string name="browser_engine_unavailable">无法在此设备上加载压缩包引擎，因此压缩包会在其他应用中打开，且无法在此解压。通常重新安装 Hatch 即可解决。</string>

@@ -92,8 +92,10 @@
     <string name="browser_error_missing">อาจถูกย้าย ลบ หรือยกเลิกการเมานต์ไปแล้ว</string>
     <string name="browser_retry">ลองอีกครั้ง</string>
     <string name="browser_go_up">ขึ้นไปด้านบน</string>
-    <string name="browser_readonly_system">นี่คือโฟลเดอร์ของตัวอุปกรณ์เอง คุณดูได้ แต่แก้ไขอะไรที่นี่ไม่ได้</string>
+    <string name="browser_readonly_system">นี่คือโฟลเดอร์ของตัวอุปกรณ์เอง คุณดูและคัดลอกไฟล์จากที่นี่ได้ แต่แก้ไขอะไรที่นี่ไม่ได้</string>
+    <string name="browser_readonly_system_shizuku">นี่คือโฟลเดอร์ของตัวอุปกรณ์เอง คุณดูและคัดลอกไฟล์จากที่นี่ได้ แต่แก้ไขอะไรที่นี่ไม่ได้ เปิด Shizuku ในการตั้งค่าเพื่อดูโฟลเดอร์เพิ่มเติมและแก้ไข Android/data และ Android/obb</string>
     <string name="browser_readonly_other_apps">Android เก็บโฟลเดอร์นี้เป็นส่วนตัวสำหรับแอปที่เป็นเจ้าของ จึงแก้ไขอะไรที่นี่ไม่ได้</string>
+    <string name="browser_readonly_other_apps_shizuku">Android เก็บโฟลเดอร์นี้ไว้เป็นส่วนตัวสำหรับแอปที่เป็นเจ้าของ หากต้องการเปิดและแก้ไข ให้เปิด Shizuku ในการตั้งค่า</string>
     <string name="browser_readonly_volume">พื้นที่เก็บข้อมูลนี้เมานต์แบบอ่านอย่างเดียว จึงแก้ไขอะไรที่นี่ไม่ได้</string>
     <string name="browser_readonly_denied">โฟลเดอร์นี้ไม่อนุญาตให้เปลี่ยนแปลง</string>
     <string name="browser_engine_unavailable">ไม่สามารถโหลดเอนจินไฟล์บีบอัดบนอุปกรณ์นี้ได้ ไฟล์บีบอัดจึงเปิดในแอปอื่นและแตกไฟล์ที่นี่ไม่ได้ การติดตั้ง Hatch ใหม่มักแก้ปัญหานี้ได้</string>

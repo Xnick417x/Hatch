@@ -92,8 +92,10 @@
     <string name="browser_error_missing">移動、削除、またはマウント解除された可能性があります。</string>
     <string name="browser_retry">再試行</string>
     <string name="browser_go_up">上へ</string>
-    <string name="browser_readonly_system">これらはデバイス自体のフォルダです。閲覧はできますが、ここでは何も変更できません。</string>
+    <string name="browser_readonly_system">これらはデバイス自体のフォルダです。閲覧とここからのファイルのコピーはできますが、ここでは何も変更できません。</string>
+    <string name="browser_readonly_system_shizuku">これらはデバイス自体のフォルダです。閲覧とここからのファイルのコピーはできますが、ここでは何も変更できません。設定で Shizuku をオンにすると、さらに多くのフォルダを表示し、Android/data と Android/obb を編集できます。</string>
     <string name="browser_readonly_other_apps">Android ではこのフォルダは所有するアプリ専用になっているため、ここでは何も変更できません。</string>
+    <string name="browser_readonly_other_apps_shizuku">Android はこのフォルダを所有アプリ専用にしています。開いて編集するには、設定で Shizuku をオンにしてください。</string>
     <string name="browser_readonly_volume">このストレージは読み取り専用でマウントされているため、ここでは何も変更できません。</string>
     <string name="browser_readonly_denied">このフォルダでは変更が許可されていません。</string>
     <string name="browser_engine_unavailable">このデバイスではアーカイブ エンジンを読み込めなかったため、アーカイブは他のアプリで開かれ、ここでは展開できません。Hatch を再インストールすると解決することが多いです。</string>

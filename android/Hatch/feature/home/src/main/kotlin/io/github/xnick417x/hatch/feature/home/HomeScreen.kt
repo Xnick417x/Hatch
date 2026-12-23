@@ -3,6 +3,10 @@ package io.github.xnick417x.hatch.feature.home
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -11,11 +15,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +34,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
@@ -39,6 +47,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +98,8 @@ fun HomeScreen(
     onOpenLocalFile: (path: String) -> Unit = { path -> onOpenFolder(path.substringBeforeLast('/')) },
     onRevealLocal: (path: String) -> Unit = { path -> onOpenFolder(path.substringBeforeLast('/')) },
     onProperties: (path: String) -> Unit = {},
+    bannerShown: Boolean = false,
+    banner: @Composable () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext
     val viewModel: HomeViewModel = viewModel { HomeViewModel.create(app) }
@@ -196,6 +207,8 @@ fun HomeScreen(
         snackbar = snackbar,
         actions = actions,
         modifier = modifier,
+        bannerShown = bannerShown,
+        banner = banner,
     )
 }
 
@@ -240,6 +253,8 @@ fun HomeContent(
     snackbar: SnackbarHostState,
     actions: HomeActions,
     modifier: Modifier = Modifier,
+    bannerShown: Boolean = false,
+    banner: @Composable () -> Unit = {},
 ) {
     // A collapsing title costs height a phone held sideways doesn't have.
     val scrollBehavior = if (layout.isShortLandscape) {
@@ -257,6 +272,8 @@ fun HomeContent(
                 scrollBehavior = scrollBehavior,
                 onSearch = actions.openSearch,
                 onSettings = actions.openSettings,
+                bannerShown = bannerShown,
+                banner = banner,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -273,15 +290,26 @@ fun HomeContent(
     HomeDialogs(state.dialog, actions)
 }
 
+// Right below the search and settings buttons.
+private val BANNER_TOP = 52.dp
+private val BANNER_ROOM = 40.dp
+
 @Composable
 private fun HomeTopBar(
     short: Boolean,
     scrollBehavior: TopAppBarScrollBehavior,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    bannerShown: Boolean,
+    banner: @Composable () -> Unit,
 ) {
+    val scrolled by remember(scrollBehavior) { derivedStateOf { scrollBehavior.state.collapsedFraction > 0.1f } }
+    // The banner fills the gap above the title, which moves down only a little.
+    val room by animateDpAsState(if (bannerShown && !scrolled && !short) BANNER_ROOM else 0.dp, label = "banner")
     val title: @Composable () -> Unit = {
-        Column {
+        // The bar also lays out a small title beside the buttons; room there moves them.
+        val small = LocalTextStyle.current.fontSize == MaterialTheme.typography.titleLarge.fontSize
+        Column(Modifier.padding(top = if (small) 0.dp else room)) {
             Text(stringResource(R.string.home_title))
             Text(
                 text = stringResource(R.string.home_subtitle),
@@ -299,9 +327,25 @@ private fun HomeTopBar(
         }
     }
     if (short) {
-        TopAppBar(title = title, actions = actions, scrollBehavior = scrollBehavior)
-    } else {
-        MediumTopAppBar(title = title, actions = actions, scrollBehavior = scrollBehavior)
+        Column {
+            TopAppBar(title = title, actions = actions, scrollBehavior = scrollBehavior)
+            AnimatedVisibility(visible = bannerShown) { banner() }
+        }
+        return
+    }
+    Box {
+        MediumTopAppBar(
+            title = title,
+            actions = actions,
+            expandedHeight = TopAppBarDefaults.MediumAppBarExpandedHeight + room,
+            scrollBehavior = scrollBehavior,
+        )
+        AnimatedVisibility(
+            visible = bannerShown && !scrolled,
+            modifier = Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top)).padding(top = BANNER_TOP),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) { banner() }
     }
 }
 

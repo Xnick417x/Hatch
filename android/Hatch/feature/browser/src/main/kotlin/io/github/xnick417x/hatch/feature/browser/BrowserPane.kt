@@ -586,7 +586,7 @@ private fun FolderBody(
         }
         when (val content = folder.content) {
             FolderContent.Loading -> Unit
-            is FolderContent.Failed -> FailedFolder(content, folder.canGoUp, onEvent)
+            is FolderContent.Failed -> FailedFolder(content, folder.canGoUp, suggestShizuku = isOtherAppsData(folder.path) && !folder.shizukuOn, onEvent)
             FolderContent.Ready -> if (folder.items.isEmpty()) {
                 EmptyFolder(
                     state = folder,

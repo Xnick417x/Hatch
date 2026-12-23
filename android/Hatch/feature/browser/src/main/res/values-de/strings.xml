@@ -97,8 +97,10 @@
     <string name="browser_error_missing">Er wurde möglicherweise verschoben, gelöscht oder ausgehängt.</string>
     <string name="browser_retry">Erneut versuchen</string>
     <string name="browser_go_up">Nach oben</string>
-    <string name="browser_readonly_system">Das sind die eigenen Ordner des Geräts. Du kannst dich umsehen, aber hier lässt sich nichts ändern.</string>
+    <string name="browser_readonly_system">Das sind die eigenen Ordner des Geräts. Du kannst dich umsehen und Dateien von hier kopieren, aber hier lässt sich nichts ändern.</string>
+    <string name="browser_readonly_system_shizuku">Das sind die eigenen Ordner des Geräts. Du kannst dich umsehen und Dateien von hier kopieren, aber hier lässt sich nichts ändern. Schalte Shizuku in den Einstellungen ein, um mehr Ordner zu sehen und Android/data und Android/obb zu bearbeiten.</string>
     <string name="browser_readonly_other_apps">Android hält diesen Ordner für die App privat, zu der er gehört, daher lässt sich hier nichts ändern.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android hält diesen Ordner privat für die App, zu der er gehört. Um ihn zu öffnen und zu bearbeiten, schalte Shizuku in den Einstellungen ein.</string>
     <string name="browser_readonly_volume">Dieser Speicher ist schreibgeschützt eingebunden, daher lässt sich hier nichts ändern.</string>
     <string name="browser_readonly_denied">Dieser Ordner erlaubt keine Änderungen.</string>
     <string name="browser_engine_unavailable">Die Archiv-Engine konnte auf diesem Gerät nicht geladen werden, daher werden Archive in anderen Apps geöffnet und können hier nicht entpackt werden. Eine Neuinstallation von Hatch behebt das meist.</string>

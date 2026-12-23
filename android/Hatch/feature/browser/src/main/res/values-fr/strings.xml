@@ -102,8 +102,10 @@
     <string name="browser_error_missing">Il a peut-être été déplacé, supprimé ou démonté.</string>
     <string name="browser_retry">Réessayer</string>
     <string name="browser_go_up">Dossier parent</string>
-    <string name="browser_readonly_system">Ce sont les dossiers propres à l\'appareil. Vous pouvez les parcourir, mais rien ne peut y être modifié.</string>
+    <string name="browser_readonly_system">Ce sont les dossiers propres à l\'appareil. Vous pouvez les parcourir et en copier des fichiers, mais rien ne peut y être modifié.</string>
+    <string name="browser_readonly_system_shizuku">Ce sont les dossiers propres à l\'appareil. Vous pouvez les parcourir et en copier des fichiers, mais rien ne peut y être modifié. Activez Shizuku dans les paramètres pour voir plus de dossiers et modifier Android/data et Android/obb.</string>
     <string name="browser_readonly_other_apps">Android garde ce dossier privé pour l\'appli à laquelle il appartient ; rien ne peut donc y être modifié.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android réserve ce dossier à l\'application à laquelle il appartient. Pour l\'ouvrir et le modifier, activez Shizuku dans les paramètres.</string>
     <string name="browser_readonly_volume">Ce stockage est monté en lecture seule ; rien ne peut donc y être modifié.</string>
     <string name="browser_readonly_denied">Ce dossier n\'autorise pas les modifications.</string>
     <string name="browser_engine_unavailable">Le moteur d\'archives n\'a pas pu être chargé sur cet appareil ; les archives s\'ouvrent donc dans d\'autres applis et ne peuvent pas être extraites ici. Réinstaller Hatch règle généralement le problème.</string>

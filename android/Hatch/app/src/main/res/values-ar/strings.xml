@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">الفتح باستخدام Hatch دائمًا</string>
     <string name="app_default_hint_body">في المرة القادمة التي يسألك فيها Android عن التطبيق الذي تريد فتح أرشيف أو مجلد به، اختر Hatch ثم انقر على \"دائمًا\".\n\nإذا كان تطبيق آخر يفتحها دون أن يسأل، فافتح معلومات ذلك التطبيق في الإعدادات، ثم انتقل إلى \"الفتح بشكل افتراضي\"، وامسح إعداداته الافتراضية.</string>
     <string name="app_default_hint_ok">حسنًا</string>
+    <string name="app_update_banner">يتوفر تحديث. اضغط للحصول عليه من Google Play.</string>
     <string name="pdf_viewer_label">عارض PDF من Hatch</string>
     <string name="pdf_page_of">الصفحة %1$d من %2$d</string>
     <string name="pdf_go_to_page">الانتقال إلى صفحة</string>

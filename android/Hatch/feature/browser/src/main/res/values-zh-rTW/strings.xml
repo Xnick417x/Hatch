@@ -92,8 +92,10 @@
     <string name="browser_error_missing">可能已被移動、刪除或卸載。</string>
     <string name="browser_retry">再試一次</string>
     <string name="browser_go_up">回到上一層</string>
-    <string name="browser_readonly_system">這些是裝置本身的資料夾。你可以瀏覽，但這裡的任何內容都無法變更。</string>
+    <string name="browser_readonly_system">這些是裝置本身的資料夾。你可以瀏覽並從這裡複製檔案，但這裡的任何內容都無法變更。</string>
+    <string name="browser_readonly_system_shizuku">這些是裝置本身的資料夾。你可以瀏覽並從這裡複製檔案，但這裡的任何內容都無法變更。在設定中開啟 Shizuku，即可查看更多資料夾並編輯 Android/data 和 Android/obb。</string>
     <string name="browser_readonly_other_apps">Android 將這個資料夾設為所屬應用程式的私人資料夾，因此這裡的任何內容都無法變更。</string>
+    <string name="browser_readonly_other_apps_shizuku">Android 將此資料夾設為僅供其所屬應用程式使用。如要開啟並編輯，請在設定中開啟 Shizuku。</string>
     <string name="browser_readonly_volume">這個儲存空間以唯讀方式掛載，因此這裡的任何內容都無法變更。</string>
     <string name="browser_readonly_denied">這個資料夾不允許變更。</string>
     <string name="browser_engine_unavailable">這部裝置無法載入壓縮檔引擎，因此壓縮檔會在其他應用程式中開啟，且無法在此解壓縮。通常重新安裝 Hatch 即可解決。</string>

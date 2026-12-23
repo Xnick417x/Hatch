@@ -138,6 +138,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.video)
     implementation(libs.shizuku.provider)
+    // Not open source, so the F-Droid build goes without it.
+    "fullImplementation"(libs.play.app.update)
 
     androidTestImplementation(libs.androidx.test.uiautomator)
 }

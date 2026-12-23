@@ -9,6 +9,7 @@ import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.FolderStats
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.OperationStatus
+import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.files.SortField
 import io.github.xnick417x.hatch.files.SortOrder
 import io.github.xnick417x.hatch.files.TrashItem
@@ -577,6 +578,21 @@ class BrowserViewModelTest {
         assertFalse(vm.state.value.canGoUp)
         vm.navigate("/system")
         assertFalse(vm.state.value.showsHome)
+    }
+
+    @Test
+    fun theSystemFolderNoteStaysButStopsSuggestingShizukuOnceItIsOn() = runTest(dispatcher) {
+        files.put(folder("/system"))
+        val vm = vm("/system")
+        assertEquals(listOf(InfoNote.ReadOnly(ReadOnlyReason.SYSTEM, suggestShizuku = true)), infoNotes(vm.state.value))
+        RootAccess.shizuku = true
+        try {
+            assertEquals(listOf(InfoNote.ReadOnly(ReadOnlyReason.SYSTEM, suggestShizuku = false)), infoNotes(vm.state.value))
+            assertFalse(vm.state.value.writable)
+        } finally {
+            RootAccess.shizuku = false
+        }
+        assertEquals(listOf(InfoNote.ReadOnly(ReadOnlyReason.SYSTEM, suggestShizuku = true)), infoNotes(vm.state.value))
     }
 
     @Test

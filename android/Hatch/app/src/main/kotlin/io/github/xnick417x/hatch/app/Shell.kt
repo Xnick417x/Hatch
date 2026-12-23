@@ -52,6 +52,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -229,6 +230,7 @@ fun HatchZipShell(
 
     val onPhoneDetail = layout.width == WidthClass.COMPACT && fullScreen.any { c -> destination?.hierarchy?.any { it.hasRoute(c) } == true }
     val onboarding = destination?.hierarchy?.any { it.hasRoute(OnboardingRoute::class) } == true
+    val updateShown = rememberUpdateShown(ask = destination != null && !onboarding)
     val suiteType = when {
         onboarding || onPhoneDetail -> NavigationSuiteType.None
         layout.width == WidthClass.EXPANDED -> NavigationSuiteType.NavigationRail
@@ -315,6 +317,7 @@ fun HatchZipShell(
                 openNetworkInPane = openNetworkInPane,
                 openTasks = openTasks,
                 highlight = highlight,
+                updateShown = updateShown,
             )
             BookmarkCover()
             SnackbarHost(
@@ -382,6 +385,7 @@ private fun AppNavHost(
     openNetworkInPane: (String) -> Unit,
     openTasks: (Long?) -> Unit,
     highlight: Long?,
+    updateShown: MutableState<Boolean>,
 ) {
     val context = LocalContext.current
     val data = remember(context) { DataGraph.get(context) }
@@ -411,6 +415,8 @@ private fun AppNavHost(
                 onOpenArchive = { nav.navigate(ArchiveRoute(it)) },
                 onOpenTasks = { openTasks(null) },
                 onOpenTrash = { nav.navigate(TrashRoute) },
+                bannerShown = updateShown.value,
+                banner = { UpdateBanner(updateShown) },
                 onOpenSearch = { nav.navigate(SearchRoute(StorageAccess.internalRoot)) },
                 onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                 onOpenAppStorage = { uri, label ->

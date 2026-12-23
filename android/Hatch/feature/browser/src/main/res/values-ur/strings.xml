@@ -97,8 +97,10 @@
     <string name="browser_error_missing">ہو سکتا ہے اسے منتقل، حذف یا ان ماؤنٹ کر دیا گیا ہو۔</string>
     <string name="browser_retry">دوبارہ کوشش کریں</string>
     <string name="browser_go_up">اوپر جائیں</string>
-    <string name="browser_readonly_system">یہ آلے کے اپنے فولڈر ہیں۔ آپ انہیں دیکھ سکتے ہیں، لیکن یہاں کچھ تبدیل نہیں کیا جا سکتا۔</string>
+    <string name="browser_readonly_system">یہ آلے کے اپنے فولڈر ہیں۔ آپ انہیں دیکھ سکتے ہیں اور یہاں سے فائلیں کاپی کر سکتے ہیں، لیکن یہاں کچھ تبدیل نہیں کیا جا سکتا۔</string>
+    <string name="browser_readonly_system_shizuku">یہ آلے کے اپنے فولڈر ہیں۔ آپ انہیں دیکھ سکتے ہیں اور یہاں سے فائلیں کاپی کر سکتے ہیں، لیکن یہاں کچھ تبدیل نہیں کیا جا سکتا۔ مزید فولڈر دیکھنے اور Android/data اور Android/obb میں ترمیم کرنے کے لیے سیٹنگز میں Shizuku آن کریں۔</string>
     <string name="browser_readonly_other_apps">Android اس فولڈر کو اس ایپ کے لیے نجی رکھتا ہے جس سے یہ تعلق رکھتا ہے، اس لیے یہاں کچھ تبدیل نہیں کیا جا سکتا۔</string>
+    <string name="browser_readonly_other_apps_shizuku">Android اس فولڈر کو اسی ایپ کے لیے نجی رکھتا ہے جس کا یہ ہے۔ اسے کھولنے اور اس میں ترمیم کرنے کے لیے سیٹنگز میں Shizuku آن کریں۔</string>
     <string name="browser_readonly_volume">یہ اسٹوریج صرف پڑھنے کے لیے ماؤنٹ ہے، اس لیے یہاں کچھ تبدیل نہیں کیا جا سکتا۔</string>
     <string name="browser_readonly_denied">یہ فولڈر تبدیلیوں کی اجازت نہیں دیتا۔</string>
     <string name="browser_engine_unavailable">اس آلے پر آرکائیو انجن لوڈ نہیں ہو سکا، اس لیے آرکائیوز دوسری ایپس میں کھلتے ہیں اور یہاں ایکسٹریکٹ نہیں ہو سکتے۔ Hatch دوبارہ انسٹال کرنے سے عموماً مسئلہ حل ہو جاتا ہے۔</string>

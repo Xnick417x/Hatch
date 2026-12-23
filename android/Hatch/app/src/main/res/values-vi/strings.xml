@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">Luôn mở bằng Hatch</string>
     <string name="app_default_hint_body">Lần tới khi Android hỏi mở tập tin lưu trữ hoặc thư mục bằng ứng dụng nào, hãy chọn Hatch và nhấn Luôn luôn.\n\nNếu một ứng dụng khác mở chúng mà không hỏi, hãy mở thông tin ứng dụng đó trong Cài đặt, vào Mở theo mặc định và xóa các mặc định của ứng dụng đó.</string>
     <string name="app_default_hint_ok">Đã hiểu</string>
+    <string name="app_update_banner">Có bản cập nhật. Nhấn để tải trên Google Play.</string>
     <string name="pdf_viewer_label">Trình xem PDF của Hatch</string>
     <string name="pdf_page_of">Trang %1$d/%2$d</string>
     <string name="pdf_go_to_page">Đi đến trang</string>

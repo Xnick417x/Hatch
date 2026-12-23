@@ -97,8 +97,10 @@
     <string name="browser_error_missing">Taşınmış, silinmiş veya bağlantısı kesilmiş olabilir.</string>
     <string name="browser_retry">Tekrar dene</string>
     <string name="browser_go_up">Yukarı çık</string>
-    <string name="browser_readonly_system">Bunlar cihazın kendi klasörleri. Göz atabilirsiniz ama burada hiçbir şey değiştirilemez.</string>
+    <string name="browser_readonly_system">Bunlar cihazın kendi klasörleri. Göz atabilir ve buradan dosya kopyalayabilirsiniz ama burada hiçbir şey değiştirilemez.</string>
+    <string name="browser_readonly_system_shizuku">Bunlar cihazın kendi klasörleri. Göz atabilir ve buradan dosya kopyalayabilirsiniz ama burada hiçbir şey değiştirilemez. Daha fazla klasör görmek ve Android/data ile Android/obb klasörlerini düzenlemek için Ayarlar\'da Shizuku\'yu açın.</string>
     <string name="browser_readonly_other_apps">Android bu klasörü ait olduğu uygulamaya özel tutar, bu yüzden burada hiçbir şey değiştirilemez.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android bu klasörü ait olduğu uygulamaya özel tutar. Açıp düzenlemek için Ayarlar\'da Shizuku\'yu açın.</string>
     <string name="browser_readonly_volume">Bu depolama salt okunur bağlandığı için burada hiçbir şey değiştirilemez.</string>
     <string name="browser_readonly_denied">Bu klasör değişikliğe izin vermiyor.</string>
     <string name="browser_engine_unavailable">Arşiv motoru bu cihazda yüklenemedi, bu yüzden arşivler diğer uygulamalarda açılır ve burada çıkarılamaz. Hatch\'i yeniden yüklemek genellikle sorunu çözer.</string>

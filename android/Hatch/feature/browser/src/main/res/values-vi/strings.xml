@@ -92,8 +92,10 @@
     <string name="browser_error_missing">Có thể nó đã bị di chuyển, xóa hoặc tháo ra.</string>
     <string name="browser_retry">Thử lại</string>
     <string name="browser_go_up">Lên trên</string>
-    <string name="browser_readonly_system">Đây là các thư mục riêng của thiết bị. Bạn có thể xem, nhưng không thể thay đổi gì ở đây.</string>
+    <string name="browser_readonly_system">Đây là các thư mục riêng của thiết bị. Bạn có thể xem và sao chép tệp từ đây, nhưng không thể thay đổi gì ở đây.</string>
+    <string name="browser_readonly_system_shizuku">Đây là các thư mục riêng của thiết bị. Bạn có thể xem và sao chép tệp từ đây, nhưng không thể thay đổi gì ở đây. Bật Shizuku trong Cài đặt để xem thêm thư mục và chỉnh sửa Android/data và Android/obb.</string>
     <string name="browser_readonly_other_apps">Android giữ thư mục này riêng tư cho ứng dụng sở hữu nó, nên không thể thay đổi gì ở đây.</string>
+    <string name="browser_readonly_other_apps_shizuku">Android giữ thư mục này riêng tư cho ứng dụng sở hữu nó. Để mở và chỉnh sửa, hãy bật Shizuku trong Cài đặt.</string>
     <string name="browser_readonly_volume">Bộ nhớ này được gắn ở chế độ chỉ đọc nên không thể thay đổi gì ở đây.</string>
     <string name="browser_readonly_denied">Thư mục này không cho phép thay đổi.</string>
     <string name="browser_engine_unavailable">Không thể tải công cụ xử lý tập tin lưu trữ trên thiết bị này, nên các tập tin lưu trữ sẽ mở trong ứng dụng khác và không thể giải nén tại đây. Cài đặt lại Hatch thường khắc phục được.</string>

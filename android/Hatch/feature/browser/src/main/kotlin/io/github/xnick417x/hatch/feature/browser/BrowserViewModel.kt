@@ -189,6 +189,7 @@ internal class BrowserViewModel(
         viewModelScope.launch { deps.tasks.finished.collect(::onTaskFinished) }
         viewModelScope.launch { path.flatMapLatest { files.watch(it) }.collect { refresh(silent = true) } }
         // Shizuku came or went, so what can be read here changed.
+        viewModelScope.launch { RootAccess.connected.collect { on -> _state.update { it.copy(shizukuOn = on) } } }
         viewModelScope.launch { RootAccess.connected.drop(1).collect { refresh(silent = true) } }
         viewModelScope.launch {
             // Recounted only when a task starts or ends, not every tick.

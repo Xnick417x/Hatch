@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">همیشه با Hatch باز شود</string>
     <string name="app_default_hint_body">دفعه بعد که Android می‌پرسد بایگانی یا پوشه را با کدام برنامه باز کند، Hatch را انتخاب کنید و روی «همیشه» بزنید.\n\nاگر برنامهٔ دیگری بدون پرسیدن آن‌ها را باز می‌کند، اطلاعات آن برنامه را در تنظیمات باز کنید، به «باز کردن به‌صورت پیش‌فرض» بروید و پیش‌فرض‌های آن را پاک کنید.</string>
     <string name="app_default_hint_ok">متوجه شدم</string>
+    <string name="app_update_banner">به‌روزرسانی موجود است. برای دریافت از Google Play ضربه بزنید.</string>
     <string name="pdf_viewer_label">نمایشگر PDF Hatch</string>
     <string name="pdf_page_of">صفحهٔ %1$d از %2$d</string>
     <string name="pdf_go_to_page">رفتن به صفحه</string>

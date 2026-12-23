@@ -117,8 +117,10 @@
     <string name="browser_error_missing">ربما تم نقله أو حذفه أو إلغاء تحميله.</string>
     <string name="browser_retry">إعادة المحاولة</string>
     <string name="browser_go_up">للأعلى</string>
-    <string name="browser_readonly_system">هذه مجلدات الجهاز نفسه. يمكنك التصفح، لكن لا يمكن تغيير أي شيء هنا.</string>
+    <string name="browser_readonly_system">هذه مجلدات الجهاز نفسه. يمكنك التصفح ونسخ الملفات من هنا، لكن لا يمكن تغيير أي شيء هنا.</string>
+    <string name="browser_readonly_system_shizuku">هذه مجلدات الجهاز نفسه. يمكنك التصفح ونسخ الملفات من هنا، لكن لا يمكن تغيير أي شيء هنا. فعّل Shizuku في الإعدادات لرؤية المزيد من المجلدات ولتعديل Android/data وAndroid/obb.</string>
     <string name="browser_readonly_other_apps">يُبقي Android هذا المجلد خاصًا بالتطبيق الذي يتبع له، لذا لا يمكن تغيير أي شيء هنا.</string>
+    <string name="browser_readonly_other_apps_shizuku">يُبقي Android هذا المجلد خاصًا بالتطبيق الذي ينتمي إليه. لفتحه وتعديله، فعّل Shizuku في الإعدادات.</string>
     <string name="browser_readonly_volume">وحدة التخزين هذه مثبّتة للقراءة فقط، لذا لا يمكن تغيير أي شيء هنا.</string>
     <string name="browser_readonly_denied">لا يسمح هذا المجلد بإجراء تغييرات.</string>
     <string name="browser_engine_unavailable">تعذّر تحميل محرك الأرشيف على هذا الجهاز، لذا تُفتح الأرشيفات في تطبيقات أخرى ولا يمكن استخراجها هنا. عادةً ما تؤدي إعادة تثبيت Hatch إلى حل المشكلة.</string>

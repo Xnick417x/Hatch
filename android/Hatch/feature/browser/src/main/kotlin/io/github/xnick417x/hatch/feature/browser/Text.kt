@@ -96,10 +96,10 @@ internal fun messageText(res: Resources, message: BrowserMessage): SnackText = w
     BrowserMessage.EngineUnavailable -> SnackText(res.getString(R.string.browser_msg_engine_unavailable))
 }
 
-internal fun readOnlyText(res: Resources, reason: ReadOnlyReason): String = res.getString(
+internal fun readOnlyText(res: Resources, reason: ReadOnlyReason, suggestShizuku: Boolean): String = res.getString(
     when (reason) {
-        ReadOnlyReason.SYSTEM -> R.string.browser_readonly_system
-        ReadOnlyReason.OTHER_APPS -> R.string.browser_readonly_other_apps
+        ReadOnlyReason.SYSTEM -> if (suggestShizuku) R.string.browser_readonly_system_shizuku else R.string.browser_readonly_system
+        ReadOnlyReason.OTHER_APPS -> if (suggestShizuku) R.string.browser_readonly_other_apps_shizuku else R.string.browser_readonly_other_apps
         ReadOnlyReason.READ_ONLY_VOLUME -> R.string.browser_readonly_volume
         ReadOnlyReason.NOT_ALLOWED -> R.string.browser_readonly_denied
     },

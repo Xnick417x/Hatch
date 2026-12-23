@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">始终使用 Hatch 打开</string>
     <string name="app_default_hint_body">下次 Android 询问用哪个应用打开压缩包或文件夹时，请选择 Hatch，然后点按“始终”。\n\n如果其他应用未经询问就直接打开它们，请在“设置”中打开该应用的应用信息，进入“默认打开”，然后清除其默认设置。</string>
     <string name="app_default_hint_ok">知道了</string>
+    <string name="app_update_banner">有可用更新。点按即可前往 Google Play 获取。</string>
     <string name="pdf_viewer_label">Hatch PDF 查看器</string>
     <string name="pdf_page_of">第 %1$d 页，共 %2$d 页</string>
     <string name="pdf_go_to_page">转到页面</string>

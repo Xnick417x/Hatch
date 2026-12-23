@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.files.FileItem
@@ -150,13 +151,13 @@ internal fun actionIcon(action: ItemAction, directDualPane: Boolean = false): Im
 
 // Notes shown above the files, such as why a folder is read only.
 internal fun infoNotes(state: BrowserUiState): List<InfoNote> = buildList {
-    state.readOnly?.let { add(InfoNote.ReadOnly(it)) }
+    state.readOnly?.let { add(InfoNote.ReadOnly(it, suggestShizuku = !state.shizukuOn)) }
     if (state.viaShizuku) add(InfoNote.Shizuku)
     if (!state.engineAvailable) add(InfoNote.NoEngine)
 }
 
 internal sealed interface InfoNote {
-    data class ReadOnly(val reason: ReadOnlyReason) : InfoNote
+    data class ReadOnly(val reason: ReadOnlyReason, val suggestShizuku: Boolean) : InfoNote
 
     // Another app's shared folder, changed through Shizuku.
     data object Shizuku : InfoNote
@@ -167,7 +168,7 @@ internal sealed interface InfoNote {
 private fun InfoNoteRow(note: InfoNote, modifier: Modifier = Modifier) {
     val res = LocalContext.current.resources
     val (icon, text) = when (note) {
-        is InfoNote.ReadOnly -> Icons.Outlined.Lock to readOnlyText(res, note.reason)
+        is InfoNote.ReadOnly -> Icons.Outlined.Lock to readOnlyText(res, note.reason, note.suggestShizuku)
         InfoNote.Shizuku -> Icons.Outlined.AdminPanelSettings to stringResource(R.string.browser_shizuku_note)
         InfoNote.NoEngine -> Icons.Outlined.ErrorOutline to stringResource(R.string.browser_engine_unavailable)
     }
@@ -516,7 +517,13 @@ internal fun EmptyFolder(
 }
 
 @Composable
-internal fun FailedFolder(content: FolderContent.Failed, canGoUp: Boolean, onEvent: (PaneEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun FailedFolder(
+    content: FolderContent.Failed,
+    canGoUp: Boolean,
+    suggestShizuku: Boolean,
+    onEvent: (PaneEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val access = rememberAllFilesAccess()
     ScrollableCentered(modifier) {
         Column(
@@ -526,9 +533,13 @@ internal fun FailedFolder(content: FolderContent.Failed, canGoUp: Boolean, onEve
         ) {
             Icon(Icons.Outlined.FolderOff, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.browser_error_title), style = MaterialTheme.typography.titleMedium)
-            val body = if (content.kind == FailureKind.MISSING) stringResource(R.string.browser_error_missing) else content.message
+            val body = when {
+                content.kind == FailureKind.MISSING -> stringResource(R.string.browser_error_missing)
+                suggestShizuku && access -> stringResource(R.string.browser_readonly_other_apps_shizuku)
+                else -> content.message
+            }
             if (body != null) {
-                Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
             if (content.kind == FailureKind.PERMISSION && !access) AllFilesAccessCard()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

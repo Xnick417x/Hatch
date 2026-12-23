@@ -102,8 +102,10 @@
     <string name="browser_error_missing">Ela pode ter sido movida, excluída ou desmontada.</string>
     <string name="browser_retry">Tentar novamente</string>
     <string name="browser_go_up">Subir</string>
-    <string name="browser_readonly_system">Estas são as pastas do próprio dispositivo. Você pode dar uma olhada, mas nada aqui pode ser alterado.</string>
+    <string name="browser_readonly_system">Estas são as pastas do próprio dispositivo. Você pode dar uma olhada e copiar arquivos daqui, mas nada aqui pode ser alterado.</string>
+    <string name="browser_readonly_system_shizuku">Estas são as pastas do próprio dispositivo. Você pode dar uma olhada e copiar arquivos daqui, mas nada aqui pode ser alterado. Ative o Shizuku nas Configurações para ver mais pastas e editar Android/data e Android/obb.</string>
     <string name="browser_readonly_other_apps">O Android mantém esta pasta privada para o app ao qual ela pertence, então nada aqui pode ser alterado.</string>
+    <string name="browser_readonly_other_apps_shizuku">O Android mantém esta pasta privada para o app ao qual ela pertence. Para abri-la e editá-la, ative o Shizuku nas Configurações.</string>
     <string name="browser_readonly_volume">Este armazenamento está montado como somente leitura, então nada aqui pode ser alterado.</string>
     <string name="browser_readonly_denied">Esta pasta não permite alterações.</string>
     <string name="browser_engine_unavailable">Não foi possível carregar o mecanismo de arquivos compactados neste dispositivo, então os arquivos compactados são abertos em outros apps e não podem ser extraídos aqui. Reinstalar o Hatch geralmente resolve.</string>

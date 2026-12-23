@@ -39,6 +39,8 @@ internal data class BrowserUiState(
     val readOnly: ReadOnlyReason? = null,
     // Another app's folder, changed through Shizuku.
     val viaShizuku: Boolean = false,
+    // Whether Shizuku is on, running and allowed.
+    val shizukuOn: Boolean = false,
     // The operation running in or into this folder, for the progress strip.
     val activeOperation: OperationState? = null,
     val engineAvailable: Boolean = true,

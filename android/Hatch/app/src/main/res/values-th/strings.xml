@@ -14,6 +14,7 @@
     <string name="app_default_hint_title">เปิดด้วย Hatch ทุกครั้ง</string>
     <string name="app_default_hint_body">ครั้งหน้าเมื่อ Android ถามว่าจะใช้แอปใดเปิดไฟล์บีบอัดหรือโฟลเดอร์ ให้เลือก Hatch แล้วแตะ ทุกครั้ง\n\nหากแอปอื่นเปิดไฟล์เหล่านี้โดยไม่ถาม ให้เปิดข้อมูลแอปนั้นในการตั้งค่า ไปที่ เปิดโดยค่าเริ่มต้น แล้วล้างค่าเริ่มต้นของแอปนั้น</string>
     <string name="app_default_hint_ok">เข้าใจแล้ว</string>
+    <string name="app_update_banner">มีอัปเดตใหม่ แตะเพื่อรับจาก Google Play</string>
     <string name="pdf_viewer_label">โปรแกรมดู PDF ของ Hatch</string>
     <string name="pdf_page_of">หน้า %1$d จาก %2$d</string>
     <string name="pdf_go_to_page">ไปที่หน้า</string>

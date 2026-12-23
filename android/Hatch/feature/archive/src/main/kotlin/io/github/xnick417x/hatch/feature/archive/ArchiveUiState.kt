@@ -182,6 +182,8 @@ sealed interface ArchiveEffect {
     data class OpenTask(val id: Long) : ArchiveEffect
     // After starting: the output folder, not the task list.
     data class OpenFolder(val path: String) : ArchiveEffect
+    // Goes to file operations, for a folder only Shizuku can change.
+    data class ExtractViaShizuku(val operation: io.github.xnick417x.hatch.files.FileOperation, val folder: String) : ArchiveEffect
     data class OpenFile(val path: String, val name: String, val openAsText: Boolean = false) : ArchiveEffect
     data class Share(val paths: List<String>) : ArchiveEffect
     data class Message(val text: String) : ArchiveEffect

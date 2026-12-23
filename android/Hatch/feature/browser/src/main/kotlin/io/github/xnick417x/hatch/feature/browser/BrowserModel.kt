@@ -37,6 +37,8 @@ internal data class BrowserUiState(
     val settings: Settings = Settings(),
     val clip: ClipContent? = null,
     val readOnly: ReadOnlyReason? = null,
+    // Another app's folder, changed through Shizuku.
+    val viaShizuku: Boolean = false,
     // The operation running in or into this folder, for the progress strip.
     val activeOperation: OperationState? = null,
     val engineAvailable: Boolean = true,
@@ -47,11 +49,18 @@ internal data class BrowserUiState(
     val highlight: String? = null,
     val folderSizes: Map<String, Long> = emptyMap(),
 ) {
-    val root: String get() = rootOf(volume)
+    // With system folders shown, Up climbs past a storage's top to /.
+    val root: String get() = if (settings.showSystemFolders) "/" else rootOf(volume)
     val canGoUp: Boolean get() = path != root && parentOf(path) != null
     val selecting: Boolean get() = selection.isNotEmpty()
     val writable: Boolean get() = readOnly == null && content == FolderContent.Ready
     val isVolumeRoot: Boolean get() = volume != null && path == volume.path
+
+    // The top of a storage and of the device lead back to Home.
+    val showsHome: Boolean get() = isVolumeRoot || path == "/"
+
+    // System Back still leaves at a storage's top, while Up keeps climbing.
+    val canGoBackUp: Boolean get() = canGoUp && !isVolumeRoot
 
     // In list order, which is the order people expect actions to apply in.
     val selectedItems: List<FileItem> by lazy(LazyThreadSafetyMode.NONE) {
@@ -166,6 +175,9 @@ internal sealed interface BrowserMessage {
 
     // "Show" opens the folder holding it.
     data class Compressed(val zipPath: String) : BrowserMessage
+
+    // A file only Shizuku can read, too big to copy out to open.
+    data object ShizukuTooBig : BrowserMessage
 
     // An extraction finished; Open goes in, Show points it out.
     data class Extracted(val folder: String) : BrowserMessage

@@ -82,7 +82,7 @@
     <string name="settings_not_allowed">허용 안 됨</string>
     <string name="settings_open_system_settings">설정 열기</string>
     <string name="settings_notifications_manage">시스템 설정에서 관리</string>
-    <string name="settings_about_identity">Hatch for Android(비공식)</string>
+    <string name="settings_about_identity">Hatch on Android</string>
     <string name="settings_about_identity_body">업스트림 HatchZip 엔진을 기반으로 만든 독립 Android 파일 관리자입니다.</string>
     <string name="settings_app_version">앱 버전</string>
     <string name="settings_engine_version">HatchZip 엔진 버전</string>
@@ -92,7 +92,7 @@
     <string name="settings_rar_support">RAR 지원</string>
     <string name="settings_privacy">개인정보 보호</string>
     <string name="settings_privacy_body">Hatch에는 분석, 광고, 원격 분석 기능이 없습니다. 네트워크는 설정한 FTP/SFTP 서버 또는 직접 시작한 로컬 Wi-Fi FTP 서버에만 사용되며, 인증 정보는 이 기기에만 보관됩니다.</string>
-    <string name="settings_android_repo">Android용 Hatch</string>
+    <string name="settings_android_repo">Hatch 소스 코드</string>
     <string name="settings_website">Hatch 웹사이트</string>
     <string name="settings_source_code">HatchZip(업스트림) 기반</string>
     <string name="settings_support">Ko-fi에서 Hatch 후원하기</string>
@@ -119,11 +119,18 @@
     <string name="settings_extract_remembered_here">압축 파일 옆</string>
     <string name="settings_extract_remembered_new">압축 파일 이름으로 된 새 폴더</string>
     <string name="settings_rar_extract_create">압축 풀기 및 만들기</string>
-    <string name="settings_rar_openrar_note">RAR 압축 파일은 OpenRAR로 만듭니다. OpenRAR는 UnRAR나 WinRAR 코드가 없는 오픈 소스 클린룸 방식의 RAR 5 구현입니다. RARLAB과 관련이 없으며, RAR와 WinRAR는 각 소유자의 상표입니다.</string>
+    <string name="settings_rar_openrar_note">RAR 압축 파일은 Alexander Roshal의 UnRAR로 풉니다. UnRAR는 Xevrion의 업스트림 HatchZip 엔진에 포함되어 있으며 UnRAR 라이선스에 따라 사용됩니다. RAR 압축 파일은 OpenRAR로 만듭니다. OpenRAR는 UnRAR나 WinRAR 코드가 없는 오픈 소스 클린룸 방식의 RAR 5 구현입니다. RARLAB과 관련이 없으며, RAR와 WinRAR는 각 소유자의 상표입니다.</string>
     <string name="settings_rar5_extract_create">RAR 5 압축 풀기 및 만들기; RAR 4는 Full 빌드가 필요합니다</string>
     <string name="settings_rar_openrar_note_foss">RAR 압축 파일은 OpenRAR로 만들고 풉니다. OpenRAR는 UnRAR나 WinRAR 코드가 없는 오픈 소스 클린룸 방식의 RAR 5 구현입니다. RARLAB과 관련이 없으며, RAR와 WinRAR는 각 소유자의 상표입니다.</string>
     <string name="settings_delete_source_during_compress">압축하는 동안 원본 삭제</string>
     <string name="settings_delete_source_during_compress_summary">추가된 파일부터 삭제해 필요한 여유 공간을 줄입니다(ZIP만 해당)</string>
     <string name="settings_category_network">네트워크</string>
     <string name="settings_category_network_summary">FTP/SFTP 서버 및 미리보기 이미지</string>
+    <string name="settings_shizuku_summary">루트 없이 Android/data 및 Android/obb에 있는 다른 앱의 폴더를 열고 변경합니다. Shizuku 앱을 설치하고 시작해야 합니다.</string>
+    <string name="settings_shizuku_not_running">Shizuku가 실행 중이 아닙니다. Shizuku 앱을 설치하고 시작한 다음 다시 켜세요.</string>
+    <string name="settings_shizuku_denied">Shizuku에서 Hatch를 허용하지 않았습니다. Shizuku의 앱 목록에서 허용한 다음 다시 켜세요.</string>
+    <string name="settings_show_system">시스템 폴더 표시</string>
+    <string name="settings_show_system_summary">내부 저장소에서 /까지 올라가 휴대전화 자체의 폴더를 볼 수 있습니다. Shizuku를 쓰면 더 많이 열립니다.</string>
+    <string name="settings_shizuku_connected">연결됨. Hatch에서 Android/data, Android/obb 및 더 많은 시스템 폴더를 열 수 있습니다.</string>
+    <string name="settings_shizuku_waiting">Shizuku를 기다리는 중입니다. Shizuku 앱에서 시작하면 Hatch가 자동으로 다시 연결됩니다.</string>
 </resources>

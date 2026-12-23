@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">అనుమతించబడలేదు</string>
     <string name="settings_open_system_settings">సెట్టింగ్‌లను తెరవండి</string>
     <string name="settings_notifications_manage">సిస్టమ్ సెట్టింగ్‌లలో నిర్వహించండి</string>
-    <string name="settings_about_identity">Android కోసం Hatch (అనధికారికం)</string>
+    <string name="settings_about_identity">Android లో Hatch</string>
     <string name="settings_about_identity_body">అప్‌స్ట్రీమ్ HatchZip ఇంజిన్‌పై రూపొందించిన స్వతంత్ర Android ఫైల్ మేనేజర్.</string>
     <string name="settings_app_version">యాప్ వెర్షన్</string>
     <string name="settings_engine_version">HatchZip ఇంజిన్ వెర్షన్</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">RAR మద్దతు</string>
     <string name="settings_privacy">గోప్యత</string>
     <string name="settings_privacy_body">Hatchలో అనలిటిక్స్, ప్రకటనలు లేదా టెలిమెట్రీ లేవు. మీరు కాన్ఫిగర్ చేసే FTP/SFTP సర్వర్‌ల కోసం లేదా మీరు ప్రారంభించే లోకల్ Wi-Fi FTP సర్వర్ కోసం మాత్రమే నెట్‌వర్క్ యాక్సెస్ వాడబడుతుంది; క్రెడెన్షియల్‌లు ఈ పరికరంలోనే ఉంటాయి.</string>
-    <string name="settings_android_repo">Androidలో Hatch</string>
+    <string name="settings_android_repo">Hatch సోర్స్ కోడ్</string>
     <string name="settings_website">Hatch వెబ్‌సైట్</string>
     <string name="settings_source_code">HatchZip ఆధారంగా రూపొందించబడింది (అప్‌స్ట్రీమ్)</string>
     <string name="settings_support">Ko-fiలో Hatch‌కు మద్దతు ఇవ్వండి</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">ఆర్కైవ్ పక్కనే</string>
     <string name="settings_extract_remembered_new">ఆర్కైవ్ పేరుతో కొత్త ఫోల్డర్</string>
     <string name="settings_rar_extract_create">ఎక్స్‌ట్రాక్ట్ చేయడం మరియు సృష్టించడం</string>
-    <string name="settings_rar_openrar_note">RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
+    <string name="settings_rar_openrar_note">RAR ఆర్కైవ్‌లు Alexander Roshal రూపొందించిన UnRAR తో సంగ్రహించబడతాయి; ఇది Xevrion అప్‌స్ట్రీమ్ HatchZip ఇంజిన్‌లో భాగం, UnRAR లైసెన్స్ కింద ఉపయోగించబడుతుంది. RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
     <string name="settings_rar5_extract_create">RAR 5 ఎక్స్‌ట్రాక్ట్ చేయడం మరియు సృష్టించడం; RAR 4కి Full బిల్డ్ అవసరం</string>
     <string name="settings_rar_openrar_note_foss">RAR ఆర్కైవ్‌లు OpenRAR తో తయారవుతాయి మరియు ఎక్స్‌ట్రాక్ట్ అవుతాయి; ఇది UnRAR లేదా WinRAR కోడ్ లేని ఓపెన్-సోర్స్ క్లీన్-రూమ్ RAR 5 అమలు. RARLAB తో సంబంధం లేదు; RAR మరియు WinRAR వాటి యజమానుల ట్రేడ్‌మార్క్‌లు.</string>
     <string name="settings_delete_source_during_compress">కంప్రెస్ చేస్తూనే మూలాన్ని తొలగించండి</string>
     <string name="settings_delete_source_during_compress_summary">ఫైళ్లు జోడించిన వెంటనే తీసివేయండి, అందువల్ల తక్కువ ఖాళీ స్థలం సరిపోతుంది (ZIP మాత్రమే)</string>
     <string name="settings_category_network">నెట్‌వర్క్</string>
     <string name="settings_category_network_summary">FTP/SFTP సర్వర్‌లు మరియు థంబ్‌నెయిల్‌లు</string>
+    <string name="settings_shizuku_summary">రూట్ లేకుండా Android/data మరియు Android/obb లోని ఇతర యాప్‌ల ఫోల్డర్‌లను తెరిచి మార్చండి. Shizuku యాప్ ఇన్‌స్టాల్ చేసి ప్రారంభించి ఉండాలి.</string>
+    <string name="settings_shizuku_not_running">Shizuku నడవడం లేదు. Shizuku యాప్‌ను ఇన్‌స్టాల్ చేసి ప్రారంభించి, దీన్ని మళ్లీ ఆన్ చేయండి.</string>
+    <string name="settings_shizuku_denied">Shizuku Hatch‌ను అనుమతించలేదు. Shizuku యాప్‌ల జాబితాలో అనుమతించి, దీన్ని మళ్లీ ఆన్ చేయండి.</string>
+    <string name="settings_show_system">సిస్టమ్ ఫోల్డర్‌లను చూపించు</string>
+    <string name="settings_show_system_summary">అంతర్గత నిల్వ నుండి / వరకు పైకి వెళ్లి ఫోన్ సొంత ఫోల్డర్‌లను చూడండి. Shizuku వాటిలో మరిన్నింటిని తెరుస్తుంది.</string>
+    <string name="settings_shizuku_connected">కనెక్ట్ అయింది. Hatch Android/data, Android/obb మరియు మరిన్ని సిస్టమ్ ఫోల్డర్‌లను తెరవగలదు.</string>
+    <string name="settings_shizuku_waiting">Shizuku కోసం వేచి ఉంది. దాన్ని Shizuku యాప్‌లో ప్రారంభించండి, Hatch దానంతట అదే మళ్లీ కనెక్ట్ అవుతుంది.</string>
 </resources>

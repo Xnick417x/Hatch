@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">திட காப்பகம் (சிறியது, ஆனால் ஒரு கோப்பைத் திறப்பது மெதுவானது)</string>
     <string name="browser_compress_during_note">ZIP மட்டும். கடவுச்சொல் இல்லை, பிரிப்பு இல்லை.</string>
     <string name="browser_enc_none">குறியாக்கம் இல்லை</string>
+    <string name="browser_shizuku_note">இந்தக் கோப்புறை பிற ஆப்ஸுக்குச் சொந்தமானது, Hatch இதை Shizuku மூலம் மாற்றுகிறது. இங்கு கோப்புகளை நீக்கினால் அல்லது மாற்றினால் அந்த ஆப்ஸ் செயல்படாமல் போகலாம்.</string>
+    <string name="browser_msg_shizuku_too_big">பிற ஆப்ஸின் கோப்புறைகளில் 256 MB-க்கு மேற்பட்ட கோப்புகளை இன்னும் திறக்க முடியாது</string>
 </resources>

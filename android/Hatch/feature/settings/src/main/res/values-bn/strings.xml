@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">অনুমতি দেওয়া নেই</string>
     <string name="settings_open_system_settings">সেটিংস খুলুন</string>
     <string name="settings_notifications_manage">সিস্টেম সেটিংসে পরিচালনা করুন</string>
-    <string name="settings_about_identity">Android-এর জন্য Hatch (অনানুষ্ঠানিক)</string>
+    <string name="settings_about_identity">Android-এ Hatch</string>
     <string name="settings_about_identity_body">আপস্ট্রিম HatchZip ইঞ্জিনে তৈরি স্বাধীন Android ফাইল ম্যানেজার।</string>
     <string name="settings_app_version">অ্যাপের ভার্সন</string>
     <string name="settings_engine_version">HatchZip ইঞ্জিনের ভার্সন</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">RAR সাপোর্ট</string>
     <string name="settings_privacy">গোপনীয়তা</string>
     <string name="settings_privacy_body">Hatch-এ কোনো অ্যানালিটিক্স, বিজ্ঞাপন বা টেলিমেট্রি নেই। নেটওয়ার্ক শুধু আপনার কনফিগার করা FTP/SFTP সার্ভার বা আপনার চালু করা লোকাল Wi-Fi FTP সার্ভারের জন্য ব্যবহৃত হয়; ক্রেডেনশিয়াল এই ডিভাইসেই থাকে।</string>
-    <string name="settings_android_repo">Android-এ Hatch</string>
+    <string name="settings_android_repo">Hatch-এর সোর্স কোড</string>
     <string name="settings_website">Hatch ওয়েবসাইট</string>
     <string name="settings_source_code">HatchZip-এর উপর ভিত্তি করে তৈরি (আপস্ট্রিম)</string>
     <string name="settings_support">Ko-fi-তে Hatch-কে সহায়তা করুন</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">আর্কাইভের পাশে</string>
     <string name="settings_extract_remembered_new">আর্কাইভের নামে একটি নতুন ফোল্ডার</string>
     <string name="settings_rar_extract_create">এক্সট্র্যাক্ট ও তৈরি</string>
-    <string name="settings_rar_openrar_note">RAR আর্কাইভ তৈরি হয় OpenRAR দিয়ে, যা RAR 5-এর একটি ওপেন-সোর্স ক্লিন-রুম বাস্তবায়ন এবং এতে UnRAR বা WinRAR-এর কোনো কোড নেই। RARLAB-এর সঙ্গে সম্পর্কিত নয়; RAR ও WinRAR তাদের মালিকদের ট্রেডমার্ক।</string>
+    <string name="settings_rar_openrar_note">RAR আর্কাইভ এক্সট্র্যাক্ট হয় Alexander Roshal-এর UnRAR দিয়ে, যা Xevrion-এর আপস্ট্রিম HatchZip ইঞ্জিনের অংশ এবং UnRAR লাইসেন্সের অধীনে ব্যবহৃত। RAR আর্কাইভ তৈরি হয় OpenRAR দিয়ে, যা RAR 5-এর একটি ওপেন-সোর্স ক্লিন-রুম বাস্তবায়ন এবং এতে UnRAR বা WinRAR-এর কোনো কোড নেই। RARLAB-এর সঙ্গে সম্পর্কিত নয়; RAR ও WinRAR তাদের মালিকদের ট্রেডমার্ক।</string>
     <string name="settings_rar5_extract_create">RAR 5 এক্সট্র্যাক্ট ও তৈরি; RAR 4-এর জন্য Full বিল্ড লাগে</string>
     <string name="settings_rar_openrar_note_foss">RAR আর্কাইভ তৈরি ও এক্সট্র্যাক্ট হয় OpenRAR দিয়ে, যা RAR 5-এর একটি ওপেন-সোর্স ক্লিন-রুম বাস্তবায়ন এবং এতে UnRAR বা WinRAR-এর কোনো কোড নেই। RARLAB-এর সঙ্গে সম্পর্কিত নয়; RAR ও WinRAR তাদের মালিকদের ট্রেডমার্ক।</string>
     <string name="settings_delete_source_during_compress">কম্প্রেস করার সময় সোর্স মুছুন</string>
     <string name="settings_delete_source_during_compress_summary">যোগ হওয়ার সঙ্গে সঙ্গে ফাইল সরিয়ে দিন, তাই কম খালি জায়গা লাগে (শুধু ZIP)</string>
     <string name="settings_category_network">নেটওয়ার্ক</string>
     <string name="settings_category_network_summary">FTP/SFTP সার্ভার ও থাম্বনেইল</string>
+    <string name="settings_shizuku_summary">রুট ছাড়াই Android/data ও Android/obb-তে অন্য অ্যাপের ফোল্ডার খুলুন ও বদলান। Shizuku অ্যাপ ইনস্টল ও চালু থাকতে হবে।</string>
+    <string name="settings_shizuku_not_running">Shizuku চলছে না। Shizuku অ্যাপ ইনস্টল করে চালু করুন, তারপর এটি আবার চালু করুন।</string>
+    <string name="settings_shizuku_denied">Shizuku Hatch-কে অনুমতি দেয়নি। Shizuku অ্যাপের তালিকায় অনুমতি দিন, তারপর এটি আবার চালু করুন।</string>
+    <string name="settings_show_system">সিস্টেম ফোল্ডার দেখান</string>
+    <string name="settings_show_system_summary">অভ্যন্তরীণ স্টোরেজ থেকে উপরে / পর্যন্ত যান এবং ফোনের নিজস্ব ফোল্ডার দেখুন। Shizuku আরও বেশি ফোল্ডার খোলে।</string>
+    <string name="settings_shizuku_connected">সংযুক্ত। Hatch এখন Android/data, Android/obb ও আরও সিস্টেম ফোল্ডার খুলতে পারে।</string>
+    <string name="settings_shizuku_waiting">Shizuku-এর অপেক্ষায়। Shizuku অ্যাপে এটি চালু করুন, Hatch নিজেই আবার সংযুক্ত হবে।</string>
 </resources>

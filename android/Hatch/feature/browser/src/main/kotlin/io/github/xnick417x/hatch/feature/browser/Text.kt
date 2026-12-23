@@ -70,6 +70,7 @@ internal fun messageText(res: Resources, message: BrowserMessage): SnackText = w
         res.getString(R.string.browser_action_show),
         res.getString(R.string.browser_action_open),
     )
+    BrowserMessage.ShizukuTooBig -> SnackText(res.getString(R.string.browser_msg_shizuku_too_big))
     is BrowserMessage.Extracted -> SnackText(
         res.getString(R.string.browser_msg_extracted_into, nameOf(message.folder)),
         res.getString(R.string.browser_action_show),

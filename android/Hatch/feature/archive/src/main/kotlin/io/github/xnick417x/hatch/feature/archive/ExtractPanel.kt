@@ -114,7 +114,7 @@ private fun ColumnScope.FreshPanel(state: ArchiveUiState, info: ArchiveInfo, act
         SwitchRow(
             title = stringResource(R.string.archive_keep),
             detail = when {
-                opts.keepForced -> stringResource(R.string.archive_keep_forced, info.inPlaceRefusal.orEmpty())
+                info.inPlaceRefusal != null -> stringResource(R.string.archive_keep_forced, info.inPlaceRefusal.orEmpty())
                 opts.keepArchive -> stringResource(R.string.archive_keep_on)
                 else -> stringResource(R.string.archive_keep_off)
             },

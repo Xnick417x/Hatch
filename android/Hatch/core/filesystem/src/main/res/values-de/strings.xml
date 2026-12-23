@@ -167,4 +167,9 @@
     <string name="files_download_failed_named">%1$s konnte nicht heruntergeladen werden.</string>
     <string name="files_upload_failed_named">%1$s konnte nicht hochgeladen werden.</string>
     <string name="files_volume_system">System</string>
+    <string name="files_shizuku_not_copied">Kopieren nicht möglich.</string>
+    <string name="files_shizuku_not_moved">Verschieben nicht möglich.</string>
+    <string name="files_shizuku_original_kept">Kopiert, aber das Original konnte nicht entfernt werden.</string>
+    <string name="files_shizuku_protected">Hatch ändert diesen Ordner nicht, weil das Telefon ihn benötigt.</string>
+    <string name="files_shizuku_stopped">Shizuku wurde beendet. Starte es in der Shizuku-App neu.</string>
 </resources>

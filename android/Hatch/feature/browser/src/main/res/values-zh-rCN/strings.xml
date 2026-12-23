@@ -501,4 +501,6 @@
     <string name="browser_compress_solid">固实压缩包（更小，但单独打开某个文件更慢）</string>
     <string name="browser_compress_during_note">仅限 ZIP。不能设密码，不能分卷。</string>
     <string name="browser_enc_none">不加密</string>
+    <string name="browser_shizuku_note">此文件夹属于其他应用，Hatch 通过 Shizuku 进行更改。删除或更改这里的文件可能会使这些应用无法正常工作。</string>
+    <string name="browser_msg_shizuku_too_big">暂时无法打开其他应用文件夹中超过 256 MB 的文件</string>
 </resources>

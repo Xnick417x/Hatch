@@ -567,4 +567,6 @@
     <string name="browser_compress_solid">Arquivo sólido (menor, mas abrir um único arquivo é mais lento)</string>
     <string name="browser_compress_during_note">Somente ZIP. Sem senha, sem divisão.</string>
     <string name="browser_enc_none">Sem criptografia</string>
+    <string name="browser_shizuku_note">Esta pasta é de outros apps, e o Hatch a altera pelo Shizuku. Excluir ou alterar arquivos aqui pode fazer esses apps pararem de funcionar.</string>
+    <string name="browser_msg_shizuku_too_big">Arquivos com mais de 256 MB em pastas de outros apps ainda não podem ser abertos</string>
 </resources>

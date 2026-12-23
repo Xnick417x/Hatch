@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">بایگانی یکپارچه (کوچک‌تر، اما باز کردن یک فایل کندتر است)</string>
     <string name="browser_compress_during_note">فقط ZIP. بدون گذرواژه، بدون تقسیم.</string>
     <string name="browser_enc_none">بدون رمزگذاری</string>
+    <string name="browser_shizuku_note">این پوشه متعلق به برنامه‌های دیگر است و Hatch آن را از راه Shizuku تغییر می‌دهد. حذف یا تغییر فایل‌ها در اینجا ممکن است آن برنامه‌ها را از کار بیندازد.</string>
+    <string name="browser_msg_shizuku_too_big">فایل‌های بزرگ‌تر از ۲۵۶ مگابایت در پوشه‌های برنامه‌های دیگر هنوز باز نمی‌شوند</string>
 </resources>

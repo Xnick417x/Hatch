@@ -79,6 +79,7 @@ internal fun BrowserPane(
     onOpenSettings: () -> Unit,
     onOpenSearch: (String) -> Unit,
     onExitRoot: (() -> Unit)?,
+    onHome: () -> Unit,
     modifier: Modifier = Modifier,
     directDualPane: Boolean = false,
     skipMoveConfirm: Boolean = false,
@@ -107,6 +108,7 @@ internal fun BrowserPane(
     val res = LocalContext.current.resources
     val openArchive by rememberUpdatedState(onOpenArchive)
     val openSettings by rememberUpdatedState(onOpenSettings)
+    val goHome by rememberUpdatedState(onHome)
     val openSearch by rememberUpdatedState(onOpenSearch)
     val focusPane by rememberUpdatedState(onFocus)
     val otherPane by rememberUpdatedState(other)
@@ -159,7 +161,7 @@ internal fun BrowserPane(
         resumed.value = true
     }
 
-    BackHandler(enabled = active && (state.selecting || state.canGoUp || state.dialog is BrowserDialog.Properties || onExitRoot != null)) {
+    BackHandler(enabled = active && (state.selecting || state.canGoBackUp || state.dialog is BrowserDialog.Properties || onExitRoot != null)) {
         if (!vm.back()) onExitRoot?.invoke()
     }
 
@@ -174,6 +176,7 @@ internal fun BrowserPane(
                 is PaneEvent.LongPress -> vm.longPress(event.path)
                 is PaneEvent.Navigate -> vm.navigate(event.path)
                 PaneEvent.GoUp -> vm.goUp()
+                PaneEvent.GoHome -> goHome()
                 PaneEvent.Refresh -> vm.refresh()
                 PaneEvent.Retry -> vm.retry()
                 PaneEvent.Search -> openSearch(current.path)

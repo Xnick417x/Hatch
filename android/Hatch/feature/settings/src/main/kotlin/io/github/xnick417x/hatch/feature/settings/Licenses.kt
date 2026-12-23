@@ -91,6 +91,10 @@ object Licenses {
             "bouncycastle", R.string.settings_lib_bouncycastle, R.string.settings_spdx_mit,
             "https://www.bouncycastle.org", listOf(LicenseText.MIT), holder = "Legion of the Bouncy Castle",
         ),
+        LicenseEntry(
+            "shizuku", R.string.settings_lib_shizuku, R.string.settings_spdx_mit,
+            "https://github.com/RikkaApps/Shizuku-API", listOf(LicenseText.MIT), holder = "RikkaW",
+        ),
         apache("material-symbols", R.string.settings_lib_symbols, "https://github.com/google/material-design-icons"),
     )
 

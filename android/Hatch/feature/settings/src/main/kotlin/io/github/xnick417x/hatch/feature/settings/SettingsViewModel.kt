@@ -7,6 +7,8 @@ import io.github.xnick417x.hatch.data.DualPane
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.SettingsRepository
 import io.github.xnick417x.hatch.data.ThemeMode
+import io.github.xnick417x.hatch.files.ShizukuAccess
+import io.github.xnick417x.hatch.files.ShizukuAnswer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -28,6 +30,8 @@ data class SettingsUiState(
     val category: SettingsCategory = SettingsCategory.APPEARANCE,
     // Null until it has been read.
     val about: AboutInfo? = null,
+    // Shizuku is running and allows Hatch.
+    val shizukuReady: Boolean = false,
 ) {
     val keepFree: Long get() = keepFreeDraft ?: settings.keepFree
     val engineUnavailable: Boolean get() = about?.engineAvailable == false
@@ -35,12 +39,16 @@ data class SettingsUiState(
 
 sealed interface SettingsEffect {
     data object SaveFailed : SettingsEffect
+    data object ShizukuNotRunning : SettingsEffect
+    data object ShizukuDenied : SettingsEffect
 }
 
 class SettingsViewModel(
     private val repository: SettingsRepository,
     private val loadAbout: suspend () -> AboutInfo,
     private val savedState: SavedStateHandle,
+    private val requestShizuku: suspend () -> ShizukuAnswer = { ShizukuAccess.request() },
+    private val shizukuReady: Flow<Boolean> = ShizukuAccess.ready,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -59,6 +67,7 @@ class SettingsViewModel(
 
     init {
         observe()
+        viewModelScope.launch { shizukuReady.collect { on -> _state.update { it.copy(shizukuReady = on) } } }
         viewModelScope.launch {
             val about = runCatching { loadAbout() }.getOrElse { e ->
                 if (e is CancellationException) throw e
@@ -127,6 +136,7 @@ class SettingsViewModel(
     fun setCreateSeparateArchives(on: Boolean) = write { it.copy(createSeparateArchives = on) }
 
     fun setShowHidden(on: Boolean) = write { it.copy(showHidden = on) }
+    fun setShowSystemFolders(on: Boolean) = write { it.copy(showSystemFolders = on) }
     fun setShowThumbnails(on: Boolean) = write { it.copy(showThumbnails = on) }
     fun setRemoteThumbnails(on: Boolean) = write { it.copy(remoteThumbnails = on) }
     fun setFoldersFirst(on: Boolean) = write { it.copy(sort = it.sort.copy(foldersFirst = on)) }
@@ -137,6 +147,21 @@ class SettingsViewModel(
     fun setConfirmDelete(on: Boolean) = write { it.copy(confirmDelete = on) }
     fun setLocalAppStorage(on: Boolean) = write { it.copy(localAppStorage = on) }
     fun setNetworkEnabled(on: Boolean) = write { it.copy(networkEnabled = on) }
+
+    // On asks Shizuku first, and shows the system folders it can open.
+    fun setShizukuAccess(on: Boolean) {
+        if (!on) {
+            write { it.copy(shizukuAccess = false) }
+            return
+        }
+        viewModelScope.launch {
+            when (requestShizuku()) {
+                ShizukuAnswer.GRANTED -> write { it.copy(shizukuAccess = true, showSystemFolders = true) }
+                ShizukuAnswer.DENIED -> _effects.send(SettingsEffect.ShizukuDenied)
+                ShizukuAnswer.NOT_RUNNING -> _effects.send(SettingsEffect.ShizukuNotRunning)
+            }
+        }
+    }
     fun setShowServersOnHome(on: Boolean) = write { it.copy(showServersOnHome = on) }
 
     private fun write(onFailure: () -> Unit = {}, transform: (Settings) -> Settings) {

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Adb
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Folder
@@ -66,6 +67,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -154,6 +156,7 @@ class SettingsActions(
     val setDeleteSourceDuringCompress: (Boolean) -> Unit = {},
     val setCreateSeparateArchives: (Boolean) -> Unit = {},
     val setShowHidden: (Boolean) -> Unit,
+    val setShowSystemFolders: (Boolean) -> Unit = {},
     val setShowThumbnails: (Boolean) -> Unit,
     val setRemoteThumbnails: (Boolean) -> Unit,
     val setFoldersFirst: (Boolean) -> Unit,
@@ -164,6 +167,7 @@ class SettingsActions(
     val setConfirmDelete: (Boolean) -> Unit,
     val setLocalAppStorage: (Boolean) -> Unit,
     val setNetworkEnabled: (Boolean) -> Unit = {},
+    val setShizukuAccess: (Boolean) -> Unit = {},
     val setShowServersOnHome: (Boolean) -> Unit = {},
     val requestAllFiles: () -> Unit,
     val requestNotifications: () -> Unit,
@@ -194,10 +198,14 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
 
     val saveFailed = stringResource(R.string.settings_save_failed)
+    val shizukuNotRunning = stringResource(R.string.settings_shizuku_not_running)
+    val shizukuDenied = stringResource(R.string.settings_shizuku_denied)
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 SettingsEffect.SaveFailed -> snackbar.showSnackbar(saveFailed)
+                SettingsEffect.ShizukuNotRunning -> snackbar.showSnackbar(shizukuNotRunning, duration = SnackbarDuration.Long)
+                SettingsEffect.ShizukuDenied -> snackbar.showSnackbar(shizukuDenied, duration = SnackbarDuration.Long)
             }
         }
     }
@@ -249,6 +257,7 @@ fun SettingsScreen(
             setDeleteSourceDuringCompress = viewModel::setDeleteSourceDuringCompress,
             setCreateSeparateArchives = viewModel::setCreateSeparateArchives,
             setShowHidden = viewModel::setShowHidden,
+            setShowSystemFolders = viewModel::setShowSystemFolders,
             setShowThumbnails = viewModel::setShowThumbnails,
             setRemoteThumbnails = viewModel::setRemoteThumbnails,
             setFoldersFirst = viewModel::setFoldersFirst,
@@ -259,6 +268,7 @@ fun SettingsScreen(
             setConfirmDelete = viewModel::setConfirmDelete,
             setLocalAppStorage = viewModel::setLocalAppStorage,
             setNetworkEnabled = viewModel::setNetworkEnabled,
+            setShizukuAccess = viewModel::setShizukuAccess,
             setShowServersOnHome = viewModel::setShowServersOnHome,
             requestAllFiles = requestAllFiles,
             requestNotifications = {
@@ -689,6 +699,13 @@ private fun FilesSection(state: SettingsUiState, actions: SettingsActions) {
             icon = Icons.Outlined.Visibility,
         )
         SwitchRow(
+            title = stringResource(R.string.settings_show_system),
+            summary = stringResource(R.string.settings_show_system_summary),
+            checked = s.showSystemFolders,
+            onCheckedChange = actions.setShowSystemFolders,
+            icon = Icons.Outlined.Memory,
+        )
+        SwitchRow(
             title = stringResource(R.string.settings_local_storage),
             summary = stringResource(R.string.settings_local_storage_summary),
             checked = s.localAppStorage,
@@ -708,6 +725,19 @@ private fun FilesSection(state: SettingsUiState, actions: SettingsActions) {
             checked = s.sort.foldersFirst,
             onCheckedChange = actions.setFoldersFirst,
             icon = Icons.Outlined.SortByAlpha,
+        )
+        SwitchRow(
+            title = stringResource(R.string.settings_shizuku),
+            summary = stringResource(
+                when {
+                    !s.shizukuAccess -> R.string.settings_shizuku_summary
+                    state.shizukuReady -> R.string.settings_shizuku_connected
+                    else -> R.string.settings_shizuku_waiting
+                },
+            ),
+            checked = s.shizukuAccess,
+            onCheckedChange = actions.setShizukuAccess,
+            icon = Icons.Outlined.Adb,
         )
         HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         SwitchRow(
@@ -811,20 +841,6 @@ private fun AboutSection(state: SettingsUiState, actions: SettingsActions) {
             },
             icon = Icons.Outlined.Memory,
         )
-        // Without the engine it can't be known, so the row hides.
-        if (about != null && about.engineAvailable) {
-            InfoRow(
-                title = stringResource(R.string.settings_rar_support),
-                value = stringResource(if (about.rarIncluded) R.string.settings_rar_extract_create else R.string.settings_rar5_extract_create),
-                icon = Icons.Outlined.Inventory2,
-                note = stringResource(if (about.rarIncluded) R.string.settings_rar_openrar_note else R.string.settings_rar_openrar_note_foss),
-            )
-        }
-        InfoRow(
-            title = stringResource(R.string.settings_privacy),
-            value = stringResource(R.string.settings_privacy_body),
-            icon = Icons.Outlined.PrivacyTip,
-        )
         LinkRow(
             title = stringResource(R.string.settings_website),
             summary = WEBSITE_URL,
@@ -852,6 +868,20 @@ private fun AboutSection(state: SettingsUiState, actions: SettingsActions) {
             onClick = actions.openSupport,
             icon = Icons.Outlined.LocalCafe,
             external = true,
+        )
+        // Without the engine it can't be known, so the row hides.
+        if (about != null && about.engineAvailable) {
+            InfoRow(
+                title = stringResource(R.string.settings_rar_support),
+                value = stringResource(if (about.rarIncluded) R.string.settings_rar_extract_create else R.string.settings_rar5_extract_create),
+                icon = Icons.Outlined.Inventory2,
+                note = stringResource(if (about.rarIncluded) R.string.settings_rar_openrar_note else R.string.settings_rar_openrar_note_foss),
+            )
+        }
+        InfoRow(
+            title = stringResource(R.string.settings_privacy),
+            value = stringResource(R.string.settings_privacy_body),
+            icon = Icons.Outlined.PrivacyTip,
         )
         LinkRow(
             title = stringResource(R.string.settings_licenses),

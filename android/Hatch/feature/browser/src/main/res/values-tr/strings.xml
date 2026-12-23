@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">Katı arşiv (daha küçük ama tek bir dosyayı açmak daha yavaş)</string>
     <string name="browser_compress_during_note">Yalnızca ZIP. Parola yok, bölme yok.</string>
     <string name="browser_enc_none">Şifreleme yok</string>
+    <string name="browser_shizuku_note">Bu klasör başka uygulamalara ait ve Hatch onu Shizuku ile değiştirir. Buradaki dosyaları silmek veya değiştirmek o uygulamaların çalışmasını durdurabilir.</string>
+    <string name="browser_msg_shizuku_too_big">Diğer uygulamaların klasörlerindeki 256 MB\'tan büyük dosyalar henüz açılamıyor</string>
 </resources>

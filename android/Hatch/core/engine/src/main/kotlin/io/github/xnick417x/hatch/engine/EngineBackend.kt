@@ -1,5 +1,11 @@
 package io.github.xnick417x.hatch.engine
 
+import java.io.File
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -9,6 +15,53 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+
+// Runs one extraction to its end outside Tasks. The archive must be kept.
+suspend fun EngineBackend.extractWhole(request: TaskRequest.Extract, onProgress: (Long, Long) -> Unit) {
+    require(request.keepArchive)
+    val primary = locate(request.archive).getOrNull()?.primary ?: request.archive
+    val ended = CompletableDeferred<Unit>()
+    val result = AtomicReference<Result<Unit>?>(null)
+    val listener = object : NativeListener {
+        override fun onUpdate(json: String) {
+            when (val u = runCatching { EngineJson.decodeFromString(EngineUpdate.serializer(), json) }.getOrNull()) {
+                is EngineUpdate.Extracted -> result.set(Result.success(Unit))
+                is EngineUpdate.Failed -> result.compareAndSet(null, Result.failure(EngineException(ErrorKind.FAILED, u.message, u.detail)))
+                is EngineUpdate.NoSpace -> result.set(Result.failure(EngineException(ErrorKind.FAILED, "not enough space", ErrorDetail("noSpace", more = u.plan.needed - u.plan.free))))
+                else -> Unit
+            }
+        }
+
+        override fun askPassword(wrong: Boolean): String? {
+            val kind = if (wrong) ErrorKind.WRONG_PASSWORD else ErrorKind.PASSWORD_NEEDED
+            result.set(Result.failure(EngineException(kind, "password needed", ErrorDetail(if (wrong) "wrongPassword" else "passwordNeeded"))))
+            return null
+        }
+
+        override fun confirmReplace(json: String): String? = null
+
+        override fun onFinished() {
+            ended.complete(Unit)
+        }
+    }
+    val id = start(request, listener).getOrThrow()
+    try {
+        while (withTimeoutOrNull(250) { ended.await() } == null) {
+            progress(id).let { if (it.size >= 2) onProgress(it[0], it[1]) }
+        }
+    } finally {
+        withContext(NonCancellable) {
+            if (!ended.isCompleted) {
+                stop(id)
+                ended.await()
+            }
+            free(id)
+            // A kept archive is whole, so an unfinished run leaves nothing to continue.
+            if (result.get()?.isSuccess != true) Archives.progressSuffixes.forEach { File(primary + it).delete() }
+        }
+    }
+    (result.get() ?: Result.failure(EngineException(ErrorKind.FAILED, "stopped"))).getOrThrow()
+}
 
 internal val EngineJson = Json {
     ignoreUnknownKeys = true

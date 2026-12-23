@@ -160,4 +160,9 @@
     <string name="files_download_failed_named">ดาวน์โหลด %1$s ไม่ได้</string>
     <string name="files_upload_failed_named">อัปโหลด %1$s ไม่ได้</string>
     <string name="files_volume_system">ระบบ</string>
+    <string name="files_shizuku_not_copied">คัดลอกไม่ได้</string>
+    <string name="files_shizuku_not_moved">ย้ายไม่ได้</string>
+    <string name="files_shizuku_original_kept">คัดลอกแล้ว แต่ลบต้นฉบับไม่ได้</string>
+    <string name="files_shizuku_protected">Hatch จะไม่เปลี่ยนแปลงโฟลเดอร์นี้ เพราะโทรศัพท์จำเป็นต้องใช้</string>
+    <string name="files_shizuku_stopped">Shizuku หยุดทำงานแล้ว เริ่มใหม่ในแอป Shizuku</string>
 </resources>

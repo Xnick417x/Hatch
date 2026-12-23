@@ -666,4 +666,6 @@
     <string name="browser_compress_solid">أرشيف متصل (أصغر حجمًا، لكن فتح ملف واحد أبطأ)</string>
     <string name="browser_compress_during_note">ZIP فقط. دون كلمات مرور ودون تقسيم.</string>
     <string name="browser_enc_none">بدون تشفير</string>
+    <string name="browser_shizuku_note">هذا المجلد يخص تطبيقات أخرى، ويغيّره Hatch عبر Shizuku. قد يؤدي حذف الملفات هنا أو تغييرها إلى توقف تلك التطبيقات عن العمل.</string>
+    <string name="browser_msg_shizuku_too_big">لا يمكن بعد فتح الملفات التي يزيد حجمها عن 256 ميغابايت في مجلدات التطبيقات الأخرى</string>
 </resources>

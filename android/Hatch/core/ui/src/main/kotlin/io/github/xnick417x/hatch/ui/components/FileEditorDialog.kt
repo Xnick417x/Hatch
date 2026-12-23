@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.files.extensionOf
 import io.github.xnick417x.hatch.ui.R
 import java.io.File
@@ -194,22 +195,26 @@ sealed interface EditorSource {
 }
 
 // A null charset means UTF-8, or what a byte order mark says.
-private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: String, cantRead: String, maxBytes: Int = MAX_EDITOR_BYTES, charset: java.nio.charset.Charset? = null): EditorLoaded {
+private suspend fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: String, cantRead: String, maxBytes: Int = MAX_EDITOR_BYTES, charset: java.nio.charset.Charset? = null): EditorLoaded {
     val file = File(path)
-    if (!file.exists() || !file.isFile) {
+    val viaShizuku = RootAccess.reads(path) && !file.canRead()
+    if (!viaShizuku && (!file.exists() || !file.isFile)) {
         return EditorLoaded("", 0, false, false, notFound)
     }
     return runCatching {
-        val total = file.length()
+        val shizukuRead = if (viaShizuku) RootAccess.readStart(path, maxBytes).getOrThrow() else null
+        val total = shizukuRead?.second ?: file.length()
         val truncated = total > maxBytes
         val toRead = total.coerceAtMost(maxBytes.toLong()).toInt()
-        val bytes = ByteArray(toRead)
-        var offset = 0
-        FileInputStream(file).use { input ->
-            while (offset < toRead) {
-                val n = input.read(bytes, offset, toRead - offset)
-                if (n <= 0) break
-                offset += n
+        val bytes = shizukuRead?.first ?: ByteArray(toRead)
+        var offset = shizukuRead?.first?.size ?: 0
+        if (shizukuRead == null) {
+            FileInputStream(file).use { input ->
+                while (offset < toRead) {
+                    val n = input.read(bytes, offset, toRead - offset)
+                    if (n <= 0) break
+                    offset += n
+                }
             }
         }
         val mark = bomOf(bytes, offset)?.takeIf { charset == null || it.first == charset }
@@ -221,7 +226,7 @@ private fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, notFound: 
             content = text,
             totalBytes = total,
             truncated = truncated,
-            writable = !forceReadOnly && file.canWrite() && !truncated && !notUtf8,
+            writable = !forceReadOnly && !truncated && !notUtf8 && RootAccess.canSave(path),
             notUtf8 = notUtf8,
             charset = cs,
             bom = mark != null,
@@ -238,12 +243,16 @@ private fun isStrictUtf8(bytes: ByteArray, length: Int): Boolean = runCatching {
         .decode(java.nio.ByteBuffer.wrap(bytes, 0, length))
 }.isSuccess
 
-private fun saveLocalEditorFile(path: String, content: String, charset: java.nio.charset.Charset = Charsets.UTF_8, bom: Boolean = false): Result<Unit> = runCatching {
+private suspend fun saveLocalEditorFile(path: String, content: String, charset: java.nio.charset.Charset = Charsets.UTF_8, bom: Boolean = false): Result<Unit> = runCatching {
     val target = File(path)
     val parent = target.parentFile
     val bytes = encodeText(content, charset, bom)
     if (parent == null) {
         target.writeBytes(bytes)
+        return@runCatching
+    }
+    if (RootAccess.neededToSave(path)) {
+        RootAccess.save(path, bytes).getOrThrow()
         return@runCatching
     }
     // A short unique name, so long names and two saves can't clash.

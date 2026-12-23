@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">அனுமதிக்கப்படவில்லை</string>
     <string name="settings_open_system_settings">அமைப்புகளைத் திற</string>
     <string name="settings_notifications_manage">சிஸ்டம் அமைப்புகளில் நிர்வகி</string>
-    <string name="settings_about_identity">Android க்கான Hatch (அதிகாரப்பூர்வமற்றது)</string>
+    <string name="settings_about_identity">Android இல் Hatch</string>
     <string name="settings_about_identity_body">மூல HatchZip இயந்திரத்தை அடிப்படையாகக் கொண்ட சுயாதீன Android கோப்பு மேலாளர்.</string>
     <string name="settings_app_version">ஆப்ஸ் பதிப்பு</string>
     <string name="settings_engine_version">HatchZip இயந்திரப் பதிப்பு</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">RAR ஆதரவு</string>
     <string name="settings_privacy">தனியுரிமை</string>
     <string name="settings_privacy_body">Hatch இல் பகுப்பாய்வு, விளம்பரங்கள், தொலைமானி எதுவும் இல்லை. நீங்கள் அமைக்கும் FTP/SFTP சேவையகங்களுக்கும் நீங்கள் தொடங்கும் உள்ளூர் Wi-Fi FTP சேவையகத்திற்கும் மட்டுமே நெட்வொர்க் அணுகல் பயன்படுத்தப்படுகிறது; சான்றுகள் இந்தச் சாதனத்திலேயே இருக்கும்.</string>
-    <string name="settings_android_repo">Android இல் Hatch</string>
+    <string name="settings_android_repo">Hatch இன் மூலக் குறியீடு</string>
     <string name="settings_website">Hatch இணையதளம்</string>
     <string name="settings_source_code">HatchZip அடிப்படையில் உருவாக்கப்பட்டது (மூலம்)</string>
     <string name="settings_support">Ko-fi இல் Hatch-ஐ ஆதரிக்கவும்</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">காப்பகத்திற்கு அருகில்</string>
     <string name="settings_extract_remembered_new">காப்பகத்தின் பெயரில் புதிய கோப்புறை</string>
     <string name="settings_rar_extract_create">பிரித்தெடுத்தல் மற்றும் உருவாக்குதல்</string>
-    <string name="settings_rar_openrar_note">RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
+    <string name="settings_rar_openrar_note">RAR காப்பகங்கள் Alexander Roshal உருவாக்கிய UnRAR மூலம் பிரித்தெடுக்கப்படுகின்றன; இது Xevrion இன் மூல HatchZip இயந்திரத்தின் பகுதி, UnRAR உரிமத்தின் கீழ் பயன்படுத்தப்படுகிறது. RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
     <string name="settings_rar5_extract_create">RAR 5 பிரித்தெடுத்தல் மற்றும் உருவாக்குதல்; RAR 4-க்கு Full பதிப்பு தேவை</string>
     <string name="settings_rar_openrar_note_foss">RAR காப்பகங்கள் OpenRAR மூலம் உருவாக்கப்பட்டு பிரித்தெடுக்கப்படுகின்றன; இது UnRAR அல்லது WinRAR குறியீடு எதுவும் இல்லாத, திறந்த மூல கிளீன்-ரூம் முறையிலான RAR 5 செயலாக்கம். RARLAB உடன் தொடர்பில்லை; RAR மற்றும் WinRAR அவற்றின் உரிமையாளர்களின் வர்த்தக முத்திரைகள்.</string>
     <string name="settings_delete_source_during_compress">சுருக்கும்போதே மூலத்தை நீக்கு</string>
     <string name="settings_delete_source_during_compress_summary">கோப்புகள் சேர்க்கப்படும்போதே அகற்று, அதனால் குறைந்த காலி இடம் போதும் (ZIP மட்டும்)</string>
     <string name="settings_category_network">நெட்வொர்க்</string>
     <string name="settings_category_network_summary">FTP/SFTP சர்வர்கள் மற்றும் சிறுபடங்கள்</string>
+    <string name="settings_shizuku_summary">ரூட் இல்லாமல் Android/data மற்றும் Android/obb இல் உள்ள பிற ஆப்ஸின் கோப்புறைகளைத் திறந்து மாற்றவும். Shizuku ஆப்ஸ் நிறுவப்பட்டுத் தொடங்கப்பட்டிருக்க வேண்டும்.</string>
+    <string name="settings_shizuku_not_running">Shizuku இயங்கவில்லை. Shizuku ஆப்ஸை நிறுவித் தொடங்கி, இதை மீண்டும் இயக்கவும்.</string>
+    <string name="settings_shizuku_denied">Shizuku, Hatch ஐ அனுமதிக்கவில்லை. Shizuku இன் ஆப்ஸ் பட்டியலில் அனுமதித்து, இதை மீண்டும் இயக்கவும்.</string>
+    <string name="settings_show_system">சிஸ்டம் கோப்புறைகளைக் காட்டு</string>
+    <string name="settings_show_system_summary">அகச் சேமிப்பகத்திலிருந்து / வரை மேலே சென்று ஃபோனின் சொந்தக் கோப்புறைகளைப் பார்க்கவும். Shizuku மேலும் பலவற்றைத் திறக்கும்.</string>
+    <string name="settings_shizuku_connected">இணைக்கப்பட்டது. Android/data, Android/obb மற்றும் மேலும் சிஸ்டம் கோப்புறைகளை Hatch திறக்க முடியும்.</string>
+    <string name="settings_shizuku_waiting">Shizuku-க்காகக் காத்திருக்கிறது. Shizuku ஆப்ஸில் அதைத் தொடங்கினால் Hatch தானாகவே மீண்டும் இணையும்.</string>
 </resources>

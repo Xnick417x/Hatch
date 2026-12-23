@@ -12,6 +12,7 @@ internal sealed interface PaneEvent {
     data class LongPress(val path: String) : PaneEvent
     data class Navigate(val path: String) : PaneEvent
     data object GoUp : PaneEvent
+    data object GoHome : PaneEvent
     data object Refresh : PaneEvent
     data object Retry : PaneEvent
     data object Search : PaneEvent

@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">Kumbukumbu imara (ndogo zaidi, lakini kufungua faili moja ni polepole)</string>
     <string name="browser_compress_during_note">ZIP pekee. Bila nenosiri, bila kugawanya.</string>
     <string name="browser_enc_none">Hakuna usimbaji fiche</string>
+    <string name="browser_shizuku_note">Folda hii ni ya programu nyingine, na Hatch huibadilisha kupitia Shizuku. Kufuta au kubadilisha faili hapa kunaweza kufanya programu hizo ziache kufanya kazi.</string>
+    <string name="browser_msg_shizuku_too_big">Faili zinazozidi MB 256 katika folda za programu nyingine bado haziwezi kufunguliwa</string>
 </resources>

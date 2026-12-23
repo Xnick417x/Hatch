@@ -82,7 +82,7 @@
     <string name="settings_not_allowed">Tidak diizinkan</string>
     <string name="settings_open_system_settings">Buka setelan</string>
     <string name="settings_notifications_manage">Kelola di setelan sistem</string>
-    <string name="settings_about_identity">Hatch untuk Android (Tidak resmi)</string>
+    <string name="settings_about_identity">Hatch di Android</string>
     <string name="settings_about_identity_body">Pengelola file Android independen yang dibangun di atas mesin HatchZip upstream.</string>
     <string name="settings_app_version">Versi aplikasi</string>
     <string name="settings_engine_version">Versi mesin HatchZip</string>
@@ -92,7 +92,7 @@
     <string name="settings_rar_support">Dukungan RAR</string>
     <string name="settings_privacy">Privasi</string>
     <string name="settings_privacy_body">Hatch tidak memiliki analitik, iklan, atau telemetri. Akses jaringan hanya digunakan untuk server FTP/SFTP yang Anda atur atau server FTP Wi-Fi lokal yang Anda mulai; kredensial tetap di perangkat ini.</string>
-    <string name="settings_android_repo">Hatch di Android</string>
+    <string name="settings_android_repo">Kode sumber Hatch</string>
     <string name="settings_website">Situs web Hatch</string>
     <string name="settings_source_code">Dibangun di atas HatchZip (upstream)</string>
     <string name="settings_support">Dukung Hatch di Ko-fi</string>
@@ -119,11 +119,18 @@
     <string name="settings_extract_remembered_here">di samping arsip</string>
     <string name="settings_extract_remembered_new">folder baru dengan nama arsip</string>
     <string name="settings_rar_extract_create">Ekstrak dan buat</string>
-    <string name="settings_rar_openrar_note">Arsip RAR dibuat dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
+    <string name="settings_rar_openrar_note">Arsip RAR diekstrak dengan UnRAR karya Alexander Roshal, yang merupakan bagian dari mesin HatchZip upstream milik Xevrion dan digunakan di bawah lisensi UnRAR. Arsip RAR dibuat dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
     <string name="settings_rar5_extract_create">Ekstrak RAR 5 dan buat; RAR 4 memerlukan versi Full</string>
     <string name="settings_rar_openrar_note_foss">Arsip RAR dibuat dan diekstrak dengan OpenRAR, implementasi RAR 5 sumber terbuka bergaya clean-room tanpa kode UnRAR atau WinRAR. Tidak berafiliasi dengan RARLAB; RAR dan WinRAR adalah merek dagang pemiliknya.</string>
     <string name="settings_delete_source_during_compress">Hapus sumber selama kompresi</string>
     <string name="settings_delete_source_during_compress_summary">Hapus file saat ditambahkan, sehingga ruang kosong yang dibutuhkan lebih sedikit (hanya ZIP)</string>
     <string name="settings_category_network">Jaringan</string>
     <string name="settings_category_network_summary">Server FTP/SFTP dan gambar mini</string>
+    <string name="settings_shizuku_summary">Buka dan ubah folder aplikasi lain di Android/data dan Android/obb tanpa root. Perlu aplikasi Shizuku yang terinstal dan sudah dimulai.</string>
+    <string name="settings_shizuku_not_running">Shizuku tidak berjalan. Instal aplikasi Shizuku dan mulai, lalu aktifkan ini lagi.</string>
+    <string name="settings_shizuku_denied">Shizuku tidak mengizinkan Hatch. Izinkan di daftar aplikasi Shizuku, lalu aktifkan ini lagi.</string>
+    <string name="settings_show_system">Tampilkan folder sistem</string>
+    <string name="settings_show_system_summary">Naik dari Penyimpanan internal hingga / dan lihat folder milik ponsel. Shizuku membuka lebih banyak folder.</string>
+    <string name="settings_shizuku_connected">Terhubung. Hatch dapat membuka Android/data, Android/obb, dan lebih banyak folder sistem.</string>
+    <string name="settings_shizuku_waiting">Menunggu Shizuku. Mulai di aplikasi Shizuku dan Hatch akan terhubung kembali sendiri.</string>
 </resources>

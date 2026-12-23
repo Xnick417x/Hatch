@@ -167,4 +167,9 @@
     <string name="files_download_failed_named">Hindi ma-download ang %1$s.</string>
     <string name="files_upload_failed_named">Hindi ma-upload ang %1$s.</string>
     <string name="files_volume_system">System</string>
+    <string name="files_shizuku_not_copied">Hindi ito nakopya.</string>
+    <string name="files_shizuku_not_moved">Hindi ito nailipat.</string>
+    <string name="files_shizuku_original_kept">Nakopya, pero hindi naalis ang orihinal.</string>
+    <string name="files_shizuku_protected">Hindi babaguhin ng Hatch ang folder na ito dahil kailangan ito ng telepono.</string>
+    <string name="files_shizuku_stopped">Huminto ang Shizuku. Simulan ulit ito sa Shizuku app.</string>
 </resources>

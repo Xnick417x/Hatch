@@ -1,7 +1,9 @@
 package io.github.xnick417x.hatch.app
 
+import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import android.os.Bundle
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -17,6 +19,8 @@ import io.github.xnick417x.hatch.engine.ExtractionService
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.FilesGraph
+import io.github.xnick417x.hatch.files.RootAccess
+import io.github.xnick417x.hatch.files.ShizukuAccess
 import io.github.xnick417x.hatch.files.StorageAccess
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +29,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -72,6 +79,28 @@ class HatchZipApp : Application(), SingletonImageLoader.Factory {
             files.operations.activePaths().any { Busy.touches(task, it) }
         }
         (engine.tasks as? EngineTaskRepository)?.openHeld = { link -> io.github.xnick417x.hatch.engine.HeldFiles.fdFor(this, link) }
+
+        ShizukuAccess.watch()
+        registerActivityLifecycleCallbacks(
+            object : ActivityLifecycleCallbacks {
+                override fun onActivityResumed(activity: Activity) {
+                    scope.launch { ShizukuAccess.check() }
+                }
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+                override fun onActivityStarted(activity: Activity) = Unit
+                override fun onActivityPaused(activity: Activity) = Unit
+                override fun onActivityStopped(activity: Activity) = Unit
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+                override fun onActivityDestroyed(activity: Activity) = Unit
+            },
+        )
+        scope.launch {
+            combine(data.settings.settings.map { it.shizukuAccess }, ShizukuAccess.ready) { on, ready -> on && ready }
+                .distinctUntilChanged().collect { RootAccess.shizuku = it }
+        }
+
+        // Left by a run that was killed; nothing else has started yet.
+        scope.launch { externalCacheDir?.let { RootAccess.clearWork(File(it, RootAccess.WORK)) } }
 
         RecentsRecorder(scope, engine.tasks, files.operations, data.places, RunSnapshots(java.io.File(filesDir, "recent-runs"))) { paths ->
             android.media.MediaScannerConnection.scanFile(this, paths.toTypedArray(), null, null)

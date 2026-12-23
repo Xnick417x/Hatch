@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">Hindi pinapayagan</string>
     <string name="settings_open_system_settings">Buksan ang mga setting</string>
     <string name="settings_notifications_manage">Pamahalaan sa mga setting ng system</string>
-    <string name="settings_about_identity">Hatch para sa Android (Hindi opisyal)</string>
+    <string name="settings_about_identity">Hatch sa Android</string>
     <string name="settings_about_identity_body">Independiyenteng file manager para sa Android na binuo sa upstream na HatchZip engine.</string>
     <string name="settings_app_version">Bersyon ng app</string>
     <string name="settings_engine_version">Bersyon ng HatchZip engine</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">Suporta sa RAR</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_body">Walang analytics, ads o telemetry ang Hatch. Ginagamit lang ang network access para sa mga FTP/SFTP server na iko-configure mo o sa lokal na Wi-Fi FTP server na sisimulan mo; nananatili sa device na ito ang mga kredensyal.</string>
-    <string name="settings_android_repo">Hatch sa Android</string>
+    <string name="settings_android_repo">Source code ng Hatch</string>
     <string name="settings_website">Website ng Hatch</string>
     <string name="settings_source_code">Binuo sa HatchZip (upstream)</string>
     <string name="settings_support">Suportahan ang Hatch sa Ko-fi</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">sa tabi ng archive</string>
     <string name="settings_extract_remembered_new">bagong folder na ipinangalan sa archive</string>
     <string name="settings_rar_extract_create">I-extract at gumawa</string>
-    <string name="settings_rar_openrar_note">Ginagawa ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
+    <string name="settings_rar_openrar_note">Ine-extract ang mga RAR archive gamit ang UnRAR ni Alexander Roshal, na bahagi ng upstream na HatchZip engine ni Xevrion at ginagamit sa ilalim ng UnRAR license. Ginagawa ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
     <string name="settings_rar5_extract_create">I-extract ang RAR 5 at gumawa; kailangan ng RAR 4 ang Full build</string>
     <string name="settings_rar_openrar_note_foss">Ginagawa at ine-extract ang mga RAR archive gamit ang OpenRAR, isang open-source at clean-room na implementasyon ng RAR 5 na walang code mula sa UnRAR o WinRAR. Hindi kaugnay ng RARLAB; ang RAR at WinRAR ay mga trademark ng kanilang may-ari.</string>
     <string name="settings_delete_source_during_compress">I-delete ang source habang nagco-compress</string>
     <string name="settings_delete_source_during_compress_summary">Alisin ang mga file habang idinadagdag, kaya mas kaunting libreng espasyo ang kailangan (ZIP lang)</string>
     <string name="settings_category_network">Network</string>
     <string name="settings_category_network_summary">Mga FTP/SFTP server at thumbnail</string>
+    <string name="settings_shizuku_summary">Buksan at baguhin ang mga folder ng ibang app sa Android/data at Android/obb nang walang root. Kailangang naka-install at nasimulan ang Shizuku app.</string>
+    <string name="settings_shizuku_not_running">Hindi gumagana ang Shizuku. I-install at simulan ang Shizuku app, saka i-on ulit ito.</string>
+    <string name="settings_shizuku_denied">Hindi pinayagan ng Shizuku ang Hatch. Payagan ito sa listahan ng app ng Shizuku, saka i-on ulit ito.</string>
+    <string name="settings_show_system">Ipakita ang mga folder ng system</string>
+    <string name="settings_show_system_summary">Umakyat mula sa Internal storage hanggang / at tingnan ang mga folder ng mismong telepono. Mas marami ang nabubuksan ng Shizuku.</string>
+    <string name="settings_shizuku_connected">Nakakonekta. Mabubuksan ng Hatch ang Android/data, Android/obb at higit pang folder ng system.</string>
+    <string name="settings_shizuku_waiting">Hinihintay ang Shizuku. Simulan ito sa Shizuku app at kusang kokonekta ulit ang Hatch.</string>
 </resources>

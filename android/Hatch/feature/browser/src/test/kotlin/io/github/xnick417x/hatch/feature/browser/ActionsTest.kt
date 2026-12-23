@@ -87,6 +87,18 @@ class ActionsTest {
     }
 
     @Test
+    fun shizukuFoldersKeepFileAndArchiveActions() {
+        val a = availableActions(listOf(file("/storage/emulated/0/Android/data/com.a/a.zip", kind = FileKind.ARCHIVE)), emptySet(), writable = true, engineAvailable = true, dualPane = false, viaShizuku = true)
+            .associate { it.action to it.enabled }
+        assertEquals(true, a[ItemAction.CUT])
+        assertEquals(true, a[ItemAction.DELETE])
+        assertEquals(true, a[ItemAction.RENAME])
+        assertEquals(true, a[ItemAction.EXTRACT_HERE])
+        assertEquals(true, a[ItemAction.EXTRACT_TO_FOLDER])
+        assertEquals(true, a[ItemAction.COMPRESS])
+    }
+
+    @Test
     fun htmlAndTextFilesExposeBuiltInEditorAndViewer() {
         val html = actions(file("/x/index.html"))
         assertEquals(true, html[ItemAction.VIEW_HTML])

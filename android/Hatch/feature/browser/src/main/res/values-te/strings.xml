@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">సాలిడ్ ఆర్కైవ్ (చిన్నది, కానీ ఒక ఫైల్‌ను తెరవడం నెమ్మదిగా ఉంటుంది)</string>
     <string name="browser_compress_during_note">ZIP మాత్రమే. పాస్‌వర్డ్ వద్దు, విభజన వద్దు.</string>
     <string name="browser_enc_none">ఎన్‌క్రిప్షన్ లేదు</string>
+    <string name="browser_shizuku_note">ఈ ఫోల్డర్ ఇతర యాప్‌లది, Hatch దీన్ని Shizuku ద్వారా మారుస్తుంది. ఇక్కడ ఫైళ్లను తొలగిస్తే లేదా మారిస్తే ఆ యాప్‌లు పనిచేయకపోవచ్చు.</string>
+    <string name="browser_msg_shizuku_too_big">ఇతర యాప్‌ల ఫోల్డర్‌లలో 256 MB కంటే పెద్ద ఫైల్‌లను ఇంకా తెరవలేరు</string>
 </resources>

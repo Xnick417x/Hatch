@@ -174,4 +174,9 @@
     <string name="files_download_failed_named">Impossible de télécharger %1$s.</string>
     <string name="files_upload_failed_named">Impossible d\'envoyer %1$s.</string>
     <string name="files_volume_system">Système</string>
+    <string name="files_shizuku_not_copied">La copie a échoué.</string>
+    <string name="files_shizuku_not_moved">Le déplacement a échoué.</string>
+    <string name="files_shizuku_original_kept">Copié, mais l\'original n\'a pas pu être supprimé.</string>
+    <string name="files_shizuku_protected">Hatch ne modifiera pas ce dossier, car le téléphone en a besoin.</string>
+    <string name="files_shizuku_stopped">Shizuku s\'est arrêté. Relancez-le dans l\'appli Shizuku.</string>
 </resources>

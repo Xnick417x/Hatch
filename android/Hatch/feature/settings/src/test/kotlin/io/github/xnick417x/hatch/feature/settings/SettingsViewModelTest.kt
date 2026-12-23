@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import io.github.xnick417x.hatch.data.DualPane
 import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.ThemeMode
+import io.github.xnick417x.hatch.files.ShizukuAnswer
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +44,7 @@ class SettingsViewModelTest {
         val vm = viewModel(repo)
         val cases: List<Pair<() -> Unit, (Settings) -> Boolean>> = listOf(
             { vm.setThemeMode(ThemeMode.DARK) } to { s -> s.themeMode == ThemeMode.DARK },
+            { vm.setShowSystemFolders(true) } to { s -> s.showSystemFolders },
             { vm.setDynamicColor(false) } to { s -> !s.dynamicColor },
             { vm.setPureBlack(true) } to { s -> s.pureBlack },
             { vm.setHighContrast(true) } to { s -> s.highContrast },
@@ -67,6 +69,27 @@ class SettingsViewModelTest {
             assertTrue("case $index reached the repository", check(repo.current.value))
             assertEquals("case $index reached the state", repo.current.value, vm.state.value.settings)
         }
+    }
+
+    @Test
+    fun turningShizukuOnShowsSystemFoldersAndOffLeavesThem() {
+        val repo = FakeSettingsRepository()
+        val vm = SettingsViewModel(repo, { about }, SavedStateHandle(), requestShizuku = { ShizukuAnswer.GRANTED })
+        vm.setShizukuAccess(true)
+        assertTrue(repo.current.value.shizukuAccess)
+        assertTrue(repo.current.value.showSystemFolders)
+        vm.setShizukuAccess(false)
+        assertFalse(repo.current.value.shizukuAccess)
+        assertTrue(repo.current.value.showSystemFolders)
+    }
+
+    @Test
+    fun shizukuNotRunningChangesNothing() {
+        val repo = FakeSettingsRepository()
+        val vm = SettingsViewModel(repo, { about }, SavedStateHandle(), requestShizuku = { ShizukuAnswer.NOT_RUNNING })
+        vm.setShizukuAccess(true)
+        assertFalse(repo.current.value.shizukuAccess)
+        assertFalse(repo.current.value.showSystemFolders)
     }
 
     @Test

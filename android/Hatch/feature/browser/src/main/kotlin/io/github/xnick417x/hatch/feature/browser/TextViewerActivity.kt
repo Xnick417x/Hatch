@@ -141,14 +141,16 @@ class TextViewerActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return
         }
+        val reachable = remember(path) { File(path).canRead() }
         if (large == true) {
             LargeTextViewer(path, editable = true) { finish() }
         } else {
             SharedFileEditorDialog(
                 source = EditorSource.LocalFile(path = path, readOnly = false),
                 initialHtmlPreview = html,
-                onOpenWith = { FilesGraph.get(this).opener.openWith(path) },
-                onShare = { FilesGraph.get(this).opener.share(listOf(path)) },
+                // Other apps can't reach a file only Shizuku can read.
+                onOpenWith = if (reachable) ({ FilesGraph.get(this).opener.openWith(path) }) else null,
+                onShare = if (reachable) ({ FilesGraph.get(this).opener.share(listOf(path)) }) else null,
                 location = path,
                 lineMode = lineEditorOn(),
                 onLineModeChange = ::setLineEditor,

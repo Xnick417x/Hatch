@@ -501,4 +501,6 @@
     <string name="browser_compress_solid">ไฟล์บีบอัดแบบโซลิด (เล็กกว่า แต่เปิดไฟล์เดียวช้ากว่า)</string>
     <string name="browser_compress_during_note">ZIP เท่านั้น ไม่มีรหัสผ่าน ไม่แบ่งไฟล์</string>
     <string name="browser_enc_none">ไม่เข้ารหัส</string>
+    <string name="browser_shizuku_note">โฟลเดอร์นี้เป็นของแอปอื่น และ Hatch เปลี่ยนแปลงผ่าน Shizuku การลบหรือเปลี่ยนไฟล์ที่นี่อาจทำให้แอปเหล่านั้นใช้งานไม่ได้</string>
+    <string name="browser_msg_shizuku_too_big">ยังเปิดไฟล์ที่ใหญ่กว่า 256 MB ในโฟลเดอร์ของแอปอื่นไม่ได้</string>
 </resources>

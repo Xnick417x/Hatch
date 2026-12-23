@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">परवानगी नाही</string>
     <string name="settings_open_system_settings">सेटिंग्ज उघडा</string>
     <string name="settings_notifications_manage">सिस्टम सेटिंग्जमध्ये व्यवस्थापित करा</string>
-    <string name="settings_about_identity">Android साठी Hatch (अनधिकृत)</string>
+    <string name="settings_about_identity">Android वर Hatch</string>
     <string name="settings_about_identity_body">अपस्ट्रीम HatchZip इंजिनवर बनलेला स्वतंत्र Android फाइल मॅनेजर.</string>
     <string name="settings_app_version">अ‍ॅप आवृत्ती</string>
     <string name="settings_engine_version">HatchZip इंजिन आवृत्ती</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">RAR सपोर्ट</string>
     <string name="settings_privacy">गोपनीयता</string>
     <string name="settings_privacy_body">Hatch मध्ये कोणतेही अ‍ॅनालिटिक्स, जाहिराती किंवा टेलिमेट्री नाही. नेटवर्कचा वापर फक्त तुम्ही कॉन्फिगर केलेल्या FTP/SFTP सर्व्हरसाठी किंवा तुम्ही सुरू केलेल्या लोकल Wi-Fi FTP सर्व्हरसाठी होतो; क्रेडेन्शियल्स याच डिव्हाइसवर राहतात.</string>
-    <string name="settings_android_repo">Android वर Hatch</string>
+    <string name="settings_android_repo">Hatch चा सोर्स कोड</string>
     <string name="settings_website">Hatch वेबसाइट</string>
     <string name="settings_source_code">HatchZip वर आधारित (अपस्ट्रीम)</string>
     <string name="settings_support">Ko-fi वर Hatch ला पाठिंबा द्या</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">आर्काइव्हच्या शेजारी</string>
     <string name="settings_extract_remembered_new">आर्काइव्हच्या नावाचा नवीन फोल्डर</string>
     <string name="settings_rar_extract_create">एक्स्ट्रॅक्ट करणे आणि तयार करणे</string>
-    <string name="settings_rar_openrar_note">RAR आर्काइव्ह OpenRAR ने तयार होतात; हे RAR 5 चे ओपन-सोर्स क्लीन-रूम अंमलबजावणी असून यात UnRAR किंवा WinRAR चा कोणताही कोड नाही. RARLAB शी संबंधित नाही; RAR आणि WinRAR हे त्यांच्या मालकांचे ट्रेडमार्क आहेत.</string>
+    <string name="settings_rar_openrar_note">RAR आर्काइव्ह Alexander Roshal यांच्या UnRAR ने काढले जातात; ते Xevrion च्या अपस्ट्रीम HatchZip इंजिनचा भाग असून UnRAR परवान्याखाली वापरले जाते. RAR आर्काइव्ह OpenRAR ने तयार होतात; हे RAR 5 चे ओपन-सोर्स क्लीन-रूम अंमलबजावणी असून यात UnRAR किंवा WinRAR चा कोणताही कोड नाही. RARLAB शी संबंधित नाही; RAR आणि WinRAR हे त्यांच्या मालकांचे ट्रेडमार्क आहेत.</string>
     <string name="settings_rar5_extract_create">RAR 5 एक्स्ट्रॅक्ट करणे आणि तयार करणे; RAR 4 साठी Full बिल्ड लागते</string>
     <string name="settings_rar_openrar_note_foss">RAR आर्काइव्ह OpenRAR ने तयार आणि एक्स्ट्रॅक्ट होतात; हे RAR 5 चे ओपन-सोर्स क्लीन-रूम अंमलबजावणी असून यात UnRAR किंवा WinRAR चा कोणताही कोड नाही. RARLAB शी संबंधित नाही; RAR आणि WinRAR हे त्यांच्या मालकांचे ट्रेडमार्क आहेत.</string>
     <string name="settings_delete_source_during_compress">कॉम्प्रेशन करताना स्रोत हटवा</string>
     <string name="settings_delete_source_during_compress_summary">फाइल्स जोडल्या जाताच काढा, त्यामुळे कमी मोकळी जागा लागते (फक्त ZIP)</string>
     <string name="settings_category_network">नेटवर्क</string>
     <string name="settings_category_network_summary">FTP/SFTP सर्व्हर आणि थंबनेल</string>
+    <string name="settings_shizuku_summary">रूटशिवाय Android/data आणि Android/obb मधील इतर अ‍ॅप्सचे फोल्डर उघडा आणि बदला. त्यासाठी Shizuku अ‍ॅप इंस्टॉल आणि सुरू असायला हवे.</string>
+    <string name="settings_shizuku_not_running">Shizuku सुरू नाही. Shizuku अ‍ॅप इंस्टॉल करून सुरू करा, मग हे पुन्हा चालू करा.</string>
+    <string name="settings_shizuku_denied">Shizuku ने Hatch ला परवानगी दिली नाही. Shizuku च्या अ‍ॅप सूचीत परवानगी द्या, मग हे पुन्हा चालू करा.</string>
+    <string name="settings_show_system">सिस्टम फोल्डर दाखवा</string>
+    <string name="settings_show_system_summary">अंतर्गत स्टोरेजमधून वर / पर्यंत जा आणि फोनचे स्वतःचे फोल्डर पहा. Shizuku त्यांपैकी आणखी उघडते.</string>
+    <string name="settings_shizuku_connected">कनेक्ट झाले. Hatch Android/data, Android/obb आणि आणखी सिस्टम फोल्डर उघडू शकते.</string>
+    <string name="settings_shizuku_waiting">Shizuku ची वाट पाहत आहे. ते Shizuku अ‍ॅपमध्ये सुरू करा, Hatch आपोआप पुन्हा कनेक्ट होईल.</string>
 </resources>

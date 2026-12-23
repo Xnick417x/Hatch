@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">Solid na archive (mas maliit, pero mas mabagal buksan ang isang file)</string>
     <string name="browser_compress_during_note">ZIP lang. Walang password, walang hati.</string>
     <string name="browser_enc_none">Walang encryption</string>
+    <string name="browser_shizuku_note">Pag-aari ng ibang app ang folder na ito, at binabago ito ng Hatch sa pamamagitan ng Shizuku. Kapag nagbura o nagbago ng mga file dito, maaaring hindi na gumana ang mga app na iyon.</string>
+    <string name="browser_msg_shizuku_too_big">Hindi pa mabubuksan ang mga file na lampas 256 MB sa mga folder ng ibang app</string>
 </resources>

@@ -501,4 +501,6 @@
     <string name="browser_compress_solid">Arsip solid (lebih kecil, tetapi membuka satu file lebih lambat)</string>
     <string name="browser_compress_during_note">Hanya ZIP. Tanpa sandi, tanpa pemisahan.</string>
     <string name="browser_enc_none">Tanpa enkripsi</string>
+    <string name="browser_shizuku_note">Folder ini milik aplikasi lain, dan Hatch mengubahnya lewat Shizuku. Menghapus atau mengubah file di sini dapat membuat aplikasi itu berhenti berfungsi.</string>
+    <string name="browser_msg_shizuku_too_big">File di atas 256 MB di folder aplikasi lain belum bisa dibuka</string>
 </resources>

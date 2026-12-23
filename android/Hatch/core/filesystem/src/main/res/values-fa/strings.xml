@@ -167,4 +167,9 @@
     <string name="files_download_failed_named">%1$s بارگیری نشد.</string>
     <string name="files_upload_failed_named">%1$s بارگذاری نشد.</string>
     <string name="files_volume_system">سیستم</string>
+    <string name="files_shizuku_not_copied">کپی نشد.</string>
+    <string name="files_shizuku_not_moved">منتقل نشد.</string>
+    <string name="files_shizuku_original_kept">کپی شد، اما نسخهٔ اصلی حذف نشد.</string>
+    <string name="files_shizuku_protected">Hatch این پوشه را تغییر نمی‌دهد، چون گوشی به آن نیاز دارد.</string>
+    <string name="files_shizuku_stopped">Shizuku متوقف شده است. آن را در برنامهٔ Shizuku دوباره راه‌اندازی کنید.</string>
 </resources>

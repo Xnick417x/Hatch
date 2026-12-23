@@ -501,4 +501,6 @@
     <string name="browser_compress_solid">솔리드 압축 (더 작지만 파일 하나를 여는 데 더 느림)</string>
     <string name="browser_compress_during_note">ZIP만 가능. 비밀번호 없이, 분할 없이.</string>
     <string name="browser_enc_none">암호화 없음</string>
+    <string name="browser_shizuku_note">이 폴더는 다른 앱의 것이며 Hatch는 Shizuku를 통해 변경합니다. 여기서 파일을 삭제하거나 변경하면 해당 앱이 작동하지 않을 수 있습니다.</string>
+    <string name="browser_msg_shizuku_too_big">다른 앱의 폴더에 있는 256MB 초과 파일은 아직 열 수 없습니다</string>
 </resources>

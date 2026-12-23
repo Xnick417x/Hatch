@@ -167,4 +167,9 @@
     <string name="files_download_failed_named">%1$s डाउनलोड नहीं किया जा सका।</string>
     <string name="files_upload_failed_named">%1$s अपलोड नहीं किया जा सका।</string>
     <string name="files_volume_system">सिस्टम</string>
+    <string name="files_shizuku_not_copied">इसे कॉपी नहीं किया जा सका।</string>
+    <string name="files_shizuku_not_moved">इसे ले जाया नहीं जा सका।</string>
+    <string name="files_shizuku_original_kept">कॉपी हो गया, लेकिन मूल को हटाया नहीं जा सका।</string>
+    <string name="files_shizuku_protected">Hatch इस फ़ोल्डर को नहीं बदलेगा, क्योंकि फ़ोन को इसकी ज़रूरत है।</string>
+    <string name="files_shizuku_stopped">Shizuku बंद हो गया है। इसे Shizuku ऐप में फिर से शुरू करें।</string>
 </resources>

@@ -160,4 +160,9 @@
     <string name="files_download_failed_named">Không thể tải xuống %1$s.</string>
     <string name="files_upload_failed_named">Không thể tải lên %1$s.</string>
     <string name="files_volume_system">Hệ thống</string>
+    <string name="files_shizuku_not_copied">Không thể sao chép.</string>
+    <string name="files_shizuku_not_moved">Không thể di chuyển.</string>
+    <string name="files_shizuku_original_kept">Đã sao chép nhưng không thể xóa bản gốc.</string>
+    <string name="files_shizuku_protected">Hatch sẽ không thay đổi thư mục này vì điện thoại cần nó.</string>
+    <string name="files_shizuku_stopped">Shizuku đã dừng. Hãy khởi động lại trong ứng dụng Shizuku.</string>
 </resources>

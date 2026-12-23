@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">غیرمجاز</string>
     <string name="settings_open_system_settings">باز کردن تنظیمات</string>
     <string name="settings_notifications_manage">مدیریت در تنظیمات سیستم</string>
-    <string name="settings_about_identity">Hatch برای Android (غیررسمی)</string>
+    <string name="settings_about_identity">Hatch در Android</string>
     <string name="settings_about_identity_body">مدیر فایل مستقل Android که بر پایهٔ موتور اصلی HatchZip ساخته شده است.</string>
     <string name="settings_app_version">نسخهٔ برنامه</string>
     <string name="settings_engine_version">نسخهٔ موتور HatchZip</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">پشتیبانی RAR</string>
     <string name="settings_privacy">حریم خصوصی</string>
     <string name="settings_privacy_body">Hatch تحلیل‌گر، تبلیغات یا داده‌سنجی از راه دور ندارد. دسترسی به شبکه فقط برای سرورهای FTP/SFTP که پیکربندی می‌کنید یا سرور FTP محلی روی Wi-Fi که راه می‌اندازید استفاده می‌شود؛ اطلاعات ورود در همین دستگاه می‌ماند.</string>
-    <string name="settings_android_repo">Hatch در Android</string>
+    <string name="settings_android_repo">کد منبع Hatch</string>
     <string name="settings_website">وب‌سایت Hatch</string>
     <string name="settings_source_code">ساخته‌شده بر پایهٔ HatchZip (منبع اصلی)</string>
     <string name="settings_support">حمایت از Hatch در Ko-fi</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">کنار بایگانی</string>
     <string name="settings_extract_remembered_new">پوشهٔ جدید به نام بایگانی</string>
     <string name="settings_rar_extract_create">استخراج و ساخت</string>
-    <string name="settings_rar_openrar_note">بایگانی‌های RAR با OpenRAR ساخته می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
+    <string name="settings_rar_openrar_note">بایگانی‌های RAR با UnRAR اثر Alexander Roshal استخراج می‌شوند که بخشی از موتور اصلی HatchZip از Xevrion است و تحت مجوز UnRAR استفاده می‌شود. بایگانی‌های RAR با OpenRAR ساخته می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
     <string name="settings_rar5_extract_create">استخراج RAR 5 و ساخت؛ RAR 4 به نسخهٔ Full نیاز دارد</string>
     <string name="settings_rar_openrar_note_foss">بایگانی‌های RAR با OpenRAR ساخته و استخراج می‌شوند؛ پیاده‌سازی متن‌باز و «اتاق تمیز» از RAR 5 که هیچ کدی از UnRAR یا WinRAR ندارد. وابسته به RARLAB نیست؛ RAR و WinRAR نشان‌های تجاری صاحبانشان هستند.</string>
     <string name="settings_delete_source_during_compress">حذف منبع حین فشرده‌سازی</string>
     <string name="settings_delete_source_during_compress_summary">فایل‌ها هنگام افزوده شدن حذف شوند تا فضای خالی کمتری لازم باشد (فقط ZIP)</string>
     <string name="settings_category_network">شبکه</string>
     <string name="settings_category_network_summary">سرورهای FTP/SFTP و تصاویر بندانگشتی</string>
+    <string name="settings_shizuku_summary">پوشه‌های برنامه‌های دیگر در Android/data و Android/obb را بدون روت باز کنید و تغییر دهید. برنامهٔ Shizuku باید نصب و راه‌اندازی شده باشد.</string>
+    <string name="settings_shizuku_not_running">‏Shizuku در حال اجرا نیست. برنامهٔ Shizuku را نصب و راه‌اندازی کنید، سپس این گزینه را دوباره روشن کنید.</string>
+    <string name="settings_shizuku_denied">‏Shizuku به Hatch اجازه نداد. در فهرست برنامه‌های Shizuku به آن اجازه دهید، سپس این گزینه را دوباره روشن کنید.</string>
+    <string name="settings_show_system">نمایش پوشه‌های سیستم</string>
+    <string name="settings_show_system_summary">از حافظهٔ داخلی تا / بالا بروید و پوشه‌های خود گوشی را ببینید. Shizuku تعداد بیشتری از آن‌ها را باز می‌کند.</string>
+    <string name="settings_shizuku_connected">متصل است. Hatch می‌تواند Android/data و Android/obb و پوشه‌های سیستمی بیشتری را باز کند.</string>
+    <string name="settings_shizuku_waiting">در انتظار Shizuku. آن را در برنامهٔ Shizuku راه‌اندازی کنید تا Hatch خودکار دوباره متصل شود.</string>
 </resources>

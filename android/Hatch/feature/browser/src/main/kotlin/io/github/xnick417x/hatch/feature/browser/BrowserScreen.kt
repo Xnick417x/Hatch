@@ -40,6 +40,7 @@ fun BrowserScreen(
     onOpenSettings: () -> Unit,
     onOpenSearch: (root: String) -> Unit,
     onExitRoot: (() -> Unit)?,
+    onHome: () -> Unit,
     onPathChanged: (String) -> Unit = {},
     dualPane: Boolean = false,
     dualPaneMode: Boolean = false,
@@ -143,6 +144,7 @@ fun BrowserScreen(
             onOpenSettings = onOpenSettings,
             onOpenSearch = onOpenSearch,
             onExitRoot = onExitRoot,
+            onHome = onHome,
             modifier = modifier,
         )
         return
@@ -226,6 +228,7 @@ fun BrowserScreen(
                 onOpenSettings = onOpenSettings,
                 onOpenSearch = onOpenSearch,
                 onExitRoot = onExitRoot,
+                onHome = onHome,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             VerticalDivider()
@@ -250,6 +253,7 @@ fun BrowserScreen(
                 onOpenSettings = onOpenSettings,
                 onOpenSearch = onOpenSearch,
                 onExitRoot = onExitRoot,
+                onHome = onHome,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
@@ -313,6 +317,7 @@ private fun DualPaneSlot(
     onOpenSettings: () -> Unit,
     onOpenSearch: (String) -> Unit,
     onExitRoot: (() -> Unit)?,
+    onHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (source) {
@@ -330,6 +335,7 @@ private fun DualPaneSlot(
             onOpenSettings = onOpenSettings,
             onOpenSearch = onOpenSearch,
             onExitRoot = onExitRoot,
+            onHome = onHome,
             directDualPane = directDualPane,
             skipMoveConfirm = skipMoveConfirm,
             onSkipMoveConfirmChange = onSkipMoveConfirmChange,

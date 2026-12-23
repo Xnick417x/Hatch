@@ -167,4 +167,9 @@
     <string name="files_download_failed_named">%1$s indirilemedi.</string>
     <string name="files_upload_failed_named">%1$s yüklenemedi.</string>
     <string name="files_volume_system">Sistem</string>
+    <string name="files_shizuku_not_copied">Kopyalanamadı.</string>
+    <string name="files_shizuku_not_moved">Taşınamadı.</string>
+    <string name="files_shizuku_original_kept">Kopyalandı ancak özgün öğe kaldırılamadı.</string>
+    <string name="files_shizuku_protected">Telefonun bu klasöre ihtiyacı olduğu için Hatch onu değiştirmez.</string>
+    <string name="files_shizuku_stopped">Shizuku durdu. Shizuku uygulamasından yeniden başlatın.</string>
 </resources>

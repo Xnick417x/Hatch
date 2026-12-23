@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">İzin verilmedi</string>
     <string name="settings_open_system_settings">Ayarları aç</string>
     <string name="settings_notifications_manage">Sistem ayarlarında yönet</string>
-    <string name="settings_about_identity">Android için Hatch (Gayriresmî)</string>
+    <string name="settings_about_identity">Android\'de Hatch</string>
     <string name="settings_about_identity_body">Orijinal HatchZip motoru üzerine kurulu bağımsız Android dosya yöneticisi.</string>
     <string name="settings_app_version">Uygulama sürümü</string>
     <string name="settings_engine_version">HatchZip motoru sürümü</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">RAR desteği</string>
     <string name="settings_privacy">Gizlilik</string>
     <string name="settings_privacy_body">Hatch\'te analiz, reklam veya telemetri yoktur. Ağ erişimi yalnızca yapılandırdığınız FTP/SFTP sunucuları veya başlattığınız yerel Wi-Fi FTP sunucusu için kullanılır; kimlik bilgileri bu cihazda kalır.</string>
-    <string name="settings_android_repo">Android\'de Hatch</string>
+    <string name="settings_android_repo">Hatch kaynak kodu</string>
     <string name="settings_website">Hatch web sitesi</string>
     <string name="settings_source_code">HatchZip üzerine kurulu (orijinal)</string>
     <string name="settings_support">Hatch\'i Ko-fi\'de destekle</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">arşivin yanına</string>
     <string name="settings_extract_remembered_new">arşivin adını taşıyan yeni bir klasöre</string>
     <string name="settings_rar_extract_create">Çıkarma ve oluşturma</string>
-    <string name="settings_rar_openrar_note">RAR arşivleri, UnRAR veya WinRAR kodu içermeyen, açık kaynaklı ve temiz oda yöntemiyle yazılmış bir RAR 5 uygulaması olan OpenRAR ile oluşturulur. RARLAB ile bağlantılı değildir; RAR ve WinRAR sahiplerinin ticari markalarıdır.</string>
+    <string name="settings_rar_openrar_note">RAR arşivleri, Alexander Roshal\'ın UnRAR yazılımıyla çıkarılır; UnRAR, Xevrion\'un orijinal HatchZip motorunun parçasıdır ve UnRAR lisansı altında kullanılır. RAR arşivleri, UnRAR veya WinRAR kodu içermeyen, açık kaynaklı ve temiz oda yöntemiyle yazılmış bir RAR 5 uygulaması olan OpenRAR ile oluşturulur. RARLAB ile bağlantılı değildir; RAR ve WinRAR sahiplerinin ticari markalarıdır.</string>
     <string name="settings_rar5_extract_create">RAR 5 çıkarma ve oluşturma; RAR 4 için Full sürümü gerekir</string>
     <string name="settings_rar_openrar_note_foss">RAR arşivleri, UnRAR veya WinRAR kodu içermeyen, açık kaynaklı ve temiz oda yöntemiyle yazılmış bir RAR 5 uygulaması olan OpenRAR ile oluşturulur ve çıkarılır. RARLAB ile bağlantılı değildir; RAR ve WinRAR sahiplerinin ticari markalarıdır.</string>
     <string name="settings_delete_source_during_compress">Sıkıştırma sırasında kaynağı sil</string>
     <string name="settings_delete_source_during_compress_summary">Dosyaları eklendikçe kaldır, böylece daha az boş alan gerekir (yalnızca ZIP)</string>
     <string name="settings_category_network">Ağ</string>
     <string name="settings_category_network_summary">FTP/SFTP sunucuları ve küçük resimler</string>
+    <string name="settings_shizuku_summary">Android/data ve Android/obb içindeki diğer uygulama klasörlerini root olmadan açın ve değiştirin. Shizuku uygulamasının yüklü ve başlatılmış olması gerekir.</string>
+    <string name="settings_shizuku_not_running">Shizuku çalışmıyor. Shizuku uygulamasını yükleyip başlatın, sonra bunu yeniden açın.</string>
+    <string name="settings_shizuku_denied">Shizuku, Hatch\'e izin vermedi. Shizuku\'nun uygulama listesinden izin verin, sonra bunu yeniden açın.</string>
+    <string name="settings_show_system">Sistem klasörlerini göster</string>
+    <string name="settings_show_system_summary">Dahili depolamadan / konumuna kadar çıkıp telefonun kendi klasörlerine bakın. Shizuku daha fazlasını açar.</string>
+    <string name="settings_shizuku_connected">Bağlı. Hatch; Android/data, Android/obb ve daha fazla sistem klasörünü açabilir.</string>
+    <string name="settings_shizuku_waiting">Shizuku bekleniyor. Shizuku uygulamasında başlatın, Hatch kendiliğinden yeniden bağlanır.</string>
 </resources>

@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">Solides Archiv (kleiner, aber einzelne Dateien öffnen langsamer)</string>
     <string name="browser_compress_during_note">Nur ZIP. Kein Passwort, keine Aufteilung.</string>
     <string name="browser_enc_none">Keine Verschlüsselung</string>
+    <string name="browser_shizuku_note">Dieser Ordner gehört anderen Apps, Hatch ändert ihn über Shizuku. Wenn du hier Dateien löschst oder änderst, funktionieren diese Apps vielleicht nicht mehr.</string>
+    <string name="browser_msg_shizuku_too_big">Dateien über 256 MB in Ordnern anderer Apps können noch nicht geöffnet werden</string>
 </resources>

@@ -95,7 +95,7 @@
     <string name="settings_notifications_manage">Manage in system settings</string>
 
     <!-- About -->
-    <string name="settings_about_identity">Hatch for Android (Unofficial)</string>
+    <string name="settings_about_identity">Hatch on Android</string>
     <string name="settings_about_identity_body">Independent Android file manager built on the upstream HatchZip engine.</string>
     <string name="settings_app_version">App version</string>
     <string name="settings_engine_version">HatchZip engine version</string>
@@ -105,7 +105,7 @@
     <string name="settings_rar_support">RAR support</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_privacy_body">Hatch has no analytics, ads or telemetry. Network access is used only for FTP/SFTP servers you configure or the local Wi-Fi FTP server you start; credentials stay on this device.</string>
-    <string name="settings_android_repo">Hatch on Android</string>
+    <string name="settings_android_repo">Hatch\'s Source</string>
     <string name="settings_website">Hatch website</string>
     <string name="settings_source_code">Built on HatchZip (upstream)</string>
     <string name="settings_support">Support Hatch on Ko-fi</string>
@@ -174,11 +174,20 @@
     <string name="settings_extract_remembered_here">next to the archive</string>
     <string name="settings_extract_remembered_new">a new folder named after the archive</string>
     <string name="settings_rar_extract_create">Extract and create</string>
-    <string name="settings_rar_openrar_note">RAR archives are made with OpenRAR, an open-source, clean-room RAR 5 implementation with no UnRAR or WinRAR code. Not affiliated with RARLAB; RAR and WinRAR are trademarks of their owners.</string>
+    <string name="settings_rar_openrar_note">RAR archives are extracted with UnRAR by Alexander Roshal, which is part of Xevrion\'s upstream HatchZip engine and used under the UnRAR license. RAR archives are made with OpenRAR, an open-source, clean-room RAR 5 implementation with no UnRAR or WinRAR code. Not affiliated with RARLAB; RAR and WinRAR are trademarks of their owners.</string>
     <string name="settings_rar5_extract_create">Extract RAR 5 and create; RAR 4 needs the Full build</string>
     <string name="settings_rar_openrar_note_foss">RAR archives are made and extracted with OpenRAR, an open-source, clean-room RAR 5 implementation with no UnRAR or WinRAR code. Not affiliated with RARLAB; RAR and WinRAR are trademarks of their owners.</string>
     <string name="settings_delete_source_during_compress">Delete source during compression</string>
     <string name="settings_delete_source_during_compress_summary">Remove files as they are added, so less free space is needed (ZIP only)</string>
     <string name="settings_category_network">Network</string>
     <string name="settings_category_network_summary">FTP/SFTP servers and thumbnails</string>
+    <string name="settings_shizuku_summary">Open and change other apps\' folders in Android/data and Android/obb without root. Needs the Shizuku app, installed and started.</string>
+    <string name="settings_shizuku_not_running">Shizuku is not running. Install the Shizuku app and start it, then turn this on again.</string>
+    <string name="settings_shizuku_denied">Shizuku did not allow Hatch. Allow it in the Shizuku app\'s list of apps, then turn this on again.</string>
+    <string name="settings_shizuku" translatable="false">Shizuku</string>
+    <string name="settings_lib_shizuku" translatable="false">Shizuku API</string>
+    <string name="settings_show_system">Show system folders</string>
+    <string name="settings_show_system_summary">Go up from Internal storage to / and look through the phone\'s own folders. Shizuku opens more of them.</string>
+    <string name="settings_shizuku_connected">Connected. Hatch can open Android/data, Android/obb and more system folders.</string>
+    <string name="settings_shizuku_waiting">Waiting for Shizuku. Start it in the Shizuku app and Hatch reconnects by itself.</string>
 </resources>

@@ -82,7 +82,7 @@
     <string name="settings_not_allowed">ไม่อนุญาต</string>
     <string name="settings_open_system_settings">เปิดการตั้งค่า</string>
     <string name="settings_notifications_manage">จัดการในการตั้งค่าระบบ</string>
-    <string name="settings_about_identity">Hatch สำหรับ Android (ไม่เป็นทางการ)</string>
+    <string name="settings_about_identity">Hatch บน Android</string>
     <string name="settings_about_identity_body">ตัวจัดการไฟล์ Android อิสระที่สร้างบนเอนจิน HatchZip ต้นทาง</string>
     <string name="settings_app_version">เวอร์ชันแอป</string>
     <string name="settings_engine_version">เวอร์ชันเอนจิน HatchZip</string>
@@ -92,7 +92,7 @@
     <string name="settings_rar_support">การรองรับ RAR</string>
     <string name="settings_privacy">ความเป็นส่วนตัว</string>
     <string name="settings_privacy_body">Hatch ไม่มีการวิเคราะห์ โฆษณา หรือการส่งข้อมูลทางไกล การเข้าถึงเครือข่ายใช้เฉพาะกับเซิร์ฟเวอร์ FTP/SFTP ที่คุณกำหนดค่า หรือเซิร์ฟเวอร์ FTP ผ่าน Wi-Fi ในเครือข่ายภายในที่คุณเริ่มเอง ข้อมูลรับรองจะอยู่ในอุปกรณ์นี้เท่านั้น</string>
-    <string name="settings_android_repo">Hatch บน Android</string>
+    <string name="settings_android_repo">ซอร์สโค้ดของ Hatch</string>
     <string name="settings_website">เว็บไซต์ Hatch</string>
     <string name="settings_source_code">สร้างบน HatchZip (ต้นทาง)</string>
     <string name="settings_support">สนับสนุน Hatch บน Ko-fi</string>
@@ -119,11 +119,18 @@
     <string name="settings_extract_remembered_here">ข้างไฟล์บีบอัด</string>
     <string name="settings_extract_remembered_new">โฟลเดอร์ใหม่ที่ตั้งชื่อตามไฟล์บีบอัด</string>
     <string name="settings_rar_extract_create">แตกไฟล์และสร้าง</string>
-    <string name="settings_rar_openrar_note">ไฟล์ RAR สร้างด้วย OpenRAR ซึ่งเป็นการพัฒนา RAR 5 แบบโอเพนซอร์สและคลีนรูม ไม่มีโค้ดจาก UnRAR หรือ WinRAR ไม่เกี่ยวข้องกับ RARLAB โดย RAR และ WinRAR เป็นเครื่องหมายการค้าของเจ้าของ</string>
+    <string name="settings_rar_openrar_note">ไฟล์ RAR แตกด้วย UnRAR ของ Alexander Roshal ซึ่งเป็นส่วนหนึ่งของเอนจิน HatchZip ต้นทางของ Xevrion และใช้ภายใต้ใบอนุญาต UnRAR ไฟล์ RAR สร้างด้วย OpenRAR ซึ่งเป็นการพัฒนา RAR 5 แบบโอเพนซอร์สและคลีนรูม ไม่มีโค้ดจาก UnRAR หรือ WinRAR ไม่เกี่ยวข้องกับ RARLAB โดย RAR และ WinRAR เป็นเครื่องหมายการค้าของเจ้าของ</string>
     <string name="settings_rar5_extract_create">แตกไฟล์ RAR 5 และสร้าง ส่วน RAR 4 ต้องใช้รุ่น Full</string>
     <string name="settings_rar_openrar_note_foss">ไฟล์ RAR สร้างและแตกไฟล์ด้วย OpenRAR ซึ่งเป็นการพัฒนา RAR 5 แบบโอเพนซอร์สและคลีนรูม ไม่มีโค้ดจาก UnRAR หรือ WinRAR ไม่เกี่ยวข้องกับ RARLAB โดย RAR และ WinRAR เป็นเครื่องหมายการค้าของเจ้าของ</string>
     <string name="settings_delete_source_during_compress">ลบต้นฉบับระหว่างบีบอัด</string>
     <string name="settings_delete_source_during_compress_summary">ลบไฟล์ทันทีที่เพิ่มแล้ว จึงใช้พื้นที่ว่างน้อยลง (เฉพาะ ZIP)</string>
     <string name="settings_category_network">เครือข่าย</string>
     <string name="settings_category_network_summary">เซิร์ฟเวอร์ FTP/SFTP และภาพขนาดย่อ</string>
+    <string name="settings_shizuku_summary">เปิดและเปลี่ยนโฟลเดอร์ของแอปอื่นใน Android/data และ Android/obb โดยไม่ต้องรูท ต้องติดตั้งและเริ่มแอป Shizuku ก่อน</string>
+    <string name="settings_shizuku_not_running">Shizuku ไม่ได้ทำงานอยู่ ติดตั้งและเริ่มแอป Shizuku แล้วเปิดตัวเลือกนี้อีกครั้ง</string>
+    <string name="settings_shizuku_denied">Shizuku ไม่อนุญาต Hatch ให้อนุญาตในรายการแอปของ Shizuku แล้วเปิดตัวเลือกนี้อีกครั้ง</string>
+    <string name="settings_show_system">แสดงโฟลเดอร์ระบบ</string>
+    <string name="settings_show_system_summary">เลื่อนขึ้นจากที่จัดเก็บข้อมูลภายในไปถึง / และดูโฟลเดอร์ของโทรศัพท์เอง Shizuku ช่วยเปิดได้มากขึ้น</string>
+    <string name="settings_shizuku_connected">เชื่อมต่อแล้ว Hatch เปิด Android/data, Android/obb และโฟลเดอร์ระบบได้มากขึ้น</string>
+    <string name="settings_shizuku_waiting">กำลังรอ Shizuku เริ่มในแอป Shizuku แล้ว Hatch จะเชื่อมต่อใหม่เอง</string>
 </resources>

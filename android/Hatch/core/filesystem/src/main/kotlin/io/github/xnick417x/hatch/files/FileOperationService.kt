@@ -268,7 +268,10 @@ object Words {
 
 // The file manager's objects, made once per process.
 class FilesGraph private constructor(context: Context) {
-    private val app = context.applicationContext.also { Words.use(it.resources) }
+    private val app = context.applicationContext.also {
+        Words.use(it.resources)
+        RootAccess.sharedWork = it.externalCacheDir?.let { dir -> java.io.File(dir, RootAccess.WORK) }
+    }
     val files: FileRepository = LocalFileRepository()
     val volumes: VolumeRepository = AndroidVolumeRepository(app)
     val appStorage = AndroidAppStorageRepository(app)
@@ -280,6 +283,7 @@ class FilesGraph private constructor(context: Context) {
         trash = trash,
         onActive = { active -> if (active) FileOperationService.start(app) },
         backend = EngineGraph.get(app).backend,
+        explain = { io.github.xnick417x.hatch.engine.errorText(app, it.detail) },
     )
     val opener = FileOpener(app)
 

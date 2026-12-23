@@ -1,6 +1,7 @@
 package io.github.xnick417x.hatch.ui.components
 
 import android.content.Context
+import io.github.xnick417x.hatch.files.RootAccess
 import java.io.File
 
 // Text files opened in the editor, newest first, with the line last shown.
@@ -38,7 +39,7 @@ object EditorRecents {
 
     fun setTextSize(context: Context, size: Float) = prefs(context).edit().putFloat(TEXT_SIZE, size).apply()
 
-    fun exists(entry: Entry): Boolean = File(entry.path).isFile
+    fun exists(entry: Entry): Boolean = File(entry.path).isFile || RootAccess.neededToSave(entry.path)
 
     private fun save(context: Context, entries: List<Entry>) {
         prefs(context).edit().putString(RECENT, encode(entries.take(MAX))).apply()

@@ -82,7 +82,7 @@
     <string name="settings_not_allowed">不允许</string>
     <string name="settings_open_system_settings">打开设置</string>
     <string name="settings_notifications_manage">在系统设置中管理</string>
-    <string name="settings_about_identity">Hatch for Android（非官方）</string>
+    <string name="settings_about_identity">Hatch on Android</string>
     <string name="settings_about_identity_body">基于上游 HatchZip 引擎构建的独立 Android 文件管理器。</string>
     <string name="settings_app_version">应用版本</string>
     <string name="settings_engine_version">HatchZip 引擎版本</string>
@@ -92,7 +92,7 @@
     <string name="settings_rar_support">RAR 支持</string>
     <string name="settings_privacy">隐私</string>
     <string name="settings_privacy_body">Hatch 没有分析、广告或遥测功能。网络访问仅用于你配置的 FTP/SFTP 服务器，或你启动的本地 Wi-Fi FTP 服务器；凭据只保存在此设备上。</string>
-    <string name="settings_android_repo">Android 版 Hatch</string>
+    <string name="settings_android_repo">Hatch 源代码</string>
     <string name="settings_website">Hatch 网站</string>
     <string name="settings_source_code">基于 HatchZip（上游）构建</string>
     <string name="settings_support">在 Ko-fi 上支持 Hatch</string>
@@ -119,11 +119,18 @@
     <string name="settings_extract_remembered_here">压缩包所在位置</string>
     <string name="settings_extract_remembered_new">以压缩包命名的新文件夹</string>
     <string name="settings_rar_extract_create">解压和创建</string>
-    <string name="settings_rar_openrar_note">RAR 压缩包由 OpenRAR 创建。OpenRAR 是 RAR 5 的开源净室实现，不含任何 UnRAR 或 WinRAR 代码。与 RARLAB 无关；RAR 和 WinRAR 是其各自所有者的商标。</string>
+    <string name="settings_rar_openrar_note">RAR 压缩包使用 Alexander Roshal 的 UnRAR 解压。UnRAR 是 Xevrion 上游 HatchZip 引擎的一部分，依据 UnRAR 许可使用。RAR 压缩包由 OpenRAR 创建。OpenRAR 是 RAR 5 的开源净室实现，不含任何 UnRAR 或 WinRAR 代码。与 RARLAB 无关；RAR 和 WinRAR 是其各自所有者的商标。</string>
     <string name="settings_rar5_extract_create">解压 RAR 5 和创建；RAR 4 需要 Full 版</string>
     <string name="settings_rar_openrar_note_foss">RAR 压缩包由 OpenRAR 创建和解压。OpenRAR 是 RAR 5 的开源净室实现，不含任何 UnRAR 或 WinRAR 代码。与 RARLAB 无关；RAR 和 WinRAR 是其各自所有者的商标。</string>
     <string name="settings_delete_source_during_compress">压缩时删除源文件</string>
     <string name="settings_delete_source_during_compress_summary">文件加入后即删除，所需可用空间更少（仅限 ZIP）</string>
     <string name="settings_category_network">网络</string>
     <string name="settings_category_network_summary">FTP/SFTP 服务器和缩略图</string>
+    <string name="settings_shizuku_summary">无需 root 即可打开和更改 Android/data 与 Android/obb 中其他应用的文件夹。需要安装并启动 Shizuku 应用。</string>
+    <string name="settings_shizuku_not_running">Shizuku 未运行。请安装并启动 Shizuku 应用，然后重新开启此项。</string>
+    <string name="settings_shizuku_denied">Shizuku 未授权 Hatch。请在 Shizuku 的应用列表中授权，然后重新开启此项。</string>
+    <string name="settings_show_system">显示系统文件夹</string>
+    <string name="settings_show_system_summary">从内部存储一直向上到 /，查看手机自身的文件夹。Shizuku 可打开更多。</string>
+    <string name="settings_shizuku_connected">已连接。Hatch 可以打开 Android/data、Android/obb 和更多系统文件夹。</string>
+    <string name="settings_shizuku_waiting">正在等待 Shizuku。在 Shizuku 应用中启动后，Hatch 会自动重新连接。</string>
 </resources>

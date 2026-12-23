@@ -197,6 +197,49 @@ class OperationsTest {
     }
 
     @Test
+    fun aLinkIsCopiedAsALinkWhereTheStorageHoldsThem() = runBlocking<Unit> {
+        val real = file("lib/real.so", "library")
+        val link = File(root, "src/libm.so").apply { parentFile?.mkdirs() }
+        Files.createSymbolicLink(link.toPath(), real.toPath())
+        val old = file("dest/libm.so", "old")
+        val s = run(FileOperation.Copy(listOf(link.path), old.parent!!)) { ConflictChoice.REPLACE to false }
+        assertEquals(s.errors.toString(), OperationStatus.DONE, s.status)
+        assertEquals(real.toPath(), Files.readSymbolicLink(old.toPath()))
+        assertEquals(listOf("libm.so"), old.parentFile!!.list()!!.toList())
+    }
+
+    @Test
+    fun aLinkBecomesTheRealFileWhereTheStorageHoldsNone() = runBlocking<Unit> {
+        ops = LocalOperationsRepository(trash, freeSpace = { free }, makeLink = { _, _ -> throw java.io.IOException("no links") })
+        val real = file("lib/real.so", "library")
+        val link = File(root, "src/libm.so").apply { parentFile?.mkdirs() }
+        Files.createSymbolicLink(link.toPath(), real.toPath())
+        val dest = dir("dest")
+        val copied = File(dest, "libm.so")
+        val s = run(FileOperation.Copy(listOf(link.path), dest.path))
+        assertEquals(s.errors.toString(), OperationStatus.DONE, s.status)
+        assertFalse(Files.isSymbolicLink(copied.toPath()))
+        assertEquals("library", copied.readText())
+        copied.writeText("old")
+        assertEquals(OperationStatus.DONE, run(FileOperation.Copy(listOf(link.path), dest.path)) { ConflictChoice.REPLACE to false }.status)
+        assertEquals("library", copied.readText())
+        assertEquals("library", real.readText())
+        assertEquals(listOf("libm.so"), dest.list()!!.toList())
+    }
+
+    @Test
+    fun aRefusedFolderLinkLeavesTheFileInItsPlace() = runBlocking<Unit> {
+        ops = LocalOperationsRepository(trash, freeSpace = { free }, makeLink = { _, _ -> throw java.io.IOException("no links") })
+        val link = File(root, "src/docs").apply { parentFile?.mkdirs() }
+        Files.createSymbolicLink(link.toPath(), dir("real").toPath())
+        val old = file("dest/docs", "old")
+        val s = run(FileOperation.Copy(listOf(link.path), old.parent!!)) { ConflictChoice.REPLACE to false }
+        assertEquals(OperationStatus.FAILED, s.status)
+        assertEquals("old", old.readText())
+        assertEquals(listOf("docs"), old.parentFile!!.list()!!.toList())
+    }
+
+    @Test
     fun deletingALinkLeavesWhatItPointsTo() = runBlocking<Unit> {
         val target = dir("target")
         val kept = file("target/kept.txt", "kept")

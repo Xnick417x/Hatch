@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">سالڈ آرکائیو (چھوٹا، لیکن ایک فائل کھولنا سست)</string>
     <string name="browser_compress_during_note">صرف ZIP۔ پاس ورڈ نہیں، تقسیم نہیں۔</string>
     <string name="browser_enc_none">کوئی انکرپشن نہیں</string>
+    <string name="browser_shizuku_note">یہ فولڈر دوسری ایپس کا ہے اور Hatch اسے Shizuku کے ذریعے بدلتا ہے۔ یہاں فائلیں حذف کرنے یا بدلنے سے وہ ایپس کام کرنا بند کر سکتی ہیں۔</string>
+    <string name="browser_msg_shizuku_too_big">دوسری ایپس کے فولڈرز میں 256 MB سے بڑی فائلیں ابھی نہیں کھولی جا سکتیں</string>
 </resources>

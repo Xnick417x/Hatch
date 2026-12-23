@@ -84,7 +84,7 @@
     <string name="settings_not_allowed">No permitido</string>
     <string name="settings_open_system_settings">Abrir ajustes</string>
     <string name="settings_notifications_manage">Administrar en los ajustes del sistema</string>
-    <string name="settings_about_identity">Hatch para Android (no oficial)</string>
+    <string name="settings_about_identity">Hatch en Android</string>
     <string name="settings_about_identity_body">Administrador de archivos independiente para Android basado en el motor HatchZip original.</string>
     <string name="settings_app_version">Versión de la app</string>
     <string name="settings_engine_version">Versión del motor HatchZip</string>
@@ -94,7 +94,7 @@
     <string name="settings_rar_support">Compatibilidad con RAR</string>
     <string name="settings_privacy">Privacidad</string>
     <string name="settings_privacy_body">Hatch no tiene analíticas, anuncios ni telemetría. El acceso a la red solo se usa para los servidores FTP/SFTP que configures o el servidor FTP por Wi-Fi local que inicies; las credenciales se quedan en este dispositivo.</string>
-    <string name="settings_android_repo">Hatch en Android</string>
+    <string name="settings_android_repo">Código fuente de Hatch</string>
     <string name="settings_website">Sitio web de Hatch</string>
     <string name="settings_source_code">Basado en HatchZip (original)</string>
     <string name="settings_support">Apoyar a Hatch en Ko-fi</string>
@@ -121,11 +121,18 @@
     <string name="settings_extract_remembered_here">junto al archivo comprimido</string>
     <string name="settings_extract_remembered_new">una carpeta nueva con el nombre del archivo comprimido</string>
     <string name="settings_rar_extract_create">Extraer y crear</string>
-    <string name="settings_rar_openrar_note">Los archivos RAR se crean con OpenRAR, una implementación de código abierto y de sala limpia de RAR 5, sin código de UnRAR ni WinRAR. No está afiliado a RARLAB; RAR y WinRAR son marcas de sus respectivos propietarios.</string>
+    <string name="settings_rar_openrar_note">Los archivos RAR se extraen con UnRAR, de Alexander Roshal, que forma parte del motor HatchZip original de Xevrion y se usa bajo la licencia de UnRAR. Los archivos RAR se crean con OpenRAR, una implementación de código abierto y de sala limpia de RAR 5, sin código de UnRAR ni WinRAR. No está afiliado a RARLAB; RAR y WinRAR son marcas de sus respectivos propietarios.</string>
     <string name="settings_rar5_extract_create">Extraer RAR 5 y crear; RAR 4 necesita la versión Full</string>
     <string name="settings_rar_openrar_note_foss">Los archivos RAR se crean y se extraen con OpenRAR, una implementación de código abierto y de sala limpia de RAR 5, sin código de UnRAR ni WinRAR. No está afiliado a RARLAB; RAR y WinRAR son marcas de sus respectivos propietarios.</string>
     <string name="settings_delete_source_during_compress">Eliminar el origen durante la compresión</string>
     <string name="settings_delete_source_during_compress_summary">Elimina los archivos a medida que se añaden, así se necesita menos espacio libre (solo ZIP)</string>
     <string name="settings_category_network">Red</string>
     <string name="settings_category_network_summary">Servidores FTP/SFTP y miniaturas</string>
+    <string name="settings_shizuku_summary">Abre y cambia carpetas de otras aplicaciones en Android/data y Android/obb sin root. Necesita la aplicación Shizuku instalada e iniciada.</string>
+    <string name="settings_shizuku_not_running">Shizuku no está en marcha. Instala la aplicación Shizuku e iníciala; luego vuelve a activar esto.</string>
+    <string name="settings_shizuku_denied">Shizuku no dio permiso a Hatch. Permítelo en la lista de aplicaciones de Shizuku y vuelve a activar esto.</string>
+    <string name="settings_show_system">Mostrar carpetas del sistema</string>
+    <string name="settings_show_system_summary">Sube desde el almacenamiento interno hasta / y mira las carpetas del propio teléfono. Shizuku abre más.</string>
+    <string name="settings_shizuku_connected">Conectado. Hatch puede abrir Android/data, Android/obb y más carpetas del sistema.</string>
+    <string name="settings_shizuku_waiting">Esperando a Shizuku. Inícialo en la aplicación Shizuku y Hatch se reconectará solo.</string>
 </resources>

@@ -87,7 +87,7 @@
     <string name="settings_not_allowed">غير مسموح</string>
     <string name="settings_open_system_settings">فتح الإعدادات</string>
     <string name="settings_notifications_manage">الإدارة في إعدادات النظام</string>
-    <string name="settings_about_identity">Hatch لنظام Android (غير رسمي)</string>
+    <string name="settings_about_identity">Hatch على Android</string>
     <string name="settings_about_identity_body">مدير ملفات مستقل لنظام Android مبني على محرك HatchZip الأصلي.</string>
     <string name="settings_app_version">إصدار التطبيق</string>
     <string name="settings_engine_version">إصدار محرك HatchZip</string>
@@ -97,7 +97,7 @@
     <string name="settings_rar_support">دعم RAR</string>
     <string name="settings_privacy">الخصوصية</string>
     <string name="settings_privacy_body">لا يحتوي Hatch على تحليلات أو إعلانات أو قياس عن بُعد. يُستخدم الوصول إلى الشبكة فقط لخوادم FTP/SFTP التي تُعدّها أو لخادم Wi-Fi FTP المحلي الذي تبدأ تشغيله؛ وتبقى بيانات الاعتماد على هذا الجهاز.</string>
-    <string name="settings_android_repo">Hatch على Android</string>
+    <string name="settings_android_repo">الشيفرة المصدرية لتطبيق Hatch</string>
     <string name="settings_website">موقع Hatch</string>
     <string name="settings_source_code">مبني على HatchZip (المصدر الأصلي)</string>
     <string name="settings_support">ادعم Hatch على Ko-fi</string>
@@ -124,11 +124,18 @@
     <string name="settings_extract_remembered_here">بجوار الأرشيف</string>
     <string name="settings_extract_remembered_new">مجلد جديد باسم الأرشيف</string>
     <string name="settings_rar_extract_create">استخراج وإنشاء</string>
-    <string name="settings_rar_openrar_note">تُنشأ أرشيفات RAR باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
+    <string name="settings_rar_openrar_note">تُستخرج أرشيفات RAR باستخدام UnRAR من تأليف Alexander Roshal، وهو جزء من محرك HatchZip الأصلي من Xevrion ويُستخدم بموجب ترخيص UnRAR. تُنشأ أرشيفات RAR باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
     <string name="settings_rar5_extract_create">استخراج RAR 5 وإنشاء؛ يتطلب RAR 4 الإصدار الكامل</string>
     <string name="settings_rar_openrar_note_foss">تُنشأ أرشيفات RAR وتُستخرج باستخدام OpenRAR، وهو تنفيذ مفتوح المصدر لصيغة RAR 5 مكتوب بأسلوب الغرفة النظيفة ولا يحتوي على أي شيفرة من UnRAR أو WinRAR. غير تابع لـ RARLAB؛ وRAR وWinRAR علامتان تجاريتان لمالكيهما.</string>
     <string name="settings_delete_source_during_compress">حذف المصدر أثناء الضغط</string>
     <string name="settings_delete_source_during_compress_summary">إزالة الملفات أثناء إضافتها، فتقل المساحة الحرة المطلوبة (ZIP فقط)</string>
     <string name="settings_category_network">الشبكة</string>
     <string name="settings_category_network_summary">خوادم FTP/SFTP والصور المصغرة</string>
+    <string name="settings_shizuku_summary">افتح مجلدات التطبيقات الأخرى في Android/data وAndroid/obb وغيّرها بدون روت. يلزم تثبيت تطبيق Shizuku وتشغيله.</string>
+    <string name="settings_shizuku_not_running">‏Shizuku لا يعمل. ثبّت تطبيق Shizuku وشغّله، ثم فعّل هذا الخيار مجددًا.</string>
+    <string name="settings_shizuku_denied">لم يسمح Shizuku لتطبيق Hatch. اسمح له من قائمة التطبيقات في Shizuku، ثم فعّل هذا الخيار مجددًا.</string>
+    <string name="settings_show_system">إظهار مجلدات النظام</string>
+    <string name="settings_show_system_summary">انتقل لأعلى من وحدة التخزين الداخلية إلى / وتصفّح مجلدات الهاتف نفسه. يفتح Shizuku المزيد منها.</string>
+    <string name="settings_shizuku_connected">متصل. يمكن لـ Hatch فتح Android/data وAndroid/obb ومزيد من مجلدات النظام.</string>
+    <string name="settings_shizuku_waiting">في انتظار Shizuku. ابدأه في تطبيق Shizuku وسيعيد Hatch الاتصال تلقائيًا.</string>
 </resources>

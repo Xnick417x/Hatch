@@ -2,12 +2,16 @@ package io.github.xnick417x.hatch.files
 
 import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.engine.EngineBackend
+import io.github.xnick417x.hatch.engine.EngineException
+import io.github.xnick417x.hatch.engine.TaskRequest
+import io.github.xnick417x.hatch.engine.extractWhole
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.channels.FileChannel
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
 import java.util.UUID
@@ -155,6 +159,10 @@ sealed interface FileOperation {
         val picks: ArchivePicks? = null,
         // For storage without paths: gets the picks from outputDir, a cache folder.
         val sendTo: (suspend (List<String>) -> Result<*>)? = null,
+        // Everything in it, for folders only Shizuku can change; needs [password] if locked.
+        val whole: Boolean = false,
+        val password: String? = null,
+        val names: String? = null,
     ) : FileOperation
 }
 
@@ -246,6 +254,9 @@ class LocalOperationsRepository(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val backend: EngineBackend? = null,
     private val maxConcurrent: Int = MAX_CONCURRENT_OPS,
+    // The engine's error in the person's language, when it has one.
+    private val explain: (EngineException) -> String? = { null },
+    private val makeLink: (Path, Path) -> Unit = { link, to -> Files.createSymbolicLink(link, to) },
 ) : OperationsRepository {
     private val ids = AtomicLong(1)
     private val _ops = MutableStateFlow<List<OperationState>>(emptyList())
@@ -419,14 +430,27 @@ class LocalOperationsRepository(
         try {
             refuseBusy(op)
             when (op) {
-                is FileOperation.Copy -> transfer(ctx, op.sources, op.destination, move = false)
-                is FileOperation.Move -> transfer(ctx, op.sources, op.destination, move = true)
-                is FileOperation.Delete -> delete(ctx, op.paths)
+                // Folders only Shizuku can read or change go through it.
+                is FileOperation.Copy -> if (RootAccess.neededToCopy(op.sources, op.destination)) {
+                    shizukuTransfer(ctx, op.sources, op.destination, move = false)
+                } else {
+                    transfer(ctx, op.sources, op.destination, move = false)
+                }
+                is FileOperation.Move -> if (RootAccess.neededToMove(op.sources, op.destination)) {
+                    shizukuTransfer(ctx, op.sources, op.destination, move = true)
+                } else {
+                    transfer(ctx, op.sources, op.destination, move = true)
+                }
+                is FileOperation.Delete -> if (RootAccess.neededToRemove(op.paths)) shizukuDelete(ctx, op.paths) else delete(ctx, op.paths)
                 is FileOperation.Trash -> moveToTrash(ctx, op.paths)
                 is FileOperation.Restore -> restoreFromTrash(ctx, op.items)
                 is FileOperation.EmptyTrash -> emptyTrash(ctx, op.items)
-                is FileOperation.Compress -> compress(ctx, op)
-                is FileOperation.ExtractExtra -> extractExtra(ctx, op)
+                is FileOperation.Compress -> if (RootAccess.neededToCompress(op.sources, op.zipPath)) shizukuCompress(ctx, op) else compress(ctx, op)
+                is FileOperation.ExtractExtra -> if (op.whole || op.sendTo == null && RootAccess.neededToExtract(op.archivePath, op.outputDir)) {
+                    shizukuExtract(ctx, op)
+                } else {
+                    extractExtra(ctx, op)
+                }
             }
             update(id) {
                 it.copy(
@@ -740,21 +764,267 @@ class LocalOperationsRepository(
         return pos - from
     }
 
-    // True once the link exists at [target].
-    private fun copyLink(ctx: RunContext, source: File, target: File, replace: Boolean): Boolean = try {
-        val to = Files.readSymbolicLink(source.toPath())
-        if (replace) Files.deleteIfExists(target.toPath())
-        Files.createSymbolicLink(target.toPath(), to)
-        true
-    } catch (e: Exception) {
-        ctx.error(Words.get(R.string.files_err_no_links, source.name))
-        false
+    // True once the link, or the file it leads to, is at [target].
+    private suspend fun copyLink(ctx: RunContext, source: File, target: File, replace: Boolean): Boolean {
+        // Made under another name first, so a refused link never costs the old file.
+        val tmp = File(target.parentFile, ".${UUID.randomUUID()}.hatch-copy")
+        activeTempFiles += tmp.absolutePath
+        try {
+            makeLink(tmp.toPath(), Files.readSymbolicLink(source.toPath()))
+            if (replace) Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING) else Files.move(tmp.toPath(), target.toPath())
+            return true
+        } catch (e: Exception) {
+            runCatching { Files.deleteIfExists(tmp.toPath()) }
+        } finally {
+            activeTempFiles -= tmp.absolutePath
+        }
+        if (!source.isFile) {
+            ctx.error(Words.get(R.string.files_err_no_links, source.name))
+            return false
+        }
+        // Shared storage can't hold links, so it gets the file itself.
+        update(ctx.id) { it.copy(bytesTotal = it.bytesTotal + source.length()) }
+        return copyFile(ctx, source, target, replace)
     }
 
     // Removes half copies a killed process left, skipping live ones.
     private fun clearStaleCopies(dir: File) {
         dir.listFiles { f -> f.name.startsWith(".") && (f.name.endsWith(".hatch-copy") || f.name.endsWith(".hatchzip-copy")) && f.absolutePath !in activeTempFiles }
             ?.forEach { runCatching { Files.deleteIfExists(it.toPath()) } }
+    }
+
+    // Copy, move and delete through Shizuku. Progress counts the items picked.
+
+    private suspend fun shizukuTransfer(ctx: RunContext, sources: List<String>, destination: String, move: Boolean) {
+        if (!RootAccess.isDirectory(destination)) throw IOException(Words.get(R.string.files_err_dest_gone))
+        val present = sources.filter { RootAccess.exists(it) }
+        if (present.isEmpty()) throw IOException(Words.get(R.string.files_err_paste_gone))
+        for (s in present) {
+            if (within(destination, s) && RootAccess.isDirectory(s)) throw IOException(Words.get(R.string.files_err_inside_itself, File(s).name))
+        }
+        update(ctx.id) { it.copy(itemsTotal = present.size) }
+        // A move within one partition is a rename and needs no space.
+        val copied = present.filter { s -> !move || File(s).parent?.let { RootAccess.canRename(it, destination) } != true }
+        val sizes = copied.associateWith { ctx.checkCancelled(); RootAccess.bytesIn(it) ?: 0L }
+        val total = sizes.values.sum()
+        update(ctx.id) { it.copy(bytesTotal = total) }
+        val free = RootAccess.freeBytes(destination)
+        if (free != null && total > free) {
+            val needed = copied.sumOf { RootAccess.bytesOnDisk(it) ?: sizes.getValue(it) }
+            if (needed > free) throw IOException(Words.get(R.string.files_err_no_space, human(needed), human(free)))
+        }
+        for (s in present) {
+            ctx.checkCancelled()
+            val name = File(s).name
+            update(ctx.id) { it.copy(currentName = name) }
+            val target = File(destination, name).path
+            val before = ctx.bytes
+            if (!(move && samePath(s, target))) shizukuCopyOrMove(ctx, s, target, move)
+            ctx.bytes = before + (sizes[s] ?: 0L)
+            ctx.itemDone(name)
+        }
+    }
+
+    private suspend fun shizukuCopyOrMove(ctx: RunContext, source: String, wanted: String, move: Boolean) {
+        ctx.checkCancelled()
+        val name = File(source).name
+        val src = RootAccess.stat(source) ?: run {
+            ctx.error(Words.get(R.string.files_gone_named, name))
+            return
+        }
+        var target = wanted
+        var replace = false
+        val existing = RootAccess.stat(target)
+        if (existing != null) {
+            val srcFolder = src.isDirectory && !src.isSymlink
+            val targetFolder = existing.isDirectory && !existing.isSymlink
+            val choice = ctx.ask(
+                Conflict(
+                    source = source,
+                    target = target,
+                    sourceIsDirectory = src.isDirectory,
+                    targetIsDirectory = existing.isDirectory,
+                    sourceSize = src.size,
+                    targetSize = existing.size,
+                    sourceModified = src.lastModified,
+                    targetModified = existing.lastModified,
+                    merges = srcFolder && targetFolder,
+                ),
+            )
+            when (choice) {
+                ConflictChoice.SKIP -> {
+                    ctx.skipped()
+                    return
+                }
+                ConflictChoice.KEEP_BOTH -> target = RootAccess.uniqueName(target, srcFolder)
+                ConflictChoice.REPLACE -> when {
+                    // Replacing a link replaces the link, never what it points to.
+                    existing.isSymlink -> RootAccess.delete(target).onFailure {
+                        ctx.error(Words.get(R.string.files_err_link_in_way, existing.name))
+                        return
+                    }
+                    srcFolder && targetFolder -> {
+                        shizukuMerge(ctx, source, target, move)
+                        return
+                    }
+                    targetFolder -> {
+                        ctx.error(Words.get(R.string.files_err_folder_in_way, existing.name))
+                        return
+                    }
+                    srcFolder -> {
+                        ctx.error(Words.get(R.string.files_err_file_in_way, existing.name))
+                        return
+                    }
+                    else -> replace = true
+                }
+            }
+        }
+        var seen = 0L
+        val written = { now: Long ->
+            if (now > seen) ctx.progress(now - seen)
+            seen = maxOf(seen, now)
+        }
+        val result = if (move) RootAccess.move(source, target, replace, written) else RootAccess.copy(source, target, replace, written)
+        ctx.checkCancelled()
+        result.onFailure {
+            ctx.error("$name: ${it.message}")
+            return
+        }
+    }
+
+    // Both are folders and Replace was picked: merge them, asking about each entry.
+    private suspend fun shizukuMerge(ctx: RunContext, source: String, target: String, move: Boolean) {
+        val names = RootAccess.childNames(source) ?: run {
+            ctx.error(Words.get(R.string.files_err_folder_unreadable, File(source).name))
+            return
+        }
+        for (child in names) shizukuCopyOrMove(ctx, File(source, child).path, File(target, child).path, move)
+        if (move) RootAccess.removeEmptyFolder(source)
+    }
+
+    // The engine can't use Shizuku, so archives are unpacked and made in a work folder.
+    private suspend fun <T> withShizukuWork(block: suspend (File) -> T): T {
+        val work = File(RootAccess.sharedWork ?: throw IOException(Words.get(R.string.files_net_dest_unavailable)), UUID.randomUUID().toString())
+        if (!work.mkdirs()) throw IOException(Words.get(R.string.files_err_folder_not_made_here))
+        try {
+            return block(work)
+        } finally {
+            withContext(NonCancellable) {
+                RootAccess.clearWork(work)
+            }
+        }
+    }
+
+    private suspend fun shizukuExtract(ctx: RunContext, op: FileOperation.ExtractExtra) = withShizukuWork { work ->
+        val native = backend ?: throw IOException(Words.get(R.string.files_err_no_engine))
+        val given = File(op.archivePath)
+        val archive = if (given.canRead()) given else shizukuStageArchive(op.archivePath, File(work, "in"))
+        if (HalfExtracted.isArchive(archive)) throw IOException(Words.get(R.string.files_err_half_copy, archive.name))
+        val out = File(work, "out").apply { mkdirs() }
+        if (op.whole) {
+            update(ctx.id) { it.copy(currentName = archive.name) }
+            val request = TaskRequest.Extract(
+                archive = archive.path,
+                output = out.path,
+                keepFree = 0,
+                verifyFirst = false,
+                keepArchive = true,
+                password = op.password,
+                here = false,
+                waitForSpace = false,
+                nameEncoding = op.names,
+            )
+            try {
+                native.extractWhole(request) { done, total -> update(ctx.id) { it.copy(bytesDone = done, bytesTotal = total) } }
+            } catch (e: EngineException) {
+                throw IOException(explain(e) ?: e.message, e)
+            }
+        } else {
+            extractExtra(ctx, op.copy(archivePath = archive.path, outputDir = out.path, picks = op.picks?.copy(archive = archive.path)))
+        }
+        ctx.checkCancelled()
+        RootAccess.openUp(out.path)
+        RootAccess.makeFolders(op.outputDir).getOrThrow()
+        shizukuPlace(ctx, out, op.outputDir)
+    }
+
+    // Copies an archive only Shizuku can read, with the other parts of its set.
+    private suspend fun shizukuStageArchive(path: String, into: File): File {
+        val name = File(path).name
+        val folder = File(path).parent ?: throw IOException(Words.get(R.string.files_read_failed_named, name))
+        val parts = RootAccess.childNames(folder).orEmpty().filter { it == name || HalfExtracted.inSet(name, it) && Archives.progressSuffixes.none(it::endsWith) }
+        val sources = parts.ifEmpty { listOf(name) }.map { File(folder, it).path }
+        checkShizukuRoom(sources, into)
+        for (s in sources) RootAccess.copyOut(s, File(into, File(s).name)).getOrThrow()
+        return File(into, name)
+    }
+
+    private suspend fun checkShizukuRoom(sources: List<String>, into: File) {
+        into.mkdirs()
+        val needed = sources.sumOf { RootAccess.bytesOnDisk(it) ?: 0L }
+        val free = freeSpace(into)
+        if (needed > free) throw IOException(Words.get(R.string.files_err_no_space, human(needed), human(free)))
+    }
+
+    // Copies what was made in [out], since Shizuku can't remove Hatch's files.
+    private suspend fun shizukuPlace(ctx: RunContext, out: File, destination: String) {
+        val made = out.listFiles().orEmpty().sortedBy { it.name }.map { it.path }
+        ctx.bytes = 0
+        update(ctx.id) { it.copy(bytesDone = 0, bytesTotal = 0) }
+        if (made.isNotEmpty()) shizukuTransfer(ctx, made, destination, move = false)
+    }
+
+    private suspend fun shizukuCompress(ctx: RunContext, op: FileOperation.Compress) = withShizukuWork { work ->
+        val target = File(op.zipPath)
+        val folder = target.parent ?: throw IOException(Words.get(R.string.files_err_dest_gone))
+        val sources = op.sources.filter { RootAccess.exists(it) }
+        if (sources.isEmpty()) throw IOException(Words.get(R.string.files_err_compress_gone))
+        val first = if (op.splitBytes != null) "${op.zipPath}.001" else op.zipPath
+        if (RootAccess.isDirectory(op.zipPath)) throw IOException(Words.get(R.string.files_err_is_folder, target.name))
+        if (!op.overwrite && (RootAccess.exists(op.zipPath) || RootAccess.exists(first))) throw IOException(Words.get(R.string.files_err_exists, target.name))
+        val deletes = op.deleteSource || op.removeSources
+        if (deletes && sources.any { within(op.zipPath, it) }) throw IOException(Words.get(R.string.files_err_inside_deleted, target.name))
+        // What the app can't fully read is copied first and given to the app.
+        val hidden = sources.filter { RootAccess.neededToRemove(listOf(it)) }
+        checkShizukuRoom(hidden, File(work, "in"))
+        val staged = sources.mapIndexed { i, s ->
+            ctx.checkCancelled()
+            if (s !in hidden) return@mapIndexed s
+            val copy = File(work, "in/$i/${File(s).name}").apply { parentFile?.mkdirs() }
+            update(ctx.id) { it.copy(currentName = copy.name) }
+            RootAccess.copy(s, copy.path, replace = false).getOrThrow()
+            // Links and sockets don't go in an archive, so the originals then stay.
+            if (RootAccess.hasSpecial(copy.path)) ctx.skipped()
+            RootAccess.giveToApp(copy.path).getOrThrow()
+            copy.path
+        }
+        val out = File(work, "out").apply { mkdirs() }
+        compress(ctx, op.copy(sources = staged, zipPath = File(out, target.name).path, deleteSource = false, removeSources = false, overwrite = false))
+        ctx.checkCancelled()
+        RootAccess.openUp(out.path)
+        if (op.overwrite) {
+            ctx.always = ConflictChoice.REPLACE
+            // Parts of an older, longer set would spoil the new one.
+            if (op.splitBytes != null) {
+                val old = RootAccess.childNames(folder).orEmpty().filter { it.startsWith("${target.name}.") && it.removePrefix("${target.name}.").matches(PART) }
+                for (part in old) if (!File(out, part).exists()) RootAccess.delete(File(folder, part).path).getOrThrow()
+            }
+        }
+        shizukuPlace(ctx, out, folder)
+        val whole = state(ctx.id)?.let { it.errors.isEmpty() && it.skipped == 0 } == true
+        if (deletes && whole) shizukuDelete(ctx, sources)
+    }
+
+    private suspend fun shizukuDelete(ctx: RunContext, paths: List<String>) {
+        update(ctx.id) { it.copy(itemsTotal = paths.size) }
+        for (p in paths) {
+            ctx.checkCancelled()
+            val name = File(p).name
+            update(ctx.id) { it.copy(currentName = name) }
+            RootAccess.delete(p).onFailure { ctx.error("$name: ${it.message}") }
+            ctx.checkCancelled()
+            ctx.itemDone(name)
+        }
     }
 
     // Delete and trash.
@@ -1167,3 +1437,6 @@ class LocalOperationsRepository(
         }
     }
 }
+
+// The number of one part of a split archive.
+private val PART = Regex("""\d{3,}""")

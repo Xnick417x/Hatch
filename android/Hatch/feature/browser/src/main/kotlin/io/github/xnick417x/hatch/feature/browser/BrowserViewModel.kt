@@ -31,6 +31,7 @@ import io.github.xnick417x.hatch.files.NetworkRepository
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.OperationStatus
 import io.github.xnick417x.hatch.files.OperationsRepository
+import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.files.SortOrder
 import io.github.xnick417x.hatch.files.VolumeRepository
 import io.github.xnick417x.hatch.files.isApkFile
@@ -38,6 +39,7 @@ import io.github.xnick417x.hatch.files.isObbFile
 import io.github.xnick417x.hatch.files.isPackageBundle
 import io.github.xnick417x.hatch.files.mimeTypeOf
 import io.github.xnick417x.hatch.files.resultPath
+import java.io.File
 import java.util.Locale
 import java.util.zip.Deflater
 import kotlinx.coroutines.CoroutineDispatcher
@@ -52,6 +54,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -76,8 +79,12 @@ internal class BrowserDeps(
     val io: CoroutineDispatcher = Dispatchers.IO,
     val appStorage: AndroidAppStorageRepository? = null,
     val network: NetworkRepository? = null,
+    // Where files only Shizuku can read are copied to be opened.
+    val cacheDir: File? = null,
     // Whether a file with an unknown name opens as an archive, by its contents.
     val holdsArchive: suspend (String) -> Boolean = { false },
+    // Where a path really is, with links followed.
+    val realPath: (String) -> String = { p -> runCatching { File(p).canonicalPath }.getOrDefault(p) },
 ) {
     companion object {
         fun from(context: Context): BrowserDeps {
@@ -98,6 +105,7 @@ internal class BrowserDeps(
                 engineAvailable = engine.loadError == null,
                 appStorage = filesGraph.appStorage,
                 network = filesGraph.network,
+                cacheDir = app.cacheDir,
                 holdsArchive = { p -> engine.loadError == null && engine.archives.holdsArchive(p) },
             )
         }
@@ -167,7 +175,7 @@ internal class BrowserViewModel(
             volumes.volumes.collect {
                 _state.update { s ->
                     val v = volumes.volumeOf(s.path)
-                    s.copy(volume = v, readOnly = if (s.content == FolderContent.Ready) readOnlyReason(s.path, v, folderCanWrite) else s.readOnly)
+                    if (s.content == FolderContent.Ready) s.withAccess(s.path, v, folderCanWrite) else s.copy(volume = v)
                 }
             }
         }
@@ -180,6 +188,8 @@ internal class BrowserViewModel(
         viewModelScope.launch { operations.finished.collect(::onFinished) }
         viewModelScope.launch { deps.tasks.finished.collect(::onTaskFinished) }
         viewModelScope.launch { path.flatMapLatest { files.watch(it) }.collect { refresh(silent = true) } }
+        // Shizuku came or went, so what can be read here changed.
+        viewModelScope.launch { RootAccess.connected.drop(1).collect { refresh(silent = true) } }
         viewModelScope.launch {
             // Recounted only when a task starts or ends, not every tick.
             val taskKey = deps.tasks.tasks.map { list -> list.filter { it.phase.isActive }.map { it.request.archive to it.output } }
@@ -243,9 +253,8 @@ internal class BrowserViewModel(
                             busy = busy,
                             refreshing = false,
                             selection = prune(s.selection, sorted),
-                            readOnly = readOnlyReason(p, s.volume, folderCanWrite),
                             folderSizes = shown,
-                        )
+                        ).withAccess(p, s.volume, folderCanWrite)
                     }
                     measureVisibleFolderSizes(p, sorted, cachedSizes.keys, shown)
                     openPendingFile(p, sorted)
@@ -271,6 +280,7 @@ internal class BrowserViewModel(
                             selection = emptySet(),
                             refreshing = false,
                             readOnly = readOnlyReason(p, s.volume, false),
+                            viaShizuku = false,
                             folderSizes = emptyMap(),
                         )
                     }
@@ -281,6 +291,13 @@ internal class BrowserViewModel(
                 startLoad(p, _state.value.settings.showHidden, LoadMode.SILENT)
             }
         }
+    }
+
+    // Read-only reason for the listed folder [p], and whether Shizuku can change it.
+    private fun BrowserUiState.withAccess(p: String, v: io.github.xnick417x.hatch.files.Volume?, canWrite: Boolean): BrowserUiState {
+        val plain = readOnlyReason(p, v, canWrite)
+        val reached = plain != null && plain != ReadOnlyReason.READ_ONLY_VOLUME && RootAccess.reaches(p)
+        return copy(volume = v, readOnly = plain.takeUnless { reached }, viaShizuku = reached)
     }
 
     private fun measureVisibleFolderSizes(folderPath: String, items: List<FileItem>, fresh: Set<String>, shown: Map<String, Long>) {
@@ -380,7 +397,8 @@ internal class BrowserViewModel(
 
     // Navigation.
 
-    fun navigate(to: String) {
+    fun navigate(wanted: String) {
+        val to = inStorage(wanted)
         if (to == _state.value.path) return
         dismissDialog()
         _state.update {
@@ -396,6 +414,12 @@ internal class BrowserViewModel(
             )
         }
         handle[KEY_PATH] = to
+    }
+
+    // Links such as /sdcard lead into storage, known only by its real path.
+    private fun inStorage(p: String): String {
+        if (volumes.volumeOf(p) != null) return p
+        return deps.realPath(p).takeIf { volumes.volumeOf(it) != null } ?: p
     }
 
     // A bookmarked file opens once its folder lists here.
@@ -455,6 +479,7 @@ internal class BrowserViewModel(
             clearSelection()
             return true
         }
+        if (!_state.value.canGoBackUp) return false
         return goUp()
     }
 
@@ -486,6 +511,7 @@ internal class BrowserViewModel(
         if (!item.isDirectory && !(item.isArchive && deps.engineAvailable)) recordFile(item.path)
         when {
             item.isDirectory -> navigate(item.path)
+            !item.canRead && RootAccess.reads(item.path) && !isEditableTextFile(item.name) && !isHtmlFile(item.name) -> openShizukuCopy(item)
             isPackageBundle(item.name) -> openXapk(item.path)
             item.isArchive && deps.engineAvailable -> openArchive(item.path)
             isHtmlFile(item.name) -> openEditor(item.path, htmlPreview = true)
@@ -493,6 +519,25 @@ internal class BrowserViewModel(
             isViewableMedia(item) -> openMedia(item)
             deps.engineAvailable && mimeTypeOf(item.name) == "application/octet-stream" -> openUnknown(item.path)
             else -> launch(item.path)
+        }
+    }
+
+    // A file only Shizuku can read opens as a copy; only the newest is kept.
+    private fun openShizukuCopy(item: FileItem) {
+        val cache = deps.cacheDir ?: return
+        if (item.size > RootAccess.MAX_COPY_BYTES) {
+            show(BrowserMessage.ShizukuTooBig)
+            return
+        }
+        clearSelection()
+        viewModelScope.launch {
+            val folder = File(cache, RootAccess.COPIES)
+            // An archive opened from here may still be extracting.
+            if (!deps.operations.touches(folder.path)) withContext(Dispatchers.IO) { folder.listFiles()?.forEach { it.deleteRecursively() } }
+            RootAccess.copyOut(item.path, RootAccess.copyFor(item.path, cache)).fold(
+                onSuccess = { open(FileItem.from(it)) },
+                onFailure = { show(BrowserMessage.Error(it.message)) },
+            )
         }
     }
 
@@ -509,6 +554,8 @@ internal class BrowserViewModel(
     }
 
     fun requestPackXapk(paths: List<String>) {
+        // The menu shows this greyed out in folders only Shizuku can change.
+        if (_state.value.viaShizuku) return
         val selected = itemsFor(paths)
         val apks = selected.filter { !it.isDirectory && isApkFile(it.name) }.map { it.path }
         val obbs = selected.filter { !it.isDirectory && isObbFile(it.name) }.map { it.path }
@@ -783,10 +830,12 @@ internal class BrowserViewModel(
         if (paths.isEmpty()) return
         if (refusedInUse(paths, move = true)) return
         val s = _state.value.settings
-        val toTrash = s.useTrash && paths.all { deps.trash.supports(it) }
+        // Deletes through Shizuku skip the trash, so they always ask.
+        val shizuku = RootAccess.neededToRemove(paths)
+        val toTrash = !shizuku && s.useTrash && paths.all { deps.trash.supports(it) }
         val half = itemsFor(paths).filter { it.halfExtracted }.map { it.name }
         // Deleting a half-extracted archive for good always asks.
-        val ask = s.confirmDelete || (!toTrash && half.isNotEmpty())
+        val ask = shizuku || s.confirmDelete || (!toTrash && half.isNotEmpty())
         if (!ask) {
             performDelete(paths, toTrash)
             return
@@ -1229,6 +1278,8 @@ internal class BrowserViewModel(
             val target = targetFor(a, folder)
             if (Archives.isExtraArchive(a.name)) {
                 enqueue(FileOperation.ExtractExtra(a.path, target))
+            } else if (RootAccess.neededToExtract(a.path, target)) {
+                enqueue(FileOperation.ExtractExtra(a.path, target, whole = true))
             } else {
                 coreCount++
                 mineTasks += deps.tasks.submit(
@@ -1280,6 +1331,8 @@ internal class BrowserViewModel(
         archives.forEach { a ->
             if (Archives.isExtraArchive(a.name)) {
                 enqueue(FileOperation.ExtractExtra(a.path, destination))
+            } else if (RootAccess.neededToExtract(a.path, destination)) {
+                enqueue(FileOperation.ExtractExtra(a.path, destination, whole = true))
             } else {
                 coreCount++
                 mineTasks += deps.tasks.submit(
@@ -1353,7 +1406,9 @@ internal class BrowserViewModel(
 
     private fun onFinished(op: OperationState) {
         if (touches(op.operation, _state.value.path)) refresh(silent = true)
-        if (!mine.remove(op.id)) return
+        // A whole archive starts on its own screen, which returns here at once.
+        val whole = (op.operation as? FileOperation.ExtractExtra)?.whole == true && touches(op.operation, _state.value.path)
+        if (!mine.remove(op.id) && !whole) return
         val kind = op.operation.kind
         val message = when (op.status) {
             OperationStatus.DONE -> when (val o = op.operation) {

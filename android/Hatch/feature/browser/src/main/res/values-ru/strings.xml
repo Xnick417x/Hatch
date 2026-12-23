@@ -600,4 +600,6 @@
     <string name="browser_compress_solid">Непрерывный архив (меньше, но открывать отдельный файл дольше)</string>
     <string name="browser_compress_during_note">Только ZIP. Без пароля и разбиения.</string>
     <string name="browser_enc_none">Без шифрования</string>
+    <string name="browser_shizuku_note">Эта папка принадлежит другим приложениям, Hatch изменяет её через Shizuku. Если удалить или изменить здесь файлы, эти приложения могут перестать работать.</string>
+    <string name="browser_msg_shizuku_too_big">Файлы больше 256 МБ в папках других приложений пока нельзя открыть</string>
 </resources>

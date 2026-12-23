@@ -20,7 +20,9 @@ import io.github.xnick417x.hatch.engine.TaskRepository
 import io.github.xnick417x.hatch.engine.TaskRequest
 import io.github.xnick417x.hatch.engine.TaskState
 import io.github.xnick417x.hatch.files.ArchivePicks
+import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.NaturalOrder
+import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.files.freeTargets
 import io.github.xnick417x.hatch.files.outermost
 import io.github.xnick417x.hatch.files.safeEntryName
@@ -216,7 +218,7 @@ class ArchiveViewModel(
             viewModelScope.launch {
                 val root = opened.list("").getOrNull()?.singleOrNull() ?: return@launch
                 if (session !== opened) return@launch
-                hereResult = joinPath(info.hereOutput, root.name)
+                hereResult = joinPath(shizukuHome()?.path ?: info.hereOutput, root.name)
                 _state.update { s -> s.copy(options = s.options?.copy(hereResult = hereResult)) }
             }
         }
@@ -259,6 +261,8 @@ class ArchiveViewModel(
         if (!Archives.isSingleStream(File(path).name)) return false
         // A second tap while the first starts is ignored, not queued twice.
         if (_state.value.starting) return true
+        // The screen sends it to file operations instead, which can use Shizuku.
+        if (needsShizuku(folder)) return false
         val s = currentSettings ?: return false
         val request = TaskRequest.Extract(
             archive = path,
@@ -511,11 +515,10 @@ class ArchiveViewModel(
     private fun refreshOptions() {
         val s = currentSettings ?: return
         val info = _state.value.info ?: return
-        val forced = info.inPlaceRefusal != null
         // Extract here is always offered.
         val hereAvailable = true
         // This screen's choice, else the remembered one, else the last one used.
-        val custom = (savedState.get<String>(KEY_FOLDER) ?: s.extractFolder ?: s.lastExtractFolder)?.takeIf { File(it).isDirectory }
+        val custom = (savedState.get<String>(KEY_FOLDER) ?: s.extractFolder ?: s.lastExtractFolder)?.takeIf { File(it).isDirectory || RootAccess.reaches(it) }
         val saved = (savedState.get<String>(KEY_DESTINATION) ?: s.extractDestination ?: s.lastExtractDestination)
             ?.let { n -> Destination.entries.firstOrNull { it.name == n } }
         val destination = when {
@@ -525,6 +528,15 @@ class ArchiveViewModel(
             info.singleRoot -> Destination.HERE
             else -> Destination.NEW_FOLDER
         }
+        // Extract here: contents straight into the archive's folder.
+        val hereOutput = homeOf(info.primary).parent ?: info.output
+        val newFolder = shizukuHome()?.let { File(it, File(info.output).name).path } ?: info.output
+        val output = when (destination) {
+            Destination.HERE -> hereOutput
+            Destination.NEW_FOLDER -> newFolder
+            Destination.CUSTOM -> custom ?: newFolder
+        }
+        val forced = info.inPlaceRefusal != null || needsShizuku(output)
         _state.update { st ->
             st.copy(
                 options = ExtractOptions(
@@ -532,9 +544,8 @@ class ArchiveViewModel(
                     customFolder = custom,
                     hereAvailable = hereAvailable,
                     hereResult = hereResult,
-                    // Extract here: contents straight into the archive's folder.
-                    hereOutput = File(info.primary).parent ?: info.output,
-                    newFolder = info.output,
+                    hereOutput = hereOutput,
+                    newFolder = newFolder,
                     keepArchive = forced || s.keepArchive,
                     keepForced = forced,
                     verifyFirst = savedState.get<Boolean>(KEY_VERIFY) ?: s.verifyFirst,
@@ -562,7 +573,7 @@ class ArchiveViewModel(
         val info = st.info ?: return null
         val opts = st.options ?: return null
         return when (info.state) {
-            ArchiveState.FRESH -> opts.planOutput?.let { PlanInput(it, opts.keepArchive, opts.keepFree) }
+            ArchiveState.FRESH -> opts.planOutput?.takeUnless(::needsShizuku)?.let { PlanInput(it, opts.keepArchive, opts.keepFree) }
             // A run that started goes where it started, in the mode it started in.
             ArchiveState.RESUME -> PlanInput(info.output, info.keepsArchive, opts.keepFree)
             // Only the clean up is left; it needs no room.
@@ -599,6 +610,12 @@ class ArchiveViewModel(
         }
     }
 
+    // The folder a copy opened through Shizuku came from, or null.
+    private fun shizukuHome(): File? = RootAccess.originOf(path)?.let { File(it).parentFile }
+
+    private fun needsShizuku(output: String): Boolean =
+        RootAccess.originOf(path) != null || RootAccess.neededToExtract(path, output)
+
     // Starting tasks
 
     // Extract, Continue or Finish, depending on how far the archive got.
@@ -613,7 +630,7 @@ class ArchiveViewModel(
                 // Null with here set lets the engine put a one-folder archive next to itself.
                 output = when (opts.destination) {
                     Destination.HERE -> opts.hereOutput
-                    Destination.NEW_FOLDER -> info.output
+                    Destination.NEW_FOLDER -> opts.newFolder
                     Destination.CUSTOM -> opts.customFolder ?: return
                 },
                 keepFree = opts.keepFree,
@@ -660,7 +677,14 @@ class ArchiveViewModel(
         }
         // Opens the output only if asked; else Settings decides.
         if (info.state == ArchiveState.FRESH) io.github.xnick417x.hatch.engine.OpenWhenDone.set(info.primary, opts.openWhenDone)
-        val landing = java.io.File(info.primary).parent ?: info.output
+        val landing = homeOf(info.primary).parent ?: info.output
+        val output = request.output
+        if (info.state == ArchiveState.FRESH && output != null && needsShizuku(output)) {
+            closeSession()
+            val operation = FileOperation.ExtractExtra(info.primary, output, whole = true, password = request.password, names = names)
+            _effects.trySend(ArchiveEffect.ExtractViaShizuku(operation, landing))
+            return
+        }
         submit(request, info.shownName, recordRecent = true, landing = landing)
     }
 
@@ -826,3 +850,6 @@ class ArchiveViewModel(
         fun joinPath(folder: String, name: String): String = folder.trimEnd('/') + "/" + name
     }
 }
+
+// The archive's own place, also when a copy of it is open.
+internal fun homeOf(path: String): File = File(RootAccess.originOf(path) ?: path)

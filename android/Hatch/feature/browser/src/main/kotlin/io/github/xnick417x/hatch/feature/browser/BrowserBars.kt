@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Add
@@ -108,7 +109,9 @@ internal fun PaneTopBar(
         containerColor = if (highlighted) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
     )
     val barInsets = insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-    val segments = crumbs(state.path, state.volume?.path, state.volume?.label ?: if (state.volume == null) stringResource(R.string.browser_device_root) else null)
+    val device = stringResource(R.string.browser_device_root)
+    val folders = crumbs(state.path, state.volume?.path, state.volume?.label ?: if (state.volume == null) device else null)
+    val segments = if (state.volume != null && state.root == "/") listOf(device to "/") + folders else folders
     if (compactPane && onSwitchLocation != null) {
         if (state.selecting) {
             CompactSelectionTopBar(state, highlighted, barInsets, onEvent)
@@ -170,9 +173,16 @@ internal fun PaneTopBar(
                     }
                 },
                 navigationIcon = {
-                    if (state.canGoUp) {
-                        IconButton(onClick = { onEvent(PaneEvent.GoUp) }) {
-                            Icon(Icons.Filled.ArrowUpward, contentDescription = stringResource(R.string.browser_up))
+                    Row {
+                        if (state.showsHome) {
+                            IconButton(onClick = { onEvent(PaneEvent.GoHome) }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.browser_back))
+                            }
+                        }
+                        if (state.canGoUp) {
+                            IconButton(onClick = { onEvent(PaneEvent.GoUp) }) {
+                                Icon(Icons.Filled.ArrowUpward, contentDescription = stringResource(R.string.browser_up))
+                            }
                         }
                     }
                 },
@@ -607,8 +617,8 @@ private fun SelectionActions(
     onEvent: (PaneEvent) -> Unit,
 ) {
     val selected = state.selectedItems
-    val actions = remember(selected, state.busy, state.writable, state.engineAvailable, dualPane, directDualPane) {
-        availableActions(selected, state.busy, state.writable, state.engineAvailable, dualPane, directDualPane)
+    val actions = remember(selected, state.busy, state.writable, state.engineAvailable, dualPane, directDualPane, state.viaShizuku) {
+        availableActions(selected, state.busy, state.writable, state.engineAvailable, dualPane, directDualPane, state.viaShizuku)
     }
     val paths = remember(selected) { selected.map { it.path } }
     val buttonModifier = if (compactPane) Modifier.size(36.dp) else Modifier

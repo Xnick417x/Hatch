@@ -44,6 +44,7 @@ internal fun availableActions(
     engineAvailable: Boolean,
     dualPane: Boolean,
     directDualPane: Boolean = false,
+    viaShizuku: Boolean = false,
 ): List<AvailableAction> {
     if (items.isEmpty()) return emptyList()
     val single = items.singleOrNull()
@@ -84,7 +85,7 @@ internal fun availableActions(
         }
         add(AvailableAction(ItemAction.COMPRESS, canChange))
         if (items.all { !it.isDirectory && (isApkFile(it.name) || isObbFile(it.name)) } && items.any { isApkFile(it.name) }) {
-            add(AvailableAction(ItemAction.PACK_XAPK, canChange))
+            add(AvailableAction(ItemAction.PACK_XAPK, canChange && !viaShizuku))
         }
         if (single != null) add(AvailableAction(ItemAction.BOOKMARK))
         add(AvailableAction(ItemAction.PROPERTIES))

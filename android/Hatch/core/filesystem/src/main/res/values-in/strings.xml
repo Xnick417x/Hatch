@@ -160,4 +160,9 @@
     <string name="files_download_failed_named">%1$s tidak dapat diunduh.</string>
     <string name="files_upload_failed_named">%1$s tidak dapat diunggah.</string>
     <string name="files_volume_system">Sistem</string>
+    <string name="files_shizuku_not_copied">Tidak dapat disalin.</string>
+    <string name="files_shizuku_not_moved">Tidak dapat dipindahkan.</string>
+    <string name="files_shizuku_original_kept">Disalin, tetapi file asli tidak dapat dihapus.</string>
+    <string name="files_shizuku_protected">Hatch tidak akan mengubah folder ini karena ponsel membutuhkannya.</string>
+    <string name="files_shizuku_stopped">Shizuku berhenti. Mulai lagi di aplikasi Shizuku.</string>
 </resources>

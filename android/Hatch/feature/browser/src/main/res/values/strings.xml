@@ -561,4 +561,6 @@
     <string name="browser_compress_solid">Solid archive (smaller, but slower to open one file)</string>
     <string name="browser_compress_during_note">Only ZIPs. No passwords, no splits.</string>
     <string name="browser_enc_none">No encryption</string>
+    <string name="browser_shizuku_note">This folder belongs to other apps, and Hatch changes it through Shizuku. Deleting or changing files here can stop those apps from working.</string>
+    <string name="browser_msg_shizuku_too_big">Files over 256 MB in other apps\' folders can\'t be opened yet</string>
 </resources>

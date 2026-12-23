@@ -137,6 +137,7 @@ dependencies {
     implementation(libs.compose.material3.adaptive.layout)
     implementation(libs.coil.compose)
     implementation(libs.coil.video)
+    implementation(libs.shizuku.provider)
 
     androidTestImplementation(libs.androidx.test.uiautomator)
 }

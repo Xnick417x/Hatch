@@ -174,6 +174,10 @@ fun ArchiveScreen(
                 ArchiveEffect.Close -> close()
                 is ArchiveEffect.OpenTask -> openTask(effect.id)
                 is ArchiveEffect.OpenFolder -> openFolder(effect.path)
+                is ArchiveEffect.ExtractViaShizuku -> {
+                    filesGraph.operations.enqueue(effect.operation)
+                    openFolder(effect.folder)
+                }
                 is ArchiveEffect.OpenFile -> {
                     val html = isHtmlFile(effect.name)
                     if (effect.openAsText || html || isEditableTextFile(effect.name)) {
@@ -206,7 +210,7 @@ fun ArchiveScreen(
             openEntry = { entry -> vm.openEntry(entry, app.cacheDir) },
             openEntryAsText = { entry -> vm.openEntry(entry, app.cacheDir, openAsText = true) },
             extractEntries = { entries -> entriesToExtract = entries },
-            extractHere = { entries -> File(vm.state.value.info?.primary ?: path).parent?.let { extractTo(entries, it) } },
+            extractHere = { entries -> homeOf(vm.state.value.info?.primary ?: path).parent?.let { extractTo(entries, it) } },
             toggleSelected = vm::toggleSelected,
             selectAll = vm::selectAll,
             invertSelection = vm::invertSelection,
@@ -244,7 +248,7 @@ fun ArchiveScreen(
             },
             recover = {
                 val file = java.io.File(path)
-                val folder = java.io.File(file.parentFile, recoveredName(file.name)).path
+                val folder = java.io.File(homeOf(path).parentFile, recoveredName(file.name)).path
                 filesGraph.operations.enqueue(FileOperation.ExtractExtra(path, folder, salvage = true))
                 openFolder(folder)
             },
@@ -412,7 +416,7 @@ fun ArchiveContent(
                 } else if (showSummary) SummaryBar(state = state, onOpen = { if (!actions.extractRemembered()) sheetOpen = true })
                 if (state.status is ArchiveStatus.Layer) {
                     LayerBar(
-                        onExtractHere = { File(state.path).parent?.let(actions.extractLayer) },
+                        onExtractHere = { homeOf(state.path).parent?.let(actions.extractLayer) },
                         onExtractTo = { pickingLayer = true },
                     )
                 }
@@ -517,7 +521,7 @@ fun ArchiveContent(
     if (picking && info != null) {
         FolderPickerDialog(
             title = stringResource(R.string.archive_pick_title),
-            startPath = state.options?.customFolder ?: File(info.primary).parent ?: StorageAccess.internalRoot,
+            startPath = state.options?.customFolder ?: homeOf(info.primary).parent ?: StorageAccess.internalRoot,
             confirmLabel = stringResource(R.string.archive_pick_confirm),
             // The folder the archive would extract into by default, named after it.
             newFolderName = File(info.output).name,

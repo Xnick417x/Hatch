@@ -82,7 +82,7 @@
     <string name="settings_not_allowed">Không được phép</string>
     <string name="settings_open_system_settings">Mở cài đặt</string>
     <string name="settings_notifications_manage">Quản lý trong cài đặt hệ thống</string>
-    <string name="settings_about_identity">Hatch cho Android (Không chính thức)</string>
+    <string name="settings_about_identity">Hatch trên Android</string>
     <string name="settings_about_identity_body">Trình quản lý tệp Android độc lập xây dựng trên công cụ HatchZip gốc.</string>
     <string name="settings_app_version">Phiên bản ứng dụng</string>
     <string name="settings_engine_version">Phiên bản công cụ HatchZip</string>
@@ -92,7 +92,7 @@
     <string name="settings_rar_support">Hỗ trợ RAR</string>
     <string name="settings_privacy">Quyền riêng tư</string>
     <string name="settings_privacy_body">Hatch không có phân tích, quảng cáo hay đo từ xa. Quyền truy cập mạng chỉ dùng cho máy chủ FTP/SFTP bạn thiết lập hoặc máy chủ FTP Wi-Fi cục bộ bạn khởi chạy; thông tin xác thực luôn nằm trên thiết bị này.</string>
-    <string name="settings_android_repo">Hatch trên Android</string>
+    <string name="settings_android_repo">Mã nguồn của Hatch</string>
     <string name="settings_website">Trang web Hatch</string>
     <string name="settings_source_code">Xây dựng trên HatchZip (gốc)</string>
     <string name="settings_support">Ủng hộ Hatch trên Ko-fi</string>
@@ -119,11 +119,18 @@
     <string name="settings_extract_remembered_here">bên cạnh tập tin lưu trữ</string>
     <string name="settings_extract_remembered_new">một thư mục mới đặt theo tên tập tin lưu trữ</string>
     <string name="settings_rar_extract_create">Giải nén và tạo</string>
-    <string name="settings_rar_openrar_note">Tệp RAR được tạo bằng OpenRAR, một bản triển khai RAR 5 mã nguồn mở theo phương pháp phòng sạch, không chứa mã của UnRAR hay WinRAR. Không liên kết với RARLAB; RAR và WinRAR là nhãn hiệu của chủ sở hữu.</string>
+    <string name="settings_rar_openrar_note">Tệp RAR được giải nén bằng UnRAR của Alexander Roshal, một phần của công cụ HatchZip gốc của Xevrion và được dùng theo giấy phép UnRAR. Tệp RAR được tạo bằng OpenRAR, một bản triển khai RAR 5 mã nguồn mở theo phương pháp phòng sạch, không chứa mã của UnRAR hay WinRAR. Không liên kết với RARLAB; RAR và WinRAR là nhãn hiệu của chủ sở hữu.</string>
     <string name="settings_rar5_extract_create">Giải nén RAR 5 và tạo; RAR 4 cần bản Full</string>
     <string name="settings_rar_openrar_note_foss">Tệp RAR được tạo và giải nén bằng OpenRAR, một bản triển khai RAR 5 mã nguồn mở theo phương pháp phòng sạch, không chứa mã của UnRAR hay WinRAR. Không liên kết với RARLAB; RAR và WinRAR là nhãn hiệu của chủ sở hữu.</string>
     <string name="settings_delete_source_during_compress">Xóa nguồn trong khi nén</string>
     <string name="settings_delete_source_during_compress_summary">Xóa tệp ngay khi được thêm vào, nên cần ít dung lượng trống hơn (chỉ ZIP)</string>
     <string name="settings_category_network">Mạng</string>
     <string name="settings_category_network_summary">Máy chủ FTP/SFTP và hình thu nhỏ</string>
+    <string name="settings_shizuku_summary">Mở và thay đổi thư mục của ứng dụng khác trong Android/data và Android/obb mà không cần root. Cần cài và khởi động ứng dụng Shizuku.</string>
+    <string name="settings_shizuku_not_running">Shizuku chưa chạy. Hãy cài và khởi động ứng dụng Shizuku, rồi bật lại mục này.</string>
+    <string name="settings_shizuku_denied">Shizuku không cho phép Hatch. Hãy cho phép trong danh sách ứng dụng của Shizuku, rồi bật lại mục này.</string>
+    <string name="settings_show_system">Hiện thư mục hệ thống</string>
+    <string name="settings_show_system_summary">Đi lên từ Bộ nhớ trong đến / và xem các thư mục của chính điện thoại. Shizuku mở được nhiều hơn.</string>
+    <string name="settings_shizuku_connected">Đã kết nối. Hatch có thể mở Android/data, Android/obb và nhiều thư mục hệ thống hơn.</string>
+    <string name="settings_shizuku_waiting">Đang chờ Shizuku. Hãy khởi động trong ứng dụng Shizuku, Hatch sẽ tự kết nối lại.</string>
 </resources>

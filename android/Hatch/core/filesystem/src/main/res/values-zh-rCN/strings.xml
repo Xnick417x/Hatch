@@ -160,4 +160,9 @@
     <string name="files_download_failed_named">无法下载 %1$s。</string>
     <string name="files_upload_failed_named">无法上传 %1$s。</string>
     <string name="files_volume_system">系统</string>
+    <string name="files_shizuku_not_copied">无法复制。</string>
+    <string name="files_shizuku_not_moved">无法移动。</string>
+    <string name="files_shizuku_original_kept">已复制，但无法移除原始项目。</string>
+    <string name="files_shizuku_protected">手机需要此文件夹，因此 Hatch 不会更改它。</string>
+    <string name="files_shizuku_stopped">Shizuku 已停止。请在 Shizuku 应用中重新启动。</string>
 </resources>

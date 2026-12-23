@@ -277,6 +277,19 @@ class BrowserViewModelTest {
     }
 
     @Test
+    fun upClimbsPastTheStorageOnlyWithSystemFoldersShown() = runTest(dispatcher) {
+        val vm = vm()
+        assertFalse(vm.goUp())
+        settings.update { it.copy(showSystemFolders = true) }
+        // System Back still leaves at the storage's top.
+        assertFalse(vm.back())
+        assertTrue(vm.goUp())
+        assertEquals(parentOf(ROOT), vm.state.value.path)
+        while (vm.goUp()) Unit
+        assertEquals("/", vm.state.value.path)
+    }
+
+    @Test
     fun numberedRequestsReopenTheSameFolderButAreNeverReplayed() = runTest(dispatcher) {
         val vm = vm()
         vm.openFromOutside("$ROOT/A", request = 1)
@@ -407,6 +420,15 @@ class BrowserViewModelTest {
     }
 
     @Test
+    fun aWholeArchiveExtractedHereReportsItsProblem() = runTest(dispatcher) {
+        val vm = vm()
+        val effects = effectsOf(vm)
+        val op = FileOperation.ExtractExtra("$ROOT/game.zip", ROOT, whole = true)
+        operations.finishedFlow.emit(OperationState(id = 98, operation = op, status = OperationStatus.FAILED, errors = listOf("pk: no")))
+        assertEquals(BrowserEffect.Show(BrowserMessage.PartlyFailed(op.kind, listOf("pk: no"))), effects.single())
+    }
+
+    @Test
     fun compressPromptsBeforeOverwritingAndSupportsRename() = runTest(dispatcher) {
         files.put(file("$ROOT/b/b.zip"), file("$ROOT/b/one.txt"), file("$ROOT/b/two.txt"))
         val vm = vm("$ROOT/b")
@@ -519,6 +541,42 @@ class BrowserViewModelTest {
         assertTrue(vm.back())
         assertEquals("/", vm.state.value.path)
         assertFalse(vm.back())
+    }
+
+    @Test
+    fun aSystemLinkIntoStorageOpensTheRealFolderAndTakesAPaste() = runTest(dispatcher) {
+        files.put(folder("/system"))
+        val deps = BrowserDeps(
+            files, volumes, operations, clipboard, trash, settings, places, tasks, launcher, true,
+            compute = dispatcher, io = dispatcher, realPath = { it.replace("/sdcard", ROOT) },
+        )
+        val vm = BrowserViewModel(SavedStateHandle(), "/system", deps)
+        vm.navigate("/sdcard/A")
+        assertEquals("$ROOT/A", vm.state.value.path)
+        assertNull(vm.state.value.readOnly)
+        assertTrue(vm.state.value.writable)
+        vm.navigate("/system")
+        assertEquals("/system", vm.state.value.path)
+        assertEquals(ReadOnlyReason.SYSTEM, vm.state.value.readOnly)
+    }
+
+    @Test
+    fun theHomeArrowShowsOnlyAtTheTopOfAStorageAndTheDevice() = runTest(dispatcher) {
+        files.put(folder("/system"))
+        val vm = vm()
+        for (system in listOf(false, true)) {
+            settings.update { it.copy(showSystemFolders = system) }
+            vm.navigate(ROOT)
+            assertTrue(vm.state.value.showsHome)
+            assertEquals(system, vm.state.value.canGoUp)
+            vm.navigate("$ROOT/b")
+            assertFalse(vm.state.value.showsHome)
+        }
+        vm.navigate("/")
+        assertTrue(vm.state.value.showsHome)
+        assertFalse(vm.state.value.canGoUp)
+        vm.navigate("/system")
+        assertFalse(vm.state.value.showsHome)
     }
 
     @Test

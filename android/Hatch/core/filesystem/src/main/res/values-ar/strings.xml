@@ -195,4 +195,9 @@
     <string name="files_download_failed_named">تعذّر تنزيل %1$s.</string>
     <string name="files_upload_failed_named">تعذّر رفع %1$s.</string>
     <string name="files_volume_system">النظام</string>
+    <string name="files_shizuku_not_copied">تعذّر نسخه.</string>
+    <string name="files_shizuku_not_moved">تعذّر نقله.</string>
+    <string name="files_shizuku_original_kept">تم النسخ، لكن تعذّرت إزالة الأصل.</string>
+    <string name="files_shizuku_protected">لن يغيّر Hatch هذا المجلد لأن الهاتف يحتاج إليه.</string>
+    <string name="files_shizuku_stopped">توقف Shizuku. شغّله مجددًا من تطبيق Shizuku.</string>
 </resources>

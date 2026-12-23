@@ -534,4 +534,6 @@
     <string name="browser_compress_solid">सॉलिड आर्काइव्ह (लहान, पण एक फाइल उघडायला जास्त वेळ लागतो)</string>
     <string name="browser_compress_during_note">फक्त ZIP. पासवर्ड नको, विभाजन नको.</string>
     <string name="browser_enc_none">एन्क्रिप्शन नाही</string>
+    <string name="browser_shizuku_note">हे फोल्डर इतर अ‍ॅप्सचे आहे आणि Hatch ते Shizuku द्वारे बदलते. येथील फाइल्स हटवल्यास किंवा बदलल्यास ती अ‍ॅप्स काम करणे थांबवू शकतात.</string>
+    <string name="browser_msg_shizuku_too_big">इतर अ‍ॅप्सच्या फोल्डरमधील 256 MB पेक्षा मोठ्या फाइल अजून उघडता येत नाहीत</string>
 </resources>

@@ -47,6 +47,8 @@ data class Settings(
     val viewMode: ViewMode = ViewMode.LIST,
     val sort: SortOrder = SortOrder(),
     val showHidden: Boolean = false,
+    // Up goes past a storage's top, all the way to /.
+    val showSystemFolders: Boolean = false,
     val dualPane: DualPane = DualPane.AUTO,
     // Two folders side by side with copy and move between them.
     val dualPaneMode: Boolean = false,
@@ -86,6 +88,8 @@ data class Settings(
     val networkEnabled: Boolean = false,
     // Shows configured network servers inside Home's Storage card.
     val showServersOnHome: Boolean = true,
+    // Reach other apps' shared folders through the Shizuku app.
+    val shizukuAccess: Boolean = false,
     // Text files open in the line-by-line editor.
     val lineEditor: Boolean = false,
 ) {
@@ -143,6 +147,8 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val localAppStorage = booleanPreferencesKey("local_app_storage")
         val networkEnabled = booleanPreferencesKey("network_enabled")
         val showServersOnHome = booleanPreferencesKey("show_servers_on_home")
+        val shizukuAccess = booleanPreferencesKey("shizuku_access")
+        val showSystemFolders = booleanPreferencesKey("show_system_folders")
         val lineEditor = booleanPreferencesKey("line_editor")
     }
 
@@ -168,6 +174,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
                 folderDescending = p[K.folderSortDesc] ?: false,
             ),
             showHidden = p[K.hidden] ?: d.showHidden,
+            showSystemFolders = p[K.showSystemFolders] ?: d.showSystemFolders,
             dualPane = enumOf(p[K.dual], d.dualPane),
             dualPaneMode = p[K.dualPaneMode] ?: d.dualPaneMode,
             useTrash = p[K.trash] ?: d.useTrash,
@@ -192,6 +199,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             localAppStorage = p[K.localAppStorage] ?: d.localAppStorage,
             networkEnabled = p[K.networkEnabled] ?: d.networkEnabled,
             showServersOnHome = p[K.showServersOnHome] ?: d.showServersOnHome,
+            shizukuAccess = p[K.shizukuAccess] ?: d.shizukuAccess,
             lineEditor = p[K.lineEditor] ?: d.lineEditor,
         )
     }
@@ -219,6 +227,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             if (folderField != null) p[K.folderSortField] = folderField.name else p.remove(K.folderSortField)
             p[K.folderSortDesc] = n.sort.folderDescending
             p[K.hidden] = n.showHidden
+            p[K.showSystemFolders] = n.showSystemFolders
             p[K.dual] = n.dualPane.name
             p[K.dualPaneMode] = n.dualPaneMode
             p[K.trash] = n.useTrash
@@ -243,6 +252,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             p[K.localAppStorage] = n.localAppStorage
             p[K.networkEnabled] = n.networkEnabled
             p[K.showServersOnHome] = n.showServersOnHome
+            p[K.shizukuAccess] = n.shizukuAccess
             p[K.lineEditor] = n.lineEditor
         }
     }

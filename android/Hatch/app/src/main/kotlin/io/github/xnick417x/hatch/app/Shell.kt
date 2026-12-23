@@ -495,6 +495,7 @@ private fun AppNavHost(
                     onOpenSettings = { nav.navigate(SettingsRoute) { launchSingleTop = true } },
                     onOpenSearch = { root -> nav.navigate(SearchRoute(root)) },
                     onExitRoot = if (nav.previousBackStackEntry != null) ({ nav.popBackStack() }) else null,
+                    onHome = { nav.navigateTopLevel(HomeRoute) },
                     onPathChanged = { p -> scope.launch { data.settings.update { it.copy(lastFolder = p) } } },
                     dualPane = dual && sideArchive == null,
                     dualPaneMode = settings.dualPaneMode,

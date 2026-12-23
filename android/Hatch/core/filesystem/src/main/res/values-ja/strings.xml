@@ -160,4 +160,9 @@
     <string name="files_download_failed_named">%1$s をダウンロードできませんでした。</string>
     <string name="files_upload_failed_named">%1$s をアップロードできませんでした。</string>
     <string name="files_volume_system">システム</string>
+    <string name="files_shizuku_not_copied">コピーできませんでした。</string>
+    <string name="files_shizuku_not_moved">移動できませんでした。</string>
+    <string name="files_shizuku_original_kept">コピーしましたが、元の項目を削除できませんでした。</string>
+    <string name="files_shizuku_protected">このフォルダはスマートフォンに必要なため、Hatch では変更しません。</string>
+    <string name="files_shizuku_stopped">Shizuku が停止しました。Shizuku アプリで再度開始してください。</string>
 </resources>

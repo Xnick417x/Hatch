@@ -102,6 +102,8 @@ class LocalFileRepository(
         }
         val dir = File(path)
         if (!dir.isDirectory || !dir.canRead() || isOtherAppsData(dir)) return@withContext null
+        // What the kernel shows there takes no space, and counting it never ends.
+        if (KERNEL.matches(path)) return@withContext null
         val start = runCatching { dir.toPath() }.getOrNull() ?: return@withContext null
         if (runCatching { Files.isSymbolicLink(start) }.getOrDefault(false)) return@withContext null
         val ctx = currentCoroutineContext()
@@ -145,11 +147,16 @@ class LocalFileRepository(
     }
 
     override suspend fun list(path: String, showHidden: Boolean): Result<List<FileItem>> = withContext(io) {
+        val dir = File(path)
+        val direct = dir.list()
+        // A folder the app itself can't read is listed through Shizuku instead.
+        if (RootAccess.reads(path) && (direct == null || isOtherAppsData(dir))) {
+            val listed = RootAccess.list(path, showHidden)
+            if (listed.isSuccess || fallbackEntries(dir) == null) return@withContext listed
+        }
         runCatching {
-            val dir = File(path)
             if (!dir.exists()) throw IOException(Words.get(R.string.files_err_folder_gone))
             if (!dir.isDirectory) throw IOException(Words.get(R.string.files_err_not_folder))
-            val direct = dir.list()
             val names = direct ?: fallbackEntries(dir)
                 ?: throw SecurityException(Words.get(R.string.files_err_no_read))
             val synthesized = direct == null
@@ -185,7 +192,12 @@ class LocalFileRepository(
 
     override suspend fun stat(path: String): FileItem? = withContext(io) {
         val f = File(path)
-        if (f.exists() || runCatching { Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)) FileItem.from(f) else null
+        when {
+            f.exists() || runCatching { Files.isSymbolicLink(f.toPath()) }.getOrDefault(false) -> FileItem.from(f)
+            // Inside a folder the app can't search, a file only Shizuku can see looks missing.
+            RootAccess.reads(path) -> RootAccess.stat(path)
+            else -> null
+        }
     }
 
     override fun search(root: String, query: String, showHidden: Boolean, limit: Int): Flow<FileItem> = flow {
@@ -214,7 +226,10 @@ class LocalFileRepository(
         }
     }.flowOn(io)
 
-    override fun folderStats(path: String): Flow<FolderStats> = channelFlow {
+    override fun folderStats(path: String): Flow<FolderStats> =
+        if (RootAccess.reads(path) && !RootAccess.appCanRead(path)) RootAccess.folderStats(path) else localFolderStats(path)
+
+    private fun localFolderStats(path: String): Flow<FolderStats> = channelFlow {
         var stats = FolderStats()
         var lastEmit = 0L
         val start = File(path).toPath()
@@ -253,6 +268,7 @@ class LocalFileRepository(
     override suspend fun createFolder(parent: String, name: String): Result<FileItem> = withContext(io) {
         runCatching {
             nameProblem(parent, name)?.let { throw IllegalArgumentException(describe(it)) }
+            if (RootAccess.reaches(parent) && !RootAccess.appCanWriteIn(parent)) return@withContext RootAccess.create(parent, name.trim(), folder = true)
             val dir = File(parent, name.trim())
             if (!dir.mkdir()) throw IOException(Words.get(R.string.files_err_folder_not_made_here))
             invalidateFolderSizes(parent)
@@ -263,6 +279,7 @@ class LocalFileRepository(
     override suspend fun createFile(parent: String, name: String): Result<FileItem> = withContext(io) {
         runCatching {
             nameProblem(parent, name)?.let { throw IllegalArgumentException(describe(it)) }
+            if (RootAccess.reaches(parent) && !RootAccess.appCanWriteIn(parent)) return@withContext RootAccess.create(parent, name.trim(), folder = false)
             val file = File(parent, name.trim())
             if (!file.createNewFile()) throw IOException(Words.get(R.string.files_err_file_not_made_here))
             invalidateFolderSizes(parent)
@@ -271,6 +288,13 @@ class LocalFileRepository(
     }
 
     override suspend fun rename(path: String, newName: String, overwrite: Boolean): Result<FileItem> = withContext(io) {
+        val shizukuParent = File(path).parent
+        if (shizukuParent != null && RootAccess.reaches(shizukuParent) && !RootAccess.appCanWriteIn(shizukuParent)) {
+            val trimmed = newName.trim()
+            if (trimmed == File(path).name) return@withContext RootAccess.stat(path)?.let { Result.success(it) } ?: Result.failure(IOException(Words.get(R.string.files_gone_named, File(path).name)))
+            nameProblem(shizukuParent, trimmed)?.takeUnless { overwrite && it == NameProblem.EXISTS }?.let { return@withContext Result.failure(IllegalArgumentException(describe(it))) }
+            return@withContext RootAccess.rename(path, trimmed, overwrite)
+        }
         runCatching {
             val from = File(path)
             val parent = from.parentFile ?: throw IOException(Words.get(R.string.files_err_cant_rename))
@@ -310,6 +334,10 @@ class LocalFileRepository(
     }
 
     override suspend fun sha256(path: String, onProgress: (Long, Long) -> Unit): Result<String> = withContext(io) {
+        if (RootAccess.reads(path) && !File(path).canRead()) {
+            val total = RootAccess.stat(path)?.size ?: 0
+            return@withContext RootAccess.sha256(path, total, onProgress)
+        }
         runCatching {
             val file = File(path)
             val total = file.length()
@@ -415,6 +443,8 @@ class LocalFileRepository(
             return trimmed.ifEmpty { "/" }
         }
 
+        private val KERNEL = Regex("/(proc|sys|dev|d)(/.*)?")
+
         private val KNOWN_SYSTEM_CHILDREN = mapOf(
             "/" to listOf(
                 "apex", "bin", "cache", "config", "d", "data", "dev", "etc", "mnt", "odm", "oem",
@@ -424,6 +454,7 @@ class LocalFileRepository(
             "/storage" to listOf("emulated", "self"),
             "/storage/emulated" to listOf("0"),
             "/data" to listOf("local", "media"),
+            "/data/local" to listOf("tmp"),
         )
     }
 }

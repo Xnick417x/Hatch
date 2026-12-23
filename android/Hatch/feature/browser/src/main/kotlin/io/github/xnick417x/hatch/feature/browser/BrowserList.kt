@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -150,11 +151,15 @@ internal fun actionIcon(action: ItemAction, directDualPane: Boolean = false): Im
 // Notes shown above the files, such as why a folder is read only.
 internal fun infoNotes(state: BrowserUiState): List<InfoNote> = buildList {
     state.readOnly?.let { add(InfoNote.ReadOnly(it)) }
+    if (state.viaShizuku) add(InfoNote.Shizuku)
     if (!state.engineAvailable) add(InfoNote.NoEngine)
 }
 
 internal sealed interface InfoNote {
     data class ReadOnly(val reason: ReadOnlyReason) : InfoNote
+
+    // Another app's shared folder, changed through Shizuku.
+    data object Shizuku : InfoNote
     data object NoEngine : InfoNote
 }
 
@@ -163,6 +168,7 @@ private fun InfoNoteRow(note: InfoNote, modifier: Modifier = Modifier) {
     val res = LocalContext.current.resources
     val (icon, text) = when (note) {
         is InfoNote.ReadOnly -> Icons.Outlined.Lock to readOnlyText(res, note.reason)
+        InfoNote.Shizuku -> Icons.Outlined.AdminPanelSettings to stringResource(R.string.browser_shizuku_note)
         InfoNote.NoEngine -> Icons.Outlined.ErrorOutline to stringResource(R.string.browser_engine_unavailable)
     }
     Surface(
@@ -309,7 +315,7 @@ internal fun FolderListing(
                                 }
                             },
                             badge = rowBadges(item, busy, compact = true),
-                            trailing = if (state.selecting) null else ({ RowMenu(item, busy, state.writable, state.engineAvailable, dualPane, directDualPane, onEvent) }),
+                            trailing = if (state.selecting) null else ({ RowMenu(item, busy, state.writable, state.engineAvailable, dualPane, directDualPane, onEvent, state.viaShizuku) }),
                         )
                     }
                 }
@@ -366,7 +372,7 @@ internal fun FolderListing(
                                 }
                             },
                             badge = rowBadges(item, busy, compact = compactPane),
-                            trailing = if (state.selecting) null else ({ RowMenu(item, busy, state.writable, state.engineAvailable, dualPane, directDualPane, onEvent) }),
+                            trailing = if (state.selecting) null else ({ RowMenu(item, busy, state.writable, state.engineAvailable, dualPane, directDualPane, onEvent, state.viaShizuku) }),
                         )
                     }
                 }
@@ -417,6 +423,7 @@ private fun RowMenu(
     dualPane: Boolean,
     directDualPane: Boolean,
     onEvent: (PaneEvent) -> Unit,
+    viaShizuku: Boolean = false,
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
@@ -424,8 +431,8 @@ private fun RowMenu(
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.browser_item_options, item.name))
         }
         if (open) {
-            val actions = remember(item, busy, writable, engineAvailable, dualPane, directDualPane) {
-                availableActions(listOf(item), if (busy) setOf(item.path) else emptySet(), writable, engineAvailable, dualPane, directDualPane)
+            val actions = remember(item, busy, writable, engineAvailable, dualPane, directDualPane, viaShizuku) {
+                availableActions(listOf(item), if (busy) setOf(item.path) else emptySet(), writable, engineAvailable, dualPane, directDualPane, viaShizuku)
             }
             ActionMenu(
                 expanded = true,

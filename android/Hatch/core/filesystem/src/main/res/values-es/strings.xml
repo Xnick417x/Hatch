@@ -174,4 +174,9 @@
     <string name="files_download_failed_named">No se pudo descargar %1$s.</string>
     <string name="files_upload_failed_named">No se pudo subir %1$s.</string>
     <string name="files_volume_system">Sistema</string>
+    <string name="files_shizuku_not_copied">No se pudo copiar.</string>
+    <string name="files_shizuku_not_moved">No se pudo mover.</string>
+    <string name="files_shizuku_original_kept">Copiado, pero no se pudo eliminar el original.</string>
+    <string name="files_shizuku_protected">Hatch no cambiará esta carpeta porque el teléfono la necesita.</string>
+    <string name="files_shizuku_stopped">Shizuku se ha detenido. Vuelve a iniciarlo en la aplicación Shizuku.</string>
 </resources>

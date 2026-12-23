@@ -181,4 +181,9 @@
     <string name="files_download_failed_named">Не удалось скачать %1$s.</string>
     <string name="files_upload_failed_named">Не удалось загрузить %1$s.</string>
     <string name="files_volume_system">Система</string>
+    <string name="files_shizuku_not_copied">Не удалось скопировать.</string>
+    <string name="files_shizuku_not_moved">Не удалось переместить.</string>
+    <string name="files_shizuku_original_kept">Скопировано, но не удалось удалить оригинал.</string>
+    <string name="files_shizuku_protected">Hatch не будет изменять эту папку, так как она нужна телефону.</string>
+    <string name="files_shizuku_stopped">Shizuku остановлен. Запустите его снова в приложении Shizuku.</string>
 </resources>

@@ -85,7 +85,7 @@
     <string name="settings_not_allowed">Не разрешено</string>
     <string name="settings_open_system_settings">Открыть настройки</string>
     <string name="settings_notifications_manage">Управление в системных настройках</string>
-    <string name="settings_about_identity">Hatch для Android (неофициальный)</string>
+    <string name="settings_about_identity">Hatch на Android</string>
     <string name="settings_about_identity_body">Независимый файловый менеджер для Android на основе исходного механизма HatchZip.</string>
     <string name="settings_app_version">Версия приложения</string>
     <string name="settings_engine_version">Версия механизма HatchZip</string>
@@ -95,7 +95,7 @@
     <string name="settings_rar_support">Поддержка RAR</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_privacy_body">В Hatch нет аналитики, рекламы и телеметрии. Сеть используется только для настроенных вами FTP/SFTP-серверов или запущенного локального FTP-сервера по Wi-Fi; учётные данные остаются на этом устройстве.</string>
-    <string name="settings_android_repo">Hatch на Android</string>
+    <string name="settings_android_repo">Исходный код Hatch</string>
     <string name="settings_website">Сайт Hatch</string>
     <string name="settings_source_code">Основано на HatchZip (оригинал)</string>
     <string name="settings_support">Поддержать Hatch на Ko-fi</string>
@@ -122,11 +122,18 @@
     <string name="settings_extract_remembered_here">рядом с архивом</string>
     <string name="settings_extract_remembered_new">новая папка с названием архива</string>
     <string name="settings_rar_extract_create">Распаковка и создание</string>
-    <string name="settings_rar_openrar_note">RAR-архивы создаются с помощью OpenRAR — открытой реализации RAR 5, написанной методом «чистой комнаты», без кода UnRAR и WinRAR. Не связано с RARLAB; RAR и WinRAR — товарные знаки их владельцев.</string>
+    <string name="settings_rar_openrar_note">RAR-архивы распаковываются с помощью UnRAR Александра Рошала, который входит в исходный механизм HatchZip от Xevrion и используется по лицензии UnRAR. RAR-архивы создаются с помощью OpenRAR — открытой реализации RAR 5, написанной методом «чистой комнаты», без кода UnRAR и WinRAR. Не связано с RARLAB; RAR и WinRAR — товарные знаки их владельцев.</string>
     <string name="settings_rar5_extract_create">Распаковка RAR 5 и создание; для RAR 4 нужна версия Full</string>
     <string name="settings_rar_openrar_note_foss">RAR-архивы создаются и распаковываются с помощью OpenRAR — открытой реализации RAR 5, написанной методом «чистой комнаты», без кода UnRAR и WinRAR. Не связано с RARLAB; RAR и WinRAR — товарные знаки их владельцев.</string>
     <string name="settings_delete_source_during_compress">Удалять исходные файлы во время сжатия</string>
     <string name="settings_delete_source_during_compress_summary">Удалять файлы по мере добавления, чтобы требовалось меньше свободного места (только ZIP)</string>
     <string name="settings_category_network">Сеть</string>
     <string name="settings_category_network_summary">Серверы FTP/SFTP и миниатюры</string>
+    <string name="settings_shizuku_summary">Открывайте и изменяйте папки других приложений в Android/data и Android/obb без root. Нужно установить и запустить приложение Shizuku.</string>
+    <string name="settings_shizuku_not_running">Shizuku не запущен. Установите и запустите приложение Shizuku, затем включите это снова.</string>
+    <string name="settings_shizuku_denied">Shizuku не дал доступ Hatch. Разрешите его в списке приложений Shizuku, затем включите это снова.</string>
+    <string name="settings_show_system">Показывать системные папки</string>
+    <string name="settings_show_system_summary">Поднимайтесь из внутренней памяти до / и просматривайте папки самого телефона. Shizuku открывает больше папок.</string>
+    <string name="settings_shizuku_connected">Подключено. Hatch может открывать Android/data, Android/obb и больше системных папок.</string>
+    <string name="settings_shizuku_waiting">Ожидание Shizuku. Запустите его в приложении Shizuku, и Hatch подключится сам.</string>
 </resources>

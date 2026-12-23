@@ -64,6 +64,7 @@ import io.github.xnick417x.hatch.files.NetworkServer
 import io.github.xnick417x.hatch.files.RemoteFileItem
 import io.github.xnick417x.hatch.files.RemotePaths
 import io.github.xnick417x.hatch.files.SafItem
+import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.files.VolumeKind
 import io.github.xnick417x.hatch.ui.R
@@ -104,7 +105,7 @@ fun FolderPickerDialog(
     var netPath by remember { mutableStateOf<String?>(null) }
     var netFolders by remember { mutableStateOf<List<RemoteFileItem>?>(null) }
 
-    var path by rememberSaveable { mutableStateOf(startPath.takeIf { File(it).isDirectory } ?: StorageAccess.internalRoot) }
+    var path by rememberSaveable { mutableStateOf(startPath.takeIf { File(it).isDirectory || RootAccess.reaches(it) } ?: StorageAccess.internalRoot) }
     var folders by remember { mutableStateOf<List<FileItem>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
@@ -191,7 +192,7 @@ fun FolderPickerDialog(
         }
         else -> disallowed.any { path == it || path.startsWith("$it/") }
     }
-    val writable = if (inAppMode || inNetMode) true else File(path).canWrite()
+    val writable = if (inAppMode || inNetMode) true else File(path).canWrite() || RootAccess.reaches(path)
     val canCreate = writable && !blocked
 
     Dialog(

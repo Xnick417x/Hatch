@@ -83,7 +83,7 @@
     <string name="settings_not_allowed">Hairuhusiwi</string>
     <string name="settings_open_system_settings">Fungua mipangilio</string>
     <string name="settings_notifications_manage">Dhibiti katika mipangilio ya mfumo</string>
-    <string name="settings_about_identity">Hatch kwa Android (Isiyo rasmi)</string>
+    <string name="settings_about_identity">Hatch kwenye Android</string>
     <string name="settings_about_identity_body">Kidhibiti huru cha faili cha Android kilichojengwa juu ya injini asili ya HatchZip.</string>
     <string name="settings_app_version">Toleo la programu</string>
     <string name="settings_engine_version">Toleo la injini ya HatchZip</string>
@@ -93,7 +93,7 @@
     <string name="settings_rar_support">Usaidizi wa RAR</string>
     <string name="settings_privacy">Faragha</string>
     <string name="settings_privacy_body">Hatch haina uchanganuzi, matangazo wala ufuatiliaji wa data. Ufikiaji wa mtandao hutumika tu kwa seva za FTP/SFTP unazosanidi au seva ya FTP ya Wi-Fi ya ndani unayoanzisha; vitambulisho vinabaki kwenye kifaa hiki.</string>
-    <string name="settings_android_repo">Hatch kwenye Android</string>
+    <string name="settings_android_repo">Msimbo wa chanzo wa Hatch</string>
     <string name="settings_website">Tovuti ya Hatch</string>
     <string name="settings_source_code">Imejengwa juu ya HatchZip (asili)</string>
     <string name="settings_support">Saidia Hatch kwenye Ko-fi</string>
@@ -120,11 +120,18 @@
     <string name="settings_extract_remembered_here">karibu na kumbukumbu</string>
     <string name="settings_extract_remembered_new">folda mpya iliyopewa jina la kumbukumbu</string>
     <string name="settings_rar_extract_create">Kutoa na kuunda</string>
-    <string name="settings_rar_openrar_note">Kumbukumbu za RAR huundwa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
+    <string name="settings_rar_openrar_note">Kumbukumbu za RAR hutolewa kwa UnRAR ya Alexander Roshal, ambayo ni sehemu ya injini asili ya HatchZip ya Xevrion na hutumiwa chini ya leseni ya UnRAR. Kumbukumbu za RAR huundwa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
     <string name="settings_rar5_extract_create">Kutoa RAR 5 na kuunda; RAR 4 inahitaji toleo la Full</string>
     <string name="settings_rar_openrar_note_foss">Kumbukumbu za RAR huundwa na kutolewa kwa OpenRAR, utekelezaji huria wa RAR 5 ulioandikwa kwa mbinu ya clean-room bila msimbo wowote wa UnRAR au WinRAR. Haihusiani na RARLAB; RAR na WinRAR ni alama za biashara za wamiliki wake.</string>
     <string name="settings_delete_source_during_compress">Futa chanzo wakati wa kubana</string>
     <string name="settings_delete_source_during_compress_summary">Ondoa faili zinapoongezwa, hivyo nafasi tupu kidogo inahitajika (ZIP pekee)</string>
     <string name="settings_category_network">Mtandao</string>
     <string name="settings_category_network_summary">Seva za FTP/SFTP na picha ndogo</string>
+    <string name="settings_shizuku_summary">Fungua na ubadilishe folda za programu nyingine kwenye Android/data na Android/obb bila root. Inahitaji programu ya Shizuku iwe imesakinishwa na kuanzishwa.</string>
+    <string name="settings_shizuku_not_running">Shizuku haifanyi kazi. Sakinisha programu ya Shizuku na uianzishe, kisha uwashe hii tena.</string>
+    <string name="settings_shizuku_denied">Shizuku haikuruhusu Hatch. Iruhusu kwenye orodha ya programu ya Shizuku, kisha uwashe hii tena.</string>
+    <string name="settings_show_system">Onyesha folda za mfumo</string>
+    <string name="settings_show_system_summary">Panda kutoka hifadhi ya ndani hadi / na utazame folda za simu yenyewe. Shizuku hufungua zaidi.</string>
+    <string name="settings_shizuku_connected">Imeunganishwa. Hatch inaweza kufungua Android/data, Android/obb na folda zaidi za mfumo.</string>
+    <string name="settings_shizuku_waiting">Inasubiri Shizuku. Ianzishe kwenye programu ya Shizuku na Hatch itaunganishwa tena yenyewe.</string>
 </resources>

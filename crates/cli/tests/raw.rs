@@ -195,6 +195,47 @@ fn several_blocks_or_frames_extract_in_place() {
     }
 }
 
+/// The file gets the compressed file's modification time, as `gzip -d`,
+/// `bzip2 -d`, `xz -d` and `zstd -d` give it. Freeing space changes the
+/// archive's own time, so a run that goes on after that takes it from the
+/// journal.
+#[test]
+fn the_file_keeps_the_archives_modification_time() {
+    let data = image();
+    let secs = 1_046_676_400; // 2003-03-03
+    // With a fraction, in steps of 100 ns, which every system here stores.
+    let time = std::time::UNIX_EPOCH + std::time::Duration::new(secs, 123_456_700);
+    for codec in CODECS {
+        for run in ["kept", "in place", "resumed"] {
+            let tmp = TempDir::new().unwrap();
+            let archive = codec.build(tmp.path(), &data);
+            fs::File::options()
+                .write(true)
+                .open(&archive)
+                .unwrap()
+                .set_modified(time)
+                .unwrap();
+            let out = tmp.path().join("out");
+            if run == "resumed" {
+                let crash = [
+                    ("HATCHZIP_CRASH_AT", "stream-after-punch"),
+                    ("HATCHZIP_CRASH_AFTER", "1"),
+                ];
+                assert!(aborted(&extract(&archive, &out, &stream_env(&crash))));
+                let now = fs::metadata(&archive).unwrap().modified().unwrap();
+                assert_ne!(now, time, "{codec:?}: nothing was freed");
+            }
+            assert_ok(&match run {
+                "kept" => keep(&archive, &out),
+                _ => extract(&archive, &out, &stream_env(&[])),
+            });
+            assert_file(&out, &data);
+            let found = fs::metadata(out.join("disk.img")).unwrap().modified();
+            assert_eq!(found.unwrap(), time, "{codec:?} {run}");
+        }
+    }
+}
+
 /// With no `-o`, the file is written next to its archive, as `xz -d`
 /// writes it, and the archive is freed in place as usual.
 #[test]
@@ -484,8 +525,9 @@ fn sparse_image_resumes_in_a_zero_run() {
         assert_eq!(Sha256::digest(fs::read(path).unwrap()), digest);
         if std::env::var_os("HATCHZIP_EXPECT_PUNCH").is_some() {
             let used = file.allocated_size().unwrap();
-            // As on main: with other tests writing, APFS has allocated about
-            // 1 MiB more here (see #715). The resume fix has its own test.
+            // More than the test below allows: with other tests writing,
+            // this was about 1 MiB over its data on APFS, before the run
+            // gave back what is past a file's end (see #715).
             assert!(
                 used < 4 * CHUNK as u64,
                 "{used} bytes allocated, kept={kept}, stderr:\n{}",
@@ -503,7 +545,8 @@ const SPARSE_SLACK: u64 = 8 * 65_536;
 /// At a point on a unit boundary the file ends in a hole the stopped run
 /// punched, and on APFS the next append backs all of it with blocks again.
 /// Unaligned points, including ones a later sync is cut back to, keep
-/// their partial unit as data.
+/// their partial unit as data. The last 87 bytes would take 1 MiB on APFS
+/// when the disk is busy, if the run did not give back what is past the end.
 #[test]
 fn sparse_image_resumes_without_backing_old_holes() {
     use fs4::FileExt;

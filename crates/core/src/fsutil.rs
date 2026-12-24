@@ -77,7 +77,8 @@ pub fn allocation_unit(path: &Path) -> u64 {
     plausible_unit(reported, platform::MAX_ALLOCATION_UNIT)
 }
 
-/// A file larger than this may take [`Alloc::large`] more than its blocks.
+/// A file larger than this may take [`Alloc::large`] more than its blocks
+/// while it is written.
 /// Measured on APFS: 72 of 72 files of 256 MiB written twelve at a time
 /// kept extra blocks, and none of 36 files of 160 MiB written six at a time.
 pub const LARGE_FILE: u64 = 128 << 20;
@@ -87,8 +88,8 @@ pub const LARGE_FILE: u64 = 128 << 20;
 pub struct Alloc {
     /// What every file is rounded up to ([`allocation_unit`]).
     pub block: u64,
-    /// What a file larger than [`LARGE_FILE`] may keep allocated past its
-    /// blocks until the run ends ([`platform::large_file_slack`]).
+    /// What a file larger than [`LARGE_FILE`] may hold past its blocks while
+    /// it is written ([`platform::large_file_slack`]).
     pub large: u64,
 }
 
@@ -487,6 +488,20 @@ pub fn zip_time(dt: zip::DateTime) -> Option<SystemTime> {
         dt.minute(),
         dt.second(),
     )
+}
+
+/// The time in a ZIP's extended timestamp field, beside the DOS time of the
+/// same entry. The field is signed, so a file from 1969 has its high bit
+/// set. Some writers go on past January 2038 with the same bits; the DOS
+/// time, which starts in 1980 and has no such limit, says which it is, as
+/// Info-ZIP's unzip tells them apart.
+pub fn zip_extended_time(secs: u32, dos: Option<zip::DateTime>) -> Option<SystemTime> {
+    let past_2038 = dos.is_some_and(|d| d.year() >= 2038);
+    from_epoch_secs(if past_2038 {
+        secs.into()
+    } else {
+        secs.cast_signed().into()
+    })
 }
 
 /// Seconds from 1970, negative before it.

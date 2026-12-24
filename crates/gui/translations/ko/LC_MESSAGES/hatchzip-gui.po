@@ -990,6 +990,9 @@ msgstr "암호가 일치하지 않습니다."
 msgid "Every file is encrypted with AES-256, which 7-Zip and WinZip open. File and folder names stay readable. The password is not saved anywhere, and without it the files cannot be opened."
 msgstr "모든 파일을 AES-256으로 암호화하며, 7-Zip과 WinZip에서 열 수 있습니다. 파일과 폴더 이름은 그대로 읽힙니다. 암호는 어디에도 저장되지 않으며, 암호가 없으면 파일을 열 수 없습니다."
 
+msgid "Every file and the list of names are encrypted with AES-256, which 7-Zip opens. The password is not saved anywhere, and without it the files cannot be opened."
+msgstr "모든 파일과 이름 목록을 AES-256으로 암호화하며, 7-Zip에서 열 수 있습니다. 암호는 어디에도 저장되지 않으며, 암호가 없으면 파일을 열 수 없습니다."
+
 msgid "Remember this password"
 msgstr "이 암호 기억하기"
 
@@ -1114,11 +1117,53 @@ msgstr "업데이트 자동 확인"
 msgid "Archive format"
 msgstr "압축 형식"
 
-msgid "7z keeps the source files and does not support passwords."
-msgstr "7z는 원본 파일을 유지하며 암호를 지원하지 않습니다."
+msgid "7z keeps the source files. Removing files from the folder requires ZIP."
+msgstr "7z는 원본 파일을 유지합니다. 폴더에서 파일을 제거하려면 ZIP이 필요합니다."
 
 msgid "ZIP"
 msgstr "ZIP"
 
 msgid "7z"
 msgstr "7z"
+
+msgid "Freed {0} of {1}"
+msgstr "{1} 중 {0} 확보"
+
+msgid "Extracted files"
+msgstr "압축을 푼 파일"
+
+msgid "Archive remaining"
+msgstr "남은 압축 파일"
+
+msgid "Free at destination"
+msgstr "대상의 여유 공간"
+
+msgid "{}% extracted"
+msgstr "{}% 압축 해제됨"
+
+msgid "{} of archive space freed"
+msgstr "압축 파일 공간 {} 확보"
+
+msgid "Reduce motion"
+msgstr "동작 줄이기"
+
+msgid "Recent runs"
+msgstr "최근 작업"
+
+msgid "Clear history"
+msgstr "기록 지우기"
+
+msgid "Continue"
+msgstr "계속"
+
+msgid "{} freed"
+msgstr "{} 확보"
+
+msgid "Remember recent extractions on this device"
+msgstr "이 기기에서 최근 압축 풀기 작업 기억"
+
+msgid "Turning this off clears the list. Files and saved progress stay on disk."
+msgstr "끄면 목록이 지워집니다. 파일과 저장된 진행 상황은 디스크에 남습니다."
+
+msgid "This run is no longer available."
+msgstr "더 이상 이 작업을 사용할 수 없습니다."

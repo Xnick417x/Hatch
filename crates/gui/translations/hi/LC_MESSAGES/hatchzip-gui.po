@@ -1021,6 +1021,9 @@ msgstr "पासवर्ड मेल नहीं खाते।"
 msgid "Every file is encrypted with AES-256, which 7-Zip and WinZip open. File and folder names stay readable. The password is not saved anywhere, and without it the files cannot be opened."
 msgstr "हर फ़ाइल AES-256 से एन्क्रिप्ट होती है, जिसे 7-Zip और WinZip खोलते हैं। फ़ाइलों और फ़ोल्डरों के नाम पढ़े जा सकते हैं। पासवर्ड कहीं सहेजा नहीं जाता, और उसके बिना फ़ाइलें नहीं खोली जा सकतीं।"
 
+msgid "Every file and the list of names are encrypted with AES-256, which 7-Zip opens. The password is not saved anywhere, and without it the files cannot be opened."
+msgstr "हर फ़ाइल और नामों की सूची AES-256 से एन्क्रिप्ट होती है, जिसे 7-Zip खोलता है। पासवर्ड कहीं सहेजा नहीं जाता, और उसके बिना फ़ाइलें नहीं खोली जा सकतीं।"
+
 msgid "Remember this password"
 msgstr "यह पासवर्ड याद रखें"
 
@@ -1146,11 +1149,53 @@ msgstr "अपडेट अपने आप देखें"
 msgid "Archive format"
 msgstr "संग्रह प्रारूप"
 
-msgid "7z keeps the source files and does not support passwords."
-msgstr "7z मूल फ़ाइलें रखता है और पासवर्ड का समर्थन नहीं करता।"
+msgid "7z keeps the source files. Removing files from the folder requires ZIP."
+msgstr "7z मूल फ़ाइलें रखता है। फ़ोल्डर से फ़ाइलें हटाने के लिए ZIP आवश्यक है।"
 
 msgid "ZIP"
 msgstr "ZIP"
 
+msgid "Recent runs"
+msgstr "हाल की गतिविधि"
+
+msgid "Clear history"
+msgstr "इतिहास साफ़ करें"
+
+msgid "Continue"
+msgstr "जारी रखें"
+
+msgid "{} freed"
+msgstr "{} खाली हुआ"
+
+msgid "Remember recent extractions on this device"
+msgstr "इस डिवाइस पर हाल के एक्सट्रैक्शन याद रखें"
+
+msgid "Turning this off clears the list. Files and saved progress stay on disk."
+msgstr "इसे बंद करने पर सूची साफ़ हो जाएगी। फ़ाइलें और सहेजी गई प्रगति डिस्क पर रहेंगी।"
+
+msgid "This run is no longer available."
+msgstr "यह कार्य अब उपलब्ध नहीं है।"
+
 msgid "7z"
 msgstr "7z"
+
+msgid "Reduce motion"
+msgstr "गति कम करें"
+
+msgid "Freed {0} of {1}"
+msgstr "{1} में से {0} खाली हुआ"
+
+msgid "Extracted files"
+msgstr "एक्सट्रैक्ट की गई फ़ाइलें"
+
+msgid "Archive remaining"
+msgstr "आर्काइव शेष"
+
+msgid "Free at destination"
+msgstr "गंतव्य पर खाली जगह"
+
+msgid "{}% extracted"
+msgstr "{}% एक्सट्रैक्ट हुआ"
+
+msgid "{} of archive space freed"
+msgstr "आर्काइव की {} जगह खाली हुई"

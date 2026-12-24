@@ -203,6 +203,8 @@ Examples:
   hatchzip pack old-site --keep-source Pack a folder into old-site.zip; the folder is kept
   hatchzip pack old-site --keep-source --format 7z
                                        Pack old-site.7z with one block per non-empty file
+  hatchzip pack old-site --keep-source --format 7z --encrypt
+                                       Pack old-site.7z encrypted with a password
   hatchzip pack old-site --keep-source --level 9 -o site.zip
                                        Pack it into site.zip, compressing as much as possible
   hatchzip pack old-site --remove-sources --check
@@ -302,8 +304,8 @@ pub enum Command {
             lists the archive is used: ARCHIVE.sha256, ARCHIVE.sha512, then SHA256SUMS, \
             sha256sums.txt, SHA256SUMS.txt and sha256sums, then SHA512SUMS, sha512sums.txt, \
             SHA512SUMS.txt and sha512sums. Lines are as sha256sum or sha512sum writes them \
-            (`HEX  NAME` or `HEX *NAME`; ARCHIVE.sha256 and ARCHIVE.sha512 may hold the hash \
-            alone), and each hash is read as SHA-256 or SHA-512 by its length. For a split \
+            (`HEX  NAME`, `HEX *NAME`, or `SHA256 (NAME) = HEX` as with --tag; ARCHIVE.sha256 \
+            and ARCHIVE.sha512 may hold the hash alone), and each hash is read as SHA-256 or SHA-512 by its length. For a split \
             set, a line for a volume is that volume's hash, and a line for the name without \
             the volume number (game.7z for game.7z.001) is the hash of all volumes joined, \
             which game.7z.sha256 or game.7z.sha512 may also hold, each looked for right after \
@@ -359,9 +361,9 @@ pub enum Command {
             anything is extracted, as without it.\n\n\
             With --salvage, a ZIP whose index (central directory) is missing or damaged, such \
             as a download that stopped early, is read from the front, entry by entry, instead \
-            of being refused. Every entry whose header and data are all there and whose CRC-32 \
-            matches is written; stored and deflated entries are decoded, sizes are taken from \
-            a data descriptor or from where the deflate stream ends when the header has none. \
+            of being refused. Stored, Deflate and Bzip2 entries are written only when complete \
+            and their CRC-32 and sizes match. If the header omits the sizes, they are checked \
+            against the data descriptor after the entry. \
             Entries that are cut off, damaged, encrypted or in another method are skipped and \
             listed, on screen and in hatchzip-damaged-entries.txt in the output folder, and \
             the run exits with status 6; so does a run on an archive that ends before its \
@@ -673,7 +675,9 @@ pub enum Command {
             them, and with --remove-sources it is the only copy.\n\n\
             With --format 7z, use --keep-source. Each non-empty file gets its own LZMA2 \
             block so extraction can free its space as it goes. Empty files and folders are \
-            kept. Links, passwords, --store and --level require ZIP.\n\n\
+            kept. Links, --store, --level and --remove-sources require ZIP. A password \
+            encrypts every block and the index with AES-256, so names, sizes, modes and \
+            times need the password too.\n\n\
             In a ZIP every file, folder and symbolic link becomes an entry, with its \
             path relative to the folder, its modification time and its Unix permissions. Files \
             are compressed with deflate, or stored with --store; a file deflate would make \
@@ -746,10 +750,12 @@ pub enum Command {
             is packed; a change that alters the file's size or times is noticed and the file \
             kept, a change that alters neither is not. A flush is as good as the drive's own \
             promise that the data is on it.\n\n\
-            --encrypt protects every file with a password, as WinZip AES-256 (AE-2) entries, \
-            the encryption 7-Zip and WinZip write for ZIP, which HatchZip and 7-Zip open. \
-            File and folder names, link targets, sizes and times stay readable, as in any \
-            encrypted ZIP. The password is \
+            --encrypt protects every file with a password: in a ZIP each file is a WinZip \
+            AES-256 (AE-2) entry, the encryption 7-Zip and WinZip write for ZIP, which \
+            HatchZip and 7-Zip open; in a 7z archive every block and the index are AES-256 \
+            encrypted, which 7-Zip and HatchZip open. ZIP names, link targets, sizes and \
+            times stay readable, as in any encrypted ZIP; a 7z archive encrypts its names \
+            and metadata too. The password is \
             asked twice on a terminal, or taken from --password, --password-file, \
             --password-stdin or the HATCHZIP_PASSWORD environment variable, as extract takes \
             one; giving it any of the first three ways implies --encrypt. With \
@@ -840,8 +846,8 @@ pub enum Command {
             conflicts_with_all = ["keep_source", "remove_sources", "check", "store", "level", "output", "restore"]
         )]
         finish: bool,
-        /// Protect every file with a password (WinZip AES-256). Asked
-        /// twice on a terminal unless given another way
+        /// Protect every file with a password (WinZip AES-256 for ZIP, 7z AES-256 for 7z).
+        /// Asked twice on a terminal unless given another way
         #[arg(long, conflicts_with_all = ["restore", "finish"])]
         encrypt: bool,
         /// Password to encrypt with; implies --encrypt. If omitted,

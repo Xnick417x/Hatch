@@ -921,8 +921,8 @@ pub(crate) fn check_layout(units: &[Unit]) -> Result<CaseClashes> {
             folders.entry(parent).or_insert(Some(&item.path));
         }
     }
-    let files: HashSet<&Path> = items()
-        .filter(|i| i.kind == Kind::File)
+    let linkable: HashSet<&Path> = items()
+        .filter(|i| matches!(i.kind, Kind::File | Kind::Symlink))
         .map(|i| i.path.as_path())
         .collect();
     for item in items() {
@@ -946,10 +946,10 @@ pub(crate) fn check_layout(units: &[Unit]) -> Result<CaseClashes> {
             None => {}
         }
         if let Kind::HardLink(target) = &item.kind
-            && !files.contains(target.as_path())
+            && !linkable.contains(target.as_path())
         {
             bail!(
-                "hard link '{}' points to '{}', which is not a file in the archive; \
+                "hard link '{}' points to '{}', which is not a file or symbolic link in the archive; \
                  extraction refused",
                 one_line(&item.path),
                 one_line(target)
@@ -2057,7 +2057,7 @@ impl Job {
     /// Refuses entries that can't all be created where the archive puts
     /// them: a file or link at a path where another entry needs a folder,
     /// which includes any entry inside a link, and a hard link to anything
-    /// but a file in the archive. Links are only made at the very end, once
+    /// but a file or symbolic link in the archive. Links are only made at the very end, once
     /// the archive is gone, so without this such an archive fails after it
     /// has been consumed. Paths that differ only in case depend on the
     /// destination, so they are returned for [`Job::check_case`]. Names
@@ -4042,6 +4042,7 @@ impl OpenFile {
         if self.written != self.item.size {
             bail!("it is smaller than the archive records");
         }
+        platform::give_back_ahead(&self.file)?;
         job.mark.give(&self.file, &self.part);
         if let Some(t) = self.item.mtime {
             self.file.set_modified(t)?;
@@ -5244,6 +5245,7 @@ impl Run<'_> {
             // is left out of what is saved.
             let fits = (item.size - written).min(n as u64) as usize;
             file.write_all(&buf[..fits])?;
+            slow_disk_for_test(fits);
             crc.update(&buf[..fits]);
             stretch.crc.update(&buf[..fits]);
             written += fits as u64;
@@ -5323,6 +5325,7 @@ impl Run<'_> {
                 "its data does not match its checksum (CRC mismatch)",
             ));
         }
+        platform::give_back_ahead(&file)?;
         self.job.mark.give(&file, part);
         if let Some(t) = item.mtime {
             file.set_modified(t)?;
@@ -5358,8 +5361,7 @@ impl Run<'_> {
         punching: Option<Punch>,
         stretch: Option<Written>,
     ) -> Result<Option<Punch>> {
-        file.sync_all()
-            .context("flushing the extracted file to disk")?;
+        flush_so_far(file).context("flushing the extracted file to disk")?;
         // The part file and the folders above it may be new; a point that
         // outlives its file would resume into nothing.
         let mut dir = part.parent();
@@ -5643,6 +5645,7 @@ impl Run<'_> {
                                 None => f.file.write_all(bytes),
                             }
                             .context(what)?;
+                            slow_disk_for_test(bytes.len());
                             on_bytes(n);
                             (&mut f.written, &mut f.unread)
                         }
@@ -5867,9 +5870,7 @@ impl Run<'_> {
     ) -> Result<Option<Punch>> {
         if !self.journal.keep {
             if let Some(f) = open {
-                f.file
-                    .sync_all()
-                    .context("flushing the extracted file to disk")?;
+                flush_so_far(&f.file).context("flushing the extracted file to disk")?;
                 dirs.extend(f.part.parent().map(Path::to_path_buf));
             }
             self.job
@@ -7223,6 +7224,30 @@ fn finish_orphaned_with(
     Ok(done)
 }
 
+/// `links` as they are made. A tar of a tree copied with `cp -al`, or by a
+/// backup tool that links what did not change, has hard links to symbolic
+/// links. Such a name is made as a symbolic link of its own to the same
+/// target, which reads the same and is found again by a resumed run as
+/// every other symbolic link is.
+pub(crate) fn as_made(links: &[Link]) -> Vec<Link> {
+    let soft: HashMap<&Path, &Path> = links
+        .iter()
+        .filter(|l| !l.hard)
+        .map(|l| (l.path.as_path(), l.target.as_path()))
+        .collect();
+    links
+        .iter()
+        .map(|l| match soft.get(l.target.as_path()).filter(|_| l.hard) {
+            Some(target) => Link {
+                path: l.path.clone(),
+                target: target.to_path_buf(),
+                hard: false,
+            },
+            None => l.clone(),
+        })
+        .collect()
+}
+
 /// Makes the links and puts the replaced files back, unless an earlier run
 /// got past them. With folders still to set, the journal then says only
 /// they are left, so a resume never makes a link again inside a folder
@@ -7249,12 +7274,8 @@ fn make_links_and_settle(
                     && !replace::set_aside_holds(out, rel)
             })
         };
-        let links: Vec<Link> = journal
-            .links
-            .iter()
-            .filter(|l| !put_back(&l.path))
-            .cloned()
-            .collect();
+        let mut links = as_made(&journal.links);
+        links.retain(|l| !put_back(&l.path));
         make_final_links(&links, out, false)?;
     }
     // Before the journal goes, so a crash in between deletes the rest on
@@ -8180,9 +8201,11 @@ impl DiskSink<'_> {
         let on_bytes = self.on_bytes;
         self.pump(item, data, tally, &mut |bytes| {
             dst.write_all(bytes)?;
+            slow_disk_for_test(bytes.len());
             on_bytes(bytes.len() as u64);
             Ok(())
         })?;
+        platform::give_back_ahead(&dst)?;
         self.watch.job.mark.give(&dst, part);
         if let Some(t) = item.mtime {
             dst.set_modified(t)?;
@@ -8705,12 +8728,30 @@ fn flush_created_folders(created: &[PathBuf]) -> Result<()> {
     Ok(())
 }
 
+/// Flushes a file that a resume point lies in. The room left is checked
+/// right after the point, so what the file system took ahead of the file is
+/// given back first, or a run on a slow disk would stop short of its plan.
+pub(crate) fn flush_so_far(file: &File) -> io::Result<()> {
+    platform::give_back_ahead(file)?;
+    file.sync_all()
+}
+
 /// Settings only the test suite uses. Release builds ignore them.
 pub(crate) fn test_knob(name: &str) -> Option<u32> {
     if !cfg!(debug_assertions) {
         return None;
     }
     std::env::var(name).ok()?.parse().ok()
+}
+
+/// Lets the test suite write as slowly as to a busy disk, so that a file's
+/// data reaches the disk while the file still grows:
+/// `HATCHZIP_SLOW_DISK=<milliseconds>` for each MiB written.
+pub(crate) fn slow_disk_for_test(written: usize) {
+    if let Some(ms) = test_knob("HATCHZIP_SLOW_DISK") {
+        let us = u64::from(ms) * 1000 * written as u64 / BUF_SIZE as u64;
+        std::thread::sleep(std::time::Duration::from_micros(us));
+    }
 }
 
 /// Lets the test suite remove a finished file before its batch or resume
@@ -10482,6 +10523,7 @@ mod tests {
                     size: u64::MAX,
                     mode: Some(u32::MAX),
                     mtime: Some(i64::MIN),
+                    mtime_nanos: 999_999_999,
                     data_start: u64::MAX,
                 },
                 // Only an xz point is inside a block, and it holds no

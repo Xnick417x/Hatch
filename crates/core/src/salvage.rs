@@ -12,10 +12,9 @@ use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::SystemTime;
 
 use anyhow::{Context, Result, bail};
-use flate2::{Decompress, FlushDecompress, Status};
 
 use crate::archive::safe_path;
 use crate::archive::storage::{Reader, Storage};
@@ -69,7 +68,9 @@ impl Loss {
             Loss::Decode => "its data does not decode".into(),
             Loss::Encrypted => "it is encrypted, and salvage does not decrypt".into(),
             Loss::Method(m) => {
-                format!("compression method {m} is not one salvage decodes (stored and deflate)")
+                format!(
+                    "compression method {m} is not one salvage decodes (stored, Deflate and Bzip2)"
+                )
             }
             Loss::Name(why) => (*why).into(),
             Loss::Exists => "something is already at its path in the output folder, and \
@@ -358,13 +359,18 @@ fn salvage_one(
             false => Next::Search,
         });
     }
-    if h.method != 0 && h.method != 8 {
-        lose(done, Loss::Method(h.method));
-        return Ok(match sized {
-            true => Next::At(after(src, h.data_end())?),
-            false => Next::Search,
-        });
-    }
+    let decoder = match h.method {
+        0 => None,
+        8 => Some(Decoder::Deflate(flate2::Decompress::new(false))),
+        12 => Some(Decoder::Bzip2(bzip2::Decompress::new(false))),
+        other => {
+            lose(done, Loss::Method(other));
+            return Ok(match sized {
+                true => Next::At(after(src, h.data_end())?),
+                false => Next::Search,
+            });
+        }
+    };
 
     let dest = destination(h, out);
     let part = match &dest {
@@ -412,7 +418,8 @@ fn salvage_one(
         }
     };
 
-    let result = match decode(src, h, sized, part.as_ref().map(|(_, f, _)| f), index) {
+    let sink = part.as_ref().map(|(_, f, _)| f);
+    let result = match decode(src, h, sized, decoder, sink, index) {
         Ok(r) => r,
         Err(e) => {
             drop_part(&mut part);
@@ -526,7 +533,8 @@ struct Written {
 }
 
 /// What a central directory record says of an entry that its local header
-/// does not: the Unix mode, when a Unix or macOS writer recorded one.
+/// does not: the Unix mode, when a Unix or macOS writer recorded one, and
+/// the time in UTC, which 7-Zip records only here.
 struct Record {
     name: String,
     crc: u32,
@@ -534,6 +542,7 @@ struct Record {
     size: u64,
     offset: u64,
     mode: Option<u32>,
+    ntfs_mtime: Option<SystemTime>,
 }
 
 impl Record {
@@ -672,36 +681,37 @@ fn central_records(src: &mut Source, mut at: u64) -> Result<Vec<Record>> {
         let mut csize = u64::from(u32_(20));
         let mut size = u64::from(u32_(24));
         let mut offset = u64::from(u32_(42));
-        if size == 0xFFFF_FFFF || csize == 0xFFFF_FFFF || offset == 0xFFFF_FFFF {
-            let mut extra = &var[name_len..];
-            while extra.len() >= 4 {
-                let id = u16::from_le_bytes([extra[0], extra[1]]);
-                let len = usize::from(u16::from_le_bytes([extra[2], extra[3]]));
-                let Some(field) = extra.get(4..4 + len) else {
-                    break;
-                };
-                if id == 0x0001 {
-                    let mut o = 0;
-                    if size == 0xFFFF_FFFF
-                        && let Some(v) = u64_at(field, o)
-                    {
-                        size = v;
-                        o += 8;
-                    }
-                    if csize == 0xFFFF_FFFF
-                        && let Some(v) = u64_at(field, o)
-                    {
-                        csize = v;
-                        o += 8;
-                    }
-                    if offset == 0xFFFF_FFFF
-                        && let Some(v) = u64_at(field, o)
-                    {
-                        offset = v;
-                    }
+        let mut mtime = None;
+        let mut extra = &var[name_len..];
+        while extra.len() >= 4 {
+            let id = u16::from_le_bytes([extra[0], extra[1]]);
+            let len = usize::from(u16::from_le_bytes([extra[2], extra[3]]));
+            let Some(field) = extra.get(4..4 + len) else {
+                break;
+            };
+            if id == 0x0001 {
+                let mut o = 0;
+                if size == 0xFFFF_FFFF
+                    && let Some(v) = u64_at(field, o)
+                {
+                    size = v;
+                    o += 8;
                 }
-                extra = &extra[4 + len..];
+                if csize == 0xFFFF_FFFF
+                    && let Some(v) = u64_at(field, o)
+                {
+                    csize = v;
+                    o += 8;
+                }
+                if offset == 0xFFFF_FFFF
+                    && let Some(v) = u64_at(field, o)
+                {
+                    offset = v;
+                }
+            } else if id == 0x000a {
+                mtime = ntfs_mtime(field);
             }
+            extra = &extra[4 + len..];
         }
         // The high byte of "version made by" is the system: 3 is Unix,
         // 19 is macOS, whose mode sits in the high half of the external
@@ -715,6 +725,7 @@ fn central_records(src: &mut Source, mut at: u64) -> Result<Vec<Record>> {
             size,
             offset,
             mode: (matches!(host, 3 | 19) && mode != 0).then_some(mode),
+            ntfs_mtime: mtime,
         });
         at += (46 + name_len + extra_len + comment_len) as u64;
     }
@@ -742,7 +753,7 @@ fn read_link_bytes(reader: impl Read) -> io::Result<Vec<u8>> {
 /// Gives the files this run wrote what the central directory records of
 /// them: a symbolic link is made in place of the file that holds its
 /// target, under the rules extraction follows, and a regular file gets its
-/// permission bits. A record applies to a file only with the same name,
+/// time in UTC and its permission bits. A record applies to a file only with the same name,
 /// CRC-32 and size, so a damaged or foreign record changes nothing.
 fn apply_records(records: &[Record], written: Vec<Written>, done: &mut Salvaged) -> Result<()> {
     if written.is_empty() || records.is_empty() {
@@ -750,10 +761,16 @@ fn apply_records(records: &[Record], written: Vec<Written>, done: &mut Salvaged)
     }
     let by_file = records_by_file(records);
     for w in written {
-        let Some(mode) = by_file
-            .get(&(w.name.as_str(), w.crc, w.size))
-            .and_then(|r| r.mode)
-        else {
+        let Some(record) = by_file.get(&(w.name.as_str(), w.crc, w.size)) else {
+            continue;
+        };
+        // Before the mode, which may leave the file read-only.
+        if let Some(t) = record.ntfs_mtime
+            && let Ok(f) = platform::open_existing_no_follow(&w.path)
+        {
+            let _ = f.set_modified(t);
+        }
+        let Some(mode) = record.mode else {
             continue;
         };
         match mode & S_IFMT {
@@ -859,19 +876,19 @@ struct Fail {
 
 /// Decodes `h`'s data into `sink`, checking its CRC-32 and sizes. Returns
 /// where the next header should start, the entry's size and its CRC-32.
-/// The outer error
-/// is a failed read or write, which stops the run.
+/// A failed read, write or memory allocation stops the run.
 fn decode(
     src: &mut Source,
     h: &Header,
     sized: bool,
+    decoder: Option<Decoder>,
     sink: Option<&File>,
     index: &mut IndexCache,
 ) -> Result<Result<(u64, u64, u32), Fail>> {
-    let got = match (h.method, sized) {
-        (0, true) => stored(src, h.data_start, h.csize, sink)?,
-        (0, false) => return stored_to_descriptor(src, h, sink, index),
-        _ => deflated(src, h.data_start, sized.then_some(h.csize), sink)?,
+    let got = match decoder {
+        Some(d) => compressed(src, h.data_start, sized.then_some(h.csize), sink, d)?,
+        None if sized => stored(src, h.data_start, h.csize, sink)?,
+        None => return stored_to_descriptor(src, h, sink, index),
     };
     // Past the data of an entry whose values cannot be checked, the
     // descriptor is skipped by its layout alone.
@@ -891,7 +908,7 @@ fn decode(
             return Ok(Err(Fail { why, end }));
         }
     };
-    // A deflate stream that ends before the size its header gives leaves
+    // A stream that ends before the size its header gives leaves
     // bytes that belong to no entry. Its CRC-32 may still match, but the
     // header and data disagree, which is damage.
     let end = match sized {
@@ -1119,13 +1136,51 @@ fn plausible_after(src: &mut Source, at: u64) -> Result<bool> {
     Ok(false)
 }
 
-fn deflated(
+enum Decoder {
+    Deflate(flate2::Decompress),
+    Bzip2(bzip2::Decompress),
+}
+
+enum Step {
+    More,
+    End,
+    Invalid,
+}
+
+impl Decoder {
+    // Only bytes the decoder consumed count. The input buffer can already
+    // hold the descriptor and the next local header when the stream ends.
+    fn totals(&self) -> (u64, u64) {
+        match self {
+            Self::Deflate(d) => (d.total_in(), d.total_out()),
+            Self::Bzip2(d) => (d.total_in(), d.total_out()),
+        }
+    }
+
+    fn step(&mut self, input: &[u8], output: &mut [u8]) -> Result<Step> {
+        Ok(match self {
+            Self::Deflate(d) => match d.decompress(input, output, flate2::FlushDecompress::None) {
+                Ok(flate2::Status::StreamEnd) => Step::End,
+                Ok(_) => Step::More,
+                Err(_) => Step::Invalid,
+            },
+            Self::Bzip2(d) => match d.decompress(input, output) {
+                Ok(bzip2::Status::StreamEnd) => Step::End,
+                Ok(bzip2::Status::MemNeeded) => bail!("not enough memory to decode a Bzip2 entry"),
+                Ok(_) => Step::More,
+                Err(_) => Step::Invalid,
+            },
+        })
+    }
+}
+
+fn compressed(
     src: &mut Source,
     start: u64,
     limit: Option<u64>,
     sink: Option<&File>,
+    mut decoder: Decoder,
 ) -> Result<Result<Got, Fail>> {
-    let mut d = Decompress::new(false);
     let mut crc = crc32fast::Hasher::new();
     let mut input = vec![0; CHUNK];
     let mut output = vec![0; CHUNK];
@@ -1143,26 +1198,25 @@ fn deflated(
             (have, used) = (n, 0);
             eof = n == 0;
         }
-        let (was_in, was_out) = (d.total_in(), d.total_out());
-        let status = match d.decompress(&input[used..have], &mut output, FlushDecompress::None) {
-            Ok(s) => s,
-            Err(_) => {
-                return Ok(Err(Fail {
-                    why: Loss::Decode,
-                    end: limit.map(|l| start.saturating_add(l)),
-                }));
-            }
-        };
-        let took = (d.total_in() - was_in) as usize;
-        let made = (d.total_out() - was_out) as usize;
+        let (was_in, was_out) = decoder.totals();
+        let step = decoder.step(&input[used..have], &mut output)?;
+        if matches!(step, Step::Invalid) {
+            return Ok(Err(Fail {
+                why: Loss::Decode,
+                end: limit.map(|l| start.saturating_add(l)),
+            }));
+        }
+        let (csize, usize) = decoder.totals();
+        let took = (csize - was_in) as usize;
+        let made = (usize - was_out) as usize;
         used += took;
         crc.update(&output[..made]);
         put(sink, &output[..made])?;
-        if status == Status::StreamEnd {
+        if matches!(step, Step::End) {
             return Ok(Ok(Got {
                 crc: crc.finalize(),
-                csize: d.total_in(),
-                usize: d.total_out(),
+                csize,
+                usize,
             }));
         }
         if took == 0 && made == 0 && (eof || used < have) {
@@ -1322,9 +1376,8 @@ fn read_header(src: &mut Source, at: u64) -> Result<Parsed> {
         return Ok(Parsed::Cut((n >= name_len).then_some(name)));
     }
     let mut zip64 = false;
-    let mut mtime = zip::DateTime::try_from_msdos(date, time)
-        .ok()
-        .and_then(fsutil::zip_time);
+    let dos = zip::DateTime::try_from_msdos(date, time).ok();
+    let mut mtime = dos.and_then(fsutil::zip_time);
     let mut extra = &var[name_len..];
     while extra.len() >= 4 {
         let id = u16::from_le_bytes([extra[0], extra[1]]);
@@ -1352,9 +1405,13 @@ fn read_header(src: &mut Source, at: u64) -> Result<Parsed> {
             // The extended timestamp, in UTC, as Info-ZIP writes it.
             0x5455 if field.first().is_some_and(|f| f & 1 != 0) => {
                 if let Some(secs) = u32_at(field, 1) {
-                    mtime = Some(UNIX_EPOCH + Duration::from_secs(secs.into()));
+                    mtime = fsutil::zip_extended_time(secs, dos).or(mtime);
                 }
             }
+            // The Windows time, in UTC too, which some writers use in place
+            // of the extended timestamp. `pack` does for a time that one
+            // cannot hold.
+            0x000a => mtime = ntfs_mtime(field).or(mtime),
             // Info-ZIP's Unicode path, valid while the CRC-32 of the name
             // beside it matches.
             0x7075 if field.first() == Some(&1) && field.len() > 5 => {
@@ -1380,6 +1437,22 @@ fn read_header(src: &mut Source, at: u64) -> Result<Parsed> {
         data_start: at + 30 + (name_len + extra_len) as u64,
         mtime,
     }))
+}
+
+/// The modification time in an NTFS extra field: four reserved bytes, then
+/// attributes, of which the first holds the file's times.
+fn ntfs_mtime(field: &[u8]) -> Option<SystemTime> {
+    let mut rest = field.get(4..)?;
+    while rest.len() >= 4 {
+        let tag = u16::from_le_bytes([rest[0], rest[1]]);
+        let size = usize::from(u16::from_le_bytes([rest[2], rest[3]]));
+        let value = rest.get(4..4 + size)?;
+        if tag == 1 {
+            return fsutil::from_filetime(u64_at(value, 0)?);
+        }
+        rest = &rest[4 + size..];
+    }
+    None
 }
 
 /// A header found by searching rather than by following the one before it
@@ -1834,7 +1907,8 @@ mod tests {
     fn a_zip64_size_near_the_limit_is_lost_without_overflowing() {
         let cases = [
             ("encrypted", huge_entry(1, 0, b"junkjunk")),
-            ("unknown method", huge_entry(0, 12, b"junkjunk")),
+            ("unsupported method", huge_entry(0, 14, b"junkjunk")),
+            ("bad bzip2", huge_entry(0, 12, b"junkjunk")),
             ("bad deflate", huge_entry(0, 8, &[0xFF; 4])),
             ("short deflate", huge_entry(0, 8, &[3, 0])),
         ];

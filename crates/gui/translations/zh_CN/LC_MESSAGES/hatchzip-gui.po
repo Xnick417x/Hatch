@@ -995,6 +995,9 @@ msgstr "两次输入的密码不一致。"
 msgid "Every file is encrypted with AES-256, which 7-Zip and WinZip open. File and folder names stay readable. The password is not saved anywhere, and without it the files cannot be opened."
 msgstr "每个文件都使用 AES-256 加密，7-Zip 和 WinZip 可以打开。文件和文件夹的名称仍然可见。密码不会保存在任何地方，没有密码就无法打开这些文件。"
 
+msgid "Every file and the list of names are encrypted with AES-256, which 7-Zip opens. The password is not saved anywhere, and without it the files cannot be opened."
+msgstr "每个文件和名称列表都使用 AES-256 加密，7-Zip 可以打开。密码不会保存在任何地方，没有密码就无法打开这些文件。"
+
 msgid "Remember this password"
 msgstr "记住此密码"
 
@@ -1119,11 +1122,53 @@ msgstr "自动检查更新"
 msgid "Archive format"
 msgstr "压缩包格式"
 
-msgid "7z keeps the source files and does not support passwords."
-msgstr "7z 会保留源文件，且不支持密码。"
+msgid "7z keeps the source files. Removing files from the folder requires ZIP."
+msgstr "7z 会保留源文件。从文件夹中移除文件需要使用 ZIP。"
 
 msgid "ZIP"
 msgstr "ZIP"
 
 msgid "7z"
 msgstr "7z"
+
+msgid "Freed {0} of {1}"
+msgstr "已释放 {0}，共 {1}"
+
+msgid "Extracted files"
+msgstr "已解压文件"
+
+msgid "Archive remaining"
+msgstr "压缩包剩余大小"
+
+msgid "Free at destination"
+msgstr "目标位置可用空间"
+
+msgid "{}% extracted"
+msgstr "已解压 {}%"
+
+msgid "{} of archive space freed"
+msgstr "已释放 {} 压缩包空间"
+
+msgid "Reduce motion"
+msgstr "减少动态效果"
+
+msgid "Recent runs"
+msgstr "最近的任务"
+
+msgid "Clear history"
+msgstr "清除历史记录"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "{} freed"
+msgstr "已释放 {}"
+
+msgid "Remember recent extractions on this device"
+msgstr "在此设备上记住最近的解压任务"
+
+msgid "Turning this off clears the list. Files and saved progress stay on disk."
+msgstr "关闭后会清空列表。文件和已保存的进度仍保留在磁盘上。"
+
+msgid "This run is no longer available."
+msgstr "此任务已不可用。"

@@ -10,10 +10,12 @@ use std::fs;
 use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 use std::process::Output;
+use std::time::{Duration, UNIX_EPOCH};
 
 use common::*;
 use tempfile::TempDir;
-use zip::write::{SimpleFileOptions, ZipWriter};
+use zip::unstable::write::FileOptionsExt;
+use zip::write::{FullFileOptions, SimpleFileOptions, ZipWriter};
 use zip::{AesMode, CompressionMethod, ZipArchive};
 
 /// The status of a salvage that lost entries or ended before the index.
@@ -24,6 +26,7 @@ const LIST: &str = "hatchzip-damaged-entries.txt";
 
 const STORED: CompressionMethod = CompressionMethod::Stored;
 const DEFLATED: CompressionMethod = CompressionMethod::Deflated;
+const BZIP2: CompressionMethod = CompressionMethod::Bzip2;
 
 fn text(out: &Output) -> String {
     format!(
@@ -198,6 +201,117 @@ fn expected(entries: &[Entry], names: &[&str]) -> BTreeMap<String, Digest> {
 fn without_list(mut files: BTreeMap<String, Digest>) -> BTreeMap<String, Digest> {
     files.remove(LIST);
     files
+}
+
+#[test]
+fn bzip2_is_recovered_alongside_stored_and_deflated_entries() {
+    let tmp = TempDir::new().unwrap();
+    let entries = [
+        entry("first", b"stored".to_vec(), STORED),
+        entry("large", b"bzip2 ".repeat(400_000), BZIP2),
+        entry("empty", Vec::new(), BZIP2),
+        entry("last", b"deflated".to_vec(), DEFLATED),
+    ];
+    let full = zip_bytes(&entries, false);
+    let (o, out) = run(tmp.path(), "mixed.zip", &full);
+    assert_eq!(o.status.code(), Some(0), "{}", text(&o));
+    for e in entries {
+        assert_eq!(fs::read(out.join(e.name)).unwrap(), e.data, "{}", e.name);
+    }
+}
+
+#[test]
+fn bzip2_stops_at_the_descriptor_with_or_without_its_signature() {
+    let tmp = TempDir::new().unwrap();
+    for zip64 in [false, true] {
+        let entries = [
+            Entry {
+                zip64,
+                ..entry("first", b"descriptor ".repeat(5000), BZIP2)
+            },
+            entry("next", b"still here".to_vec(), STORED),
+        ];
+        let full = zip_bytes(&entries, true);
+        let (spans, cd) = layout(&full);
+        assert_ne!(full[6] & 8, 0);
+        if !zip64 {
+            assert_eq!(&full[18..26], &[0; 8]);
+        }
+        let descriptor = spans[1].1 as usize - if zip64 { 24 } else { 16 };
+        assert_eq!(&full[descriptor..descriptor + 4], b"PK\x07\x08");
+        let mut bytes = full[..cd as usize].to_vec();
+        for signed in [true, false] {
+            if !signed {
+                bytes.drain(descriptor..descriptor + 4);
+            }
+            let name = format!("descriptor-{zip64}-{signed}.zip");
+            let (o, out) = run(tmp.path(), &name, &bytes);
+            assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
+            assert_eq!(
+                without_list(files_in(&out)),
+                expected(&entries, &["first", "next"]),
+                "{}",
+                text(&o)
+            );
+        }
+    }
+}
+
+#[test]
+fn damaged_bzip2_entries_leave_no_output_and_the_scan_continues() {
+    let tmp = TempDir::new().unwrap();
+    let entries = [
+        entry("bad", b"damaged ".repeat(2000), BZIP2),
+        entry("next", b"intact".to_vec(), BZIP2),
+    ];
+    for stream in [false, true] {
+        let full = zip_bytes(&entries, stream);
+        let (spans, cd) = layout(&full);
+        let start = data_start(&full, "bad") as usize;
+        let end = spans[1].1 as usize;
+        let crc = if stream { end - 12 } else { 14 };
+        // In both layouts, the uncompressed size follows the CRC and compressed size.
+        for (at, reason) in [
+            (start, "does not decode"),
+            (crc, "does not match its CRC-32"),
+            (crc + 8, "does not match its CRC-32"),
+        ] {
+            let mut bytes = full[..cd as usize].to_vec();
+            bytes[at] ^= 1;
+            let (o, out) = run(tmp.path(), &format!("bad-{stream}-{at}.zip"), &bytes);
+            assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
+            assert_eq!(without_list(files_in(&out)), expected(&entries, &["next"]));
+            assert!(text(&o).contains(reason), "{}", text(&o));
+        }
+
+        // Cut the stream after it has produced output, just before its end.
+        let cut = end - if stream { 17 } else { 1 };
+        let (o, out) = run(tmp.path(), &format!("cut-{stream}.zip"), &full[..cut]);
+        assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
+        assert!(without_list(files_in(&out)).is_empty());
+        assert!(
+            text(&o).contains("the archive ends inside it"),
+            "{}",
+            text(&o)
+        );
+    }
+}
+
+#[test]
+fn a_zero_length_bzip2_payload_is_missing_its_stream() {
+    let tmp = TempDir::new().unwrap();
+    let entries = [
+        entry("missing", Vec::new(), STORED),
+        entry("next", b"intact".to_vec(), STORED),
+    ];
+    let mut bytes = zip_bytes(&entries, false);
+    let (_, cd) = layout(&bytes);
+    // An empty Bzip2 stream still has a header and an end marker.
+    bytes[8..10].copy_from_slice(&12u16.to_le_bytes());
+    let (o, out) = run(tmp.path(), "missing.zip", &bytes[..cd as usize]);
+    assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
+    assert_eq!(without_list(files_in(&out)), expected(&entries, &["next"]));
+    assert!(text(&o).contains("does not decode"), "{}", text(&o));
 }
 
 #[test]
@@ -500,16 +614,46 @@ fn encrypted_entries_are_skipped_and_the_rest_salvaged() {
 }
 
 #[test]
+fn encrypted_bzip2_and_zstandard_are_still_skipped() {
+    let tmp = TempDir::new().unwrap();
+    let mut w = ZipWriter::new(Cursor::new(Vec::new()));
+    let plain = SimpleFileOptions::default().compression_method(BZIP2);
+    w.start_file("secret", plain.with_deprecated_encryption(b"pw").unwrap())
+        .unwrap();
+    w.write_all(b"secret").unwrap();
+    w.start_file("zstd", plain.compression_method(CompressionMethod::Zstd))
+        .unwrap();
+    w.write_all(b"zstd").unwrap();
+    w.start_file("next", plain).unwrap();
+    w.write_all(b"intact").unwrap();
+    let full = w.finish().unwrap().into_inner();
+    assert_ne!(full[6] & 1, 0);
+    assert_eq!(&full[8..10], &12u16.to_le_bytes());
+    let (o, out) = run(tmp.path(), "skipped.zip", &full);
+    assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
+    assert_eq!(
+        without_list(files_in(&out)),
+        BTreeMap::from([("next".into(), digest(b"intact"))])
+    );
+    assert!(text(&o).contains("it is encrypted"), "{}", text(&o));
+    assert!(text(&o).contains("compression method 93"), "{}", text(&o));
+}
+
+#[test]
 fn nothing_in_the_output_folder_is_replaced() {
     let tmp = TempDir::new().unwrap();
-    let entries = sample();
+    let mut entries = sample();
+    entries.push(entry("existing", b"archive".to_vec(), BZIP2));
     let full = zip_bytes(&entries, false);
     let out = tmp.path().join("full.zip-out");
     fs::create_dir_all(&out).unwrap();
     fs::write(out.join("four.txt"), b"mine").unwrap();
+    fs::write(out.join("existing"), b"keep").unwrap();
     let (o, out) = run(tmp.path(), "full.zip", &full);
     assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
     assert_eq!(fs::read(out.join("four.txt")).unwrap(), b"mine");
+    assert_eq!(fs::read(out.join("existing")).unwrap(), b"keep");
+    assert!(text(&o).contains("existing (at byte"), "{}", text(&o));
     assert_eq!(
         fs::read(out.join("three.bin")).unwrap(),
         entries[3].data,
@@ -597,7 +741,12 @@ fn run_set(first: &Path, out: &Path) -> Output {
 #[test]
 fn a_numbered_split_set_is_read_through_every_volume() {
     let tmp = TempDir::new().unwrap();
-    let entries = sample();
+    let mut entries = sample();
+    // Cross both volume boundaries and the decoder's input buffer.
+    entries.push(Entry {
+        zip64: true,
+        ..entry("wide.bz", noise(1_100_000, 47), BZIP2)
+    });
     let full = zip_bytes(&entries, false);
     let (_, cd) = layout(&full);
     // The index is cut, so only salvage reads the set; every entry is
@@ -864,6 +1013,53 @@ fn links_and_modes_come_from_the_index_where_it_is_there() {
     assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
     assert!(fs::symlink_metadata(out.join("link")).unwrap().is_file());
     assert_eq!(fs::read(out.join("link")).unwrap(), b"sub/t.txt");
+}
+
+/// 7-Zip writes the time in UTC only in the index, and `pack` writes a time
+/// the extended timestamp cannot hold in the local header too. The DOS time
+/// beside it is here another one, as in a ZIP from another time zone.
+#[test]
+fn the_windows_time_is_used_wherever_it_is() {
+    // 100 ns steps since 1601.
+    let ticks = |secs: i64| ((secs + 11_644_473_600) * 10_000_000 + 1_234_567) as u64;
+    let time = |secs: i64| match u64::try_from(secs) {
+        Ok(s) => UNIX_EPOCH + Duration::new(s, 123_456_700),
+        Err(_) => {
+            UNIX_EPOCH - Duration::from_secs(secs.unsigned_abs())
+                + Duration::from_nanos(123_456_700)
+        }
+    };
+    let files = [
+        ("index.txt", 1_700_000_000, true),
+        ("both.txt", -152_391_233, false),
+    ];
+    let mut w = ZipWriter::new(Cursor::new(Vec::new()));
+    for (name, secs, index_only) in files {
+        let mut field = vec![0; 4];
+        field.extend([1, 0, 24, 0]);
+        field.extend(ticks(secs).to_le_bytes());
+        field.extend([0; 16]);
+        let mut opts = FullFileOptions::default().compression_method(STORED);
+        opts.add_extra_field(0x000a, field, index_only).unwrap();
+        w.start_file(name, opts).unwrap();
+        w.write_all(name.as_bytes()).unwrap();
+    }
+    let full = w.finish().unwrap().into_inner();
+    let modified = |p: PathBuf| fs::metadata(p).unwrap().modified().unwrap();
+
+    let tmp = TempDir::new().unwrap();
+    let (o, out) = run(tmp.path(), "whole.zip", &full);
+    assert_eq!(o.status.code(), Some(0), "{}", text(&o));
+    for (name, secs, _) in files {
+        assert_eq!(modified(out.join(name)), time(secs), "{name}");
+    }
+
+    // Without the index only the local header's is left.
+    let (_, cd) = layout(&full);
+    let (o, out) = run(tmp.path(), "cut.zip", &full[..cd as usize]);
+    assert_eq!(o.status.code(), Some(INCOMPLETE), "{}", text(&o));
+    assert_eq!(modified(out.join("both.txt")), time(-152_391_233));
+    assert_ne!(modified(out.join("index.txt")), time(1_700_000_000));
 }
 
 /// On Windows the target is written as text. A failed flush must leave

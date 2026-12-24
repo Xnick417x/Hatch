@@ -33,7 +33,7 @@ use super::storage::Storage;
 use super::{
     Format, Item, Kind, Opened, Sink, SolidStream, SolidWalker, Unit, Worker, safe_unix_path,
 };
-use crate::fsutil;
+use crate::folders;
 use crate::journal::Resume;
 
 pub const NAME: &str = "tar.gz";
@@ -218,6 +218,10 @@ pub enum TarAt {
         mode: Option<u32>,
         /// Seconds from 1970, negative before it.
         mtime: Option<i64>,
+        /// What a pax archive's time has past that second, 0 in a journal
+        /// of a version that did not keep it.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        mtime_nanos: u32,
         data_start: u64,
     },
     /// Inside bytes that extract to nothing: padding, or the data of an
@@ -225,6 +229,10 @@ pub enum TarAt {
     Skip { left: u64 },
     /// Past the end-of-archive marker, where only zeros may follow.
     End,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 /// What a scan measured about the output, relative to where it started, in
@@ -433,6 +441,14 @@ impl<F: Feed> TarStream<F> {
                     anyhow!("the journal's resume point does not belong to a compressed tar")
                 })?;
                 let (state, resumed) = resumed_state(s, r.written)?;
+                // The position only grows from here, so it needs room to. No
+                // tar comes near half of what a `u64` holds.
+                if s.tar_pos > u64::MAX / 2 {
+                    bail!(
+                        "the journal's resume point is past the end of any tar; the archive \
+                         will not be modified"
+                    );
+                }
                 (s.tar_pos, state, resumed)
             }
         };
@@ -591,16 +607,20 @@ impl<F: Feed> TarStream<F> {
             State::Header(_) => (0, TarAt::Boundary),
             State::File {
                 item, data_start, ..
-            } => (
-                self.tar_pos - data_start,
-                TarAt::File {
-                    path: item.path.clone(),
-                    size: item.size,
-                    mode: item.mode,
-                    mtime: item.mtime.and_then(fsutil::epoch_secs),
-                    data_start: *data_start,
-                },
-            ),
+            } => {
+                let mtime = item.mtime.map(folders::to_epoch);
+                (
+                    self.tar_pos - data_start,
+                    TarAt::File {
+                        path: item.path.clone(),
+                        size: item.size,
+                        mode: item.mode,
+                        mtime: mtime.map(|(secs, _)| secs),
+                        mtime_nanos: mtime.map_or(0, |(_, nanos)| nanos),
+                        data_start: *data_start,
+                    },
+                )
+            }
             State::Skip(left) => (0, TarAt::Skip { left: *left }),
             State::Trailer => (0, TarAt::End),
         };
@@ -777,6 +797,7 @@ pub(super) fn resumed_state(s: &StreamPoint, written: u64) -> Result<(State, Opt
             size,
             mode,
             mtime,
+            mtime_nanos,
             data_start,
         } => {
             let done = s.tar_pos.checked_sub(*data_start);
@@ -808,7 +829,7 @@ pub(super) fn resumed_state(s: &StreamPoint, written: u64) -> Result<(State, Opt
                 size: *size,
                 kind: Kind::File,
                 mode: *mode,
-                mtime: mtime.and_then(fsutil::from_epoch_secs),
+                mtime: mtime.and_then(|secs| folders::from_epoch((secs, *mtime_nanos))),
             };
             let state = State::File {
                 item: item.clone(),
@@ -944,6 +965,7 @@ fn raw_of(storage: &Storage, from: Option<&Resume>) -> Result<super::raw::Raw> {
         None => Ok(super::raw::Raw {
             path: super::raw::output_name(storage.primary(), &[".gz"]),
             size: None,
+            mtime: storage.modified(),
         }),
     }
 }
@@ -1311,6 +1333,42 @@ mod tests {
         );
     }
 
+    /// The position only grows as the walk goes on, so a journal that puts
+    /// the point near the end of what a `u64` holds is refused before
+    /// anything is read.
+    #[test]
+    fn a_point_past_the_end_of_any_tar_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.tar.gz");
+        std::fs::write(&path, tar_gz(&[("one.txt", b"first")])).unwrap();
+        let storage = Arc::new(Storage::open(&path, false).unwrap());
+        let resume = |tar_pos| Resume {
+            unit: 0,
+            written: 0,
+            bit: 0,
+            crc: 0,
+            stream: Some(Box::new(StreamPoint {
+                kind: CodecKind::Gzip,
+                member_start: true,
+                member_crc: 0,
+                member_len: 0,
+                window: Vec::new(),
+                block: 0,
+                level: None,
+                combined_crc: None,
+                tar_pos,
+                at: TarAt::Boundary,
+                inside: None,
+            })),
+        };
+        assert!(open(&storage, Some(&resume(0))).is_ok());
+        let e = open(&storage, Some(&resume(u64::MAX))).err().unwrap();
+        assert!(
+            format!("{e:#}").contains("past the end of any tar"),
+            "{e:#}"
+        );
+    }
+
     #[test]
     fn resumed_file_size_overflowing_4096_rounding_returns_error() {
         let overflow_size = u64::MAX - 511;
@@ -1329,6 +1387,7 @@ mod tests {
                 size: overflow_size,
                 mode: None,
                 mtime: None,
+                mtime_nanos: 0,
                 data_start: 0,
             },
             inside: None,
@@ -1347,6 +1406,7 @@ mod tests {
                 size: max_valid,
                 mode: None,
                 mtime: None,
+                mtime_nanos: 0,
                 data_start: 0,
             },
             ..point
@@ -1361,6 +1421,7 @@ mod tests {
                 size: max_valid,
                 mode: None,
                 mtime: None,
+                mtime_nanos: 0,
                 data_start: 4096,
             },
             ..valid_point

@@ -1021,6 +1021,9 @@ msgstr "Las contraseñas no coinciden."
 msgid "Every file is encrypted with AES-256, which 7-Zip and WinZip open. File and folder names stay readable. The password is not saved anywhere, and without it the files cannot be opened."
 msgstr "Cada fichero se cifra con AES-256, que abren 7-Zip y WinZip. Los nombres de ficheros y carpetas siguen siendo legibles. La contraseña no se guarda en ningún sitio y, sin ella, los ficheros no se pueden abrir."
 
+msgid "Every file and the list of names are encrypted with AES-256, which 7-Zip opens. The password is not saved anywhere, and without it the files cannot be opened."
+msgstr "Cada fichero y la lista de nombres se cifran con AES-256, que abre 7-Zip. La contraseña no se guarda en ningún sitio y, sin ella, los ficheros no se pueden abrir."
+
 msgid "Remember this password"
 msgstr "Recordar esta contraseña"
 
@@ -1146,11 +1149,53 @@ msgstr "Buscar actualizaciones automáticamente"
 msgid "Archive format"
 msgstr "Formato del archivo"
 
-msgid "7z keeps the source files and does not support passwords."
-msgstr "7z conserva los ficheros originales y no admite contraseñas."
+msgid "7z keeps the source files. Removing files from the folder requires ZIP."
+msgstr "7z conserva los ficheros originales. Quitar ficheros de la carpeta requiere ZIP."
 
 msgid "ZIP"
 msgstr "ZIP"
 
 msgid "7z"
 msgstr "7z"
+
+msgid "Freed {0} of {1}"
+msgstr "Se han liberado {0} de {1}"
+
+msgid "Extracted files"
+msgstr "Ficheros extraídos"
+
+msgid "Archive remaining"
+msgstr "Archivo restante"
+
+msgid "Free at destination"
+msgstr "Espacio libre en el destino"
+
+msgid "{}% extracted"
+msgstr "{} % extraído"
+
+msgid "{} of archive space freed"
+msgstr "Se han liberado {} de espacio del archivo"
+
+msgid "Reduce motion"
+msgstr "Reducir movimiento"
+
+msgid "Recent runs"
+msgstr "Operaciones recientes"
+
+msgid "Clear history"
+msgstr "Borrar historial"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "{} freed"
+msgstr "{} liberados"
+
+msgid "Remember recent extractions on this device"
+msgstr "Recordar las extracciones recientes en este dispositivo"
+
+msgid "Turning this off clears the list. Files and saved progress stay on disk."
+msgstr "Al desactivar esta opción se borra la lista. Los ficheros y el progreso guardado permanecen en el disco."
+
+msgid "This run is no longer available."
+msgstr "Esta operación ya no está disponible."

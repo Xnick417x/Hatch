@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">Bundel berisi APK yang rusak atau tidak valid.</string>
     <string name="files_xapk_no_storage">Ruang penyimpanan tidak cukup untuk memasang.</string>
     <string name="files_xapk_failed_status">Pemasangan gagal (status %1$d).</string>
+    <string name="files_xapk_installed">%1$s terinstal</string>
     <string name="files_name_empty">Masukkan nama.</string>
     <string name="files_name_dot">Nama itu dicadangkan.</string>
     <string name="files_name_slash">Nama tidak boleh berisi /.</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">%1$s diunggah, tetapi aslinya tidak dapat dihapus.</string>
     <string name="files_net_remote_folder">Folder server tidak dapat dibuka sebagai file.</string>
     <string name="files_save_failed_named">%1$s tidak dapat disimpan.</string>
+    <string name="files_net_key_new">Percayai server ini?</string>
+    <string name="files_net_key_changed">Identitas server berubah</string>
+    <string name="files_app_storage">Penyimpanan aplikasi</string>
     <string name="files_net_uploaded_some_kept">Diunggah: %1$d. Aslinya tidak dapat dihapus: %2$d.</string>
     <string name="files_net_refused">Server menolak koneksi (%1$d).</string>
     <string name="files_net_auth_failed">Gagal masuk: %1$s</string>

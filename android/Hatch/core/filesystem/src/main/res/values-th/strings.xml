@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">บันเดิลมี APK ที่เสียหายหรือไม่ถูกต้อง</string>
     <string name="files_xapk_no_storage">พื้นที่ว่างไม่พอสำหรับการติดตั้ง</string>
     <string name="files_xapk_failed_status">ติดตั้งไม่สำเร็จ (สถานะ %1$d)</string>
+    <string name="files_xapk_installed">ติดตั้ง %1$s แล้ว</string>
     <string name="files_name_empty">ป้อนชื่อ</string>
     <string name="files_name_dot">ชื่อนั้นถูกสงวนไว้</string>
     <string name="files_name_slash">ชื่อต้องไม่มีเครื่องหมาย /</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">อัปโหลด %1$s แล้ว แต่ลบต้นฉบับไม่ได้</string>
     <string name="files_net_remote_folder">เปิดโฟลเดอร์บนเซิร์ฟเวอร์เป็นไฟล์ไม่ได้</string>
     <string name="files_save_failed_named">บันทึก %1$s ไม่ได้</string>
+    <string name="files_net_key_new">เชื่อถือเซิร์ฟเวอร์นี้ไหม</string>
+    <string name="files_net_key_changed">ข้อมูลระบุตัวตนของเซิร์ฟเวอร์เปลี่ยนไป</string>
+    <string name="files_app_storage">ที่เก็บข้อมูลของแอป</string>
     <string name="files_net_uploaded_some_kept">อัปโหลดแล้ว: %1$d ลบต้นฉบับไม่ได้: %2$d</string>
     <string name="files_net_refused">เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ (%1$d)</string>
     <string name="files_net_auth_failed">ลงชื่อเข้าใช้ไม่สำเร็จ: %1$s</string>

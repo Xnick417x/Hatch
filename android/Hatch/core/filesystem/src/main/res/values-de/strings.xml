@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">Das Paket enthält eine beschädigte oder ungültige APK.</string>
     <string name="files_xapk_no_storage">Nicht genug freier Speicher für die Installation.</string>
     <string name="files_xapk_failed_status">Installation fehlgeschlagen (Status %1$d).</string>
+    <string name="files_xapk_installed">%1$s installiert</string>
     <string name="files_name_empty">Gib einen Namen ein.</string>
     <string name="files_name_dot">Dieser Name ist reserviert.</string>
     <string name="files_name_slash">Namen dürfen kein / enthalten.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s hochgeladen, aber das Original konnte nicht entfernt werden.</string>
     <string name="files_net_remote_folder">Ein Serverordner kann nicht als Datei geöffnet werden.</string>
     <string name="files_save_failed_named">%1$s konnte nicht gespeichert werden.</string>
+    <string name="files_net_key_new">Diesem Server vertrauen?</string>
+    <string name="files_net_key_changed">Serveridentität hat sich geändert</string>
+    <string name="files_app_storage">App-Speicher</string>
     <string name="files_net_uploaded_some_kept">Hochgeladen: %1$d. Originale nicht entfernt: %2$d.</string>
     <string name="files_net_refused">Der Server hat die Verbindung abgelehnt (%1$d).</string>
     <string name="files_net_auth_failed">Anmeldung fehlgeschlagen: %1$s</string>

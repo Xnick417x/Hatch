@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">தொகுப்பில் சேதமடைந்த அல்லது தவறான APK உள்ளது.</string>
     <string name="files_xapk_no_storage">நிறுவ போதுமான காலி இடம் இல்லை.</string>
     <string name="files_xapk_failed_status">நிறுவல் தோல்வியடைந்தது (நிலை %1$d).</string>
+    <string name="files_xapk_installed">%1$s நிறுவப்பட்டது</string>
     <string name="files_name_empty">ஒரு பெயரை உள்ளிடவும்.</string>
     <string name="files_name_dot">அந்தப் பெயர் ஒதுக்கப்பட்டுள்ளது.</string>
     <string name="files_name_slash">பெயர்களில் / இருக்கக்கூடாது.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s பதிவேற்றப்பட்டது, ஆனால் மூலத்தை அகற்ற முடியவில்லை.</string>
     <string name="files_net_remote_folder">சேவையகக் கோப்புறையைக் கோப்பாகத் திறக்க முடியாது.</string>
     <string name="files_save_failed_named">%1$s-ஐச் சேமிக்க முடியவில்லை.</string>
+    <string name="files_net_key_new">இந்தச் சேவையகத்தை நம்புவதா?</string>
+    <string name="files_net_key_changed">சேவையகத்தின் அடையாளம் மாறியுள்ளது</string>
+    <string name="files_app_storage">ஆப்ஸ் சேமிப்பகம்</string>
     <string name="files_net_uploaded_some_kept">பதிவேற்றியவை: %1$d. அகற்ற முடியாத மூலங்கள்: %2$d.</string>
     <string name="files_net_refused">சேவையகம் இணைப்பை மறுத்தது (%1$d).</string>
     <string name="files_net_auth_failed">உள்நுழைவு தோல்வியடைந்தது: %1$s</string>

@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">बंडलमध्ये खराब किंवा अवैध APK आहे.</string>
     <string name="files_xapk_no_storage">इंस्टॉल करण्यासाठी पुरेशी मोकळी जागा नाही.</string>
     <string name="files_xapk_failed_status">इंस्टॉलेशन अयशस्वी झाले (स्थिती %1$d).</string>
+    <string name="files_xapk_installed">%1$s इन्स्टॉल झाले</string>
     <string name="files_name_empty">नाव टाका.</string>
     <string name="files_name_dot">हे नाव राखीव आहे.</string>
     <string name="files_name_slash">नावांमध्ये / असू शकत नाही.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s अपलोड झाले, पण मूळ काढता आले नाही.</string>
     <string name="files_net_remote_folder">सर्व्हरचे फोल्डर फाइल म्हणून उघडता येत नाही.</string>
     <string name="files_save_failed_named">%1$s सेव्ह करता आले नाही.</string>
+    <string name="files_net_key_new">या सर्व्हरवर विश्वास ठेवायचा?</string>
+    <string name="files_net_key_changed">सर्व्हरची ओळख बदलली</string>
+    <string name="files_app_storage">अ‍ॅप स्टोरेज</string>
     <string name="files_net_uploaded_some_kept">अपलोड झाले: %1$d. मूळ काढता आले नाहीत: %2$d.</string>
     <string name="files_net_refused">सर्व्हरने कनेक्शन नाकारले (%1$d).</string>
     <string name="files_net_auth_failed">साइन इन अयशस्वी: %1$s</string>

@@ -36,8 +36,6 @@ class FileOperationService : Service() {
     private var lastOpId: Long? = null
     private var lastActiveCount = 0
     private var lastStatus: OperationStatus? = null
-    private val seenActiveIds = mutableSetOf<Long>()
-    private val notifiedDoneIds = mutableSetOf<Long>()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -61,13 +59,14 @@ class FileOperationService : Service() {
             }
         }
         if (ops.operations.value.none { it.isActive }) {
+            // A quick copy can end before the service is up.
+            notifyCompleted(ops.operations.value)
             stop()
             return START_NOT_STICKY
         }
         if (watchJob?.isActive != true) {
             watchJob = scope.launch {
                 ops.operations.collect { list ->
-                    list.filter { it.isActive }.forEach { seenActiveIds += it.id }
                     notifyCompleted(list)
                     if (list.none { it.isActive }) {
                         stop()
@@ -93,10 +92,10 @@ class FileOperationService : Service() {
     }
 
     private fun notifyCompleted(list: List<OperationState>) {
-        list.filter { it.id in seenActiveIds && !it.isActive && it.id !in notifiedDoneIds }.forEach { op ->
-            notifiedDoneIds += op.id
+        newlyFinished(list, notifiedDoneIds).forEach { op ->
             if (op.status == OperationStatus.CANCELLED) return@forEach
-            if (op.status == OperationStatus.DONE && op.operation.isSilentCompletion()) return@forEach
+            // Old trash cleared at startup was nobody's tap.
+            if (op.status == OperationStatus.DONE && (op.operation as? FileOperation.EmptyTrash)?.expired == true) return@forEach
             val doneTitle = if (op.status == OperationStatus.DONE) {
                 getString(R.string.files_op_finished, title(this, op))
             } else {
@@ -104,24 +103,8 @@ class FileOperationService : Service() {
             }
             // A failure says why; a success says where.
             val detail = if (op.status == OperationStatus.DONE) op.destination ?: op.message.orEmpty() else op.message ?: op.destination.orEmpty()
-            val n = NotificationCompat.Builder(this, ExtractionService.CHANNEL_RESULTS)
-                .setSmallIcon(io.github.xnick417x.hatch.engine.R.drawable.ic_stat_hatchzip)
-                .setContentTitle(doneTitle)
-                .setContentText(detail)
-                .setAutoCancel(true)
-                .setContentIntent(ExtractionService.openAppIntent(this, null))
-                .build()
-            post(RESULT_BASE_ID + (op.id % 10_000).toInt(), n)
+            post(RESULT_BASE_ID + (op.id % 10_000).toInt(), JobNotices.finished(this, doneTitle, detail))
         }
-    }
-
-    private fun FileOperation.isSilentCompletion(): Boolean = when (this) {
-        is FileOperation.Delete,
-        is FileOperation.Trash,
-        is FileOperation.EmptyTrash,
-        is FileOperation.Restore,
-        -> true
-        else -> false
     }
 
     private fun releaseWakeLock() {
@@ -220,6 +203,13 @@ class FileOperationService : Service() {
         private const val ACTION_CANCEL = "io.github.xnick417x.hatch.files.CANCEL"
         private const val EXTRA_ID = "io.github.xnick417x.hatch.files.ID"
 
+        // Outlives the service, which stops after every batch, so nothing is told twice.
+        private val notifiedDoneIds = mutableSetOf<Long>()
+
+        // Those that ended and are not in [told] yet; adds them to it.
+        internal fun newlyFinished(list: List<OperationState>, told: MutableSet<Long>): List<OperationState> =
+            list.filter { !it.isActive && told.add(it.id) }
+
         fun start(context: Context) {
             try {
                 ContextCompat.startForegroundService(context, Intent(context, FileOperationService::class.java))
@@ -270,6 +260,7 @@ object Words {
 class FilesGraph private constructor(context: Context) {
     private val app = context.applicationContext.also {
         Words.use(it.resources)
+        JobNotices.use(it)
         RootAccess.sharedWork = it.externalCacheDir?.let { dir -> java.io.File(dir, RootAccess.WORK) }
     }
     val files: FileRepository = LocalFileRepository()

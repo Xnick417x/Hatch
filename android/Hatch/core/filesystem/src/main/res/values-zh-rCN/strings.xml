@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">此包中含有损坏或无效的 APK。</string>
     <string name="files_xapk_no_storage">可用存储空间不足，无法安装。</string>
     <string name="files_xapk_failed_status">安装失败（状态 %1$d）。</string>
+    <string name="files_xapk_installed">已安装 %1$s</string>
     <string name="files_name_empty">请输入名称。</string>
     <string name="files_name_dot">该名称为保留名称。</string>
     <string name="files_name_slash">名称不能包含 /。</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">已上传 %1$s，但无法移除原文件。</string>
     <string name="files_net_remote_folder">服务器文件夹无法作为文件打开。</string>
     <string name="files_save_failed_named">无法保存 %1$s。</string>
+    <string name="files_net_key_new">要信任此服务器吗？</string>
+    <string name="files_net_key_changed">服务器身份已更改</string>
+    <string name="files_app_storage">应用存储空间</string>
     <string name="files_net_uploaded_some_kept">已上传：%1$d 个。无法移除的原文件：%2$d 个。</string>
     <string name="files_net_refused">服务器拒绝了连接（%1$d）。</string>
     <string name="files_net_auth_failed">登录失败：%1$s</string>

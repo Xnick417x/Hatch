@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">Kifurushi kina APK iliyoharibika au isiyo sahihi.</string>
     <string name="files_xapk_no_storage">Hakuna nafasi ya kutosha ya kusakinisha.</string>
     <string name="files_xapk_failed_status">Usakinishaji umeshindwa (hali %1$d).</string>
+    <string name="files_xapk_installed">%1$s imesakinishwa</string>
     <string name="files_name_empty">Weka jina.</string>
     <string name="files_name_dot">Jina hilo limehifadhiwa.</string>
     <string name="files_name_slash">Majina hayawezi kuwa na /.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s imepakiwa, lakini ya asili haikuweza kuondolewa.</string>
     <string name="files_net_remote_folder">Folda ya seva haiwezi kufunguliwa kama faili.</string>
     <string name="files_save_failed_named">%1$s haikuweza kuhifadhiwa.</string>
+    <string name="files_net_key_new">Kuiamini seva hii?</string>
+    <string name="files_net_key_changed">Utambulisho wa seva umebadilika</string>
+    <string name="files_app_storage">Hifadhi ya programu</string>
     <string name="files_net_uploaded_some_kept">Zilizopakiwa: %1$d. Za asili zisizoondolewa: %2$d.</string>
     <string name="files_net_refused">Seva ilikataa muunganisho (%1$d).</string>
     <string name="files_net_auth_failed">Kuingia kumeshindwa: %1$s</string>

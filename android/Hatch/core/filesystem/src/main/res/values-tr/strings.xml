@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">Paket hasarlı veya geçersiz bir APK içeriyor.</string>
     <string name="files_xapk_no_storage">Yükleme için yeterli boş alan yok.</string>
     <string name="files_xapk_failed_status">Yükleme başarısız oldu (durum %1$d).</string>
+    <string name="files_xapk_installed">%1$s yüklendi</string>
     <string name="files_name_empty">Bir ad girin.</string>
     <string name="files_name_dot">Bu ad ayrılmış.</string>
     <string name="files_name_slash">Adlar / içeremez.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s yüklendi ancak orijinali kaldırılamadı.</string>
     <string name="files_net_remote_folder">Sunucu klasörü dosya olarak açılamaz.</string>
     <string name="files_save_failed_named">%1$s kaydedilemedi.</string>
+    <string name="files_net_key_new">Bu sunucuya güvenilsin mi?</string>
+    <string name="files_net_key_changed">Sunucu kimliği değişti</string>
+    <string name="files_app_storage">Uygulama depolaması</string>
     <string name="files_net_uploaded_some_kept">Yüklenen: %1$d. Kaldırılamayan orijinaller: %2$d.</string>
     <string name="files_net_refused">Sunucu bağlantıyı reddetti (%1$d).</string>
     <string name="files_net_auth_failed">Oturum açılamadı: %1$s</string>

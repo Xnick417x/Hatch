@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">بنڈل میں ایک خراب یا غلط APK ہے۔</string>
     <string name="files_xapk_no_storage">انسٹال کرنے کے لیے کافی خالی جگہ نہیں ہے۔</string>
     <string name="files_xapk_failed_status">انسٹالیشن ناکام ہو گئی (اسٹیٹس %1$d)۔</string>
+    <string name="files_xapk_installed">%1$s انسٹال ہو گیا</string>
     <string name="files_name_empty">نام درج کریں۔</string>
     <string name="files_name_dot">یہ نام محفوظ ہے۔</string>
     <string name="files_name_slash">ناموں میں / نہیں ہو سکتا۔</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s اپ لوڈ ہو گیا، لیکن اصل ہٹایا نہیں جا سکا۔</string>
     <string name="files_net_remote_folder">سرور فولڈر کو فائل کے طور پر نہیں کھولا جا سکتا۔</string>
     <string name="files_save_failed_named">%1$s محفوظ نہیں کیا جا سکا۔</string>
+    <string name="files_net_key_new">اس سرور پر بھروسا کریں؟</string>
+    <string name="files_net_key_changed">سرور کی شناخت تبدیل ہو گئی</string>
+    <string name="files_app_storage">ایپ اسٹوریج</string>
     <string name="files_net_uploaded_some_kept">اپ لوڈ ہوئے: %1$d۔ اصل ہٹائے نہیں جا سکے: %2$d۔</string>
     <string name="files_net_refused">سرور نے کنکشن مسترد کر دیا (%1$d)۔</string>
     <string name="files_net_auth_failed">سائن ان ناکام: %1$s</string>

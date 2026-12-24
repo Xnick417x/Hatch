@@ -103,7 +103,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.xnick417x.hatch.files.R as FilesR
 import io.github.xnick417x.hatch.files.RootAccess
+import io.github.xnick417x.hatch.files.Words
 import io.github.xnick417x.hatch.files.extensionOf
 import io.github.xnick417x.hatch.ui.R
 import java.io.File
@@ -263,7 +265,7 @@ private suspend fun saveLocalEditorFile(path: String, content: String, charset: 
             out.write(bytes)
             out.fd.sync()
         }
-        if (!tmp.renameTo(target)) throw java.io.IOException("Could not save ${target.name}.")
+        if (!tmp.renameTo(target)) throw java.io.IOException(Words.get(FilesR.string.files_save_failed_named, target.name))
     } finally {
         if (tmp.exists()) runCatching { tmp.delete() }
     }

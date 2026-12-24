@@ -131,7 +131,7 @@ sealed interface FileOperation {
     // Into the volume's trash folder, from where it can be restored.
     data class Trash(val paths: List<String>) : FileOperation
     data class Restore(val items: List<TrashItem>) : FileOperation
-    data class EmptyTrash(val items: List<TrashItem>) : FileOperation
+    data class EmptyTrash(val items: List<TrashItem>, val expired: Boolean = false) : FileOperation
 
     data class Compress(
         val sources: List<String>,
@@ -1321,7 +1321,7 @@ class LocalOperationsRepository(
                 poller.join()
                 // Sending reports no progress, so the bar runs without a number.
                 update(ctx.id) { it.copy(bytesDone = 0, bytesTotal = 0) }
-                val sent = op.sendTo.invoke(made.map { it.path })
+                val sent = JobNotices.asStep { op.sendTo.invoke(made.map { it.path }) }
                 currentCoroutineContext().ensureActive()
                 sent.getOrThrow()
             }

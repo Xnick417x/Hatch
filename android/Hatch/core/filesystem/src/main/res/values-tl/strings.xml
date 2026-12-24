@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">May sira o hindi wastong APK ang bundle.</string>
     <string name="files_xapk_no_storage">Kulang ang libreng storage para mag-install.</string>
     <string name="files_xapk_failed_status">Nabigo ang pag-install (status %1$d).</string>
+    <string name="files_xapk_installed">Na-install ang %1$s</string>
     <string name="files_name_empty">Maglagay ng pangalan.</string>
     <string name="files_name_dot">Nakareserba ang pangalang iyon.</string>
     <string name="files_name_slash">Hindi maaaring maglaman ng / ang mga pangalan.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">Na-upload ang %1$s, pero hindi maalis ang orihinal.</string>
     <string name="files_net_remote_folder">Hindi mabubuksan bilang file ang folder ng server.</string>
     <string name="files_save_failed_named">Hindi ma-save ang %1$s.</string>
+    <string name="files_net_key_new">Pagkatiwalaan ang server na ito?</string>
+    <string name="files_net_key_changed">Nagbago ang identity ng server</string>
+    <string name="files_app_storage">Storage ng app</string>
     <string name="files_net_uploaded_some_kept">Na-upload: %1$d. Hindi maalis ang mga orihinal: %2$d.</string>
     <string name="files_net_refused">Tinanggihan ng server ang koneksyon (%1$d).</string>
     <string name="files_net_auth_failed">Nabigo ang pag-sign in: %1$s</string>

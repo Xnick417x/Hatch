@@ -621,7 +621,7 @@ class AndroidAppStorageRepository(
         }
     }
 
-    suspend fun deleteItems(treeUri: String, items: List<SafItem>): Result<Int> = withContext(io) {
+    suspend fun deleteItems(treeUri: String, items: List<SafItem>): Result<Int> = JobNotices.track(R.plurals.files_op_deleting, items.size, null, io) {
         runCatching {
             val tree = treeUri.toUri()
             var deleted = 0
@@ -649,7 +649,7 @@ class AndroidAppStorageRepository(
         items: List<SafItem>,
         destDir: String,
         move: Boolean,
-    ): Result<Int> = withContext(io) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, items.size, destDir, io) {
         runCatching {
             val parent = File(destDir)
             if (!parent.isDirectory) throw IOException(Words.get(R.string.files_saf_dest_missing))
@@ -676,7 +676,7 @@ class AndroidAppStorageRepository(
         parentDocId: String,
         localPaths: List<String>,
         move: Boolean,
-    ): Result<Int> = withContext(io) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, localPaths.size, null, io) {
         runCatching {
             var count = 0
             for (path in localPaths) {
@@ -727,7 +727,7 @@ class AndroidAppStorageRepository(
         dstTreeUri: String,
         dstParentDocId: String,
         move: Boolean,
-    ): Result<Int> = withContext(io) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, items.size, null, io) {
         runCatching {
             var count = 0
             // Moving into the folder it is already in changes nothing.
@@ -914,7 +914,7 @@ class AndroidAppStorageRepository(
             appLabel != null && docName != null && !docName.equals(appLabel, ignoreCase = true) -> "$appLabel ($docName)"
             appLabel != null -> appLabel
             docName != null -> docName
-            else -> auth.ifBlank { "App folder" }
+            else -> auth.ifBlank { Words.get(R.string.files_app_storage) }
         }
     }
 

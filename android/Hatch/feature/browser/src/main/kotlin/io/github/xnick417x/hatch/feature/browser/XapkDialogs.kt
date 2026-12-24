@@ -50,7 +50,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.files.ApkInspectResult
 import io.github.xnick417x.hatch.files.FileKind
+import io.github.xnick417x.hatch.files.JobNotices
 import io.github.xnick417x.hatch.files.PackageBundleInfo
+import io.github.xnick417x.hatch.files.R as FilesR
 import io.github.xnick417x.hatch.files.SplitCategory
 import io.github.xnick417x.hatch.files.XapkCodec
 import io.github.xnick417x.hatch.files.XapkInstallState
@@ -330,7 +332,7 @@ internal fun XapkInspectorDialog(
                             // Busy before the tap returns, so double taps can't clash.
                             extracting = Triple(0, entriesToExtract.size, "")
                             scope.launch {
-                                val res = withContext(Dispatchers.IO) {
+                                val res = JobNotices.track(context.getString(FilesR.string.files_op_extracting, srcFile.name), outDir.path) {
                                     XapkCodec.extract(srcFile, outDir, entriesToExtract) { done, total, name ->
                                         extracting = Triple(done, total, name)
                                     }
@@ -606,7 +608,7 @@ internal fun PackXapkDialog(
                     )
                     scope.launch {
                         packing = Triple(0, apkPaths.size + obbPaths.size + 1, "")
-                        val res = withContext(Dispatchers.IO) {
+                        val res = JobNotices.track(context.getString(FilesR.string.files_op_compressing, outFile.name), outFile.parent) {
                             XapkCodec.packXapk(
                                 apkFiles = apkPaths.map(::File),
                                 obbFiles = obbPaths.map(::File),

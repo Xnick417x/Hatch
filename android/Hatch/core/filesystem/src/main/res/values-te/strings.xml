@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">బండిల్‌లో పాడైన లేదా చెల్లని APK ఉంది.</string>
     <string name="files_xapk_no_storage">ఇన్‌స్టాల్ చేయడానికి తగినంత ఖాళీ స్థలం లేదు.</string>
     <string name="files_xapk_failed_status">ఇన్‌స్టాలేషన్ విఫలమైంది (స్థితి %1$d).</string>
+    <string name="files_xapk_installed">%1$s ఇన్‌స్టాల్ అయింది</string>
     <string name="files_name_empty">పేరును నమోదు చేయండి.</string>
     <string name="files_name_dot">ఆ పేరు రిజర్వ్ చేయబడింది.</string>
     <string name="files_name_slash">పేర్లలో / ఉండకూడదు.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s అప్‌లోడ్ అయింది, కానీ అసలుదాన్ని తీసివేయడం సాధ్యం కాలేదు.</string>
     <string name="files_net_remote_folder">సర్వర్ ఫోల్డర్‌ను ఫైల్‌గా తెరవడం సాధ్యం కాదు.</string>
     <string name="files_save_failed_named">%1$sను సేవ్ చేయడం సాధ్యం కాలేదు.</string>
+    <string name="files_net_key_new">ఈ సర్వర్‌ను విశ్వసించాలా?</string>
+    <string name="files_net_key_changed">సర్వర్ గుర్తింపు మారింది</string>
+    <string name="files_app_storage">యాప్ స్టోరేజ్</string>
     <string name="files_net_uploaded_some_kept">అప్‌లోడ్ అయినవి: %1$d. తీసివేయలేని అసలువి: %2$d.</string>
     <string name="files_net_refused">సర్వర్ కనెక్షన్‌ను తిరస్కరించింది (%1$d).</string>
     <string name="files_net_auth_failed">సైన్ ఇన్ విఫలమైంది: %1$s</string>

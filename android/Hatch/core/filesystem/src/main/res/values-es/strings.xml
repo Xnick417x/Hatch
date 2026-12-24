@@ -62,6 +62,7 @@
     <string name="files_xapk_invalid">El paquete contiene un APK dañado o no válido.</string>
     <string name="files_xapk_no_storage">No hay suficiente espacio libre para instalar.</string>
     <string name="files_xapk_failed_status">La instalación falló (estado %1$d).</string>
+    <string name="files_xapk_installed">%1$s instalado</string>
     <string name="files_name_empty">Introduce un nombre.</string>
     <string name="files_name_dot">Ese nombre está reservado.</string>
     <string name="files_name_slash">Los nombres no pueden contener /.</string>
@@ -156,6 +157,9 @@
     <string name="files_net_uploaded_kept">Se subió %1$s, pero no se pudo quitar el original.</string>
     <string name="files_net_remote_folder">Una carpeta del servidor no se puede abrir como archivo.</string>
     <string name="files_save_failed_named">No se pudo guardar %1$s.</string>
+    <string name="files_net_key_new">¿Confiar en este servidor?</string>
+    <string name="files_net_key_changed">La identidad del servidor ha cambiado</string>
+    <string name="files_app_storage">Almacenamiento de apps</string>
     <string name="files_net_uploaded_some_kept">Subidos: %1$d. No se pudieron quitar los originales: %2$d.</string>
     <string name="files_net_refused">El servidor rechazó la conexión (%1$d).</string>
     <string name="files_net_auth_failed">Error al iniciar sesión: %1$s</string>

@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">این بسته یک APK خراب یا نامعتبر دارد.</string>
     <string name="files_xapk_no_storage">فضای خالی کافی برای نصب وجود ندارد.</string>
     <string name="files_xapk_failed_status">نصب ناموفق بود (وضعیت %1$d).</string>
+    <string name="files_xapk_installed">%1$s نصب شد</string>
     <string name="files_name_empty">یک نام وارد کنید.</string>
     <string name="files_name_dot">این نام رزرو شده است.</string>
     <string name="files_name_slash">نام‌ها نمی‌توانند / داشته باشند.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s بارگذاری شد، اما اصل آن حذف نشد.</string>
     <string name="files_net_remote_folder">پوشه سرور را نمی‌توان به‌عنوان فایل باز کرد.</string>
     <string name="files_save_failed_named">%1$s ذخیره نشد.</string>
+    <string name="files_net_key_new">به این سرور اعتماد شود؟</string>
+    <string name="files_net_key_changed">هویت سرور تغییر کرده است</string>
+    <string name="files_app_storage">حافظهٔ برنامه‌ها</string>
     <string name="files_net_uploaded_some_kept">بارگذاری‌شده: %1$d. اصل‌هایی که حذف نشدند: %2$d.</string>
     <string name="files_net_refused">سرور اتصال را رد کرد (%1$d).</string>
     <string name="files_net_auth_failed">ورود ناموفق بود: %1$s</string>

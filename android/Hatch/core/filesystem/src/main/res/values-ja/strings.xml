@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">バンドルに破損しているか無効な APK が含まれています。</string>
     <string name="files_xapk_no_storage">インストールするための空き容量が足りません。</string>
     <string name="files_xapk_failed_status">インストールに失敗しました（ステータス %1$d）。</string>
+    <string name="files_xapk_installed">%1$s をインストールしました</string>
     <string name="files_name_empty">名前を入力してください。</string>
     <string name="files_name_dot">その名前は予約されています。</string>
     <string name="files_name_slash">名前に / は使用できません。</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">%1$s をアップロードしましたが、元のファイルを削除できませんでした。</string>
     <string name="files_net_remote_folder">サーバーのフォルダをファイルとして開くことはできません。</string>
     <string name="files_save_failed_named">%1$s を保存できませんでした。</string>
+    <string name="files_net_key_new">このサーバーを信頼しますか？</string>
+    <string name="files_net_key_changed">サーバーの ID が変更されました</string>
+    <string name="files_app_storage">アプリのストレージ</string>
     <string name="files_net_uploaded_some_kept">アップロード: %1$d、元のファイルを削除できなかったもの: %2$d</string>
     <string name="files_net_refused">サーバーが接続を拒否しました（%1$d）。</string>
     <string name="files_net_auth_failed">ログインに失敗しました: %1$s</string>

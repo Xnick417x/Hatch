@@ -143,7 +143,7 @@ class HatchZipApp : Application(), SingletonImageLoader.Factory {
             val days = data.settings.settings.first().trashDays
             files.trash.refresh()
             val old = files.trash.expired(days)
-            if (old.isNotEmpty()) files.operations.enqueue(FileOperation.EmptyTrash(old))
+            if (old.isNotEmpty()) files.operations.enqueue(FileOperation.EmptyTrash(old, expired = true))
         }
 
         publishShortcuts()

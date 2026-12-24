@@ -47,13 +47,7 @@ class UntrustedHostKeyException(
     val address: String = "",
     val previous: String = "",
     val certificate: CertificateFacts? = null,
-) : java.io.IOException(
-    if (changed) {
-        "This server's identity key has changed. If you didn't change the server, someone may be intercepting the connection."
-    } else {
-        "Confirm this server's identity key to connect."
-    },
-)
+) : java.io.IOException(Words.get(if (changed) R.string.files_net_key_changed else R.string.files_net_key_new))
 
 // Accepts only the saved host key and records what was offered.
 internal class TrustedHostKeyRepository(private val trusted: String) : HostKeyRepository {
@@ -625,7 +619,7 @@ class NetworkRepository {
         }
 
     suspend fun delete(server: NetworkServer, items: List<RemoteFileItem>): Result<Int> =
-        withContext(Dispatchers.IO) {
+        JobNotices.track(R.plurals.files_op_deleting, items.size, server.displayName) {
             runCatching {
                 var count = 0
                 when (server.protocol) {
@@ -652,7 +646,7 @@ class NetworkRepository {
         items: List<RemoteFileItem>,
         destDir: String,
         move: Boolean,
-    ): Result<Int> = withContext(Dispatchers.IO) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, items.size, destDir) {
         runCatching {
             val destRoot = File(destDir).apply { mkdirs() }
             require(destRoot.isDirectory) { Words.get(R.string.files_net_dest_unavailable) }
@@ -688,7 +682,7 @@ class NetworkRepository {
         destDir: String,
         localPaths: List<String>,
         move: Boolean,
-    ): Result<Int> = withContext(Dispatchers.IO) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, localPaths.size, "${server.displayName}: $destDir") {
         runCatching {
             val remoteRoot = RemotePaths.normalize(destDir)
             var count = 0
@@ -833,7 +827,7 @@ class NetworkRepository {
         dstDir: String,
         move: Boolean,
         cacheDir: File,
-    ): Result<Int> = withContext(Dispatchers.IO) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, items.size, "${dstServer.displayName}: $dstDir") {
         runCatching {
             val destNorm = RemotePaths.normalize(dstDir)
             if (move && srcServer.id == dstServer.id) {
@@ -883,7 +877,7 @@ class NetworkRepository {
         move: Boolean,
         appStorage: AndroidAppStorageRepository,
         cacheDir: File,
-    ): Result<Int> = withContext(Dispatchers.IO) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, items.size, null) {
         runCatching {
             val stage = File(cacheDir, "net_to_saf_${java.util.UUID.randomUUID()}").apply { mkdirs() }
             try {
@@ -906,7 +900,7 @@ class NetworkRepository {
         move: Boolean,
         appStorage: AndroidAppStorageRepository,
         cacheDir: File,
-    ): Result<Int> = withContext(Dispatchers.IO) {
+    ): Result<Int> = JobNotices.track(if (move) R.plurals.files_op_moving else R.plurals.files_op_copying, items.size, "${server.displayName}: $destDir") {
         runCatching {
             val stage = File(cacheDir, "saf_to_net_${java.util.UUID.randomUUID()}").apply { mkdirs() }
             try {

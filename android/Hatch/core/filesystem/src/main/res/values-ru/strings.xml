@@ -69,6 +69,7 @@
     <string name="files_xapk_invalid">Пакет содержит повреждённый или недопустимый APK.</string>
     <string name="files_xapk_no_storage">Недостаточно свободного места для установки.</string>
     <string name="files_xapk_failed_status">Не удалось установить (статус %1$d).</string>
+    <string name="files_xapk_installed">Установлено: %1$s</string>
     <string name="files_name_empty">Введите название.</string>
     <string name="files_name_dot">Это название зарезервировано.</string>
     <string name="files_name_slash">Название не может содержать /.</string>
@@ -163,6 +164,9 @@
     <string name="files_net_uploaded_kept">%1$s загружен, но не удалось удалить оригинал.</string>
     <string name="files_net_remote_folder">Папку на сервере нельзя открыть как файл.</string>
     <string name="files_save_failed_named">Не удалось сохранить %1$s.</string>
+    <string name="files_net_key_new">Доверять этому серверу?</string>
+    <string name="files_net_key_changed">Идентификатор сервера изменился</string>
+    <string name="files_app_storage">Хранилища приложений</string>
     <string name="files_net_uploaded_some_kept">Загружено: %1$d. Не удалось удалить оригиналы: %2$d.</string>
     <string name="files_net_refused">Сервер отклонил подключение (%1$d).</string>
     <string name="files_net_auth_failed">Не удалось войти: %1$s</string>

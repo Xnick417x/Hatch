@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">Gói chứa một APK bị hỏng hoặc không hợp lệ.</string>
     <string name="files_xapk_no_storage">Không đủ dung lượng trống để cài đặt.</string>
     <string name="files_xapk_failed_status">Cài đặt không thành công (trạng thái %1$d).</string>
+    <string name="files_xapk_installed">Đã cài đặt %1$s</string>
     <string name="files_name_empty">Hãy nhập tên.</string>
     <string name="files_name_dot">Tên đó đã được dành riêng.</string>
     <string name="files_name_slash">Tên không được chứa /.</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">Đã tải lên %1$s nhưng không thể xóa bản gốc.</string>
     <string name="files_net_remote_folder">Không thể mở thư mục trên máy chủ như một tệp.</string>
     <string name="files_save_failed_named">Không thể lưu %1$s.</string>
+    <string name="files_net_key_new">Tin cậy máy chủ này?</string>
+    <string name="files_net_key_changed">Danh tính máy chủ đã thay đổi</string>
+    <string name="files_app_storage">Bộ nhớ ứng dụng</string>
     <string name="files_net_uploaded_some_kept">Đã tải lên: %1$d. Không thể xóa bản gốc: %2$d.</string>
     <string name="files_net_refused">Máy chủ đã từ chối kết nối (%1$d).</string>
     <string name="files_net_auth_failed">Đăng nhập không thành công: %1$s</string>

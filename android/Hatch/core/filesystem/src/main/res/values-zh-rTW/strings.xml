@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">此套件組合含有損毀或無效的 APK。</string>
     <string name="files_xapk_no_storage">可用儲存空間不足，無法安裝。</string>
     <string name="files_xapk_failed_status">安裝失敗（狀態 %1$d）。</string>
+    <string name="files_xapk_installed">已安裝 %1$s</string>
     <string name="files_name_empty">請輸入名稱。</string>
     <string name="files_name_dot">這個名稱為保留名稱。</string>
     <string name="files_name_slash">名稱不能包含 /。</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">已上傳 %1$s，但無法移除原始檔案。</string>
     <string name="files_net_remote_folder">伺服器資料夾無法當作檔案開啟。</string>
     <string name="files_save_failed_named">無法儲存 %1$s。</string>
+    <string name="files_net_key_new">要信任這個伺服器嗎？</string>
+    <string name="files_net_key_changed">伺服器身分已變更</string>
+    <string name="files_app_storage">應用程式儲存空間</string>
     <string name="files_net_uploaded_some_kept">已上傳：%1$d 個。無法移除的原始檔案：%2$d 個。</string>
     <string name="files_net_refused">伺服器拒絕了連線（%1$d）。</string>
     <string name="files_net_auth_failed">登入失敗：%1$s</string>

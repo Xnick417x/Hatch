@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">বান্ডেলে একটি ক্ষতিগ্রস্ত বা অবৈধ APK আছে।</string>
     <string name="files_xapk_no_storage">ইনস্টল করার মতো যথেষ্ট খালি জায়গা নেই।</string>
     <string name="files_xapk_failed_status">ইনস্টলেশন ব্যর্থ হয়েছে (স্ট্যাটাস %1$d)।</string>
+    <string name="files_xapk_installed">%1$s ইনস্টল হয়েছে</string>
     <string name="files_name_empty">একটি নাম লিখুন।</string>
     <string name="files_name_dot">এই নামটি সংরক্ষিত।</string>
     <string name="files_name_slash">নামে / থাকতে পারবে না।</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">%1$s আপলোড হয়েছে, কিন্তু মূলটি সরানো যায়নি।</string>
     <string name="files_net_remote_folder">সার্ভারের ফোল্ডার ফাইল হিসেবে খোলা যায় না।</string>
     <string name="files_save_failed_named">%1$s সেভ করা যায়নি।</string>
+    <string name="files_net_key_new">এই সার্ভারকে বিশ্বাস করবেন?</string>
+    <string name="files_net_key_changed">সার্ভারের পরিচয় বদলে গেছে</string>
+    <string name="files_app_storage">অ্যাপ স্টোরেজ</string>
     <string name="files_net_uploaded_some_kept">আপলোড হয়েছে: %1$d। মূলগুলো সরানো যায়নি: %2$d।</string>
     <string name="files_net_refused">সার্ভার সংযোগ প্রত্যাখ্যান করেছে (%1$d)।</string>
     <string name="files_net_auth_failed">সাইন-ইন ব্যর্থ হয়েছে: %1$s</string>

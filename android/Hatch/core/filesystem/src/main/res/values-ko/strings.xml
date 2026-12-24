@@ -48,6 +48,7 @@
     <string name="files_xapk_invalid">번들에 손상되었거나 잘못된 APK가 있습니다.</string>
     <string name="files_xapk_no_storage">설치할 저장공간이 부족합니다.</string>
     <string name="files_xapk_failed_status">설치하지 못했습니다(상태 %1$d).</string>
+    <string name="files_xapk_installed">%1$s을(를) 설치했습니다</string>
     <string name="files_name_empty">이름을 입력하세요.</string>
     <string name="files_name_dot">예약된 이름입니다.</string>
     <string name="files_name_slash">이름에 /를 사용할 수 없습니다.</string>
@@ -142,6 +143,9 @@
     <string name="files_net_uploaded_kept">%1$s을(를) 업로드했지만 원본을 제거할 수 없습니다.</string>
     <string name="files_net_remote_folder">서버 폴더는 파일로 열 수 없습니다.</string>
     <string name="files_save_failed_named">%1$s을(를) 저장할 수 없습니다.</string>
+    <string name="files_net_key_new">이 서버를 신뢰할까요?</string>
+    <string name="files_net_key_changed">서버 ID가 변경되었습니다</string>
+    <string name="files_app_storage">앱 저장소</string>
     <string name="files_net_uploaded_some_kept">업로드: %1$d개. 원본을 제거하지 못함: %2$d개.</string>
     <string name="files_net_refused">서버가 연결을 거부했습니다(%1$d).</string>
     <string name="files_net_auth_failed">로그인 실패: %1$s</string>

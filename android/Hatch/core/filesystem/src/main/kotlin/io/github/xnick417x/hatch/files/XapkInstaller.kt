@@ -373,6 +373,14 @@ object XapkInstaller {
                 pendingResult?.finish()
             }
         }
+        // Nothing is told when the person cancelled.
+        if (status == PackageInstaller.STATUS_FAILURE_ABORTED) return
+        val name = activeAppName.ifBlank { context.getString(R.string.files_xapk_app) }
+        when (val end = _state.value) {
+            is XapkInstallState.Succeeded -> JobNotices.tell(context.getString(R.string.files_xapk_installed, name), "")
+            is XapkInstallState.Failed -> JobNotices.tell(context.getString(R.string.files_op_failed, name), end.message)
+            else -> Unit
+        }
     }
 
     private fun resolveObbTarget(externalRoot: File, obb: BundleObbEntry, pkg: String?): File {

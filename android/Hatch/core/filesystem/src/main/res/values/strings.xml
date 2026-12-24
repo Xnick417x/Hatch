@@ -55,6 +55,7 @@
     <string name="files_xapk_invalid">The bundle contains a damaged or invalid APK.</string>
     <string name="files_xapk_no_storage">Not enough free storage space to install.</string>
     <string name="files_xapk_failed_status">Installation failed (status %1$d).</string>
+    <string name="files_xapk_installed">Installed %1$s</string>
     <string name="files_name_empty">Enter a name.</string>
     <string name="files_name_dot">That name is reserved.</string>
     <string name="files_name_slash">Names can\'t contain /.</string>
@@ -149,6 +150,9 @@
     <string name="files_net_uploaded_kept">Uploaded %1$s, but could not remove the original.</string>
     <string name="files_net_remote_folder">A server folder can\'t be opened as a file.</string>
     <string name="files_save_failed_named">Could not save %1$s.</string>
+    <string name="files_net_key_new">Trust this server?</string>
+    <string name="files_net_key_changed">Server identity changed</string>
+    <string name="files_app_storage">App storage</string>
     <string name="files_net_uploaded_some_kept">Uploaded: %1$d. Could not remove the originals: %2$d.</string>
     <string name="files_net_refused">The server refused the connection (%1$d).</string>
     <string name="files_net_auth_failed">Sign-in failed: %1$s</string>

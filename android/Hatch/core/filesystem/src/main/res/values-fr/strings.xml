@@ -62,6 +62,7 @@
     <string name="files_xapk_invalid">Le paquet contient un APK endommagé ou non valide.</string>
     <string name="files_xapk_no_storage">Espace de stockage insuffisant pour l\'installation.</string>
     <string name="files_xapk_failed_status">Échec de l\'installation (état %1$d).</string>
+    <string name="files_xapk_installed">%1$s installé</string>
     <string name="files_name_empty">Saisissez un nom.</string>
     <string name="files_name_dot">Ce nom est réservé.</string>
     <string name="files_name_slash">Les noms ne peuvent pas contenir /.</string>
@@ -156,6 +157,9 @@
     <string name="files_net_uploaded_kept">%1$s envoyé, mais l\'original n\'a pas pu être supprimé.</string>
     <string name="files_net_remote_folder">Un dossier du serveur ne peut pas être ouvert comme un fichier.</string>
     <string name="files_save_failed_named">Impossible d\'enregistrer %1$s.</string>
+    <string name="files_net_key_new">Faire confiance à ce serveur ?</string>
+    <string name="files_net_key_changed">L\'identité du serveur a changé</string>
+    <string name="files_app_storage">Stockage des applis</string>
     <string name="files_net_uploaded_some_kept">Envoyés : %1$d. Originaux non supprimés : %2$d.</string>
     <string name="files_net_refused">Le serveur a refusé la connexion (%1$d).</string>
     <string name="files_net_auth_failed">Échec de la connexion : %1$s</string>

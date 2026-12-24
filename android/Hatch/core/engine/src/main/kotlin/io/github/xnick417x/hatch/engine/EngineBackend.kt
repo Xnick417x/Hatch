@@ -110,17 +110,21 @@ interface EngineBackend {
     fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long = 0L): Result<Long> = Result.failure(UnsupportedOperationException("extraction unavailable"))
 }
 
+private val UNEXPLAINED = ErrorDetail("stoppedUnexplained")
+
 // Reads `{"ok": ...}` or `{"error": {...}}`.
 internal fun <T> decodeReply(json: String, ok: (JsonElement) -> T): Result<T> = runCatching {
     val root = EngineJson.parseToJsonElement(json).jsonObject
     val error = root["error"]
     if (error is JsonObject) {
         val kind = error["kind"]?.jsonPrimitive?.content ?: "failed"
-        val message = error["message"]?.jsonPrimitive?.content ?: "The engine failed."
+        val given = error["message"]?.jsonPrimitive?.content
+        val message = given ?: "The engine failed."
         val detail = (error["detail"] as? JsonObject)?.let { runCatching { EngineJson.decodeFromJsonElement(ErrorDetail.serializer(), it) }.getOrNull() }
+            ?: UNEXPLAINED.takeIf { given == null }
         throw EngineException(ErrorKind.of(kind), message, detail)
     }
-    ok(root["ok"] ?: throw EngineException(ErrorKind.of("failed"), "The engine gave no answer."))
+    ok(root["ok"] ?: throw EngineException(ErrorKind.of("failed"), "The engine gave no answer.", UNEXPLAINED))
 }
 
 internal fun <T> decodeReply(json: String, strategy: DeserializationStrategy<T>): Result<T> =
@@ -168,7 +172,7 @@ class NativeEngineBackend : EngineBackend {
     override fun start(request: TaskRequest, listener: NativeListener): Result<Long> {
         val json = EngineJson.encodeToString(TaskRequest.serializer(), request)
         return decodeReply(NativeBridge.start(json, listener)) {
-            it.jsonPrimitive.longOrNull ?: throw EngineException(ErrorKind.FAILED, "The engine did not start the task.")
+            it.jsonPrimitive.longOrNull ?: throw EngineException(ErrorKind.FAILED, "The engine did not start the task.", UNEXPLAINED)
         }
     }
 

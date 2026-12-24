@@ -96,6 +96,10 @@ class HomeViewModel(
         settings?.settings?.map { it.showServersOnHome }?.distinctUntilChanged() ?: flowOf(true)
     private val networkServersFlow: Flow<List<NetworkServer>> =
         networkServerStore?.servers ?: flowOf(emptyList())
+
+    // What Home shows; the passwords would hold up the first screen.
+    private val listedServersFlow: Flow<List<NetworkServer>> =
+        networkServerStore?.listedServers ?: flowOf(emptyList())
     private val probedServers = java.util.Collections.synchronizedSet(HashSet<String>())
 
     // Probes run one at a time, so checks can't race.
@@ -114,7 +118,7 @@ class HomeViewModel(
         val placesState = combine(placesFlow, exists, journals, access, phoneFlow) { p, e, j, a, ph -> PlacesSnapshot(p, e, j, a, ph) }
         val work = combine(tasks.tasks, operations.operations, ::Pair)
         val storage = combine(volumes.volumes, folders, trash.items) { v, f, t -> Triple(v, f, t.size) }
-        val net = combine(showServersOnHomeFlow, networkServersFlow, ::Pair)
+        val net = combine(showServersOnHomeFlow, listedServersFlow, ::Pair)
         val extras = combine(dialog, refreshing, localStorageEnabledFlow, appStorages, net) { d, r, enabled, apps, (showNet, servers) ->
             ExtrasSnapshot(d, r, enabled, apps, showNet, servers)
         }

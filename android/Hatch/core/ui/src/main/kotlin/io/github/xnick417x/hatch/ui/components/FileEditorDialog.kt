@@ -6,6 +6,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,8 +89,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -339,6 +344,7 @@ fun FileEditorDialog(
     var restoreLine by remember(current.key) { mutableIntStateOf(-1) }
     val textFocus = remember { FocusRequester() }
     var textRefocus by remember { mutableStateOf(false) }
+    var textFocused by remember { mutableStateOf(false) }
     val textHistory = remember(current.key) { EditHistory<TextFieldValue>(weigh = { it.text.length + 16 }, budget = 16_000_000) }
     val listState = rememberLazyListState()
 
@@ -974,6 +980,16 @@ fun FileEditorDialog(
                     } else {
                         Modifier.fillMaxSize().verticalScroll(vScroll).horizontalScroll(hScroll).padding(16.dp)
                     }
+                    // Gaining focus scrolls to the cursor, so it moves to the touch first.
+                    val placeCursor = Modifier.pointerInput(current.key) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            val shown = layout
+                            if (!textFocused && shown != null && shown.layoutInput.text.text == value.text) {
+                                value = value.copy(selection = TextRange(shown.getOffsetForPosition(down.position)))
+                            }
+                        }
+                    }
                     Box(Modifier.fillMaxSize()) {
                         BasicTextField(
                             value = value,
@@ -991,7 +1007,7 @@ fun FileEditorDialog(
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             onTextLayout = { layout = it },
                             // Hidden until it has scrolled back to the place, so the top never flashes.
-                            modifier = editorModifier.focusRequester(textFocus).graphicsLayer { alpha = if (restoreLine > 0) 0f else 1f },
+                            modifier = editorModifier.then(placeCursor).onFocusChanged { textFocused = it.isFocused }.focusRequester(textFocus).graphicsLayer { alpha = if (restoreLine > 0) 0f else 1f },
                         )
                         ScrollStateFastScrollbar(vScroll, Modifier.align(Alignment.TopEnd))
                     }

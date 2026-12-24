@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -485,6 +486,9 @@ class DataStoreAppStorageStore(context: Context) : AppStorageStore {
 // Saved FTP, FTPS and SFTP servers and Wi-Fi FTP settings.
 interface NetworkServerStore {
     val servers: Flow<List<NetworkServer>>
+
+    // For showing only: no passwords, so there is no wait for Keystore.
+    val listedServers: Flow<List<NetworkServer>>
     val localFtpConfig: Flow<LocalFtpConfig>
     suspend fun save(server: NetworkServer)
     suspend fun updateSpace(id: String, usedBytes: Long, freeBytes: Long, totalBytes: Long)
@@ -510,6 +514,13 @@ class DataStoreNetworkServerStore(
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runCatching { encryptPlainPasswords() } }
     }
 
+    // Passwords read so far, by their stored form: each Keystore call is slow.
+    private val opened = HashMap<String, String>()
+
+    private fun plainOf(stored: String): String? = synchronized(opened) {
+        opened[stored] ?: cipher.decrypt(stored)?.also { opened[stored] = it }
+    }
+
     // Stored form, passwords still encrypted.
     private fun storedServers(p: Preferences): List<NetworkServer> =
         p[serversKey]?.let { runCatching { json.decodeFromString(serverList, it) }.getOrNull() } ?: emptyList()
@@ -521,7 +532,7 @@ class DataStoreNetworkServerStore(
     private fun seal(password: String): String = runCatching { cipher.encrypt(password) }.getOrDefault(AesGcmSecretCipher.UNSEALED)
 
     private fun open(server: NetworkServer): NetworkServer {
-        val plain = cipher.decrypt(server.password)
+        val plain = plainOf(server.password)
         return server.copy(password = plain.orEmpty(), passwordUnreadable = plain == null)
     }
 
@@ -531,10 +542,14 @@ class DataStoreNetworkServerStore(
         // Keystore calls can take a while on StrongBox; keep them off the main thread.
         .flowOn(Dispatchers.IO)
 
+    override val listedServers: Flow<List<NetworkServer>> = store.data
+        .catch { emit(androidx.datastore.preferences.core.emptyPreferences()) }
+        .map { p -> storedServers(p).map { it.copy(password = "") } }
+
     override val localFtpConfig: Flow<LocalFtpConfig> = store.data
         .catch { emit(androidx.datastore.preferences.core.emptyPreferences()) }
         // An unreadable password is flagged, never made empty.
-        .map { p -> storedFtp(p).let { val plain = cipher.decrypt(it.password); it.copy(password = plain.orEmpty(), passwordUnreadable = plain == null) } }
+        .map { p -> storedFtp(p).let { val plain = plainOf(it.password); it.copy(password = plain.orEmpty(), passwordUnreadable = plain == null) } }
         .flowOn(Dispatchers.IO)
 
     override suspend fun save(server: NetworkServer) {
@@ -573,6 +588,9 @@ class DataStoreNetworkServerStore(
     }
 
     private suspend fun encryptPlainPasswords() {
+        val saved = store.data.first()
+        val passwords = storedServers(saved).map { it.password } + storedFtp(saved).password
+        if (passwords.all { it.isEmpty() || AesGcmSecretCipher.isEncrypted(it) }) return
         // Keystore down: plain passwords stay as they are until the next start.
         if (runCatching { cipher.encrypt("probe") }.isFailure) return
         store.edit { p ->

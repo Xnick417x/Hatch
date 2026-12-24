@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.xnick417x.hatch.data.ViewMode
+import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.HatchSnackbarHost
 import io.github.xnick417x.hatch.ui.components.StorageDestination
 import io.github.xnick417x.hatch.ui.components.rememberWindowLayout
@@ -74,10 +75,12 @@ fun BrowserScreen(
         }
     }
 
+    // Kept for both panes: a request one pane took must not move the other later.
+    var lastHandledRequest by rememberSaveable { mutableLongStateOf(0L) }
     // Applied before the first frame, so the new folder opens at once.
     remember(openRequest) {
         val local = openTarget as? BrowserOpenTarget.Local ?: if (openTarget == null) BrowserOpenTarget.Local(path) else null
-        if (openRequest > 0L && local != null) {
+        if (openRequest > 0L && openRequest != lastHandledRequest && local != null) {
             val pane = when {
                 activeIndex == 1 && second != null -> second.takeIf { pane1Source is PaneSource.Local }
                 else -> first.takeIf { pane0Source is PaneSource.Local }
@@ -87,7 +90,6 @@ fun BrowserScreen(
         openRequest
     }
 
-    var lastHandledRequest by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(path, openTarget, openRequest) {
         if (openRequest > 0L) {
             if (openRequest == lastHandledRequest) return@LaunchedEffect
@@ -221,6 +223,7 @@ fun BrowserScreen(
                 insets = leftInsets,
                 onFocus = { focused = 0 },
                 onSwitchLocation = { switchingPane = 0 },
+                onGoHome = { openInPane0(StorageAccess.internalRoot) },
                 onExternalDestinationChanged = { pane0ExternalDest = it },
                 viewConfig = pane0View,
                 onViewConfigChange = { pane0ViewEncoded = encodePaneView(it.withoutDualList()) },
@@ -246,6 +249,7 @@ fun BrowserScreen(
                 insets = rightInsets,
                 onFocus = { focused = 1 },
                 onSwitchLocation = { switchingPane = 1 },
+                onGoHome = { openInPane1(StorageAccess.internalRoot) },
                 onExternalDestinationChanged = { pane1ExternalDest = it },
                 viewConfig = pane1View,
                 onViewConfigChange = { pane1ViewEncoded = encodePaneView(it.withoutDualList()) },
@@ -310,6 +314,7 @@ private fun DualPaneSlot(
     insets: WindowInsets,
     onFocus: () -> Unit,
     onSwitchLocation: () -> Unit,
+    onGoHome: () -> Unit,
     onExternalDestinationChanged: (PaneDestination?) -> Unit,
     viewConfig: PaneViewConfig,
     onViewConfigChange: (PaneViewConfig) -> Unit,
@@ -349,6 +354,7 @@ private fun DualPaneSlot(
             treeUri = source.treeUri,
             label = source.label,
             onBack = onSwitchLocation,
+            onGoHome = onGoHome,
             embeddedDualPane = true,
             active = active,
             insets = insets,
@@ -367,6 +373,7 @@ private fun DualPaneSlot(
         is PaneSource.Network -> RemoteBrowserPane(
             serverId = source.serverId,
             onBack = onSwitchLocation,
+            onGoHome = onGoHome,
             embeddedDualPane = true,
             active = active,
             insets = insets,

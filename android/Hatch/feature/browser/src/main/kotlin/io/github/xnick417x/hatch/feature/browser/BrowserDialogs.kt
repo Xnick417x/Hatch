@@ -719,7 +719,7 @@ private fun DeleteDialog(d: BrowserDialog.Delete, onConfirm: (permanent: Boolean
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     when {
-                        !permanent -> pluralStringResource(R.plurals.browser_trash_body, n)
+                        !permanent -> pluralStringResource(R.plurals.browser_trash_body, n, n)
                         d.toTrash -> stringResource(R.string.browser_delete_permanent_body)
                         d.counting || d.bytes == null -> stringResource(R.string.browser_delete_counting)
                         else -> stringResource(R.string.browser_delete_body, formats.size(d.bytes))

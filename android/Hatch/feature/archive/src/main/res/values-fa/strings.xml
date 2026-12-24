@@ -159,7 +159,7 @@
     <string name="archive_space_if_kept">با نگه‌داشتن</string>
     <string name="archive_plan_free_after">پس از پایان %1$s آزاد است.</string>
     <plurals name="archive_names_ok">
-        <item quantity="one">نام را می‌توان اینجا نوشت</item>
+        <item quantity="one">%d نام را می‌توان اینجا نوشت</item>
         <item quantity="other">همه %d نام را می‌توان اینجا نوشت</item>
     </plurals>
     <string name="archive_recover">بازیابی فایل‌ها</string>

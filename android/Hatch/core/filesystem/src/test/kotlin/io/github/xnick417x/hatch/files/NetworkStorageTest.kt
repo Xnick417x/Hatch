@@ -191,4 +191,73 @@ class NetworkStorageTest {
             server.stop()
         }
     }
+
+    @Test
+    fun `each start has its own QR login and the last one stops working`() = runBlocking {
+        val root = temp.newFolder("ftp_qr")
+        java.io.File(root, "hello.txt").writeText("hi")
+        val port = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+        val config = LocalFtpConfig(port = port, anonymous = false, username = "my phone", password = "saved-secret", rootPath = root.path)
+        fun start(): Pair<LocalFtpServer, String> {
+            val server = LocalFtpServer(config, lanAddresses = { listOf("127.0.0.1") }) {}
+            return server to server.start().getOrThrow().scanUrl!!
+        }
+        fun loginOf(link: String) = serverFromLink(link)!!
+        val (first, firstUri) = start()
+        try {
+            assertFalse(firstUri.contains("saved-secret"))
+            assertEquals(listOf("hello.txt"), NetworkRepository().list(loginOf(firstUri), "/", true).getOrThrow().map { it.name })
+            assertTrue(NetworkRepository().list(loginOf(firstUri).copy(password = "saved-secret"), "/", true).isSuccess)
+        } finally {
+            first.stop()
+        }
+        val (second, secondUri) = start()
+        try {
+            assertFalse(firstUri == secondUri)
+            assertTrue(NetworkRepository().list(loginOf(firstUri), "/", true).isFailure)
+        } finally {
+            second.stop()
+        }
+    }
+
+    @Test
+    fun `a scanned QR link opens the server without saving it`() = runBlocking {
+        val root = temp.newFolder("ftp_link")
+        java.io.File(root, "hello.txt").writeText("hi")
+        val port = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+        val config = LocalFtpConfig(port = port, anonymous = false, username = "my+phone é", password = "saved-secret", rootPath = root.path)
+        val server = LocalFtpServer(config, lanAddresses = { listOf("127.0.0.1") }) {}
+        try {
+            val link = server.start().getOrThrow().scanUrl!!
+            val network = NetworkRepository()
+            val opened = network.openLink(link)!!
+            assertEquals("my+phone é", opened.username)
+            assertEquals(listOf("hello.txt"), network.list(opened, "/", true).getOrThrow().map { it.name })
+            assertEquals(opened, network.findServer(opened.id))
+            assertEquals("the same code again is the same server", opened.id, network.openLink(link)!!.id)
+            assertTrue(network.isLinked(opened.id))
+            assertTrue(network.servers().isEmpty())
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
+    fun `ftp links are read strictly`() {
+        val open = serverFromLink("ftp://192.168.1.5:2121/")!!
+        assertTrue(open.anonymous)
+        assertEquals(2121, open.port)
+        assertEquals("", open.initialPath)
+        assertEquals(21, serverFromLink("FTP://host/Music/a%20b")!!.port)
+        assertEquals("/Music/a b", serverFromLink("FTP://host/Music/a%20b")!!.initialPath)
+        val scanned = serverFromLink("$SCAN_PAGE#h=192.168.1.5&p=2121&u=my%20phone&k=Ab%2612")!!
+        assertEquals(listOf("192.168.1.5", 2121, "my phone", "Ab&12", false), scanned.run { listOf(host, port, username, password, anonymous) })
+        assertTrue(serverFromLink("$SCAN_PAGE#h=192.168.1.5&p=2121")!!.anonymous)
+        listOf("", "#", "#h=1.2.3.4", "#h=&p=21", "#h=a@b&p=21", "#h=a/b&p=21", "#h=a&p=0", "#h=a&p=21&u=x%0D%0ADELE&k=y").forEach {
+            assertEquals(it, null, serverFromLink(SCAN_PAGE + it))
+        }
+        listOf("https://hatchapp.pages.dev/other#h=a&p=21", "https://example.com/scan#h=a&p=21", "http://host/", "ftp:///x", "ftp://", "nonsense", "ftp://a%0D%0ADELE%20x:p@host/", "ftp://a:p%0A@host/", "ftp://host/a%0D%0Ab").forEach {
+            assertEquals(it, null, serverFromLink(it))
+        }
+    }
 }

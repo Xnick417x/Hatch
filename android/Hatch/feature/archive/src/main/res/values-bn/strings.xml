@@ -159,7 +159,7 @@
     <string name="archive_space_if_kept">রাখলে</string>
     <string name="archive_plan_free_after">শেষে %1$s খালি থাকবে।</string>
     <plurals name="archive_names_ok">
-        <item quantity="one">নামটি এখানে লেখা যাবে</item>
+        <item quantity="one">%dটি নাম এখানে লেখা যাবে</item>
         <item quantity="other">সব %dটি নাম এখানে লেখা যাবে</item>
     </plurals>
     <string name="archive_recover">ফাইল পুনরুদ্ধার করুন</string>

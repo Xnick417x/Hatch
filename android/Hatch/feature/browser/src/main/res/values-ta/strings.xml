@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">சாதனம்</string>
     <string name="browser_up">ஒரு நிலை மேலே</string>
+    <string name="browser_go_home">முகப்புக் கோப்புறைக்குச் செல்</string>
     <string name="browser_search">தேடு</string>
     <string name="browser_view">காட்சி</string>
     <string name="browser_view_list">பட்டியல்</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">நெட்வொர்க்கிலிருந்து அணுகு</string>
     <string name="browser_network_ftp_server_summary">FTP மூலம் இந்தச் சாதனத்தின் கோப்புகளை Wi-Fi வழியாகப் பகிரவும்</string>
     <string name="browser_network_ftp_running">இயங்குகிறது</string>
+    <string name="browser_network_ftp_qr_show">QR குறியீட்டைக் காட்டு</string>
+    <string name="browser_network_ftp_qr_hide">QR குறியீட்டை மறை</string>
+    <string name="browser_network_ftp_qr">இணைப்பதற்கான QR குறியீடு</string>
+    <string name="browser_network_ftp_qr_body">இணைக்க மற்றொரு சாதனத்தால் ஸ்கேன் செய்யவும். சேவையகம் நின்றதும் இது வேலை செய்யாது.</string>
+    <string name="browser_network_ftp_qr_body_open">இணைக்க மற்றொரு சாதனத்தால் ஸ்கேன் செய்யவும்.</string>
     <string name="browser_network_ftp_waiting_badge">காத்திருக்கிறது</string>
     <string name="browser_network_ftp_waiting">Wi-Fi அல்லது ஹாட்ஸ்பாட்டுக்காகக் காத்திருக்கிறது. ஒன்று இணைந்ததும் பகிர்வு தொடரும்.</string>
     <string name="browser_network_ftp_start">தொடங்கு</string>

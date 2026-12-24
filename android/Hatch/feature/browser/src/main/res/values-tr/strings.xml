@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Cihaz</string>
     <string name="browser_up">Bir üst klasör</string>
+    <string name="browser_go_home">Ana klasöre git</string>
     <string name="browser_search">Ara</string>
     <string name="browser_view">Görünüm</string>
     <string name="browser_view_list">Liste</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">Ağdan erişim</string>
     <string name="browser_network_ftp_server_summary">Bu cihazın dosyalarını FTP ile Wi-Fi üzerinden paylaşın</string>
     <string name="browser_network_ftp_running">Çalışıyor</string>
+    <string name="browser_network_ftp_qr_show">QR kodunu göster</string>
+    <string name="browser_network_ftp_qr_hide">QR kodunu gizle</string>
+    <string name="browser_network_ftp_qr">Bağlanmak için QR kodu</string>
+    <string name="browser_network_ftp_qr_body">Bağlanmak için başka bir cihazla tarayın. Sunucu durunca kod geçersiz olur.</string>
+    <string name="browser_network_ftp_qr_body_open">Bağlanmak için başka bir cihazla tarayın.</string>
     <string name="browser_network_ftp_waiting_badge">Bekliyor</string>
     <string name="browser_network_ftp_waiting">Wi-Fi veya hotspot bekleniyor. Biri bağlanınca paylaşım sürer.</string>
     <string name="browser_network_ftp_start">Başlat</string>

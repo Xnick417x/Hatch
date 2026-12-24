@@ -164,7 +164,7 @@
     <string name="archive_space_if_kept">Se mantido</string>
     <string name="archive_plan_free_after">%1$s livres ao terminar.</string>
     <plurals name="archive_names_ok">
-        <item quantity="one">O nome pode ser gravado aqui</item>
+        <item quantity="one">%d nome pode ser gravado aqui</item>
         <item quantity="many">Todos os %d nomes podem ser gravados aqui</item>
         <item quantity="other">Todos os %d nomes podem ser gravados aqui</item>
     </plurals>

@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">دستگاه</string>
     <string name="browser_up">یک پوشه بالاتر</string>
+    <string name="browser_go_home">رفتن به پوشهٔ اصلی</string>
     <string name="browser_search">جستجو</string>
     <string name="browser_view">نما</string>
     <string name="browser_view_list">فهرست</string>
@@ -166,7 +167,7 @@
         <item quantity="other">%1$d مورد به سطل زباله منتقل شود؟</item>
     </plurals>
     <plurals name="browser_trash_body">
-        <item quantity="one">می‌توانید آن را از سطل زباله بازیابی کنید.</item>
+        <item quantity="one">می‌توانید %1$d مورد را از سطل زباله بازیابی کنید.</item>
         <item quantity="other">می‌توانید آن‌ها را از سطل زباله بازیابی کنید.</item>
     </plurals>
     <string name="browser_trash_confirm">انتقال به سطل زباله</string>
@@ -303,7 +304,7 @@
     <string name="browser_msg_error">مشکلی پیش آمد. دوباره تلاش کنید.</string>
     <string name="browser_msg_into_itself">%1$s را نمی‌توان درون خودش قرار داد.</string>
     <plurals name="browser_msg_same_folder">
-        <item quantity="one">از قبل در این پوشه است.</item>
+        <item quantity="one">%1$d مورد از قبل در این پوشه است.</item>
         <item quantity="other">از قبل در این پوشه هستند.</item>
     </plurals>
     <string name="browser_msg_in_use">یک استخراج از این استفاده می‌کند. صبر کنید تمام شود یا ابتدا آن را متوقف کنید.</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">دسترسی از شبکه</string>
     <string name="browser_network_ftp_server_summary">فایل‌های این دستگاه را با FTP روی Wi-Fi هم‌رسانی کنید</string>
     <string name="browser_network_ftp_running">در حال اجرا</string>
+    <string name="browser_network_ftp_qr_show">نمایش کد QR</string>
+    <string name="browser_network_ftp_qr_hide">پنهان کردن کد QR</string>
+    <string name="browser_network_ftp_qr">کد QR برای اتصال</string>
+    <string name="browser_network_ftp_qr_body">برای اتصال، آن را با دستگاه دیگری اسکن کنید. با توقف سرور دیگر کار نمی‌کند.</string>
+    <string name="browser_network_ftp_qr_body_open">برای اتصال، آن را با دستگاه دیگری اسکن کنید.</string>
     <string name="browser_network_ftp_waiting_badge">در انتظار</string>
     <string name="browser_network_ftp_waiting">در انتظار Wi-Fi یا نقطهٔ اتصال. با اتصال یکی از آن‌ها هم‌رسانی از سر گرفته می‌شود.</string>
     <string name="browser_network_ftp_start">شروع</string>

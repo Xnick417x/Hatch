@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Appareil</string>
     <string name="browser_up">Dossier parent</string>
+    <string name="browser_go_home">Aller au dossier principal</string>
     <string name="browser_search">Rechercher</string>
     <string name="browser_view">Affichage</string>
     <string name="browser_view_list">Liste</string>
@@ -172,7 +173,7 @@
         <item quantity="other">Déplacer %1$d éléments vers la corbeille ?</item>
     </plurals>
     <plurals name="browser_trash_body">
-        <item quantity="one">Vous pouvez le restaurer depuis la corbeille.</item>
+        <item quantity="one">Vous pouvez restaurer %1$d élément depuis la corbeille.</item>
         <item quantity="many">Vous pouvez les restaurer depuis la corbeille.</item>
         <item quantity="other">Vous pouvez les restaurer depuis la corbeille.</item>
     </plurals>
@@ -329,7 +330,7 @@
     <string name="browser_msg_error">Une erreur s\'est produite. Réessayez.</string>
     <string name="browser_msg_into_itself">%1$s ne peut pas être placé dans lui-même.</string>
     <plurals name="browser_msg_same_folder">
-        <item quantity="one">Il se trouve déjà dans ce dossier.</item>
+        <item quantity="one">%1$d élément se trouve déjà dans ce dossier.</item>
         <item quantity="many">Ils se trouvent déjà dans ce dossier.</item>
         <item quantity="other">Ils se trouvent déjà dans ce dossier.</item>
     </plurals>
@@ -442,6 +443,11 @@
     <string name="browser_network_ftp_server_title">Accès depuis le réseau</string>
     <string name="browser_network_ftp_server_summary">Partager les fichiers de cet appareil via Wi-Fi avec FTP</string>
     <string name="browser_network_ftp_running">En cours</string>
+    <string name="browser_network_ftp_qr_show">Afficher le code QR</string>
+    <string name="browser_network_ftp_qr_hide">Masquer le code QR</string>
+    <string name="browser_network_ftp_qr">Code QR de connexion</string>
+    <string name="browser_network_ftp_qr_body">Scannez-le avec un autre appareil pour vous connecter. Il ne fonctionne plus une fois le serveur arrêté.</string>
+    <string name="browser_network_ftp_qr_body_open">Scannez-le avec un autre appareil pour vous connecter.</string>
     <string name="browser_network_ftp_waiting_badge">En attente</string>
     <string name="browser_network_ftp_waiting">En attente du Wi-Fi ou d\'un point d\'accès. Le partage reprend dès qu\'un réseau est connecté.</string>
     <string name="browser_network_ftp_start">Démarrer</string>

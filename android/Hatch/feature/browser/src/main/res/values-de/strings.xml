@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Gerät</string>
     <string name="browser_up">Eine Ebene nach oben</string>
+    <string name="browser_go_home">Zum Hauptordner</string>
     <string name="browser_search">Suchen</string>
     <string name="browser_view">Ansicht</string>
     <string name="browser_view_list">Liste</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">Zugriff aus dem Netzwerk</string>
     <string name="browser_network_ftp_server_summary">Dateien dieses Geräts per FTP über WLAN freigeben</string>
     <string name="browser_network_ftp_running">Läuft</string>
+    <string name="browser_network_ftp_qr_show">QR-Code anzeigen</string>
+    <string name="browser_network_ftp_qr_hide">QR-Code ausblenden</string>
+    <string name="browser_network_ftp_qr">QR-Code zum Verbinden</string>
+    <string name="browser_network_ftp_qr_body">Zum Verbinden mit einem anderen Gerät scannen. Er gilt nur, bis der Server gestoppt wird.</string>
+    <string name="browser_network_ftp_qr_body_open">Zum Verbinden mit einem anderen Gerät scannen.</string>
     <string name="browser_network_ftp_waiting_badge">Wartet</string>
     <string name="browser_network_ftp_waiting">Warte auf WLAN oder Hotspot. Die Freigabe wird fortgesetzt, sobald eine Verbindung besteht.</string>
     <string name="browser_network_ftp_start">Starten</string>

@@ -313,6 +313,20 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/usb_drives" />
 
+            <!-- ftp:// links, and the FTP server's QR code scanned with the camera. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ftp" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="hatchapp.pages.dev" android:path="/scan" />
+            </intent-filter>
+
             <!-- "Open with HatchZip" for archives from Files, Downloads and browsers. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

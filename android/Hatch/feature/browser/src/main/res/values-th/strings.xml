@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">อุปกรณ์</string>
     <string name="browser_up">ขึ้นไปหนึ่งโฟลเดอร์</string>
+    <string name="browser_go_home">ไปที่โฟลเดอร์หลัก</string>
     <string name="browser_search">ค้นหา</string>
     <string name="browser_view">มุมมอง</string>
     <string name="browser_view_list">รายการ</string>
@@ -378,6 +379,11 @@
     <string name="browser_network_ftp_server_title">เข้าถึงจากเครือข่าย</string>
     <string name="browser_network_ftp_server_summary">แชร์ไฟล์ของอุปกรณ์นี้ผ่าน Wi-Fi โดยใช้ FTP</string>
     <string name="browser_network_ftp_running">กำลังทำงาน</string>
+    <string name="browser_network_ftp_qr_show">แสดงคิวอาร์โค้ด</string>
+    <string name="browser_network_ftp_qr_hide">ซ่อนคิวอาร์โค้ด</string>
+    <string name="browser_network_ftp_qr">คิวอาร์โค้ดสำหรับเชื่อมต่อ</string>
+    <string name="browser_network_ftp_qr_body">สแกนด้วยอุปกรณ์อื่นเพื่อเชื่อมต่อ โค้ดจะใช้ไม่ได้เมื่อเซิร์ฟเวอร์หยุด</string>
+    <string name="browser_network_ftp_qr_body_open">สแกนด้วยอุปกรณ์อื่นเพื่อเชื่อมต่อ</string>
     <string name="browser_network_ftp_waiting_badge">กำลังรอ</string>
     <string name="browser_network_ftp_waiting">กำลังรอ Wi-Fi หรือฮอตสปอต จะแชร์ต่อเมื่อเชื่อมต่อแล้ว</string>
     <string name="browser_network_ftp_start">เริ่ม</string>

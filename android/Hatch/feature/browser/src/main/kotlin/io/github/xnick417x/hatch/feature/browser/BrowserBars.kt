@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Deselect
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
@@ -80,6 +81,7 @@ import io.github.xnick417x.hatch.files.FileOperationService
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.SortField
 import io.github.xnick417x.hatch.files.SortOrder
+import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.Breadcrumbs
 import io.github.xnick417x.hatch.ui.components.crumbs
 
@@ -270,6 +272,7 @@ private fun CompactFolderOverflow(
                     onSwitchLocation()
                 },
             )
+            GoHomeItem(enabled = state.path != StorageAccess.internalRoot) { pick(PaneEvent.GoToStorage) }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.browser_search)) },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
@@ -365,6 +368,7 @@ private fun FolderActions(
                     },
                 )
             }
+            GoHomeItem(enabled = state.path != StorageAccess.internalRoot) { pick(PaneEvent.GoToStorage) }
             CheckboxItem(
                 text = stringResource(R.string.browser_show_hidden),
                 checked = state.settings.showHidden,
@@ -535,6 +539,17 @@ private fun MenuLabel(text: String) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+    )
+}
+
+// Goes to the top of internal storage, from any kind of folder.
+@Composable
+internal fun GoHomeItem(enabled: Boolean = true, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.browser_go_home)) },
+        leadingIcon = { Icon(Icons.Outlined.Home, contentDescription = null) },
+        enabled = enabled,
+        onClick = onClick,
     )
 }
 

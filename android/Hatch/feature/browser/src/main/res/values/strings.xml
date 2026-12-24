@@ -3,6 +3,7 @@
     <!-- Top bar -->
     <string name="browser_device_root">Device</string>
     <string name="browser_up">Up one folder</string>
+    <string name="browser_go_home">Go Home</string>
     <string name="browser_search">Search</string>
     <string name="browser_view">View</string>
     <string name="browser_view_list">List</string>
@@ -433,6 +434,11 @@
     <string name="browser_network_ftp_server_title">Access from network</string>
     <string name="browser_network_ftp_server_summary">Share this device\'s files over Wi-Fi using FTP</string>
     <string name="browser_network_ftp_running">Running</string>
+    <string name="browser_network_ftp_qr_show">Show QR code</string>
+    <string name="browser_network_ftp_qr_hide">Hide QR code</string>
+    <string name="browser_network_ftp_qr">QR code to connect</string>
+    <string name="browser_network_ftp_qr_body">Scan with another device to connect. It stops working when the server stops.</string>
+    <string name="browser_network_ftp_qr_body_open">Scan with another device to connect.</string>
     <string name="browser_network_ftp_waiting_badge">Waiting</string>
     <string name="browser_network_ftp_waiting">Waiting for Wi-Fi or hotspot. Sharing resumes when one is connected.</string>
     <string name="browser_network_ftp_start">Start</string>

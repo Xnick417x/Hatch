@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">పరికరం</string>
     <string name="browser_up">ఒక ఫోల్డర్ పైకి</string>
+    <string name="browser_go_home">హోమ్ ఫోల్డర్‌కు వెళ్లండి</string>
     <string name="browser_search">శోధించండి</string>
     <string name="browser_view">వీక్షణ</string>
     <string name="browser_view_list">జాబితా</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">నెట్‌వర్క్ నుండి యాక్సెస్</string>
     <string name="browser_network_ftp_server_summary">FTP ఉపయోగించి Wi-Fi ద్వారా ఈ పరికరం ఫైళ్లను షేర్ చేయండి</string>
     <string name="browser_network_ftp_running">నడుస్తోంది</string>
+    <string name="browser_network_ftp_qr_show">QR కోడ్ చూపించు</string>
+    <string name="browser_network_ftp_qr_hide">QR కోడ్ దాచు</string>
+    <string name="browser_network_ftp_qr">కనెక్ట్ చేయడానికి QR కోడ్</string>
+    <string name="browser_network_ftp_qr_body">కనెక్ట్ చేయడానికి మరో పరికరంతో స్కాన్ చేయండి. సర్వర్ ఆగినప్పుడు ఇది పనిచేయదు.</string>
+    <string name="browser_network_ftp_qr_body_open">కనెక్ట్ చేయడానికి మరో పరికరంతో స్కాన్ చేయండి.</string>
     <string name="browser_network_ftp_waiting_badge">వేచి ఉంది</string>
     <string name="browser_network_ftp_waiting">Wi-Fi లేదా హాట్‌స్పాట్ కోసం వేచి ఉంది. ఒకటి కనెక్ట్ అయినప్పుడు షేరింగ్ తిరిగి ప్రారంభమవుతుంది.</string>
     <string name="browser_network_ftp_start">ప్రారంభించండి</string>

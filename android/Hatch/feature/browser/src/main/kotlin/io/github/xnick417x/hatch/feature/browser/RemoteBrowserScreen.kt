@@ -100,6 +100,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -159,11 +160,13 @@ import kotlinx.coroutines.withContext
 fun RemoteBrowserScreen(
     serverId: String,
     onBack: () -> Unit,
+    onGoHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     RemoteBrowserPane(
         serverId = serverId,
         onBack = onBack,
+        onGoHome = onGoHome,
         modifier = modifier,
     )
 }
@@ -172,6 +175,7 @@ fun RemoteBrowserScreen(
 internal fun RemoteBrowserPane(
     serverId: String,
     onBack: () -> Unit,
+    onGoHome: () -> Unit,
     modifier: Modifier = Modifier,
     embeddedDualPane: Boolean = false,
     active: Boolean = true,
@@ -189,6 +193,7 @@ internal fun RemoteBrowserPane(
     onViewConfigChange: ((PaneViewConfig) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val data = remember(context) { DataGraph.get(context) }
     val files = remember(context) { FilesGraph.get(context) }
     val appSettings by data.settings.settings.collectAsState(initial = Settings())
@@ -268,12 +273,14 @@ internal fun RemoteBrowserPane(
     var editorTarget by remember { mutableStateOf<Triple<RemoteFileItem, File, Boolean>?>(null) }
 
     val activePath = currentPath ?: "/"
+    // A server opened from a link is gone later, so it takes no bookmarks.
+    val canBookmark = !files.network.isLinked(serverId)
     val bookmarkRemote: (String, Boolean) -> Unit = { path, isFile ->
         server?.let { srv ->
             val label = RemotePaths.nameOf(path).takeIf { it != "/" } ?: srv.displayName
             scope.launch {
                 data.places.addBookmark(Bookmark.network(srv.id, RemotePaths.normalize(path), label, isFile))
-                snackbar.showFastSnackbar(context.getString(R.string.browser_msg_bookmarked, label))
+                snackbar.showFastSnackbar(resources.getString(R.string.browser_msg_bookmarked, label))
             }
         }
     }
@@ -331,9 +338,9 @@ internal fun RemoteBrowserPane(
                         is StorageDestination.Network -> {
                             val dstSrv = files.network.findServer(dest.serverId)
                             if (dstSrv == null) {
-                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_dest_server_gone)))
+                                Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_dest_server_gone)))
                             } else if (move && dstSrv.id == srv.id && RemotePaths.normalize(dest.path) == RemotePaths.normalize(activePath)) {
-                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
+                                Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_already_here)))
                             } else {
                                 files.network.transferRemoteItems(srv, targets, dstSrv, dest.path, move, context.cacheDir)
                             }
@@ -348,7 +355,7 @@ internal fun RemoteBrowserPane(
                             onDone()
                             snackbar.showFastSnackbar(if (move) msgMoved else msgCopied)
                         },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_transfer_failed)) },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_transfer_failed)) },
                     )
                 } finally {
                     busyJobs--
@@ -402,7 +409,7 @@ internal fun RemoteBrowserPane(
         if (srv == null) {
             loading = false
             refreshing = false
-            error = context.getString(R.string.browser_msg_server_gone)
+            error = resources.getString(R.string.browser_msg_server_gone)
             listedPath = activePath
             return@LaunchedEffect
         }
@@ -412,7 +419,7 @@ internal fun RemoteBrowserPane(
             val resolved = files.network.resolveInitialPath(srv)
             val start = resolved.getOrElse { err ->
                 if (err is UntrustedHostKeyException) keyToConfirm = err
-                error = err.message ?: context.getString(R.string.browser_connect_failed)
+                error = err.message ?: resources.getString(R.string.browser_connect_failed)
                 listedPath = activePath
                 loading = false
                 refreshing = false
@@ -453,7 +460,7 @@ internal fun RemoteBrowserPane(
             },
             onFailure = {
                 if (it is UntrustedHostKeyException) keyToConfirm = it
-                error = it.message ?: context.getString(R.string.browser_list_remote_failed)
+                error = it.message ?: resources.getString(R.string.browser_list_remote_failed)
                 listedPath = targetPath
                 loading = false
                 refreshing = false
@@ -599,15 +606,21 @@ internal fun RemoteBrowserPane(
                                             onSwitchLocation()
                                         },
                                     )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.browser_bookmark_folder)) },
-                                        leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
-                                        enabled = server != null,
-                                        onClick = {
-                                            topMenu = false
-                                            bookmarkRemote(activePath, false)
-                                        },
-                                    )
+                                    GoHomeItem {
+                                        topMenu = false
+                                        onGoHome()
+                                    }
+                                    if (canBookmark) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.browser_bookmark_folder)) },
+                                            leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
+                                            enabled = server != null,
+                                            onClick = {
+                                                topMenu = false
+                                                bookmarkRemote(activePath, false)
+                                            },
+                                        )
+                                    }
                                     DropdownMenuItem(
                                         text = { Text(stringResource(R.string.browser_new_folder)) },
                                         leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, contentDescription = null) },
@@ -759,15 +772,21 @@ internal fun RemoteBrowserPane(
                                                 },
                                             )
                                         }
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.browser_bookmark_folder)) },
-                                            leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
-                                            enabled = server != null,
-                                            onClick = {
-                                                topMenu = false
-                                                bookmarkRemote(activePath, false)
-                                            },
-                                        )
+                                        GoHomeItem {
+                                            topMenu = false
+                                            onGoHome()
+                                        }
+                                        if (canBookmark) {
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.browser_bookmark_folder)) },
+                                                leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
+                                                enabled = server != null,
+                                                onClick = {
+                                                    topMenu = false
+                                                    bookmarkRemote(activePath, false)
+                                                },
+                                            )
+                                        }
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.browser_show_hidden)) },
                                             leadingIcon = {
@@ -849,7 +868,7 @@ internal fun RemoteBrowserPane(
                                 Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.browser_more))
                             }
                             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
-                                if (single != null) {
+                                if (single != null && canBookmark) {
                                     DropdownMenuItem(
                                         text = { Text(stringResource(if (single.isDirectory) R.string.browser_bookmark_folder else R.string.browser_add_bookmark)) },
                                         leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
@@ -947,7 +966,7 @@ internal fun RemoteBrowserPane(
                                                 files.network.uploadLocalPaths(srv, activePath, paths, move = true)
                                             }
                                             files.operations.enqueue(task)
-                                            val title = context.getString(FilesR.string.files_op_extracting, File(src.picks.archive).name)
+                                            val title = resources.getString(FilesR.string.files_op_extracting, File(src.picks.archive).name)
                                             scope.launch { snackbar.showFastSnackbar(title) }
                                             return@launch
                                         }
@@ -963,9 +982,9 @@ internal fun RemoteBrowserPane(
                                         is ClipSource.Network -> {
                                             val srcSrv = files.network.findServer(src.serverId)
                                             if (srcSrv == null) {
-                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_source_server_gone)))
+                                                Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_source_server_gone)))
                                             } else if (move && srcSrv.id == srv.id && RemotePaths.normalize(src.parentPath) == RemotePaths.normalize(activePath)) {
-                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
+                                                Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_already_here)))
                                             } else {
                                                 files.network.transferRemoteItems(srcSrv, src.items, srv, activePath, move, context.cacheDir)
                                             }
@@ -978,7 +997,7 @@ internal fun RemoteBrowserPane(
                                             // On the screen's own scope: once it has gone, no message waits forever.
                                             scope.launch { snackbar.showFastSnackbar(if (move) msgMoved else msgCopied) }
                                         },
-                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_paste_failed)) } },
+                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: resources.getString(R.string.browser_paste_failed)) } },
                                     )
                                 } finally {
                                     busyJobs--
@@ -1107,7 +1126,7 @@ internal fun RemoteBrowserPane(
                                                     },
                                                     onFailure = {
                                                         BookmarkReturn.disarm()
-                                                        snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_download_failed))
+                                                        snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_download_failed))
                                                     },
                                                 )
                                             } finally {
@@ -1134,7 +1153,7 @@ internal fun RemoteBrowserPane(
                                         try {
                                             files.network.downloadToCache(srv, item, context.cacheDir).fold(
                                                 onSuccess = { downloaded -> if (shown.get()) action(downloaded) },
-                                                onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_download_failed)) },
+                                                onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_download_failed)) },
                                             )
                                         } finally {
                                             busyJobs--
@@ -1196,7 +1215,7 @@ internal fun RemoteBrowserPane(
                                                     onCopyTo = { transferTarget = item to false },
                                                     onMoveTo = { transferTarget = item to true },
                                                     onProperties = { propertiesTarget = item },
-                                                    onBookmark = { bookmarkRemote(item.path, !item.isDirectory) },
+                                                    onBookmark = { bookmarkRemote(item.path, !item.isDirectory) }.takeIf { canBookmark },
                                                     locked = item.path in renaming,
                                                     onRename = { renameTarget = item },
                                                     onDelete = { deleteTarget = item },
@@ -1271,7 +1290,7 @@ internal fun RemoteBrowserPane(
                                                             onCopyTo = { transferTarget = item to false },
                                                             onMoveTo = { transferTarget = item to true },
                                                             onProperties = { propertiesTarget = item },
-                                                            onBookmark = { bookmarkRemote(item.path, !item.isDirectory) },
+                                                            onBookmark = { bookmarkRemote(item.path, !item.isDirectory) }.takeIf { canBookmark },
                                                             locked = item.path in renaming,
                                                             onRename = { renameTarget = item },
                                                             onDelete = { deleteTarget = item },
@@ -1344,7 +1363,7 @@ internal fun RemoteBrowserPane(
                                                             onCopyTo = { transferTarget = item to false },
                                                             onMoveTo = { transferTarget = item to true },
                                                             onProperties = { propertiesTarget = item },
-                                                            onBookmark = { bookmarkRemote(item.path, !item.isDirectory) },
+                                                            onBookmark = { bookmarkRemote(item.path, !item.isDirectory) }.takeIf { canBookmark },
                                                             locked = item.path in renaming,
                                                             onRename = { renameTarget = item },
                                                             onDelete = { deleteTarget = item },
@@ -1381,7 +1400,7 @@ internal fun RemoteBrowserPane(
                     try {
                         files.network.createFolder(server, activePath, name).fold(
                             onSuccess = { reloadKey++ },
-                            onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_folder_failed)) },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_folder_failed)) },
                         )
                     } finally {
                         busyJobs--
@@ -1411,7 +1430,7 @@ internal fun RemoteBrowserPane(
                     try {
                         files.network.rename(srv, target.path, newName).fold(
                             onSuccess = { reloadKey++ },
-                            onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_rename_failed)) } },
+                            onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: resources.getString(R.string.browser_rename_failed)) } },
                         )
                         renaming = renaming - target.path
                     } finally {
@@ -1440,7 +1459,7 @@ internal fun RemoteBrowserPane(
                     try {
                         files.network.delete(srv, listOf(target)).fold(
                             onSuccess = { reloadKey++ },
-                            onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_delete_failed)) },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_delete_failed)) },
                         )
                     } finally {
                         busyJobs--
@@ -1491,7 +1510,7 @@ internal fun RemoteBrowserPane(
                                 files.network.invalidateFolderSummaries(srv.id)
                                 reloadKey++
                             },
-                            onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_delete_failed)) },
+                            onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_delete_failed)) },
                         )
                     } finally {
                         busyJobs--
@@ -1577,7 +1596,7 @@ internal fun RemoteBrowserPane(
                                 writable = srv != null && !truncated,
                             )
                         }.getOrElse { err ->
-                            EditorLoaded("", 0L, false, false, err.message ?: context.getString(R.string.browser_text_cant_read))
+                            EditorLoaded("", 0L, false, false, err.message ?: resources.getString(R.string.browser_text_cant_read))
                         }
                     }
                 },
@@ -1629,6 +1648,7 @@ private fun RemotePropertiesDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val network = remember(context) { FilesGraph.get(context).network }
     val formats = rememberFormats()
     var stats by remember(server?.id, item.path) { mutableStateOf<FolderStats?>(null) }
@@ -1660,7 +1680,7 @@ private fun RemotePropertiesDialog(
                 val currentStats = stats
                 val sizeText = when {
                     !item.isDirectory && item.size > 1024L ->
-                        "${formats.size(item.size)} (${context.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(item.size))})"
+                        "${formats.size(item.size)} (${resources.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(item.size))})"
                     !item.isDirectory -> formats.size(item.size)
                     currentStats == null -> stringResource(R.string.browser_props_counting)
                     else -> formats.size(currentStats.bytes)
@@ -1943,6 +1963,7 @@ internal object NetworkJobs {
 @Composable
 internal fun OnArchiveSent(operations: OperationsRepository, snackbar: SnackbarHostState, reload: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val currentReload by rememberUpdatedState(reload)
     LaunchedEffect(operations, snackbar) {
         operations.finished.collect { op ->
@@ -1950,9 +1971,9 @@ internal fun OnArchiveSent(operations: OperationsRepository, snackbar: SnackbarH
             currentReload()
             val title = FileOperationService.title(context, op)
             when (op.status) {
-                OperationStatus.DONE -> snackbar.showFastSnackbar(context.getString(FilesR.string.files_op_finished, title))
+                OperationStatus.DONE -> snackbar.showFastSnackbar(resources.getString(FilesR.string.files_op_finished, title))
                 OperationStatus.FAILED ->
-                    snackbar.showFastSnackbar(op.message ?: context.getString(FilesR.string.files_op_failed, title))
+                    snackbar.showFastSnackbar(op.message ?: resources.getString(FilesR.string.files_op_failed, title))
                 else -> Unit
             }
         }

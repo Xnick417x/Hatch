@@ -210,21 +210,30 @@ class LocalFileRepository(
         while (queue.isNotEmpty() && found < limit) {
             currentCoroutineContext().ensureActive()
             val dir = queue.removeFirst()
-            val children = dir.listFiles() ?: continue
-            for (child in children) {
+            for ((child, known) in childrenToSearch(dir)) {
                 val name = child.name
                 if (!showHidden && (name.startsWith(".") || Archives.isSideFile(name))) continue
                 if (name.lowercase().contains(needle)) {
-                    emit(FileItem.from(child, countChildren = false))
+                    emit(known ?: FileItem.from(child, countChildren = false))
                     found++
                     if (found >= limit) break
                 }
-                if (child.isDirectory && !LocalOperationsRepository.isLink(child) && !isOtherAppsData(child)) {
+                val folder = known?.let { it.isDirectory && !it.isSymlink } ?: (child.isDirectory && !LocalOperationsRepository.isLink(child))
+                if (folder && !isOtherAppsData(child) && searchesInto(child.path, from = root)) {
                     queue.add(child)
                 }
             }
         }
     }.flowOn(io)
+
+    // What the folder list would show, also where the app itself can't look.
+    private suspend fun childrenToSearch(dir: File): List<Pair<File, FileItem?>> {
+        dir.listFiles()?.let { direct -> return direct.map { it to null } }
+        if (RootAccess.reads(dir.path)) {
+            RootAccess.list(dir.path, showHidden = true).getOrNull()?.let { listed -> return listed.map { File(it.path) to it } }
+        }
+        return fallbackEntries(dir).orEmpty().map { File(dir, it) to null }
+    }
 
     override fun folderStats(path: String): Flow<FolderStats> =
         if (RootAccess.reads(path) && !RootAccess.appCanRead(path)) RootAccess.folderStats(path) else localFolderStats(path)
@@ -445,6 +454,13 @@ class LocalFileRepository(
         }
 
         private val KERNEL = Regex("/(proc|sys|dev|d)(/.*)?")
+
+        // Other names for shared storage, which would list every file twice.
+        private val STORAGE_AGAIN = Regex("/(mnt|data/media)(/.*)?")
+
+        // Whether a search started in [from] looks inside [path].
+        internal fun searchesInto(path: String, from: String): Boolean =
+            listOf(KERNEL, STORAGE_AGAIN).none { it.matches(path) && !it.matches(from) }
 
         private val KNOWN_SYSTEM_CHILDREN = mapOf(
             "/" to listOf(

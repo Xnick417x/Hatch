@@ -109,6 +109,7 @@ import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -835,6 +836,7 @@ private fun VideoPlayerPage(
     var savingVideoRotation by remember(entry.path) { mutableStateOf(false) }
     val videoSaveScope = androidx.compose.runtime.rememberCoroutineScope()
     val videoContext = LocalContext.current
+    val videoResources = LocalResources.current
     // A late load after switching apps waits instead of playing.
     val videoLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     val canSaveVideoRotation = remember(entry.path) {
@@ -1033,7 +1035,7 @@ private fun VideoPlayerPage(
                                         }
                                     }
                                     setOnErrorListener { _, what, extra ->
-                                        errorText = videoContext.getString(R.string.browser_media_unsupported_video, "$what/$extra")
+                                        errorText = videoResources.getString(R.string.browser_media_unsupported_video, "$what/$extra")
                                         playing = false
                                         true
                                     }
@@ -1041,7 +1043,7 @@ private fun VideoPlayerPage(
                                 }
                             } catch (e: Exception) {
                                 releasePlayer()
-                                errorText = e.message ?: videoContext.getString(R.string.browser_video_failed)
+                                errorText = e.message ?: videoResources.getString(R.string.browser_video_failed)
                             }
                         }
 
@@ -1244,6 +1246,7 @@ private fun AudioPlayerPage(
     onOpenWith: () -> Unit,
 ) {
     val appContext = LocalContext.current
+    val appResources = LocalResources.current
     val audioLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     var player by remember(entry.path, active) { mutableStateOf<MediaPlayer?>(null) }
     var prepared by remember(entry.path, active) { mutableStateOf(false) }
@@ -1297,7 +1300,7 @@ private fun AudioPlayerPage(
                         }
                     }
                     setOnErrorListener { _, what, extra ->
-                        errorText = appContext.getString(R.string.browser_media_unsupported_audio, "$what/$extra")
+                        errorText = appResources.getString(R.string.browser_media_unsupported_audio, "$what/$extra")
                         playing = false
                         true
                     }
@@ -1305,7 +1308,7 @@ private fun AudioPlayerPage(
                 }
                 player = mp
             } catch (e: Exception) {
-                errorText = e.message ?: appContext.getString(R.string.browser_audio_failed)
+                errorText = e.message ?: appResources.getString(R.string.browser_audio_failed)
             }
         }
         onDispose { releasePlayer() }

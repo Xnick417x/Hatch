@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stop
@@ -67,6 +69,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +77,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -81,6 +85,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.data.DataGraph
@@ -346,6 +351,7 @@ private fun LocalFtpCard(
             }
             // The port has its own line below, so it isn't typed into the address.
             val liveUrl = status.url?.substringBeforeLast(':')
+            var showQr by rememberSaveable(status.running) { mutableStateOf(false) }
             if (status.running && liveUrl != null) {
                 Row(
                     modifier = Modifier
@@ -387,11 +393,38 @@ private fun LocalFtpCard(
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     }
+                    IconButton(onClick = { showQr = !showQr }) {
+                        Icon(
+                            Icons.Outlined.QrCode2,
+                            contentDescription = stringResource(if (showQr) R.string.browser_network_ftp_qr_hide else R.string.browser_network_ftp_qr_show),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
                     Icon(
                         Icons.Outlined.ContentCopy,
                         contentDescription = stringResource(R.string.browser_copy),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
+                }
+                val scanUrl = status.scanUrl
+                AnimatedVisibility(visible = showQr && scanUrl != null) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        QrCode(
+                            scanUrl.orEmpty(),
+                            description = stringResource(R.string.browser_network_ftp_qr),
+                            modifier = Modifier.size(220.dp).clip(MaterialTheme.shapes.medium),
+                        )
+                        Text(
+                            stringResource(if (status.anonymous) R.string.browser_network_ftp_qr_body_open else R.string.browser_network_ftp_qr_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             } else if (status.running && status.waitingForNetwork) {
                 Text(
@@ -596,7 +629,7 @@ private fun ServerEditorDialog(
     val canSubmit = host.trim().isNotEmpty() && !testing
 
     val okMsg = stringResource(R.string.browser_network_test_ok)
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val runTest: () -> Unit = {
         testing = true
         testMessage = null
@@ -605,7 +638,7 @@ private fun ServerEditorDialog(
             onTest(draft).fold(
                 onSuccess = { space ->
                     val msg = if (space != null && space.totalBytes > 0L) {
-                        "$okMsg (${context.getString(R.string.browser_props_free, formats.size(space.freeBytes), formats.size(space.totalBytes))})"
+                        "$okMsg (${resources.getString(R.string.browser_props_free, formats.size(space.freeBytes), formats.size(space.totalBytes))})"
                     } else {
                         okMsg
                     }
@@ -614,9 +647,9 @@ private fun ServerEditorDialog(
                 onFailure = { err ->
                     testMessage = false to if (err is UntrustedHostKeyException) {
                         keyToConfirm = err
-                        context.getString(if (err.changed) R.string.browser_network_hostkey_changed_title else R.string.browser_network_hostkey_new_title)
+                        resources.getString(if (err.changed) R.string.browser_network_hostkey_changed_title else R.string.browser_network_hostkey_new_title)
                     } else {
-                        err.message ?: context.getString(R.string.browser_connection_failed)
+                        err.message ?: resources.getString(R.string.browser_connection_failed)
                     }
                 },
             )

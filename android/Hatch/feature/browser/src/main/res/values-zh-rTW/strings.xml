@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">裝置</string>
     <string name="browser_up">回到上一層資料夾</string>
+    <string name="browser_go_home">前往主資料夾</string>
     <string name="browser_search">搜尋</string>
     <string name="browser_view">檢視</string>
     <string name="browser_view_list">清單</string>
@@ -378,6 +379,11 @@
     <string name="browser_network_ftp_server_title">從網路存取</string>
     <string name="browser_network_ftp_server_summary">透過 Wi-Fi 使用 FTP 分享這部裝置的檔案</string>
     <string name="browser_network_ftp_running">執行中</string>
+    <string name="browser_network_ftp_qr_show">顯示 QR 碼</string>
+    <string name="browser_network_ftp_qr_hide">隱藏 QR 碼</string>
+    <string name="browser_network_ftp_qr">用於連線的 QR 碼</string>
+    <string name="browser_network_ftp_qr_body">用其他裝置掃描即可連線。伺服器停止後此碼會失效。</string>
+    <string name="browser_network_ftp_qr_body_open">用其他裝置掃描即可連線。</string>
     <string name="browser_network_ftp_waiting_badge">等待中</string>
     <string name="browser_network_ftp_waiting">正在等待 Wi-Fi 或無線基地台。連線後會繼續分享。</string>
     <string name="browser_network_ftp_start">啟動</string>

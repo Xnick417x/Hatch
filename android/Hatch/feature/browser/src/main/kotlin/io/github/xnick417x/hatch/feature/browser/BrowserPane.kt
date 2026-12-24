@@ -54,6 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.xnick417x.hatch.data.ViewMode
+import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.DelayedLoadingPane
 import io.github.xnick417x.hatch.ui.components.HatchSnackbarHost
 import io.github.xnick417x.hatch.ui.components.SnackbarChoice
@@ -177,6 +178,7 @@ internal fun BrowserPane(
                 is PaneEvent.Navigate -> vm.navigate(event.path)
                 PaneEvent.GoUp -> vm.goUp()
                 PaneEvent.GoHome -> goHome()
+                PaneEvent.GoToStorage -> vm.navigate(StorageAccess.internalRoot)
                 PaneEvent.Refresh -> vm.refresh()
                 PaneEvent.Retry -> vm.retry()
                 PaneEvent.Search -> openSearch(current.path)

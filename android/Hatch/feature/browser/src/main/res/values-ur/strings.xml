@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">آلہ</string>
     <string name="browser_up">ایک فولڈر اوپر</string>
+    <string name="browser_go_home">ہوم فولڈر پر جائیں</string>
     <string name="browser_search">تلاش</string>
     <string name="browser_view">منظر</string>
     <string name="browser_view_list">فہرست</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">نیٹ ورک سے رسائی</string>
     <string name="browser_network_ftp_server_summary">FTP کے ذریعے اس آلے کی فائلیں Wi-Fi پر شیئر کریں</string>
     <string name="browser_network_ftp_running">چل رہا ہے</string>
+    <string name="browser_network_ftp_qr_show">QR کوڈ دکھائیں</string>
+    <string name="browser_network_ftp_qr_hide">QR کوڈ چھپائیں</string>
+    <string name="browser_network_ftp_qr">منسلک ہونے کا QR کوڈ</string>
+    <string name="browser_network_ftp_qr_body">منسلک ہونے کے لیے دوسرے آلے سے اسکین کریں۔ سرور رکنے پر یہ کام نہیں کرے گا۔</string>
+    <string name="browser_network_ftp_qr_body_open">منسلک ہونے کے لیے دوسرے آلے سے اسکین کریں۔</string>
     <string name="browser_network_ftp_waiting_badge">انتظار</string>
     <string name="browser_network_ftp_waiting">Wi-Fi یا ہاٹ اسپاٹ کا انتظار ہے۔ ان میں سے کوئی کنیکٹ ہوتے ہی شیئرنگ دوبارہ شروع ہو جائے گی۔</string>
     <string name="browser_network_ftp_start">شروع کریں</string>

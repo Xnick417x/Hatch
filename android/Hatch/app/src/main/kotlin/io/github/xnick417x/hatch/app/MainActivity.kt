@@ -24,6 +24,7 @@ import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.data.ThemeMode
 import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.engine.ExtractionService
+import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.files.LocalFtpService
 import io.github.xnick417x.hatch.ui.theme.HatchZipTheme
 import io.github.xnick417x.hatch.ui.theme.ThemeChoice
@@ -164,6 +165,11 @@ class MainActivity : ComponentActivity() {
             if (view && intent.type in UriResolver.FOLDER_TYPES) {
                 destinations.tryEmit(AppRequest.Message(getString(R.string.app_open_folder_failed)))
             }
+            return
+        }
+        if (view && uri.scheme?.lowercase() in setOf("ftp", "https")) {
+            val server = FilesGraph.get(this).network.openLink(uri.toString())
+            destinations.tryEmit(server?.let { AppRequest.OpenServer(it.id) } ?: AppRequest.Message(getString(R.string.app_open_failed)))
             return
         }
         lifecycleScope.launch {

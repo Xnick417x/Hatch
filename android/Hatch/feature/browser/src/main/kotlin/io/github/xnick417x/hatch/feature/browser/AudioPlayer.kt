@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package io.github.xnick417x.hatch.feature.browser
 
 import android.app.PendingIntent

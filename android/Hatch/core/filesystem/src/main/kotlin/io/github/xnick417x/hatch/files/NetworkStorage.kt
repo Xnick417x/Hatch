@@ -19,7 +19,6 @@ import java.util.Vector
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -145,6 +144,42 @@ data class NetworkServer(
         get() = if (totalBytes > 0L && usedBytes >= 0L) (usedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f) else 0f
 }
 
+// Cameras only open web links, and some refuse one with an @ in it.
+internal const val SCAN_PAGE = "https://hatchapp.pages.dev/scan"
+
+// What follows the # stays on the phone; browsers never send it.
+private fun ftpLinkOf(scanned: String): String? {
+    val fields = scanned.substringAfter('#', "").split('&').associate { it.substringBefore('=') to it.substringAfter('=', "") }
+    val host = fields["h"]?.takeIf { h -> h.isNotEmpty() && h.all { it.isLetterOrDigit() || it in ".-:[]" } } ?: return null
+    val port = fields["p"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
+    val login = fields["u"]?.takeIf { it.isNotEmpty() }?.let { "$it:${fields["k"].orEmpty()}@" }.orEmpty()
+    return "ftp://$login$host:$port/"
+}
+
+// Reads a scanned code or ftp://user:password@host:port/folder; without a user it is anonymous.
+internal fun serverFromLink(text: String): NetworkServer? {
+    val link = if (text.trim().substringBefore('#').removeSuffix("/") == SCAN_PAGE) ftpLinkOf(text.trim()) ?: return null else text
+    val uri = runCatching { java.net.URI(link.trim()) }.getOrNull() ?: return null
+    val host = uri.host?.takeIf { it.isNotBlank() } ?: return null
+    if (!uri.scheme.equals("ftp", ignoreCase = true)) return null
+    // A plus sign is itself here, not a space.
+    fun decoded(s: String) = runCatching { java.net.URLDecoder.decode(s.replace("+", "%2B"), "UTF-8") }.getOrNull()
+    val login = uri.rawUserInfo.orEmpty()
+    val user = decoded(login.substringBefore(':')) ?: return null
+    val password = decoded(login.substringAfter(':', "")) ?: return null
+    // A line break here could add FTP commands of the link's own.
+    if ((user + password + uri.path.orEmpty()).any { it.isISOControl() }) return null
+    return NetworkServer(
+        protocol = NetworkProtocol.FTP,
+        host = host.removeSurrounding("[", "]"),
+        port = uri.port.takeIf { it in 1..65535 } ?: NetworkProtocol.FTP.defaultPort,
+        username = user,
+        password = password,
+        anonymous = user.isEmpty(),
+        initialPath = uri.path.orEmpty().takeIf { it != "/" }.orEmpty(),
+    )
+}
+
 // Single remote file or directory returned by FTP, FTPS, or SFTP.
 data class RemoteFileItem(
     val path: String,
@@ -173,7 +208,7 @@ data class RemoteFolderSummary(
 
 // Idle server logins kept for a minute, at most two per server.
 internal class IdleLogins<L : Any>(private val name: String, private val alive: (L) -> Boolean, private val closer: (L) -> Unit) {
-    private class Idle<L>(val link: L, val since: Long)
+    private class Idle<L>(val link: L, val since: Long, val network: String)
 
     private val idle = HashMap<String, ArrayDeque<Idle<L>>>()
     private var sweeper: java.util.Timer? = null
@@ -182,24 +217,33 @@ internal class IdleLogins<L : Any>(private val name: String, private val alive: 
     fun take(key: String): L? {
         while (true) {
             val next = pop(key) ?: return null
-            if (System.currentTimeMillis() - next.since < IDLE_MS && runCatching { alive(next.link) }.getOrDefault(false)) return next.link
+            val fresh = System.currentTimeMillis() - next.since < IDLE_MS && next.network == ServerAddresses.networkKey()
+            if (fresh && runCatching { alive(next.link) }.getOrDefault(false)) return next.link
             close(next.link)
+            // One dead login means the rest are too, so they aren't each waited for.
+            if (fresh) generateSequence { pop(key) }.forEach { close(it.link) }
         }
+    }
+
+    // For background work: opens its own login while only one is idle.
+    fun takeSpare(key: String, open: () -> L): L {
+        if (synchronized(this) { (idle[key]?.size ?: 0) > 1 }) take(key)?.let { return it }
+        // Some servers allow one login only, so the idle one is the fallback.
+        return runCatching(open).getOrElse { take(key) ?: throw it }
     }
 
     @Synchronized
     private fun pop(key: String): Idle<L>? = idle[key]?.removeLastOrNull()
 
-    // A full pool closes the login outside the lock: logout can take a while.
     fun give(key: String, link: L) {
-        if (!keep(key, link)) close(link)
+        if (!keep(key, link, ServerAddresses.networkKey())) close(link)
     }
 
     @Synchronized
-    private fun keep(key: String, link: L): Boolean {
+    private fun keep(key: String, link: L, network: String): Boolean {
         val links = idle.getOrPut(key) { ArrayDeque() }
         if (links.size >= PER_SERVER) return false
-        links.addLast(Idle(link, System.currentTimeMillis()))
+        links.addLast(Idle(link, System.currentTimeMillis(), network))
         if (sweeper == null) {
             sweeper = java.util.Timer(name, true).apply {
                 schedule(object : java.util.TimerTask() { override fun run() = sweep() }, IDLE_MS / 2, IDLE_MS / 2)
@@ -208,8 +252,9 @@ internal class IdleLogins<L : Any>(private val name: String, private val alive: 
         return true
     }
 
+    // On its own thread: a dead server never answers the logout.
     fun close(link: L) {
-        runCatching { closer(link) }
+        kotlin.concurrent.thread(isDaemon = true, name = "$name-close") { runCatching { closer(link) } }
     }
 
     private fun sweep() {
@@ -253,10 +298,17 @@ internal val sftpLogins = IdleLogins<SftpLink>(
     },
 )
 
+// How long an idle FTP login may take to answer before a new one is made.
+private const val ALIVE_CHECK_MS = 2_000
+
 // An FTP server may drop an idle login, so a NOOP checks it first.
 internal val ftpLogins = IdleLogins<FTPClient>(
     "ftp-idle",
-    alive = { it.isConnected && it.sendNoOp() },
+    alive = {
+        val normal = it.soTimeout
+        it.soTimeout = ALIVE_CHECK_MS
+        it.isConnected && it.sendNoOp().also { _ -> it.soTimeout = normal }
+    },
     closer = {
         runCatching { if (it.isConnected) it.logout() }
         runCatching { if (it.isConnected) it.disconnect() }
@@ -348,7 +400,7 @@ internal object ServerAddresses {
     }.getOrDefault(false)
 
     // Changes whenever the phone joins another network.
-    private fun networkKey(): String = runCatching {
+    fun networkKey(): String = runCatching {
         java.net.NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
             .filter { it.isUp && !it.isLoopback }
             .flatMap { ni -> ni.inetAddresses.toList().mapNotNull { it.hostAddress } }
@@ -366,7 +418,18 @@ class NetworkRepository {
 
     fun servers(): List<NetworkServer> = serversProvider()
 
-    fun findServer(id: String): NetworkServer? = serversProvider().firstOrNull { it.id == id }
+    // Servers opened from a link, such as a scanned QR code; never saved.
+    private val linked = ConcurrentHashMap<String, NetworkServer>()
+
+    fun findServer(id: String): NetworkServer? = serversProvider().firstOrNull { it.id == id } ?: linked[id]
+
+    fun isLinked(id: String): Boolean = linked.containsKey(id)
+
+    // The server a scanned or ftp:// link points to; null when the link can't be used.
+    fun openLink(link: String): NetworkServer? {
+        val server = serverFromLink(link) ?: return null
+        return linked.values.firstOrNull { it.copy(id = server.id) == server } ?: server.also { linked[it.id] = it }
+    }
 
     fun cachedFolderSummary(serverId: String, path: String): RemoteFolderSummary? =
         folderSummaryCache["$serverId::${RemotePaths.normalize(path)}"]
@@ -409,7 +472,7 @@ class NetworkRepository {
                         )
                     }
                 }
-                folderSummaryCache["${server.id}::$target"] = summary
+                if (ctx.isActive) folderSummaryCache["${server.id}::$target"] = summary
                 FolderStats(files = summary.files, folders = summary.folders, bytes = summary.bytes, done = true)
             }
         }
@@ -427,9 +490,10 @@ class NetworkRepository {
         val sessionDeadline = System.nanoTime() + MAX_REMOTE_SESSION_NS
         runCatching {
             when (server.protocol) {
-                NetworkProtocol.SFTP -> withSftp(server) { sftp ->
+                NetworkProtocol.SFTP -> withSftp(server, spare = true) { sftp ->
                     for (dir in pending) {
-                        ctx.ensureActive()
+                        // Not an exception, which would close a working login.
+                        if (!ctx.isActive) break
                         if (System.nanoTime() >= sessionDeadline) break
                         val norm = RemotePaths.normalize(dir.path)
                         val dirDeadline = minOf(sessionDeadline, System.nanoTime() + MAX_REMOTE_ROW_DIR_NS)
@@ -442,13 +506,16 @@ class NetworkRepository {
                             isActive = { ctx.isActive },
                             listDir = { path -> listSftp(sftp, path, showHidden = true) },
                         )
+                        // Cut short by leaving the folder: too small to keep.
+                        if (!ctx.isActive) break
                         folderSummaryCache["${server.id}::$norm"] = summary
                         onUpdate(dir.path, summary)
                     }
                 }
-                NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server) { ftp ->
+                NetworkProtocol.FTP, NetworkProtocol.FTPS -> withFtp(server, spare = true) { ftp ->
                     for (dir in pending) {
-                        ctx.ensureActive()
+                        // Not an exception, which would close a working login.
+                        if (!ctx.isActive) break
                         if (System.nanoTime() >= sessionDeadline) break
                         val norm = RemotePaths.normalize(dir.path)
                         val dirDeadline = minOf(sessionDeadline, System.nanoTime() + MAX_REMOTE_ROW_DIR_NS)
@@ -461,6 +528,8 @@ class NetworkRepository {
                             isActive = { ctx.isActive },
                             listDir = { path -> listFtp(ftp, path, showHidden = true) },
                         )
+                        // Cut short by leaving the folder: too small to keep.
+                        if (!ctx.isActive) break
                         folderSummaryCache["${server.id}::$norm"] = summary
                         onUpdate(dir.path, summary)
                     }
@@ -919,9 +988,9 @@ class NetworkRepository {
     }
 
     // Reuses a recent login like SFTP; [reuse] is false after a transfer cut short.
-    private fun <T> withFtp(server: NetworkServer, reuse: Boolean = true, block: (FTPClient) -> T): T {
+    private fun <T> withFtp(server: NetworkServer, reuse: Boolean = true, spare: Boolean = false, block: (FTPClient) -> T): T {
         val key = IdleLogins.keyOf(server)
-        val client = ftpLogins.take(key) ?: openFtp(server)
+        val client = if (spare) ftpLogins.takeSpare(key) { openFtp(server) } else ftpLogins.take(key) ?: openFtp(server)
         val result = try {
             block(client)
         } catch (e: Throwable) {
@@ -994,9 +1063,9 @@ class NetworkRepository {
     }
 
     // Reuses a recent login to the same server, so each folder doesn't sign in again.
-    private fun <T> withSftp(server: NetworkServer, block: (ChannelSftp) -> T): T {
+    private fun <T> withSftp(server: NetworkServer, spare: Boolean = false, block: (ChannelSftp) -> T): T {
         val key = IdleLogins.keyOf(server)
-        val link = sftpLogins.take(key) ?: openSftp(server)
+        val link = if (spare) sftpLogins.takeSpare(key) { openSftp(server) } else sftpLogins.take(key) ?: openSftp(server)
         val result = try {
             block(link.channel)
         } catch (e: Throwable) {

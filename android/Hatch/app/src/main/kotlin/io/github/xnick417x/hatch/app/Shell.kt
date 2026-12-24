@@ -61,6 +61,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -216,6 +217,21 @@ fun HatchZipShell(
         nav.popBackStack<BrowseRoute>(inclusive = false)
     }
 
+    val dualPane by rememberUpdatedState(settings.dualPaneMode)
+    val openServer: (String) -> Unit = { serverId ->
+        if (dualPane) {
+            openNetworkInPane(serverId)
+        } else {
+            // Close an open server first, so Back leads to the server list.
+            while (nav.currentDestination?.let { d -> d.hasRoute(RemoteFolderRoute::class) || d.hasRoute(AppFolderRoute::class) } == true) {
+                if (!nav.popBackStack()) break
+            }
+            resumeServer = null
+            nav.navigateTopLevel(NetworkRoute)
+            nav.navigate(RemoteFolderRoute(serverId))
+        }
+    }
+
     LaunchedEffect(destinations, appRequests) {
         merge(destinations, appRequests).collect { r ->
             when (r) {
@@ -223,6 +239,7 @@ fun HatchZipShell(
                 is AppRequest.OpenArchive -> nav.navigate(ArchiveRoute(r.path)) { launchSingleTop = true }
                 is AppRequest.OpenTasks -> openTasks(r.highlight)
                 is AppRequest.OpenNetwork -> nav.navigateTopLevel(NetworkRoute)
+                is AppRequest.OpenServer -> openServer(r.id)
                 // Shown on the side: waiting for a snackbar here would hold up navigation.
                 is AppRequest.Message -> launch {
                     snackbar.showFastSnackbar(r.text)
@@ -408,6 +425,11 @@ private fun AppNavHost(
     val context = LocalContext.current
     val data = remember(context) { DataGraph.get(context) }
     val scope = rememberCoroutineScope()
+    // Closes the server or App Storage folder first, or its tab would reopen it.
+    val goToStorage: () -> Unit = {
+        nav.popBackStack()
+        openFolder(StorageAccess.internalRoot)
+    }
 
     NavHost(
         nav,
@@ -600,6 +622,7 @@ private fun AppNavHost(
                 treeUri = route.treeUri,
                 label = route.label,
                 onBack = { nav.popBackStack() },
+                onGoHome = goToStorage,
             )
         }
         composable<NetworkRoute> {
@@ -618,6 +641,7 @@ private fun AppNavHost(
             RemoteBrowserScreen(
                 serverId = route.serverId,
                 onBack = { nav.popBackStack() },
+                onGoHome = goToStorage,
             )
         }
     }

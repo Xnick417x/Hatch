@@ -184,5 +184,6 @@ sealed interface AppRequest {
     data class OpenArchive(val path: String) : AppRequest
     data class OpenTasks(val highlight: Long?) : AppRequest
     data object OpenNetwork : AppRequest
+    data class OpenServer(val id: String) : AppRequest
     data class Message(val text: String) : AppRequest
 }

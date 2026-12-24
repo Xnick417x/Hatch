@@ -169,7 +169,7 @@
     <string name="archive_space_if_kept">Если сохранить</string>
     <string name="archive_plan_free_after">После завершения свободно %1$s.</string>
     <plurals name="archive_names_ok">
-        <item quantity="one">Имя можно записать сюда</item>
+        <item quantity="one">%d имя можно записать сюда</item>
         <item quantity="few">Все имена (%d) можно записать сюда</item>
         <item quantity="many">Все имена (%d) можно записать сюда</item>
         <item quantity="other">Все имена (%d) можно записать сюда</item>

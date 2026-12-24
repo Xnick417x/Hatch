@@ -84,7 +84,7 @@ internal fun messageText(res: Resources, message: BrowserMessage): SnackText = w
     is BrowserMessage.CantPaste -> SnackText(
         when (val p = message.problem) {
             is PasteProblem.IntoItself -> res.getString(R.string.browser_msg_into_itself, p.name)
-            is PasteProblem.SameFolder -> res.getQuantityString(R.plurals.browser_msg_same_folder, p.count)
+            is PasteProblem.SameFolder -> res.getQuantityString(R.plurals.browser_msg_same_folder, p.count, p.count)
         },
     )
     BrowserMessage.InUse -> SnackText(res.getString(R.string.browser_msg_in_use))

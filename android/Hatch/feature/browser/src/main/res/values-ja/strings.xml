@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">デバイス</string>
     <string name="browser_up">1 つ上のフォルダへ</string>
+    <string name="browser_go_home">ホームフォルダへ移動</string>
     <string name="browser_search">検索</string>
     <string name="browser_view">表示</string>
     <string name="browser_view_list">リスト</string>
@@ -378,6 +379,11 @@
     <string name="browser_network_ftp_server_title">ネットワークからのアクセス</string>
     <string name="browser_network_ftp_server_summary">FTP を使って Wi-Fi 経由でこのデバイスのファイルを共有します</string>
     <string name="browser_network_ftp_running">実行中</string>
+    <string name="browser_network_ftp_qr_show">QR コードを表示</string>
+    <string name="browser_network_ftp_qr_hide">QR コードを隠す</string>
+    <string name="browser_network_ftp_qr">接続用 QR コード</string>
+    <string name="browser_network_ftp_qr_body">別のデバイスでスキャンして接続します。サーバーを停止すると使えなくなります。</string>
+    <string name="browser_network_ftp_qr_body_open">別のデバイスでスキャンして接続します。</string>
     <string name="browser_network_ftp_waiting_badge">待機中</string>
     <string name="browser_network_ftp_waiting">Wi-Fi またはアクセス ポイントを待機中です。接続されると共有を再開します。</string>
     <string name="browser_network_ftp_start">開始</string>

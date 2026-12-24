@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">الجهاز</string>
     <string name="browser_up">مجلد أعلى</string>
+    <string name="browser_go_home">الانتقال إلى المجلد الرئيسي</string>
     <string name="browser_search">بحث</string>
     <string name="browser_view">العرض</string>
     <string name="browser_view_list">قائمة</string>
@@ -538,6 +539,11 @@
     <string name="browser_network_ftp_server_title">الوصول من الشبكة</string>
     <string name="browser_network_ftp_server_summary">مشاركة ملفات هذا الجهاز عبر Wi-Fi باستخدام FTP</string>
     <string name="browser_network_ftp_running">قيد التشغيل</string>
+    <string name="browser_network_ftp_qr_show">إظهار رمز QR</string>
+    <string name="browser_network_ftp_qr_hide">إخفاء رمز QR</string>
+    <string name="browser_network_ftp_qr">رمز QR للاتصال</string>
+    <string name="browser_network_ftp_qr_body">امسحه بجهاز آخر للاتصال. يتوقف عن العمل عند إيقاف الخادم.</string>
+    <string name="browser_network_ftp_qr_body_open">امسحه بجهاز آخر للاتصال.</string>
     <string name="browser_network_ftp_waiting_badge">في الانتظار</string>
     <string name="browser_network_ftp_waiting">في انتظار Wi-Fi أو نقطة الاتصال. تُستأنف المشاركة عند اتصال إحداهما.</string>
     <string name="browser_network_ftp_start">بدء</string>

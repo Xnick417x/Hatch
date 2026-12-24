@@ -45,6 +45,8 @@ data class LocalFtpConfig(
 data class LocalFtpStatus(
     val running: Boolean = false,
     val url: String? = null,
+    // What the QR code holds: address, port and this run's own login.
+    val scanUrl: String? = null,
     val port: Int = 2121,
     val clients: Int = 0,
     val readOnly: Boolean = false,
@@ -65,6 +67,8 @@ class LocalFtpServer(
     private val rootDir: File = File(
         config.rootPath.takeIf { it.isNotBlank() && File(it).isDirectory } ?: StorageAccess.internalRoot,
     ).canonicalFile
+    // New at every start and gone at Stop, so the saved password stays out of the QR code.
+    private val scanCode = java.math.BigInteger(80, java.security.SecureRandom()).toString(32)
     private val activeClients = AtomicInteger(0)
     // Open control connections, closed all at once by stop.
     private val clients = java.util.concurrent.ConcurrentHashMap.newKeySet<Socket>()
@@ -190,6 +194,7 @@ class LocalFtpServer(
     private fun currentStatus(): LocalFtpStatus = LocalFtpStatus(
         running = running,
         url = boundIp?.takeIf { running }?.let { "ftp://$it:$boundPort" },
+        scanUrl = boundIp?.takeIf { running }?.let { scanUrl(it) },
         waitingForNetwork = running && boundIp == null,
         port = boundPort,
         clients = activeClients.get(),
@@ -197,6 +202,12 @@ class LocalFtpServer(
         anonymous = config.anonymous,
         username = config.username,
     )
+
+    private fun scanUrl(ip: String): String {
+        val user = java.net.URLEncoder.encode(config.username, "UTF-8").replace("+", "%20")
+        val address = "$SCAN_PAGE#h=$ip&p=$boundPort"
+        return if (config.anonymous) address else "$address&u=$user&k=$scanCode"
+    }
 
     private fun acceptLoop(socket: ServerSocket) {
         while (running && !socket.isClosed) {
@@ -314,7 +325,7 @@ class LocalFtpServer(
                             // Connections opened before the lockout are held to it too.
                             send("421 Too many failed logins, try again later")
                             break
-                        } else if (config.password.isNotEmpty() && user == config.username && samePassword(arg, config.password)) {
+                        } else if (config.password.isNotEmpty() && user == config.username && (samePassword(arg, config.password) || samePassword(arg, scanCode))) {
                             authed = true
                             failuresByDevice.remove(clientAddress)
                             send("230 Login successful")

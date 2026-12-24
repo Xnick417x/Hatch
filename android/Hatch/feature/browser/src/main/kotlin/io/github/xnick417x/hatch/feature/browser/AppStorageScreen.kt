@@ -100,6 +100,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -152,12 +153,14 @@ fun AppStorageScreen(
     treeUri: String,
     label: String,
     onBack: () -> Unit,
+    onGoHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AppStoragePane(
         treeUri = treeUri,
         label = label,
         onBack = onBack,
+        onGoHome = onGoHome,
         modifier = modifier,
     )
 }
@@ -167,6 +170,7 @@ internal fun AppStoragePane(
     treeUri: String,
     label: String,
     onBack: () -> Unit,
+    onGoHome: () -> Unit,
     modifier: Modifier = Modifier,
     embeddedDualPane: Boolean = false,
     active: Boolean = true,
@@ -184,6 +188,7 @@ internal fun AppStoragePane(
     onViewConfigChange: ((PaneViewConfig) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val dataGraph = remember(context) { DataGraph.get(context) }
     val filesGraph = remember(context) { FilesGraph.get(context) }
     val scope = rememberCoroutineScope()
@@ -274,7 +279,7 @@ internal fun AppStoragePane(
         trail.lastOrNull()?.let { (_, name) ->
             scope.launch {
                 dataGraph.places.addBookmark(Bookmark.appStorage(treeUri, label, trail.map { (id, n) -> SafCrumb(id, n) }, name, isFile))
-                snackbar.showFastSnackbar(context.getString(R.string.browser_msg_bookmarked, name))
+                snackbar.showFastSnackbar(resources.getString(R.string.browser_msg_bookmarked, name))
             }
         }
     }
@@ -330,7 +335,7 @@ internal fun AppStoragePane(
                     is StorageDestination.Local -> LocalTransfers.holding(listOf(dest.path)) { repo.exportItemsToLocal(treeUri, targets, dest.path, move) }
                     is StorageDestination.AppStorage -> {
                         if (move && dest.treeUri == treeUri && dest.documentId == current?.first) {
-                            Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
+                            Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_already_here)))
                         } else {
                             repo.transferSafItems(treeUri, targets, dest.treeUri, dest.documentId, move)
                         }
@@ -338,7 +343,7 @@ internal fun AppStoragePane(
                     is StorageDestination.Network -> {
                         val server = filesGraph.network.findServer(dest.serverId)
                         if (server == null) {
-                            Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_server_gone)))
+                            Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_server_gone)))
                         } else {
                             filesGraph.network.importFromAppStorage(
                                 server,
@@ -362,7 +367,7 @@ internal fun AppStoragePane(
                         onDone()
                         scope.launch { snackbar.showFastSnackbar(if (move) msgMoved else msgCopied) }
                     },
-                    onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_transfer_failed)) } },
+                    onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: resources.getString(R.string.browser_transfer_failed)) } },
                 )
             } finally {
                 busy = false
@@ -409,7 +414,7 @@ internal fun AppStoragePane(
             loading = false
             refreshing = false
             rereading = false
-            error = context.getString(R.string.browser_app_storage_invalid)
+            error = resources.getString(R.string.browser_app_storage_invalid)
             listedFor = null
             return@LaunchedEffect
         }
@@ -453,7 +458,7 @@ internal fun AppStoragePane(
                 rereading = false
             },
             onFailure = {
-                error = it.message ?: context.getString(R.string.browser_list_app_failed)
+                error = it.message ?: resources.getString(R.string.browser_list_app_failed)
                 listedFor = docId
                 loading = false
                 refreshing = false
@@ -647,6 +652,10 @@ internal fun AppStoragePane(
                                                 onSwitchLocation()
                                             },
                                         )
+                                        GoHomeItem {
+                                            topMenu = false
+                                            onGoHome()
+                                        }
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.browser_bookmark_folder)) },
                                             leadingIcon = { Icon(Icons.Outlined.BookmarkAdd, contentDescription = null) },
@@ -851,6 +860,10 @@ internal fun AppStoragePane(
                                                         onSwitchLocation()
                                                     },
                                                 )
+                                            }
+                                            GoHomeItem {
+                                                topMenu = false
+                                                onGoHome()
                                             }
                                             DropdownMenuItem(
                                                 text = { Text(stringResource(R.string.browser_bookmark_folder)) },
@@ -1078,13 +1091,13 @@ internal fun AppStoragePane(
                                                 repo.importLocalPaths(treeUri, parentId, paths, move = true)
                                             }
                                             filesGraph.operations.enqueue(task)
-                                            val title = context.getString(FilesR.string.files_op_extracting, File(src.picks.archive).name)
+                                            val title = resources.getString(FilesR.string.files_op_extracting, File(src.picks.archive).name)
                                             scope.launch { snackbar.showFastSnackbar(title) }
                                             return@launch
                                         }
                                         is ClipSource.AppStorage -> {
                                             if (move && src.treeUri == treeUri && src.parentDocId == parentId) {
-                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_already_here)))
+                                                Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_already_here)))
                                             } else {
                                                 repo.transferSafItems(src.treeUri, src.items, treeUri, parentId, move)
                                             }
@@ -1092,7 +1105,7 @@ internal fun AppStoragePane(
                                         is ClipSource.Network -> {
                                             val server = filesGraph.network.findServer(src.serverId)
                                             if (server == null) {
-                                                Result.failure(IllegalArgumentException(context.getString(R.string.browser_msg_server_gone)))
+                                                Result.failure(IllegalArgumentException(resources.getString(R.string.browser_msg_server_gone)))
                                             } else {
                                                 filesGraph.network.exportToAppStorage(
                                                     server,
@@ -1112,7 +1125,7 @@ internal fun AppStoragePane(
                                             reloadKey++
                                             scope.launch { snackbar.showFastSnackbar(if (move) msgMoved else msgCopied) }
                                         },
-                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_paste_failed)) } },
+                                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: resources.getString(R.string.browser_paste_failed)) } },
                                     )
                                 } finally {
                                     busy = false
@@ -1427,7 +1440,7 @@ internal fun AppStoragePane(
                 scope.launch {
                     repo.createFolder(treeUri, current.first, folderName).fold(
                         onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_folder_failed)) },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_folder_failed)) },
                     )
                 }
             },
@@ -1451,7 +1464,7 @@ internal fun AppStoragePane(
                     busy = true
                     repo.createFile(treeUri, current.first, fileName).fold(
                         onSuccess = { reloadKey++ },
-                        onFailure = { snackbar.showFastSnackbar(it.message ?: context.getString(R.string.browser_file_failed)) },
+                        onFailure = { snackbar.showFastSnackbar(it.message ?: resources.getString(R.string.browser_file_failed)) },
                     )
                     busy = false
                 }
@@ -1480,7 +1493,7 @@ internal fun AppStoragePane(
                             selection = emptySet()
                             reloadKey++
                         },
-                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_rename_failed)) } },
+                        onFailure = { err -> scope.launch { snackbar.showFastSnackbar(err.message ?: resources.getString(R.string.browser_rename_failed)) } },
                     )
                     renaming = renaming - target.documentId
                     busy = false
@@ -1525,7 +1538,7 @@ internal fun AppStoragePane(
                         onFailure = { err ->
                             selection = emptySet()
                             reloadKey++
-                            snackbar.showFastSnackbar(err.message ?: context.getString(R.string.browser_delete_failed))
+                            snackbar.showFastSnackbar(err.message ?: resources.getString(R.string.browser_delete_failed))
                         },
                     )
                     busy = false
@@ -1599,6 +1612,7 @@ private fun AppStoragePropertiesDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val repo = remember(context) { FilesGraph.get(context).appStorage }
     val formats = rememberFormats()
     var stats by remember(item.documentId) { mutableStateOf<FolderStats?>(null) }
@@ -1631,7 +1645,7 @@ private fun AppStoragePropertiesDialog(
                 val currentStats = stats
                 val sizeText = when {
                     !item.isDirectory && item.size > 1024L ->
-                        "${formats.size(item.size)} (${context.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(item.size))})"
+                        "${formats.size(item.size)} (${resources.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(item.size))})"
                     !item.isDirectory && item.size >= 0L -> formats.size(item.size)
                     !item.isDirectory -> "—"
                     currentStats == null -> stringResource(R.string.browser_props_counting)
@@ -1701,6 +1715,7 @@ private fun AppStorageMultiPropertiesDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val repo = remember(context) { FilesGraph.get(context).appStorage }
     val formats = rememberFormats()
     var totalStats by remember(items) { mutableStateOf<FolderStats?>(null) }
@@ -1739,7 +1754,7 @@ private fun AppStorageMultiPropertiesDialog(
                 val sizeText = when {
                     stats == null -> stringResource(R.string.browser_props_counting)
                     stats.bytes > 1024L ->
-                        "${formats.size(stats.bytes)} (${context.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(stats.bytes))})"
+                        "${formats.size(stats.bytes)} (${resources.getString(R.string.browser_props_exact_bytes, java.text.NumberFormat.getIntegerInstance().format(stats.bytes))})"
                     else -> formats.size(stats.bytes)
                 }
                 SafPropRow(stringResource(R.string.browser_props_size), sizeText)

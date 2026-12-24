@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Dispositivo</string>
     <string name="browser_up">Subir una carpeta</string>
+    <string name="browser_go_home">Ir a la carpeta principal</string>
     <string name="browser_search">Buscar</string>
     <string name="browser_view">Ver</string>
     <string name="browser_view_list">Lista</string>
@@ -442,6 +443,11 @@
     <string name="browser_network_ftp_server_title">Acceso desde la red</string>
     <string name="browser_network_ftp_server_summary">Comparte los archivos de este dispositivo por Wi-Fi mediante FTP</string>
     <string name="browser_network_ftp_running">En ejecución</string>
+    <string name="browser_network_ftp_qr_show">Mostrar código QR</string>
+    <string name="browser_network_ftp_qr_hide">Ocultar código QR</string>
+    <string name="browser_network_ftp_qr">Código QR para conectarse</string>
+    <string name="browser_network_ftp_qr_body">Escanéalo con otro dispositivo para conectarte. Deja de funcionar cuando se detiene el servidor.</string>
+    <string name="browser_network_ftp_qr_body_open">Escanéalo con otro dispositivo para conectarte.</string>
     <string name="browser_network_ftp_waiting_badge">En espera</string>
     <string name="browser_network_ftp_waiting">Esperando Wi-Fi o punto de acceso. Se reanuda al conectarte a uno.</string>
     <string name="browser_network_ftp_start">Iniciar</string>

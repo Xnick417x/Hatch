@@ -133,7 +133,7 @@ jobs:
 
       - name: build, lint, test, and release bundle (full flavor)
         working-directory: android/Hatch
-        run: ./gradlew --no-configuration-cache --build-cache assembleFullDebug lintFullDebug testFullDebugUnitTest testDebugUnitTest assembleFullRelease bundleFullRelease -Phatchzip.rar=true
+        run: ./gradlew --no-configuration-cache --build-cache assembleFullDebug lintFullDebug lintDebug testFullDebugUnitTest testDebugUnitTest assembleFullRelease bundleFullRelease -Phatchzip.rar=true
 
       - name: native libraries are 16 KB aligned
         shell: bash

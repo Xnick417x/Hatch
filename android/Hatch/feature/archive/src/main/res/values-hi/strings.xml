@@ -159,7 +159,7 @@
     <string name="archive_space_if_kept">रखने पर</string>
     <string name="archive_plan_free_after">पूरा होने पर %1$s खाली।</string>
     <plurals name="archive_names_ok">
-        <item quantity="one">नाम यहाँ लिखा जा सकता है</item>
+        <item quantity="one">%d नाम यहाँ लिखा जा सकता है</item>
         <item quantity="other">सभी %d नाम यहाँ लिखे जा सकते हैं</item>
     </plurals>
     <string name="archive_recover">फ़ाइलें वापस लाएं</string>

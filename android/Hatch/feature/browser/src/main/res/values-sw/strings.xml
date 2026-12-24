@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Kifaa</string>
     <string name="browser_up">Juu kwa folda moja</string>
+    <string name="browser_go_home">Nenda kwenye folda kuu</string>
     <string name="browser_search">Tafuta</string>
     <string name="browser_view">Mwonekano</string>
     <string name="browser_view_list">Orodha</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">Fikia kutoka kwenye mtandao</string>
     <string name="browser_network_ftp_server_summary">Shiriki faili za kifaa hiki kupitia Wi-Fi kwa kutumia FTP</string>
     <string name="browser_network_ftp_running">Inaendeshwa</string>
+    <string name="browser_network_ftp_qr_show">Onyesha msimbo wa QR</string>
+    <string name="browser_network_ftp_qr_hide">Ficha msimbo wa QR</string>
+    <string name="browser_network_ftp_qr">Msimbo wa QR wa kuunganisha</string>
+    <string name="browser_network_ftp_qr_body">Changanua kwa kifaa kingine ili kuunganisha. Huacha kufanya kazi seva inaposimamishwa.</string>
+    <string name="browser_network_ftp_qr_body_open">Changanua kwa kifaa kingine ili kuunganisha.</string>
     <string name="browser_network_ftp_waiting_badge">Inasubiri</string>
     <string name="browser_network_ftp_waiting">Inasubiri Wi-Fi au mtandao-hewa. Ushirikiaji utaendelea kimoja kitakapounganishwa.</string>
     <string name="browser_network_ftp_start">Anza</string>

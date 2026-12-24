@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Thiết bị</string>
     <string name="browser_up">Lên một thư mục</string>
+    <string name="browser_go_home">Đến thư mục chính</string>
     <string name="browser_search">Tìm kiếm</string>
     <string name="browser_view">Chế độ xem</string>
     <string name="browser_view_list">Danh sách</string>
@@ -378,6 +379,11 @@
     <string name="browser_network_ftp_server_title">Truy cập từ mạng</string>
     <string name="browser_network_ftp_server_summary">Chia sẻ tệp của thiết bị này qua Wi-Fi bằng FTP</string>
     <string name="browser_network_ftp_running">Đang chạy</string>
+    <string name="browser_network_ftp_qr_show">Hiện mã QR</string>
+    <string name="browser_network_ftp_qr_hide">Ẩn mã QR</string>
+    <string name="browser_network_ftp_qr">Mã QR để kết nối</string>
+    <string name="browser_network_ftp_qr_body">Quét bằng thiết bị khác để kết nối. Mã hết hiệu lực khi máy chủ dừng.</string>
+    <string name="browser_network_ftp_qr_body_open">Quét bằng thiết bị khác để kết nối.</string>
     <string name="browser_network_ftp_waiting_badge">Đang chờ</string>
     <string name="browser_network_ftp_waiting">Đang chờ Wi-Fi hoặc điểm phát sóng. Việc chia sẻ tiếp tục khi có kết nối.</string>
     <string name="browser_network_ftp_start">Bắt đầu</string>

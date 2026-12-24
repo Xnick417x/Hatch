@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">ডিভাইস</string>
     <string name="browser_up">এক ফোল্ডার উপরে</string>
+    <string name="browser_go_home">হোম ফোল্ডারে যান</string>
     <string name="browser_search">খুঁজুন</string>
     <string name="browser_view">দেখুন</string>
     <string name="browser_view_list">তালিকা</string>
@@ -166,7 +167,7 @@
         <item quantity="other">%1$dটি আইটেম ট্র্যাশে সরাবেন?</item>
     </plurals>
     <plurals name="browser_trash_body">
-        <item quantity="one">আপনি ট্র্যাশ থেকে এটি রিস্টোর করতে পারবেন।</item>
+        <item quantity="one">আপনি ট্র্যাশ থেকে %1$dটি আইটেম রিস্টোর করতে পারবেন।</item>
         <item quantity="other">আপনি ট্র্যাশ থেকে এগুলি রিস্টোর করতে পারবেন।</item>
     </plurals>
     <string name="browser_trash_confirm">ট্র্যাশে সরান</string>
@@ -303,7 +304,7 @@
     <string name="browser_msg_error">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="browser_msg_into_itself">%1$s নিজের ভিতরে রাখা যায় না।</string>
     <plurals name="browser_msg_same_folder">
-        <item quantity="one">এটি ইতিমধ্যে এই ফোল্ডারে আছে।</item>
+        <item quantity="one">%1$dটি আইটেম ইতিমধ্যে এই ফোল্ডারে আছে।</item>
         <item quantity="other">এগুলি ইতিমধ্যে এই ফোল্ডারে আছে।</item>
     </plurals>
     <string name="browser_msg_in_use">একটি এক্সট্র্যাকশন এটি ব্যবহার করছে। এটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, বা আগে এটিতে বিরতি দিন।</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">নেটওয়ার্ক থেকে অ্যাক্সেস</string>
     <string name="browser_network_ftp_server_summary">FTP ব্যবহার করে Wi-Fi-এর মাধ্যমে এই ডিভাইসের ফাইল শেয়ার করুন</string>
     <string name="browser_network_ftp_running">চলছে</string>
+    <string name="browser_network_ftp_qr_show">QR কোড দেখান</string>
+    <string name="browser_network_ftp_qr_hide">QR কোড লুকান</string>
+    <string name="browser_network_ftp_qr">সংযোগের QR কোড</string>
+    <string name="browser_network_ftp_qr_body">সংযোগ করতে অন্য ডিভাইস দিয়ে স্ক্যান করুন। সার্ভার বন্ধ হলে এটি আর কাজ করবে না।</string>
+    <string name="browser_network_ftp_qr_body_open">সংযোগ করতে অন্য ডিভাইস দিয়ে স্ক্যান করুন।</string>
     <string name="browser_network_ftp_waiting_badge">অপেক্ষায়</string>
     <string name="browser_network_ftp_waiting">Wi-Fi বা হটস্পটের জন্য অপেক্ষা করা হচ্ছে। কানেক্ট হলে শেয়ারিং আবার শুরু হবে।</string>
     <string name="browser_network_ftp_start">শুরু করুন</string>

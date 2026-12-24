@@ -1,6 +1,10 @@
 package io.github.xnick417x.hatch.files
 
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SystemRootFallbackTest {
@@ -34,5 +38,19 @@ class SystemRootFallbackTest {
             setOf("com.android.art"),
             LocalFileRepository.fallbackChildNamesFromMounts("/apex", sampleMounts),
         )
+    }
+
+    @Test
+    fun `search finds what the folder list shows at the root`() = runBlocking {
+        val found = LocalFileRepository().search("/", "etc", showHidden = false, limit = 1).toList()
+        assertEquals(listOf("/etc"), found.map { it.path })
+    }
+
+    @Test
+    fun `search from the root leaves out kernel folders and storage seen twice`() {
+        assertFalse(LocalFileRepository.searchesInto("/proc", from = "/"))
+        assertFalse(LocalFileRepository.searchesInto("/data/media", from = "/data"))
+        assertTrue(LocalFileRepository.searchesInto("/storage/emulated", from = "/"))
+        assertTrue(LocalFileRepository.searchesInto("/mnt/vendor", from = "/mnt"))
     }
 }

@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Dispositivo</string>
     <string name="browser_up">Subir uma pasta</string>
+    <string name="browser_go_home">Ir para a pasta principal</string>
     <string name="browser_search">Pesquisar</string>
     <string name="browser_view">Visualizar</string>
     <string name="browser_view_list">Lista</string>
@@ -172,7 +173,7 @@
         <item quantity="other">Mover %1$d itens para a lixeira?</item>
     </plurals>
     <plurals name="browser_trash_body">
-        <item quantity="one">Você pode restaurá-lo pela lixeira.</item>
+        <item quantity="one">Você pode restaurar %1$d item pela lixeira.</item>
         <item quantity="many">Você pode restaurá-los pela lixeira.</item>
         <item quantity="other">Você pode restaurá-los pela lixeira.</item>
     </plurals>
@@ -329,7 +330,7 @@
     <string name="browser_msg_error">Algo deu errado. Tente novamente.</string>
     <string name="browser_msg_into_itself">%1$s não pode ser colocado dentro dele mesmo.</string>
     <plurals name="browser_msg_same_folder">
-        <item quantity="one">Ele já está nesta pasta.</item>
+        <item quantity="one">%1$d item já está nesta pasta.</item>
         <item quantity="many">Eles já estão nesta pasta.</item>
         <item quantity="other">Eles já estão nesta pasta.</item>
     </plurals>
@@ -442,6 +443,11 @@
     <string name="browser_network_ftp_server_title">Acesso pela rede</string>
     <string name="browser_network_ftp_server_summary">Compartilhe os arquivos deste dispositivo por Wi-Fi usando FTP</string>
     <string name="browser_network_ftp_running">Em execução</string>
+    <string name="browser_network_ftp_qr_show">Mostrar código QR</string>
+    <string name="browser_network_ftp_qr_hide">Ocultar código QR</string>
+    <string name="browser_network_ftp_qr">Código QR para conectar</string>
+    <string name="browser_network_ftp_qr_body">Escaneie com outro dispositivo para conectar. Ele para de funcionar quando o servidor é parado.</string>
+    <string name="browser_network_ftp_qr_body_open">Escaneie com outro dispositivo para conectar.</string>
     <string name="browser_network_ftp_waiting_badge">Aguardando</string>
     <string name="browser_network_ftp_waiting">Aguardando Wi-Fi ou ponto de acesso. O compartilhamento é retomado quando um for conectado.</string>
     <string name="browser_network_ftp_start">Iniciar</string>

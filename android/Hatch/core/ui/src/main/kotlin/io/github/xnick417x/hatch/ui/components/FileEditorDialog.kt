@@ -95,6 +95,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -293,6 +294,7 @@ fun FileEditorDialog(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val editorContext = LocalContext.current
+    val editorResources = LocalResources.current
 
     var loaded by remember(current.key) { mutableStateOf<EditorLoaded?>(null) }
     var savedText by remember(current.key) { mutableStateOf("") }
@@ -379,7 +381,7 @@ fun FileEditorDialog(
     val copiedLabel = stringResource(R.string.ui_editor_copied)
 
     fun saveError(e: Throwable, charset: java.nio.charset.Charset): String = when (e) {
-        is java.nio.charset.CharacterCodingException -> editorContext.getString(R.string.ui_large_text_cant_encode, charset.displayName())
+        is java.nio.charset.CharacterCodingException -> editorResources.getString(R.string.ui_large_text_cant_encode, charset.displayName())
         else -> e.message ?: saveErrorLabel
     }
     // Shown in Document info and Copy location; app-private copies have none.
@@ -543,7 +545,7 @@ fun FileEditorDialog(
                     reload += 1
                     current = EditorSource.LocalFile(path)
                     onSaved()
-                    snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_saved_as, File(path).name))
+                    snackbar.showFastSnackbar(editorResources.getString(R.string.ui_editor_saved_as, File(path).name))
                 },
                 onFailure = { e -> snackbar.showFastSnackbar(saveError(e, cs)) },
             )
@@ -652,7 +654,7 @@ fun FileEditorDialog(
             // Typing went on meanwhile, so the answer is for older text.
             if (lines !== st || st?.version != version || (st == null && value.text != before)) return@launch
             if (done == null) {
-                snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_bad_pattern))
+                snackbar.showFastSnackbar(editorResources.getString(R.string.ui_editor_bad_pattern))
                 return@launch
             }
             val (out, n) = done
@@ -661,7 +663,7 @@ fun FileEditorDialog(
                 textHistory.before(null) { value }
                 value = TextFieldValue(out[0], TextRange(value.selection.start.coerceAtMost(out[0].length)))
             }
-            snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_replaced, n))
+            snackbar.showFastSnackbar(editorResources.getString(R.string.ui_editor_replaced, n))
         }
     }
 

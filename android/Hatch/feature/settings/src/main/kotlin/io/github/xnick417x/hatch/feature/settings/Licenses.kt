@@ -83,6 +83,7 @@ object Licenses {
         apache("kotlinx-serialization", R.string.settings_lib_serialization, "https://github.com/Kotlin/kotlinx.serialization"),
         apache("coil", R.string.settings_lib_coil, "https://github.com/coil-kt/coil"),
         apache("commons-net", R.string.settings_lib_commons_net, "https://commons.apache.org/proper/commons-net/"),
+        apache("zxing", R.string.settings_lib_zxing, "https://github.com/zxing/zxing"),
         LicenseEntry(
             "jsch", R.string.settings_lib_jsch, R.string.settings_spdx_bsd3,
             "https://github.com/mwiede/jsch", listOf(LicenseText.BSD3),

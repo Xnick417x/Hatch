@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Устройство</string>
     <string name="browser_up">На уровень выше</string>
+    <string name="browser_go_home">В главную папку</string>
     <string name="browser_search">Поиск</string>
     <string name="browser_view">Вид</string>
     <string name="browser_view_list">Список</string>
@@ -178,7 +179,7 @@
         <item quantity="other">Переместить %1$d объектов в корзину?</item>
     </plurals>
     <plurals name="browser_trash_body">
-        <item quantity="one">Его можно будет восстановить из корзины.</item>
+        <item quantity="one">%1$d объект можно будет восстановить из корзины.</item>
         <item quantity="few">Их можно будет восстановить из корзины.</item>
         <item quantity="many">Их можно будет восстановить из корзины.</item>
         <item quantity="other">Их можно будет восстановить из корзины.</item>
@@ -355,7 +356,7 @@
     <string name="browser_msg_error">Что-то пошло не так. Повторите попытку.</string>
     <string name="browser_msg_into_itself">Нельзя поместить «%1$s» внутрь самого себя.</string>
     <plurals name="browser_msg_same_folder">
-        <item quantity="one">Он уже находится в этой папке.</item>
+        <item quantity="one">%1$d объект уже находится в этой папке.</item>
         <item quantity="few">Они уже находятся в этой папке.</item>
         <item quantity="many">Они уже находятся в этой папке.</item>
         <item quantity="other">Они уже находятся в этой папке.</item>
@@ -474,6 +475,11 @@
     <string name="browser_network_ftp_server_title">Доступ из сети</string>
     <string name="browser_network_ftp_server_summary">Делиться файлами этого устройства по Wi-Fi через FTP</string>
     <string name="browser_network_ftp_running">Работает</string>
+    <string name="browser_network_ftp_qr_show">Показать QR-код</string>
+    <string name="browser_network_ftp_qr_hide">Скрыть QR-код</string>
+    <string name="browser_network_ftp_qr">QR-код для подключения</string>
+    <string name="browser_network_ftp_qr_body">Отсканируйте другим устройством, чтобы подключиться. Код перестаёт работать после остановки сервера.</string>
+    <string name="browser_network_ftp_qr_body_open">Отсканируйте другим устройством, чтобы подключиться.</string>
     <string name="browser_network_ftp_waiting_badge">Ожидание</string>
     <string name="browser_network_ftp_waiting">Ожидание Wi-Fi или точки доступа. Доступ возобновится после подключения.</string>
     <string name="browser_network_ftp_start">Запустить</string>

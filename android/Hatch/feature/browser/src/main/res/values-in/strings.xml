@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Perangkat</string>
     <string name="browser_up">Naik satu folder</string>
+    <string name="browser_go_home">Buka folder utama</string>
     <string name="browser_search">Cari</string>
     <string name="browser_view">Tampilan</string>
     <string name="browser_view_list">Daftar</string>
@@ -378,6 +379,11 @@
     <string name="browser_network_ftp_server_title">Akses dari jaringan</string>
     <string name="browser_network_ftp_server_summary">Bagikan file perangkat ini melalui Wi-Fi menggunakan FTP</string>
     <string name="browser_network_ftp_running">Berjalan</string>
+    <string name="browser_network_ftp_qr_show">Tampilkan kode QR</string>
+    <string name="browser_network_ftp_qr_hide">Sembunyikan kode QR</string>
+    <string name="browser_network_ftp_qr">Kode QR untuk terhubung</string>
+    <string name="browser_network_ftp_qr_body">Pindai dengan perangkat lain untuk terhubung. Kode ini tidak berlaku lagi setelah server berhenti.</string>
+    <string name="browser_network_ftp_qr_body_open">Pindai dengan perangkat lain untuk terhubung.</string>
     <string name="browser_network_ftp_waiting_badge">Menunggu</string>
     <string name="browser_network_ftp_waiting">Menunggu Wi-Fi atau hotspot. Pembagian dilanjutkan saat tersambung.</string>
     <string name="browser_network_ftp_start">Mulai</string>

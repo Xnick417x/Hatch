@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">Device</string>
     <string name="browser_up">Umakyat ng isang folder</string>
+    <string name="browser_go_home">Pumunta sa Home folder</string>
     <string name="browser_search">Maghanap</string>
     <string name="browser_view">Tingnan</string>
     <string name="browser_view_list">Listahan</string>
@@ -166,7 +167,7 @@
         <item quantity="other">Ilipat sa trash ang %1$d item?</item>
     </plurals>
     <plurals name="browser_trash_body">
-        <item quantity="one">Maaari mo itong i-restore mula sa trash.</item>
+        <item quantity="one">Maaari mong i-restore ang %1$d item mula sa trash.</item>
         <item quantity="other">Maaari mo itong i-restore mula sa trash.</item>
     </plurals>
     <string name="browser_trash_confirm">Ilipat sa trash</string>
@@ -303,7 +304,7 @@
     <string name="browser_msg_error">May nagkamali. Subukan ulit.</string>
     <string name="browser_msg_into_itself">Hindi maaaring ilagay ang %1$s sa loob ng sarili nito.</string>
     <plurals name="browser_msg_same_folder">
-        <item quantity="one">Nasa folder na ito na ito.</item>
+        <item quantity="one">Nasa folder na ito na ang %1$d item.</item>
         <item quantity="other">Nasa folder na ito na ang mga ito.</item>
     </plurals>
     <string name="browser_msg_in_use">Ginagamit ito ng isang extraction. Hintaying matapos ito o i-pause muna.</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">I-access mula sa network</string>
     <string name="browser_network_ftp_server_summary">Ibahagi ang mga file ng device na ito sa Wi-Fi gamit ang FTP</string>
     <string name="browser_network_ftp_running">Tumatakbo</string>
+    <string name="browser_network_ftp_qr_show">Ipakita ang QR code</string>
+    <string name="browser_network_ftp_qr_hide">Itago ang QR code</string>
+    <string name="browser_network_ftp_qr">QR code para kumonekta</string>
+    <string name="browser_network_ftp_qr_body">I-scan gamit ang ibang device para kumonekta. Hindi na ito gagana kapag huminto ang server.</string>
+    <string name="browser_network_ftp_qr_body_open">I-scan gamit ang ibang device para kumonekta.</string>
     <string name="browser_network_ftp_waiting_badge">Naghihintay</string>
     <string name="browser_network_ftp_waiting">Naghihintay ng Wi-Fi o hotspot. Magpapatuloy ang pagbabahagi kapag may nakakonekta.</string>
     <string name="browser_network_ftp_start">Simulan</string>

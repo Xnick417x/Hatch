@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">设备</string>
     <string name="browser_up">返回上一级文件夹</string>
+    <string name="browser_go_home">前往主文件夹</string>
     <string name="browser_search">搜索</string>
     <string name="browser_view">查看</string>
     <string name="browser_view_list">列表</string>
@@ -378,6 +379,11 @@
     <string name="browser_network_ftp_server_title">从网络访问</string>
     <string name="browser_network_ftp_server_summary">通过 Wi-Fi 使用 FTP 共享此设备的文件</string>
     <string name="browser_network_ftp_running">运行中</string>
+    <string name="browser_network_ftp_qr_show">显示二维码</string>
+    <string name="browser_network_ftp_qr_hide">隐藏二维码</string>
+    <string name="browser_network_ftp_qr">用于连接的二维码</string>
+    <string name="browser_network_ftp_qr_body">用其他设备扫描即可连接。服务器停止后二维码失效。</string>
+    <string name="browser_network_ftp_qr_body_open">用其他设备扫描即可连接。</string>
     <string name="browser_network_ftp_waiting_badge">等待中</string>
     <string name="browser_network_ftp_waiting">正在等待 Wi-Fi 或热点。连接后将恢复共享。</string>
     <string name="browser_network_ftp_start">启动</string>

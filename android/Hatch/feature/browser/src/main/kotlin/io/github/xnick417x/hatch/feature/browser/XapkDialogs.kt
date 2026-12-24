@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,6 +75,7 @@ internal fun XapkInspectorDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val formats = rememberFormats()
     val scope = rememberCoroutineScope()
     val installState by XapkInstaller.state.collectAsState()
@@ -104,7 +106,7 @@ internal fun XapkInspectorDialog(
                 selectedObbs = decoded.obbs.mapTo(LinkedHashSet()) { it.entryPath }
             },
             onFailure = { err ->
-                loadError = err.message ?: context.getString(R.string.browser_xapk_invalid)
+                loadError = err.message ?: resources.getString(R.string.browser_xapk_invalid)
             },
         )
         loading = false
@@ -332,7 +334,7 @@ internal fun XapkInspectorDialog(
                             // Busy before the tap returns, so double taps can't clash.
                             extracting = Triple(0, entriesToExtract.size, "")
                             scope.launch {
-                                val res = JobNotices.track(context.getString(FilesR.string.files_op_extracting, srcFile.name), outDir.path) {
+                                val res = JobNotices.track(resources.getString(FilesR.string.files_op_extracting, srcFile.name), outDir.path) {
                                     XapkCodec.extract(srcFile, outDir, entriesToExtract) { done, total, name ->
                                         extracting = Triple(done, total, name)
                                     }
@@ -340,10 +342,10 @@ internal fun XapkInspectorDialog(
                                 extracting = null
                                 res.fold(
                                     onSuccess = { count ->
-                                        onExtracted(context.getString(R.string.browser_xapk_extracted, count, outDir.name))
+                                        onExtracted(resources.getString(R.string.browser_xapk_extracted, count, outDir.name))
                                     },
                                     onFailure = { err ->
-                                        extractError = err.message ?: context.getString(R.string.browser_xapk_extract_failed)
+                                        extractError = err.message ?: resources.getString(R.string.browser_xapk_extract_failed)
                                     },
                                 )
                             }
@@ -489,6 +491,7 @@ internal fun PackXapkDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
 
     var inspect by remember(apkPaths) { mutableStateOf<ApkInspectResult?>(null) }
@@ -594,7 +597,7 @@ internal fun PackXapkDialog(
                     val trimmed = fileName.trim().let { if (it.endsWith(".xapk", ignoreCase = true)) it else "$it.xapk" }
                     // A name with folders in it would put the file somewhere else.
                     if ('/' in trimmed || '\\' in trimmed || trimmed.startsWith(".")) {
-                        error = context.getString(R.string.browser_pack_xapk_bad_name)
+                        error = resources.getString(R.string.browser_pack_xapk_bad_name)
                         return@click
                     }
                     val outFile = File(destinationDir, trimmed)
@@ -608,7 +611,7 @@ internal fun PackXapkDialog(
                     )
                     scope.launch {
                         packing = Triple(0, apkPaths.size + obbPaths.size + 1, "")
-                        val res = JobNotices.track(context.getString(FilesR.string.files_op_compressing, outFile.name), outFile.parent) {
+                        val res = JobNotices.track(resources.getString(FilesR.string.files_op_compressing, outFile.name), outFile.parent) {
                             XapkCodec.packXapk(
                                 apkFiles = apkPaths.map(::File),
                                 obbFiles = obbPaths.map(::File),
@@ -622,10 +625,10 @@ internal fun PackXapkDialog(
                         packing = null
                         res.fold(
                             onSuccess = { created ->
-                                onPacked(created.path, context.getString(R.string.browser_pack_xapk_created, created.name))
+                                onPacked(created.path, resources.getString(R.string.browser_pack_xapk_created, created.name))
                             },
                             onFailure = { err ->
-                                error = err.message ?: context.getString(R.string.browser_xapk_create_failed)
+                                error = err.message ?: resources.getString(R.string.browser_xapk_create_failed)
                             },
                         )
                     }

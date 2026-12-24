@@ -2,6 +2,7 @@
 <resources>
     <string name="browser_device_root">डिव्हाइस</string>
     <string name="browser_up">एक फोल्डर वर</string>
+    <string name="browser_go_home">होम फोल्डरवर जा</string>
     <string name="browser_search">शोधा</string>
     <string name="browser_view">पहा</string>
     <string name="browser_view_list">सूची</string>
@@ -410,6 +411,11 @@
     <string name="browser_network_ftp_server_title">नेटवर्कवरून अ‍ॅक्सेस</string>
     <string name="browser_network_ftp_server_summary">FTP वापरून Wi-Fi वर या डिव्हाइसच्या फाइल्स शेअर करा</string>
     <string name="browser_network_ftp_running">सुरू आहे</string>
+    <string name="browser_network_ftp_qr_show">QR कोड दाखवा</string>
+    <string name="browser_network_ftp_qr_hide">QR कोड लपवा</string>
+    <string name="browser_network_ftp_qr">कनेक्ट करण्यासाठी QR कोड</string>
+    <string name="browser_network_ftp_qr_body">कनेक्ट करण्यासाठी दुसऱ्या डिव्हाइसने स्कॅन करा. सर्व्हर थांबल्यावर तो चालणार नाही.</string>
+    <string name="browser_network_ftp_qr_body_open">कनेक्ट करण्यासाठी दुसऱ्या डिव्हाइसने स्कॅन करा.</string>
     <string name="browser_network_ftp_waiting_badge">प्रतीक्षा</string>
     <string name="browser_network_ftp_waiting">Wi-Fi किंवा हॉटस्पॉटची प्रतीक्षा आहे. कनेक्ट झाल्यावर शेअरिंग पुन्हा सुरू होईल.</string>
     <string name="browser_network_ftp_start">सुरू करा</string>

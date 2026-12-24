@@ -394,7 +394,7 @@ class OperationsTest {
         assertEquals(listOf("a", "B", "file1", "File2", "file10"), names.sortedWith(NaturalOrder))
     }
 
-    private class FakeCompressBackend(private val onCompress: (String) -> Result<Boolean>) : EngineBackend {
+    private class FakeCompressBackend(private val notes: List<String> = emptyList(), private val onCompress: (String) -> Result<Boolean>) : EngineBackend {
         private val opIds = AtomicLong(1)
         override fun init(stateDir: String) = Result.success(EngineInfo("test", false))
         override fun locate(path: String) = Result.success(Located(path, false, "$path.hatchzip", path))
@@ -412,11 +412,11 @@ class OperationsTest {
         override fun stop(id: Long) = Unit
         override fun free(id: Long) = Unit
         override fun compressNew() = opIds.getAndIncrement()
-        override fun compressRun(requestJson: String, opId: Long): Result<Boolean> = onCompress(requestJson)
+        override fun compressRun(requestJson: String, opId: Long): Result<List<String>> = onCompress(requestJson).map { notes }
     }
 
     // Writes each pick as a file holding its path inside the archive.
-    private class FakePicksBackend : EngineBackend by FakeCompressBackend({ Result.success(true) }) {
+    private class FakePicksBackend : EngineBackend by FakeCompressBackend(onCompress = { Result.success(true) }) {
         override fun openNamed(path: String, password: String?, names: String?, reads: Long) = Result.success(
             ArchiveInfo(
                 handle = 1, primary = path, name = File(path).name, parts = listOf(path), format = "ZIP", stateName = "fresh",
@@ -497,6 +497,17 @@ class OperationsTest {
         assertEquals(doneA.message, OperationStatus.DONE, doneA.status)
         assertEquals(doneB.message, OperationStatus.DONE, doneB.status)
         assertTrue("disjoint compressions should run concurrently", ranTogether.get())
+    }
+
+    @Test
+    fun aFileLeftOutOfAFinishedZipIsReported() = runBlocking<Unit> {
+        val a = file("a.txt", "alpha")
+        val note = "a.txt is not in the ZIP: it could not be read"
+        val noted = LocalOperationsRepository(trash = trash, freeSpace = { free }, backend = FakeCompressBackend(listOf(note)) { Result.success(true) })
+        val id = noted.enqueue(FileOperation.Compress(listOf(a.path), File(root, "a.zip").path, removeSources = true))
+        val done = withTimeout(10_000) { noted.operations.first { l -> l.any { it.id == id && !it.isActive } }.first { it.id == id } }
+        assertEquals(OperationStatus.FAILED, done.status)
+        assertEquals(listOf(note), done.errors)
     }
 
     @Test

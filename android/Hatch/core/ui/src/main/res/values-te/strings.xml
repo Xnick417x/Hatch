@@ -38,7 +38,7 @@
     <string name="ui_editor_stats">%1$d లైన్లు · %2$d అక్షరాలు · %3$s</string>
     <string name="ui_editor_truncated_badge">మొదటి 2 MB</string>
     <string name="ui_editor_truncated_banner">ఫైల్ పరిమాణం %1$s — చదవడానికి మాత్రమే మోడ్‌లో మొదటి 2 MB చూపిస్తోంది.</string>
-    <string name="ui_editor_not_utf8_banner">ఈ ఫైల్ UTF-8 టెక్స్ట్ కాదు, కాబట్టి ఇది చదవడానికి మాత్రమే మోడ్‌లో తెరుచుకుంటుంది: ఇక్కడ సేవ్ చేస్తే దీని ప్రత్యేక అక్షరాలు పాడవుతాయి.</string>
+    <string name="ui_editor_not_utf8_banner">ఈ ఫైల్ %1$s టెక్స్ట్ కాదు, కాబట్టి ఇది చదవడానికి మాత్రమే మోడ్‌లో తెరుచుకుంటుంది: ఇక్కడ సేవ్ చేస్తే దీని ప్రత్యేక అక్షరాలు పాడవుతాయి.</string>
     <string name="ui_editor_unsaved_title">మార్పులను సేవ్ చేయాలా?</string>
     <string name="ui_editor_unsaved_body">%1$sలో సేవ్ చేయని సవరణలు ఉన్నాయి.</string>
     <string name="ui_editor_discard">విస్మరించండి</string>

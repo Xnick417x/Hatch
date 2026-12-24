@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">কম্প্রেস করার পর সোর্স মুছুন</string>
     <string name="browser_compress_separate_archives">প্রতিটি আইটেমের জন্য আলাদা আর্কাইভ তৈরি করুন</string>
     <string name="browser_compress_separate_hint">এই ফোল্ডারে %1$dটি আলাদা %2$s আর্কাইভ তৈরি হবে।</string>
+    <string name="browser_stopped_zip_title">অসম্পূর্ণ ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” শেষ হয়নি। এ পর্যন্ত প্যাক করা ফাইলগুলি এখন শুধু এখানেই আছে।</string>
+    <string name="browser_stopped_zip_continue">প্যাক করা চালিয়ে যান</string>
+    <string name="browser_stopped_zip_restore">ফাইলগুলি ফিরিয়ে দিন</string>
+    <string name="browser_stopped_zip_finish">যেমন আছে তেমনই শেষ করুন</string>
     <string name="browser_compress_overwrite_title">আর্কাইভ ইতিমধ্যে আছে</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” এই ফোল্ডারে ইতিমধ্যে আছে। ওভাররাইট করবেন, নাকি নাম বদলাবেন?</string>
     <string name="browser_compress_overwrite_body_many">এই ফোল্ডারে %1$dটি আর্কাইভ ইতিমধ্যে আছে। সেগুলি ওভাররাইট করবেন, নাকি নাম বদলাবেন?</string>

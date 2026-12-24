@@ -37,7 +37,7 @@
     <string name="ui_editor_stats">%1$d บรรทัด · %2$d อักขระ · %3$s</string>
     <string name="ui_editor_truncated_badge">2 MB แรก</string>
     <string name="ui_editor_truncated_banner">ไฟล์มีขนาด %1$s — แสดง 2 MB แรกในโหมดอ่านอย่างเดียว</string>
-    <string name="ui_editor_not_utf8_banner">ไฟล์นี้ไม่ใช่ข้อความ UTF-8 จึงเปิดแบบอ่านอย่างเดียว เพราะการบันทึกที่นี่จะทำให้อักขระพิเศษเสียหาย</string>
+    <string name="ui_editor_not_utf8_banner">ไฟล์นี้ไม่ใช่ข้อความ %1$s จึงเปิดแบบอ่านอย่างเดียว เพราะการบันทึกที่นี่จะทำให้อักขระพิเศษเสียหาย</string>
     <string name="ui_editor_unsaved_title">บันทึกการเปลี่ยนแปลงไหม</string>
     <string name="ui_editor_unsaved_body">%1$s มีการแก้ไขที่ยังไม่ได้บันทึก</string>
     <string name="ui_editor_discard">ทิ้ง</string>

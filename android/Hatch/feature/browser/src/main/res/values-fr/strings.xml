@@ -143,6 +143,11 @@
     <string name="browser_compress_delete_source">Supprimer la source après compression</string>
     <string name="browser_compress_separate_archives">Créer une archive distincte pour chaque élément</string>
     <string name="browser_compress_separate_hint">Crée %1$d archives %2$s distinctes dans ce dossier.</string>
+    <string name="browser_stopped_zip_title">ZIP inachevé</string>
+    <string name="browser_stopped_zip_body">« %1$s » n\'a pas été terminé. Les fichiers déjà compressés ne sont plus qu\'ici.</string>
+    <string name="browser_stopped_zip_continue">Continuer la compression</string>
+    <string name="browser_stopped_zip_restore">Remettre les fichiers en place</string>
+    <string name="browser_stopped_zip_finish">Terminer en l\'état</string>
     <string name="browser_compress_overwrite_title">L\'archive existe déjà</string>
     <string name="browser_compress_overwrite_body_one">« %1$s » existe déjà dans ce dossier. L\'écraser ou la renommer ?</string>
     <string name="browser_compress_overwrite_body_many">%1$d archives existent déjà dans ce dossier. Les écraser ou les renommer ?</string>

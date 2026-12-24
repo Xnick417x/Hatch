@@ -38,7 +38,7 @@
     <string name="ui_editor_stats">%1$d لائنیں · %2$d حروف · %3$s</string>
     <string name="ui_editor_truncated_badge">پہلے 2 MB</string>
     <string name="ui_editor_truncated_banner">فائل %1$s کی ہے — صرف پڑھنے کے موڈ میں پہلے 2 MB دکھائے جا رہے ہیں۔</string>
-    <string name="ui_editor_not_utf8_banner">یہ فائل UTF-8 ٹیکسٹ نہیں ہے، اس لیے یہ صرف پڑھنے کے موڈ میں کھلتی ہے: یہاں محفوظ کرنے سے اس کے خاص حروف خراب ہو جائیں گے۔</string>
+    <string name="ui_editor_not_utf8_banner">یہ فائل %1$s ٹیکسٹ نہیں ہے، اس لیے یہ صرف پڑھنے کے موڈ میں کھلتی ہے: یہاں محفوظ کرنے سے اس کے خاص حروف خراب ہو جائیں گے۔</string>
     <string name="ui_editor_unsaved_title">تبدیلیاں محفوظ کریں؟</string>
     <string name="ui_editor_unsaved_body">%1$s میں غیر محفوظ شدہ ترامیم ہیں۔</string>
     <string name="ui_editor_discard">رد کریں</string>

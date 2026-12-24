@@ -133,6 +133,11 @@
     <string name="browser_compress_delete_source">Xóa nguồn sau khi nén</string>
     <string name="browser_compress_separate_archives">Tạo tập tin lưu trữ riêng cho từng mục</string>
     <string name="browser_compress_separate_hint">Tạo %1$d tập tin lưu trữ %2$s riêng biệt trong thư mục này.</string>
+    <string name="browser_stopped_zip_title">ZIP chưa hoàn tất</string>
+    <string name="browser_stopped_zip_body">“%1$s” chưa hoàn tất. Các tệp đã nén đến giờ chỉ còn ở trong này.</string>
+    <string name="browser_stopped_zip_continue">Nén tiếp</string>
+    <string name="browser_stopped_zip_restore">Đưa các tệp trở lại</string>
+    <string name="browser_stopped_zip_finish">Hoàn tất như hiện có</string>
     <string name="browser_compress_overwrite_title">Tập tin lưu trữ đã tồn tại</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” đã có trong thư mục này. Ghi đè hay đổi tên?</string>
     <string name="browser_compress_overwrite_body_many">%1$d tập tin lưu trữ đã có trong thư mục này. Ghi đè hay đổi tên?</string>

@@ -14,6 +14,9 @@ const RAR_ERR_CRC_MISMATCH: c_int = -4;
 const RAR_ERR_BAD_PASSWORD: c_int = -7;
 const RAR_ERR_ENCRYPTED: c_int = -12;
 const RAR_ERR_DECRYPT: c_int = -18;
+// Entries that hold no data of their own but name the file that does.
+const REDIR_HARD_LINK: u32 = 4;
+const REDIR_FILE_COPY: u32 = 5;
 const ENTRY_FLAG_HAS_MTIME: u32 = 1 << 5;
 // Seconds from 1601 (FILETIME) to 1970.
 const FILETIME_TO_UNIX: u64 = 11_644_473_600;
@@ -44,6 +47,13 @@ unsafe extern "C" {
         extra_size_out: *mut usize,
     ) -> c_int;
     fn openrar_archive_entry_ex_free(extra: *mut c_void);
+    fn openrar_archive_handle_test(
+        handle: u32,
+        entry_index: u32,
+        progress: Option<ProgressCb>,
+        cancel: Option<CancelCb>,
+        user: *mut c_void,
+    ) -> c_int;
     fn openrar_archive_handle_extract_to_path(
         handle: u32,
         entry_index: u32,
@@ -106,6 +116,8 @@ pub(crate) struct RarEntry {
     pub encrypted: bool,
     // Where a link points; None for files and folders.
     pub link: Option<String>,
+    // The entry whose data a hard link or repeated file shares; None when it has its own.
+    pub same_as: Option<u32>,
 }
 
 // An open RAR archive (all its volumes) read with openrar.
@@ -146,7 +158,39 @@ impl Reader {
         }
         let mut reader = Self { handle, entries: Vec::new() };
         reader.entries = reader.read_entries()?;
+        reader.check_password(password.is_some())?;
         Ok(reader)
+    }
+
+    // openrar checks a password for data only on reading, so the smallest such file is started.
+    fn check_password(&self, given: bool) -> Result<()> {
+        let locked = self.entries.iter().filter(|e| e.encrypted && !e.dir && e.link.is_none());
+        let Some(entry) = locked.min_by_key(|e| e.size) else { return Ok(()) };
+        if !given {
+            return Err(anyhow!(PasswordNeeded));
+        }
+        let begun = std::cell::Cell::new(false);
+        match self.test(entry, &mut |done, _| begun.set(done > 0), &|| begun.get()) {
+            Err(e) if e.is::<WrongPassword>() => Err(e),
+            // Damage is reported when that file is read, and a stop means it opened.
+            _ => Ok(()),
+        }
+    }
+
+    // Reads one entry and checks it, writing nothing.
+    pub(crate) fn test(&self, entry: &RarEntry, progress: &mut dyn FnMut(u64, u64), stopped: &dyn Fn() -> bool) -> Result<()> {
+        let mut hooks = Hooks { progress, stopped };
+        // SAFETY: hooks outlives the call.
+        let rc = unsafe {
+            openrar_archive_handle_test(
+                self.handle,
+                entry.same_as.unwrap_or(entry.index),
+                Some(on_progress),
+                Some(on_cancel),
+                &mut hooks as *mut Hooks as *mut c_void,
+            )
+        };
+        outcome(rc, entry)
     }
 
     pub(crate) fn entries(&self) -> &[RarEntry] {
@@ -163,7 +207,8 @@ impl Reader {
         if rc != 0 {
             bail!("listing the RAR archive: {} ({rc})", archive_error());
         }
-        let mut out = Vec::with_capacity(count as usize);
+        let mut out: Vec<RarEntry> = Vec::with_capacity(count as usize);
+        let mut by_name = std::collections::HashMap::new();
         for i in 0..count {
             // SAFETY: openrar returned count packed entries and paths_size bytes of names.
             let e = unsafe { std::ptr::read_unaligned((raw as *const RawEntry).add(i as usize)) };
@@ -179,14 +224,24 @@ impl Reader {
             let ft = ex.mtime_ft;
             let mtime = (ex.flags & ENTRY_FLAG_HAS_MTIME != 0 && ft / 10_000_000 >= FILETIME_TO_UNIX)
                 .then(|| SystemTime::UNIX_EPOCH + Duration::from_secs(ft / 10_000_000 - FILETIME_TO_UNIX));
+            let shares = matches!(ex.redir_type, REDIR_HARD_LINK | REDIR_FILE_COPY);
+            let original = link.as_deref().filter(|_| shares).and_then(|t| by_name.get(&crate::foss_rar::normalize(t))).map(|&i: &usize| &out[i]);
+            let same_as = original.map(|o| o.same_as.unwrap_or(o.index));
+            let size = original.map_or(e.size, |o| o.size);
+            // A shared file whose original is missing stays without a link, and fails on its own.
+            let link = link.filter(|_| !shares);
+            if link.is_none() && e.is_dir == 0 {
+                by_name.insert(crate::foss_rar::normalize(&name), out.len());
+            }
             out.push(RarEntry {
                 index: i,
                 path: name,
                 dir: e.is_dir != 0,
-                size: e.size,
+                size,
                 mtime,
                 encrypted: e.is_encrypted != 0,
                 link,
+                same_as,
             });
         }
         // SAFETY: the pointers and size are the ones handle_list returned.
@@ -241,23 +296,27 @@ impl Reader {
         let rc = unsafe {
             openrar_archive_handle_extract_to_path(
                 self.handle,
-                entry.index,
+                entry.same_as.unwrap_or(entry.index),
                 dest_c.as_ptr(),
                 Some(on_progress),
                 Some(on_cancel),
                 &mut hooks as *mut Hooks as *mut c_void,
             )
         };
-        match rc {
-            0 => Ok(()),
-            RAR_ERR_ABORTED => bail!("Cancelled"),
-            RAR_ERR_ENCRYPTED => Err(anyhow!(PasswordNeeded)),
-            RAR_ERR_BAD_PASSWORD | RAR_ERR_DECRYPT => Err(anyhow!(WrongPassword)),
-            RAR_ERR_CRC_MISMATCH | RAR_ERR_TRUNCATED => {
-                Err(anyhow!(Damaged(anyhow!("{} is damaged: {}", entry.path, archive_error()))))
-            }
-            _ => bail!("extracting {}: {} ({rc})", entry.path, archive_error()),
+        outcome(rc, entry)
+    }
+}
+
+fn outcome(rc: c_int, entry: &RarEntry) -> Result<()> {
+    match rc {
+        0 => Ok(()),
+        RAR_ERR_ABORTED => bail!("Cancelled"),
+        RAR_ERR_ENCRYPTED => Err(anyhow!(PasswordNeeded)),
+        RAR_ERR_BAD_PASSWORD | RAR_ERR_DECRYPT => Err(anyhow!(WrongPassword)),
+        RAR_ERR_CRC_MISMATCH | RAR_ERR_TRUNCATED => {
+            Err(anyhow!(Damaged(anyhow!("{} is damaged: {}", entry.path, archive_error()))))
         }
+        _ => bail!("extracting {}: {} ({rc})", entry.path, archive_error()),
     }
 }
 
@@ -368,16 +427,34 @@ mod tests {
 
     #[test]
     fn links_come_out_without_errors() {
-        for set in ["rar5-links", "rar5-hardlink"] {
+        let tmp = tempfile::tempdir().unwrap();
+        let reader = Reader::open(&fixture("rar5-links"), None).unwrap();
+        assert!(reader.entries().iter().any(|e| e.link.is_some()), "no links");
+        extract_all(&reader, tmp.path()).unwrap();
+        for e in reader.entries().iter().filter(|e| e.link.is_some()) {
+            let p = safe_dest(tmp.path(), &e.path).unwrap();
+            assert!(std::fs::symlink_metadata(&p).is_ok(), "{} missing", e.path);
+        }
+    }
+
+    // unrar can't make hard links on Android, so the original is the reference.
+    #[test]
+    fn hard_links_and_repeated_files_hold_their_data() {
+        let mut shared = 0;
+        for set in ["rar5-hardlink", "rar5-extras", "rar5-solid-repeats"] {
             let tmp = tempfile::tempdir().unwrap();
             let reader = Reader::open(&fixture(set), None).unwrap();
-            assert!(reader.entries().iter().any(|e| e.link.is_some()), "{set} has no links");
             extract_all(&reader, tmp.path()).unwrap_or_else(|e| panic!("{set}: {e:#}"));
-            for e in reader.entries().iter().filter(|e| e.link.is_some()) {
-                let p = safe_dest(tmp.path(), &e.path).unwrap();
-                assert!(std::fs::symlink_metadata(&p).is_ok(), "{set}: {} missing", e.path);
+            let bytes = |e: &RarEntry| std::fs::read(safe_dest(tmp.path(), &e.path).unwrap()).unwrap();
+            for e in reader.entries() {
+                let Some(original) = e.same_as.map(|i| &reader.entries()[i as usize]) else { continue };
+                println!("{set}: {} is {}", e.path, original.path);
+                assert_eq!(bytes(e), bytes(original));
+                assert!(!bytes(e).is_empty() && bytes(e).len() as u64 == e.size, "{set}: {}", e.path);
+                shared += 1;
             }
         }
+        assert!(shared > 0);
     }
 
     #[test]
@@ -386,16 +463,11 @@ mod tests {
         assert!(hidden.is::<PasswordNeeded>(), "{hidden:#}");
         let wrong = Reader::open(&fixture("rar5-hp"), Some("nope")).err().unwrap();
         assert!(wrong.is::<WrongPassword>(), "{wrong:#}");
-        let data_only = Reader::open(&fixture("rar5-pw"), None).unwrap();
-        let file = data_only.entries().iter().find(|e| !e.dir && e.size > 0).unwrap();
-        assert!(file.encrypted);
-        let tmp = tempfile::tempdir().unwrap();
-        let err = data_only.extract(file, &tmp.path().join("x"), &mut |_, _| {}, &|| false).unwrap_err();
-        assert!(err.is::<PasswordNeeded>(), "{err:#}");
-        let bad = Reader::open(&fixture("rar5-pw"), Some("nope")).unwrap();
-        let err = bad.extract(file, &tmp.path().join("y"), &mut |_, _| {}, &|| false).unwrap_err();
-        assert!(err.is::<WrongPassword>(), "{err:#}");
-        assert!(!tmp.path().join("y").exists());
+        // Only the data is locked here, and the answer is the same.
+        let data_only = Reader::open(&fixture("rar5-pw"), None).err().unwrap();
+        assert!(data_only.is::<PasswordNeeded>(), "{data_only:#}");
+        let wrong = Reader::open(&fixture("rar5-pw"), Some("nope")).err().unwrap();
+        assert!(wrong.is::<WrongPassword>(), "{wrong:#}");
     }
 
     #[test]

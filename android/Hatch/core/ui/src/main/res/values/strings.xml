@@ -47,7 +47,7 @@
     <string name="ui_editor_stats">%1$d lines · %2$d chars · %3$s</string>
     <string name="ui_editor_truncated_badge">First 2 MB</string>
     <string name="ui_editor_truncated_banner">File is %1$s — showing the first 2 MB in read-only mode.</string>
-    <string name="ui_editor_not_utf8_banner">This file isn\'t UTF-8 text, so it opens read-only: saving it here would damage its special characters.</string>
+    <string name="ui_editor_not_utf8_banner">This file isn\'t %1$s text, so it opens read-only: saving it here would damage its special characters.</string>
     <string name="ui_editor_unsaved_title">Save changes?</string>
     <string name="ui_editor_unsaved_body">%1$s has unsaved edits.</string>
     <string name="ui_editor_discard">Discard</string>

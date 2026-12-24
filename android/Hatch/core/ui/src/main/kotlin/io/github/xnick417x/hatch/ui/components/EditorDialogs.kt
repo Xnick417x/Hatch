@@ -26,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,9 +41,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.ui.R
 import java.io.File
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun GoToLineDialog(count: Int, onGo: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -85,15 +91,28 @@ fun SaveAsDialog(folder: String, name: String, onSave: (String) -> Unit, onDismi
     var fileName by remember { mutableStateOf(name) }
     var picking by remember { mutableStateOf(false) }
     var askReplace by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // Folders of other apps can only be looked at through Shizuku.
+    val folderThere by produceState(true, dir) {
+        value = withContext(Dispatchers.IO) { File(dir).isDirectory || (RootAccess.reaches(dir) && RootAccess.isDirectory(dir)) }
+    }
     val problem = when {
         fileName.isBlank() -> stringResource(R.string.ui_name_empty)
         fileName.contains('/') -> stringResource(R.string.ui_name_slash)
-        !File(dir).isDirectory -> stringResource(R.string.ui_editor_no_folder)
+        !folderThere -> stringResource(R.string.ui_editor_no_folder)
         else -> null
     }
     fun save() {
         val target = File(dir, fileName.trim()).path
-        if (File(target).exists()) askReplace = target else onSave(target)
+        if (checking) return
+        checking = true
+        scope.launch {
+            // No answer from Shizuku counts as taken, so nothing is replaced unasked.
+            val taken = withContext(Dispatchers.IO) { File(target).exists() || (RootAccess.reaches(target) && RootAccess.lookup(target).fold({ it != null }, { true })) }
+            checking = false
+            if (taken) askReplace = target else onSave(target)
+        }
     }
     AlertDialog(
         onDismissRequest = onDismiss,

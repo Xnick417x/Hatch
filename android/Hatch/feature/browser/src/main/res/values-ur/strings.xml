@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">کمپریشن کے بعد اصل فائل حذف کریں</string>
     <string name="browser_compress_separate_archives">ہر آئٹم کے لیے الگ آرکائیو بنائیں</string>
     <string name="browser_compress_separate_hint">اس فولڈر میں %1$d الگ %2$s آرکائیوز بنائے گا۔</string>
+    <string name="browser_stopped_zip_title">نامکمل ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” مکمل نہیں ہوئی۔ اب تک پیک کی گئی فائلیں اب صرف اسی میں ہیں۔</string>
+    <string name="browser_stopped_zip_continue">پیک کرنا جاری رکھیں</string>
+    <string name="browser_stopped_zip_restore">فائلیں واپس رکھیں</string>
+    <string name="browser_stopped_zip_finish">جیسی ہے ویسی مکمل کریں</string>
     <string name="browser_compress_overwrite_title">آرکائیو پہلے سے موجود ہے</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” اس فولڈر میں پہلے سے موجود ہے۔ اسے اوور رائٹ کریں یا نام تبدیل کریں؟</string>
     <string name="browser_compress_overwrite_body_many">%1$d آرکائیوز اس فولڈر میں پہلے سے موجود ہیں۔ انہیں اوور رائٹ کریں یا نام تبدیل کریں؟</string>

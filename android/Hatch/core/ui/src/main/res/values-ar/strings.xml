@@ -42,7 +42,7 @@
     <string name="ui_editor_stats">%1$d سطر · %2$d حرف · %3$s</string>
     <string name="ui_editor_truncated_badge">أول 2 MB</string>
     <string name="ui_editor_truncated_banner">حجم الملف %1$s — يتم عرض أول 2 MB في وضع القراءة فقط.</string>
-    <string name="ui_editor_not_utf8_banner">هذا الملف ليس نصًا بترميز UTF-8، لذا يُفتح للقراءة فقط: حفظه هنا سيتلف أحرفه الخاصة.</string>
+    <string name="ui_editor_not_utf8_banner">هذا الملف ليس نصًا بترميز %1$s، لذا يُفتح للقراءة فقط: حفظه هنا سيتلف أحرفه الخاصة.</string>
     <string name="ui_editor_unsaved_title">هل تريد حفظ التغييرات؟</string>
     <string name="ui_editor_unsaved_body">يحتوي %1$s على تعديلات غير محفوظة.</string>
     <string name="ui_editor_discard">تجاهل</string>

@@ -38,7 +38,7 @@
     <string name="ui_editor_stats">%1$d خط · %2$d نویسه · %3$s</string>
     <string name="ui_editor_truncated_badge">2 مگابایت نخست</string>
     <string name="ui_editor_truncated_banner">اندازهٔ فایل %1$s است — 2 مگابایت نخست در حالت فقط‌خواندنی نمایش داده می‌شود.</string>
-    <string name="ui_editor_not_utf8_banner">این فایل متن UTF-8 نیست، بنابراین فقط‌خواندنی باز می‌شود: ذخیره آن در اینجا نویسه‌های خاصش را خراب می‌کند.</string>
+    <string name="ui_editor_not_utf8_banner">این فایل متن %1$s نیست، بنابراین فقط‌خواندنی باز می‌شود: ذخیره آن در اینجا نویسه‌های خاصش را خراب می‌کند.</string>
     <string name="ui_editor_unsaved_title">تغییرات ذخیره شود؟</string>
     <string name="ui_editor_unsaved_body">%1$s ویرایش‌های ذخیره‌نشده دارد.</string>
     <string name="ui_editor_discard">صرف‌نظر</string>

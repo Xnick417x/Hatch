@@ -7,6 +7,7 @@ import io.github.xnick417x.hatch.files.ClipContent
 import io.github.xnick417x.hatch.files.FileItem
 import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.OperationState
+import io.github.xnick417x.hatch.files.PackResume
 import io.github.xnick417x.hatch.files.Volume
 
 internal sealed interface FolderContent {
@@ -90,6 +91,8 @@ internal sealed interface BrowserDialog {
         val initialSplitBytes: Long? = null,
         val initialSolid: Boolean = false,
     ) : BrowserDialog
+    // A ZIP whose pack stopped, with the files it already took.
+    data class StoppedZip(val zipPath: String) : BrowserDialog
     data class ConfirmCompressOverwrite(
         val sources: List<String>,
         val name: String,
@@ -138,7 +141,7 @@ internal val FileOperation.kind: OperationKind
         is FileOperation.Trash -> OperationKind.TRASH
         is FileOperation.Restore -> OperationKind.RESTORE
         is FileOperation.EmptyTrash -> OperationKind.EMPTY_TRASH
-        is FileOperation.Compress -> OperationKind.COMPRESS
+        is FileOperation.Compress -> if (resume == PackResume.RESTORE) OperationKind.EXTRACT else OperationKind.COMPRESS
         is FileOperation.ExtractExtra -> if (picks != null) OperationKind.COPY else OperationKind.EXTRACT
     }
 

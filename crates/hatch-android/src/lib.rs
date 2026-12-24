@@ -418,7 +418,7 @@ pub extern "system" fn Java_io_github_xnick417x_hatch_engine_NativeBridge_compre
     op_id: jlong,
 ) -> jstring {
     let req = string(&mut env, &request);
-    let out = guarded(|| bridge::reply(compress::compress_run(&req, op_id)));
+    let out = guarded(|| bridge::reply(compress::compress_run(&req, op_id).map(|_| compress::op_notes(op_id))));
     give(&mut env, out)
 }
 

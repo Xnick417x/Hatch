@@ -37,7 +37,7 @@
     <string name="ui_editor_stats">%1$d 行 · %2$d 個字元 · %3$s</string>
     <string name="ui_editor_truncated_badge">前 2 MB</string>
     <string name="ui_editor_truncated_banner">檔案大小為 %1$s — 以唯讀模式顯示前 2 MB。</string>
-    <string name="ui_editor_not_utf8_banner">這個檔案不是 UTF-8 文字，因此以唯讀模式開啟：在此儲存會損毀其中的特殊字元。</string>
+    <string name="ui_editor_not_utf8_banner">這個檔案不是 %1$s 文字，因此以唯讀模式開啟：在此儲存會損毀其中的特殊字元。</string>
     <string name="ui_editor_unsaved_title">要儲存變更嗎？</string>
     <string name="ui_editor_unsaved_body">%1$s 有尚未儲存的編輯內容。</string>
     <string name="ui_editor_discard">捨棄</string>

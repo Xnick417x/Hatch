@@ -14,6 +14,7 @@ import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.NetworkServer
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.OperationStatus
+import io.github.xnick417x.hatch.files.PackResume
 import io.github.xnick417x.hatch.files.StandardFolder
 import io.github.xnick417x.hatch.files.Volume
 import io.github.xnick417x.hatch.files.VolumeKind
@@ -101,7 +102,7 @@ private fun OperationState.toWork(): WorkItem.Operation {
         is FileOperation.Trash -> OperationType.TRASH to o.paths.size
         is FileOperation.Restore -> OperationType.RESTORE to o.items.size
         is FileOperation.EmptyTrash -> OperationType.EMPTY_TRASH to o.items.size
-        is FileOperation.Compress -> OperationType.COMPRESS to o.sources.size
+        is FileOperation.Compress -> (if (o.resume == PackResume.RESTORE) OperationType.EXTRACT else OperationType.COMPRESS) to o.sources.size
         is FileOperation.ExtractExtra -> OperationType.EXTRACT to 1
     }
     return WorkItem.Operation(type = type, count = count, status = status, currentName = currentName, fraction = fraction)

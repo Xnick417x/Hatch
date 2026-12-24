@@ -37,7 +37,7 @@
     <string name="ui_editor_stats">%1$d줄 · %2$d자 · %3$s</string>
     <string name="ui_editor_truncated_badge">처음 2MB</string>
     <string name="ui_editor_truncated_banner">파일 크기는 %1$s입니다. 읽기 전용 모드로 처음 2MB를 표시합니다.</string>
-    <string name="ui_editor_not_utf8_banner">이 파일은 UTF-8 텍스트가 아니므로 읽기 전용으로 열립니다. 여기서 저장하면 특수 문자가 손상될 수 있습니다.</string>
+    <string name="ui_editor_not_utf8_banner">이 파일은 %1$s 텍스트가 아니므로 읽기 전용으로 열립니다. 여기서 저장하면 특수 문자가 손상될 수 있습니다.</string>
     <string name="ui_editor_unsaved_title">변경사항을 저장할까요?</string>
     <string name="ui_editor_unsaved_body">%1$s에 저장하지 않은 수정사항이 있습니다.</string>
     <string name="ui_editor_discard">삭제</string>

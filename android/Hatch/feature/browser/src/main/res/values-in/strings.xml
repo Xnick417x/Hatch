@@ -133,6 +133,11 @@
     <string name="browser_compress_delete_source">Hapus sumber setelah kompresi</string>
     <string name="browser_compress_separate_archives">Buat arsip terpisah untuk setiap item</string>
     <string name="browser_compress_separate_hint">Membuat %1$d arsip %2$s terpisah di folder ini.</string>
+    <string name="browser_stopped_zip_title">ZIP belum selesai</string>
+    <string name="browser_stopped_zip_body">“%1$s” belum selesai. File yang sudah dikemas kini hanya ada di sini.</string>
+    <string name="browser_stopped_zip_continue">Lanjutkan mengemas</string>
+    <string name="browser_stopped_zip_restore">Kembalikan file</string>
+    <string name="browser_stopped_zip_finish">Selesaikan apa adanya</string>
     <string name="browser_compress_overwrite_title">Arsip sudah ada</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” sudah ada di folder ini. Timpa atau ganti nama?</string>
     <string name="browser_compress_overwrite_body_many">%1$d arsip sudah ada di folder ini. Timpa atau ganti nama?</string>

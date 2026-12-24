@@ -143,6 +143,11 @@
     <string name="browser_compress_delete_source">Excluir origem após compactar</string>
     <string name="browser_compress_separate_archives">Criar um arquivo compactado separado para cada item</string>
     <string name="browser_compress_separate_hint">Cria %1$d arquivos compactados %2$s separados nesta pasta.</string>
+    <string name="browser_stopped_zip_title">ZIP inacabado</string>
+    <string name="browser_stopped_zip_body">“%1$s” não foi concluído. Os arquivos compactados até agora estão só aqui.</string>
+    <string name="browser_stopped_zip_continue">Continuar compactando</string>
+    <string name="browser_stopped_zip_restore">Devolver os arquivos</string>
+    <string name="browser_stopped_zip_finish">Concluir como está</string>
     <string name="browser_compress_overwrite_title">O arquivo compactado já existe</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” já existe nesta pasta. Sobrescrever ou renomear?</string>
     <string name="browser_compress_overwrite_body_many">%1$d arquivos compactados já existem nesta pasta. Sobrescrevê-los ou renomear?</string>

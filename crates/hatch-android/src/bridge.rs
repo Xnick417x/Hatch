@@ -738,8 +738,29 @@ fn run_of_file(own: &Path, file: &std::fs::File) -> Option<PathBuf> {
     let ino = file.metadata().ok()?.ino();
     std::fs::read_dir(own.parent()?).ok()?.flatten().map(|e| e.path()).find(|dir| {
         let recorded = std::fs::read(dir.join("identity")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
-        dir != own && recorded.and_then(|v| v.get("file")?.as_u64()) == Some(ino) && began(dir).is_some()
+        let Some(recorded) = recorded.filter(|v| dir != own && v["file"].as_u64() == Some(ino)) else { return false };
+        began(dir).is_some_and(|name| holds_sample(file, &recorded, &Paths::held(Path::new(&name), dir)))
     })
+}
+
+// File numbers are used again, so the bytes the run left alone must still be there too.
+fn holds_sample(file: &std::fs::File, recorded: &Value, paths: &Paths) -> bool {
+    use sha2::Digest;
+    use std::os::unix::fs::FileExt;
+    let Some(near) = recorded.get("near") else { return true };
+    let (Some(at), Some(len)) = (near["at"].as_u64(), near["len"].as_u64()) else { return true };
+    // Larger than any sample the engine takes.
+    if len > 1 << 20 {
+        return true;
+    }
+    let mut bytes = vec![0; len as usize];
+    if file.read_exact_at(&mut bytes, at).is_err() {
+        // Only a run that got to the end cuts these bytes away.
+        let head = std::fs::read(&paths.journal).ok();
+        let journal = head.and_then(|b| serde_json::Deserializer::from_slice(&b).into_iter::<Value>().next()?.ok());
+        return journal.is_some_and(|j| j["done"] == json!(true));
+    }
+    near["sha256"] == json!(sha2::Sha256::digest(&bytes).to_vec())
 }
 
 // The progress folder of the archive at `link`, named after it.
@@ -870,7 +891,7 @@ pub fn task_run_with(request: &Request, twins: bool, state: &TaskState, listener
 
 fn task_run_inner(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
     #[cfg(all(feature = "openrar", not(feature = "rar")))]
-    if let Request::Extract { archive, held: None, .. } = request
+    if let Request::Extract { archive, held: None, .. } | Request::Test { archive, .. } = request
         && crate::foss_rar::is_rar(archive)
     {
         run_rar(request, state, listener);
@@ -959,21 +980,18 @@ fn task_run_inner(request: &Request, state: &TaskState, listener: &mut dyn Liste
     state.running.store(false, Ordering::Release);
 }
 
-// A RAR extract with openrar: the archive is kept, updates as the engine sends them.
+// A RAR extract or test with openrar: the archive is kept whatever was asked, updates as the engine sends them.
 #[cfg(all(feature = "openrar", not(feature = "rar")))]
 fn run_rar(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
     use hatchzip_driver::{Detail, Failure};
-    let Request::Extract { archive, output, keep_free, keep_archive, password, here, .. } = request else { return };
+    let (Request::Extract { archive, password, .. } | Request::Test { archive, password }) = request else { return };
     let send = |listener: &mut dyn Listener, u: Update| listener.update(&update_json(&u).to_string());
     let fail = |listener: &mut dyn Listener, message: String, detail: Option<Detail>| {
         send(listener, Update::Failed(Failure { message, resumable: false, detail }))
     };
-    let cancelled = "Extraction cancelled. The archive was not modified.".to_string();
+    let what = if matches!(request, Request::Test { .. }) { "Test" } else { "Extraction" };
+    let cancelled = format!("{what} cancelled. The archive was not modified.");
     send(listener, Update::Checking);
-    if !keep_archive {
-        let why = format!("{}. Turn on \"Keep the archive\" to extract it", crate::foss_rar::KEEP_ONLY);
-        return fail(listener, sentence(&why), Some(Detail::Unsupported));
-    }
     let (primary, _) = crate::foss_rar::volumes(archive);
     let mut typed = password.clone();
     let mut asked = false;
@@ -998,6 +1016,24 @@ fn run_rar(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
     if asked && let Some(p) = &typed {
         send(listener, Update::Unlocked(p.clone()));
     }
+    let counters = &state.counters;
+    let on_bytes = |n: u64| {
+        if counters.stop.load(Ordering::Relaxed) {
+            return Err(std::io::Error::other("Cancelled"));
+        }
+        counters.done.fetch_add(n, Ordering::Relaxed);
+        Ok(())
+    };
+    let Request::Extract { output, keep_free, here, .. } = request else {
+        counters.total.store(reader.entries().iter().map(|e| e.size).sum(), Ordering::Relaxed);
+        counters.done.store(0, Ordering::Relaxed);
+        send(listener, Update::Verifying);
+        return match crate::foss_rar::test_all(&reader, &on_bytes) {
+            Ok(()) => send(listener, Update::Tested(reader.entries().len())),
+            Err(_) if counters.stop.load(Ordering::Relaxed) => send(listener, Update::Paused),
+            Err(e) => fail(listener, sentence(&format!("{e:#}")), Detail::of(&e)),
+        };
+    };
     let single_root = Tree::from_items(reader.entries().iter().map(|e| (e.path.as_str(), e.dir, false, 0, None)))
         .list("")
         .is_some_and(|top| top.len() == 1);
@@ -1023,20 +1059,15 @@ fn run_rar(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
             None => return fail(listener, cancelled, None),
         }
     };
-    let counters = &state.counters;
     counters.total.store(needed, Ordering::Relaxed);
     counters.done.store(0, Ordering::Relaxed);
     counters.archive.store(0, Ordering::Relaxed);
     listener.update(&working_unsaved(&out).to_string());
-    let on_bytes = |n: u64| {
-        if counters.stop.load(Ordering::Relaxed) {
-            return Err(std::io::Error::other("Cancelled"));
-        }
-        counters.done.fetch_add(n, Ordering::Relaxed);
-        Ok(())
-    };
     match crate::foss_rar::extract_all(&reader, &out, &choices, &on_bytes) {
-        Ok(_) => send(listener, Update::Extracted { output: out, keep: true }),
+        Ok((_, refused)) => match crate::foss_rar::left_out(&refused) {
+            Some(why) => fail(listener, sentence(&why), None),
+            None => send(listener, Update::Extracted { output: out, keep: true }),
+        },
         Err(_) if counters.stop.load(Ordering::Relaxed) => send(listener, Update::Paused),
         Err(e) => fail(listener, sentence(&format!("{e:#}")), Detail::of(&e)),
     }

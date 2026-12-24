@@ -101,7 +101,7 @@ pub(crate) fn extract_selected(
     picks: &[(String, PathBuf)],
     on_bytes: &dyn Fn(u64) -> io::Result<()>,
 ) -> Result<u64> {
-    let mut count = 0u64;
+    let (mut count, mut refused) = (0u64, Vec::new());
     for (path, dest) in picks {
         let want = normalize(path);
         if want.is_empty() {
@@ -111,16 +111,30 @@ pub(crate) fn extract_selected(
         for e in reader.entries() {
             let name = normalize(&e.path);
             let target = if name == want {
-                Some(dest.clone())
+                dest.clone()
             } else {
-                name.strip_prefix(&prefix).and_then(|rest| safe_dest(dest, rest))
+                let Some(rest) = name.strip_prefix(&prefix) else { continue };
+                let Some(target) = safe_dest(dest, rest) else {
+                    refused.push(e.path.clone());
+                    continue;
+                };
+                target
             };
-            let Some(target) = target else { continue };
             write(reader, e, &target, on_bytes)?;
             count += 1;
         }
     }
-    Ok(count)
+    match left_out(&refused) {
+        Some(why) => bail!(why),
+        None => Ok(count),
+    }
+}
+
+// Says which items stayed in the archive because of where their names lead.
+pub(crate) fn left_out(refused: &[String]) -> Option<String> {
+    let first = refused.first()?;
+    let more = if refused.len() > 1 { format!(" and {} more", refused.len() - 1) } else { String::new() };
+    Some(format!("Everything else was extracted, but {first}{more} was left out: its name leads outside the folder"))
 }
 
 // Everything under out, as the replace answer says; returns what was written and what was refused.
@@ -165,6 +179,21 @@ fn beside(path: &Path) -> PathBuf {
 
 // One item, with its bytes counted as they come out.
 fn write(reader: &Reader, e: &RarEntry, dest: &Path, on_bytes: &dyn Fn(u64) -> io::Result<()>) -> Result<()> {
+    counted(on_bytes, |progress, stopped| reader.extract(e, dest, progress, stopped))
+}
+
+// Reads every file and checks it, writing nothing.
+pub(crate) fn test_all(reader: &Reader, on_bytes: &dyn Fn(u64) -> io::Result<()>) -> Result<()> {
+    for e in reader.entries().iter().filter(|e| !e.dir && e.link.is_none()) {
+        on_bytes(0)?;
+        counted(on_bytes, |progress, stopped| reader.test(e, progress, stopped))?;
+    }
+    Ok(())
+}
+
+type Read<'a> = &'a mut dyn FnMut(u64, u64);
+
+fn counted(on_bytes: &dyn Fn(u64) -> io::Result<()>, run: impl FnOnce(Read, &dyn Fn() -> bool) -> Result<()>) -> Result<()> {
     let mut last = 0u64;
     let stop = std::cell::Cell::new(false);
     let mut progress = |done: u64, _total: u64| {
@@ -173,5 +202,5 @@ fn write(reader: &Reader, e: &RarEntry, dest: &Path, on_bytes: &dyn Fn(u64) -> i
         }
         last = last.max(done);
     };
-    reader.extract(e, dest, &mut progress, &|| stop.get() || on_bytes(0).is_err())
+    run(&mut progress, &|| stop.get() || on_bytes(0).is_err())
 }

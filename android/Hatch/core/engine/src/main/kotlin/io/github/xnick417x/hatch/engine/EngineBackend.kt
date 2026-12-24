@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -97,7 +98,8 @@ interface EngineBackend {
     fun compressProgress(id: Long): Pair<Long, Long> = 0L to 0L
     fun compressStop(id: Long) = Unit
     fun compressFree(id: Long) = Unit
-    fun compressRun(requestJson: String, opId: Long): Result<Boolean> = Result.failure(UnsupportedOperationException("native compressor unavailable"))
+    // Gives the files a finished ZIP left out or did not delete, each with why.
+    fun compressRun(requestJson: String, opId: Long): Result<List<String>> = Result.failure(UnsupportedOperationException("native compressor unavailable"))
     fun extractExtra(archive: String, outputDir: String, opId: Long, layer: Boolean = false): Result<String> = Result.failure(UnsupportedOperationException("native extractor unavailable"))
     // The complete files of a cut-off or damaged ZIP; the archive is only read.
     fun salvageZip(archive: String, outputDir: String): Result<Recovered> = Result.failure(UnsupportedOperationException("recovery unavailable"))
@@ -193,8 +195,8 @@ class NativeEngineBackend : EngineBackend {
 
     override fun compressFree(id: Long) = NativeBridge.compressFree(id)
 
-    override fun compressRun(requestJson: String, opId: Long): Result<Boolean> =
-        decodeReply(NativeBridge.compressRun(requestJson, opId)) { true }
+    override fun compressRun(requestJson: String, opId: Long): Result<List<String>> =
+        decodeReply(NativeBridge.compressRun(requestJson, opId), ListSerializer(String.serializer()))
 
     override fun extractExtra(archive: String, outputDir: String, opId: Long, layer: Boolean): Result<String> =
         decodeReply(NativeBridge.extractExtra(archive, outputDir, opId, layer)) {

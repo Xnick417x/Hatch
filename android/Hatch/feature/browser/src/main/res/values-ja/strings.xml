@@ -133,6 +133,11 @@
     <string name="browser_compress_delete_source">圧縮後に元のファイルを削除</string>
     <string name="browser_compress_separate_archives">項目ごとに別々のアーカイブを作成</string>
     <string name="browser_compress_separate_hint">このフォルダに %1$d 個の %2$s アーカイブを個別に作成します。</string>
+    <string name="browser_stopped_zip_title">未完了の ZIP</string>
+    <string name="browser_stopped_zip_body">「%1$s」は完了していません。これまでに圧縮したファイルは、今はこの中にしかありません。</string>
+    <string name="browser_stopped_zip_continue">圧縮を続ける</string>
+    <string name="browser_stopped_zip_restore">ファイルを元に戻す</string>
+    <string name="browser_stopped_zip_finish">このまま完了する</string>
     <string name="browser_compress_overwrite_title">アーカイブがすでにあります</string>
     <string name="browser_compress_overwrite_body_one">このフォルダに「%1$s」がすでにあります。上書きしますか、名前を変更しますか？</string>
     <string name="browser_compress_overwrite_body_many">このフォルダに %1$d 個のアーカイブがすでにあります。上書きしますか、名前を変更しますか？</string>

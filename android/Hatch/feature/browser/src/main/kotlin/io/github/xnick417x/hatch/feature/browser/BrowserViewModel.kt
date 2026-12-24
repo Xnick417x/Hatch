@@ -31,6 +31,7 @@ import io.github.xnick417x.hatch.files.NetworkRepository
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.OperationStatus
 import io.github.xnick417x.hatch.files.OperationsRepository
+import io.github.xnick417x.hatch.files.PackResume
 import io.github.xnick417x.hatch.files.RootAccess
 import io.github.xnick417x.hatch.files.SortOrder
 import io.github.xnick417x.hatch.files.VolumeRepository
@@ -509,6 +510,12 @@ internal class BrowserViewModel(
             show(BrowserMessage.Renaming(item.name))
             return
         }
+        val stopped = if (deps.engineAvailable) Archives.stoppedZip(item.path) else null
+        if (stopped != null) {
+            // While it is still being packed, Tasks shows it.
+            if (!operations.touches(item.path) && !operations.touches(stopped)) _state.update { it.copy(dialog = BrowserDialog.StoppedZip(stopped)) }
+            return
+        }
         if (!item.isDirectory && !(item.isArchive && deps.engineAvailable)) recordFile(item.path)
         when {
             item.isDirectory -> navigate(item.path)
@@ -521,6 +528,12 @@ internal class BrowserViewModel(
             deps.engineAvailable && mimeTypeOf(item.name) == "application/octet-stream" -> openUnknown(item.path)
             else -> launch(item.path)
         }
+    }
+
+    // Goes on with a stopped ZIP, ends it as it is, or puts its files back.
+    fun resumeZip(zipPath: String, how: PackResume) {
+        dismissDialog()
+        enqueue(FileOperation.Compress(sources = listOf(zipPath + Archives.PACKING), zipPath = zipPath, resume = how))
     }
 
     // A file only Shizuku can read opens as a copy; only the newest is kept.
@@ -1414,7 +1427,7 @@ internal class BrowserViewModel(
         val message = when (op.status) {
             OperationStatus.DONE -> when (val o = op.operation) {
                 is FileOperation.Trash -> BrowserMessage.Trashed(o.paths.size, o.paths)
-                is FileOperation.Compress -> BrowserMessage.Compressed(o.resultPath())
+                is FileOperation.Compress -> if (o.resume == PackResume.RESTORE) BrowserMessage.Done(kind, 1) else BrowserMessage.Compressed(o.resultPath())
                 else -> BrowserMessage.Done(kind, o.itemCount)
             }
             OperationStatus.FAILED ->

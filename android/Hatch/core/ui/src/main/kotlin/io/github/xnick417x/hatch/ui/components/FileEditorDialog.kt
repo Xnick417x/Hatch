@@ -168,7 +168,7 @@ data class EditorLoaded(
     val truncated: Boolean,
     val writable: Boolean,
     val error: String? = null,
-    // Not UTF-8: read-only, since saving would mangle characters.
+    // Not text in [charset]: read-only, since saving would mangle characters.
     val notUtf8: Boolean = false,
     val charset: java.nio.charset.Charset = Charsets.UTF_8,
     // Saved again with the byte order mark it was read with.
@@ -228,7 +228,7 @@ private suspend fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, no
         val cs = charset ?: mark?.first ?: Charsets.UTF_8
         val skip = mark?.second ?: 0
         val text = String(bytes, skip, offset - skip, cs)
-        val notUtf8 = charset == null && mark == null && !truncated && !isStrictUtf8(bytes, offset)
+        val notUtf8 = !truncated && !isTextIn(cs, bytes, skip, offset - skip)
         EditorLoaded(
             content = text,
             totalBytes = total,
@@ -242,13 +242,6 @@ private suspend fun loadLocalEditorFile(path: String, forceReadOnly: Boolean, no
         EditorLoaded("", 0, false, false, e.message ?: cantRead)
     }
 }
-
-private fun isStrictUtf8(bytes: ByteArray, length: Int): Boolean = runCatching {
-    Charsets.UTF_8.newDecoder()
-        .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
-        .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
-        .decode(java.nio.ByteBuffer.wrap(bytes, 0, length))
-}.isSuccess
 
 private suspend fun saveLocalEditorFile(path: String, content: String, charset: java.nio.charset.Charset = Charsets.UTF_8, bom: Boolean = false): Result<Unit> = runCatching {
     val target = File(path)
@@ -331,6 +324,8 @@ fun FileEditorDialog(
     var textSize by remember { mutableFloatStateOf(EditorRecents.textSize(editorContext)) }
     // The encoding to read the file in; null means UTF-8 or its byte order mark.
     var openAs by remember { mutableStateOf<java.nio.charset.Charset?>(null) }
+    // Goes up to read the file again, even the same one in the same encoding.
+    var reload by remember { mutableIntStateOf(0) }
     // The encoding the next save writes, which Convert can change.
     var encoding by remember(current.key) { mutableStateOf(Charsets.UTF_8) }
     var bom by remember(current.key) { mutableStateOf(false) }
@@ -353,13 +348,27 @@ fun FileEditorDialog(
         lines.let { st -> if (st == null) value.text != savedText else st.version != linesSaved })
     val query = remember(findQuery, matchCase, wholeWord, useRegex) { FindQuery(findQuery, matchCase, wholeWord, useRegex) }
     val pattern = if (showFind && !htmlPreview) query.pattern else null
-    val matches = remember(value.text, pattern, lines) {
-        if (lines == null && pattern != null) findRanges(value.text, pattern) else emptyList()
-    }
-    val lineMatches = remember(lines, lines?.edits, pattern) {
+    var found by remember(current.key) { mutableStateOf(Found()) }
+    LaunchedEffect(current.key, value.text, pattern, lines, lines?.edits) {
         val st = lines
-        if (st != null && pattern != null) findInLines(st.doc.lines, pattern) else emptyList()
+        val text = if (st == null) value.text else null
+        val edits = st?.edits ?: -1
+        if (pattern == null) {
+            found = Found()
+            return@LaunchedEffect
+        }
+        // Half-typed patterns can be slow, so they wait for a pause in typing.
+        if (query.regex) delay(150)
+        val inLines = st?.doc?.lines?.toList()
+        found = searchAside { stopped ->
+            if (inLines != null) Found(pattern, null, edits, lines = findInLines(inLines, pattern, stopped = stopped))
+            else Found(pattern, text, edits, ranges = findRanges(text.orEmpty(), pattern, stopped = stopped))
+        } ?: Found(pattern, text, edits, failed = true)
     }
+    val matches = found.ranges
+    val lineMatches = found.lines
+    fun foundIsCurrent(): Boolean = found.pattern === pattern &&
+        lines.let { if (it != null) found.edits == it.edits else found.text == value.text }
     val matchCount = if (lines != null) lineMatches.size else matches.size
     val writable = loaded?.writable == true && !htmlPreview
     val savedLabel = stringResource(R.string.ui_editor_saved)
@@ -399,7 +408,7 @@ fun FileEditorDialog(
 
     // The setting can arrive while the file loads.
     val lineModeNow by rememberUpdatedState(lineMode)
-    LaunchedEffect(current.key, openAs) {
+    LaunchedEffect(current.key, openAs, reload) {
         val src = current
         val charset = openAs
         val result = when (src) {
@@ -531,6 +540,7 @@ fun FileEditorDialog(
                 onSuccess = {
                     EditorRecents.put(editorContext, path, top)
                     openAs = cs
+                    reload += 1
                     current = EditorSource.LocalFile(path)
                     onSaved()
                     snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_saved_as, File(path).name))
@@ -544,6 +554,7 @@ fun FileEditorDialog(
         showRecents = false
         val go = {
             openAs = null
+            reload += 1
             current = EditorSource.LocalFile(entry.path)
         }
         if (dirty) afterConfirm = go else go()
@@ -555,6 +566,7 @@ fun FileEditorDialog(
         val go = {
             (current as? EditorSource.LocalFile)?.let { EditorRecents.put(editorContext, it.path, topLine()) }
             openAs = charset
+            reload += 1
         }
         if (dirty) afterConfirm = go else go()
     }
@@ -567,6 +579,7 @@ fun FileEditorDialog(
     }
 
     fun jumpToMatch(index: Int) {
+        if (!foundIsCurrent()) return
         val st = lines
         if (st != null) {
             if (lineMatches.isEmpty()) return
@@ -587,8 +600,9 @@ fun FileEditorDialog(
     }
 
     // After a replace, the next match is the first one past it.
-    LaunchedEffect(lineMatches, matches) {
+    LaunchedEffect(found) {
         val (line, column) = resumeAt ?: return@LaunchedEffect
+        if (!foundIsCurrent()) return@LaunchedEffect
         resumeAt = null
         val next = if (lines != null) {
             lineMatches.indexOfFirst { it.line > line || (it.line == line && it.start >= column) }
@@ -600,6 +614,7 @@ fun FileEditorDialog(
 
     fun replaceCurrent() {
         val re = pattern ?: return
+        if (!foundIsCurrent()) return
         val with = query.replacement(replaceWith)
         val st = lines
         if (st != null) {
@@ -627,17 +642,27 @@ fun FileEditorDialog(
         val re = pattern ?: return
         val with = query.replacement(replaceWith)
         val st = lines
-        val n = if (st != null) {
-            st.replaceAll(re, with)
-        } else {
-            val (text, k) = replaceAllIn(value.text, re, with)
-            if (k > 0) {
-                textHistory.before(null) { value }
-                value = TextFieldValue(text, TextRange(value.selection.start.coerceAtMost(text.length)))
+        val before = value.text
+        val version = st?.version
+        val inLines = st?.doc?.lines?.toList()
+        scope.launch {
+            val done = searchAside { stopped ->
+                if (inLines != null) replaceInLines(inLines, re, with, stopped) else replaceAllIn(before, re, with).let { (text, k) -> listOf(text) to k }
             }
-            k
+            // Typing went on meanwhile, so the answer is for older text.
+            if (lines !== st || st?.version != version || (st == null && value.text != before)) return@launch
+            if (done == null) {
+                snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_bad_pattern))
+                return@launch
+            }
+            val (out, n) = done
+            if (n > 0 && st != null) st.setReplaced(out)
+            if (n > 0 && st == null) {
+                textHistory.before(null) { value }
+                value = TextFieldValue(out[0], TextRange(value.selection.start.coerceAtMost(out[0].length)))
+            }
+            snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_replaced, n))
         }
-        scope.launch { snackbar.showFastSnackbar(editorContext.getString(R.string.ui_editor_replaced, n)) }
     }
 
     fun goToLine(n: Int) {
@@ -876,7 +901,7 @@ fun FileEditorDialog(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 8.dp)) {
                             Text(
-                                text = stringResource(R.string.ui_editor_not_utf8_banner),
+                                text = stringResource(R.string.ui_editor_not_utf8_banner, encodingLabel(info.charset, false)),
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                             )
@@ -908,7 +933,7 @@ fun FileEditorDialog(
                             lines?.mark = null
                         },
                         position = if (matchCount == 0) "0" else "${matchIndex.coerceAtMost(matchCount - 1) + 1}/$matchCount",
-                        invalid = query.invalid,
+                        invalid = query.invalid || found.failed,
                         matchCase = matchCase,
                         onMatchCase = { matchCase = it },
                         wholeWord = wholeWord,
@@ -971,7 +996,7 @@ fun FileEditorDialog(
                         listState = listState,
                         hScroll = hScroll,
                         syntax = if (highlight) syntax else null,
-                        findPattern = pattern,
+                        found = found.byLine,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {

@@ -277,6 +277,13 @@ object Archives {
         ".hatchzip-state-0", ".hatchzip-state-1", ".hatchzip-state-0.tmp", ".hatchzip-state-1.tmp",
     )
 
+    // A ZIP still being packed with its sources removed; its journal is beside it.
+    const val PACKING = ".hatchzip-packing"
+
+    // The ZIP an unfinished pack was making, or null for any other file.
+    fun stoppedZip(path: String): String? =
+        path.removeSuffix(PACKING).takeIf { it != path && java.io.File("$it.hatchzip-pack").exists() }
+
     // HatchZip's own side files, hidden from listings.
     fun isSideFile(name: String): Boolean =
         name.endsWith(".hatchzip-part") || progressSuffixes.any { name.endsWith(it) }

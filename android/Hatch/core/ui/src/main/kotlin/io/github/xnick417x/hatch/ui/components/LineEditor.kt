@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import io.github.xnick417x.hatch.ui.R
+import java.text.BreakIterator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -166,7 +167,13 @@ class LineEditorState(text: String) {
     fun step(forward: Boolean) {
         val i = active
         if (i < 0) return
-        val at = field.selection.end + if (forward) 1 else -1
+        val now = field.selection.end
+        // A whole character at a time, as an emoji takes several places.
+        val letters = BreakIterator.getCharacterInstance().apply { setText(field.text) }
+        val at = when {
+            forward -> if (now >= field.text.length) now + 1 else letters.following(now)
+            else -> if (now <= 1) 0 else letters.preceding(now)
+        }
         when {
             at < 1 && i > 0 -> activate(i - 1, doc.lines[i - 1].length)
             at > field.text.length && i < doc.lines.lastIndex -> activate(i + 1, 0)
@@ -232,22 +239,13 @@ class LineEditorState(text: String) {
         return end
     }
 
-    // Returns how many were replaced.
-    fun replaceAll(re: Regex, with: String): Int {
-        val out = ArrayList<String>(doc.lines.size)
-        var n = 0
-        for (line in doc.lines) {
-            val (text, k) = replaceAllIn(line, re, with)
-            out += if (k > 0) text else line
-            n += k
-        }
-        if (n == 0) return 0
+    // Puts in the lines replaceInLines made from these.
+    fun setReplaced(out: List<String>) {
         change(null)
         active = -1
         mark = null
         for (i in out.indices) if (out[i] !== doc.lines[i]) doc.lines[i] = out[i]
         changed()
-        return n
     }
 
     fun undo() = restore(history.undo(snap()))
@@ -275,7 +273,7 @@ fun LineEditorPane(
     listState: LazyListState,
     hScroll: ScrollState,
     syntax: Syntax?,
-    findPattern: Regex?,
+    found: Map<Int, List<IntRange>>,
     modifier: Modifier = Modifier,
 ) {
     val lines = state.doc.lines
@@ -311,9 +309,8 @@ fun LineEditorPane(
     fun styled(i: Int, text: String): AnnotatedString {
         if (text.isEmpty()) return AnnotatedString(" ")
         val spans = syntax?.line(text, starts.getOrElse(i) { LineState.NONE })?.first.orEmpty()
-        val found = findPattern?.let { findRanges(text, it, 500) }.orEmpty()
         val current = state.mark?.takeIf { it.line == i && it.end > it.start }?.let { it.start until it.end }
-        return styledLine(text, spans, styles, found, foundStyle, current, currentStyle)
+        return styledLine(text, spans, styles, found[i].orEmpty().take(500), foundStyle, current, currentStyle)
     }
     Box(modifier) {
         Box(if (wrap) Modifier.fillMaxSize() else Modifier.fillMaxSize().horizontalScroll(hScroll)) {
@@ -348,7 +345,7 @@ fun LineEditorPane(
                         val rowModifier = Modifier.weight(1f).padding(start = 8.dp)
                         if (current && state.picked.isEmpty()) {
                             val start = starts.getOrElse(i) { LineState.NONE }
-                            val look = remember(syntax, start, findPattern, state.mark, styles) {
+                            val look = remember(syntax, start, found[i], state.mark, styles) {
                                 VisualTransformation { t ->
                                     // The mark is not drawn: a fallback font for it makes the line taller.
                                     val shown = styled(i, t.text.drop(1))
@@ -372,7 +369,7 @@ fun LineEditorPane(
                             var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
                             val text = lines[i]
                             val start = starts.getOrElse(i) { LineState.NONE }
-                            val shown = remember(text, start, syntax, findPattern, state.mark, styles) { styled(i, text) }
+                            val shown = remember(text, start, syntax, found[i], state.mark, styles) { styled(i, text) }
                             Text(
                                 text = shown,
                                 style = textStyle,

@@ -39,7 +39,7 @@
     <string name="ui_editor_stats">%1$d lignes · %2$d caractères · %3$s</string>
     <string name="ui_editor_truncated_badge">2 premiers Mo</string>
     <string name="ui_editor_truncated_banner">Le fichier fait %1$s : affichage des 2 premiers Mo en lecture seule.</string>
-    <string name="ui_editor_not_utf8_banner">Ce fichier n\'est pas du texte UTF-8 ; il s\'ouvre donc en lecture seule : l\'enregistrer ici endommagerait ses caractères spéciaux.</string>
+    <string name="ui_editor_not_utf8_banner">Ce fichier n\'est pas du texte %1$s ; il s\'ouvre donc en lecture seule : l\'enregistrer ici endommagerait ses caractères spéciaux.</string>
     <string name="ui_editor_unsaved_title">Enregistrer les modifications ?</string>
     <string name="ui_editor_unsaved_body">%1$s contient des modifications non enregistrées.</string>
     <string name="ui_editor_discard">Abandonner</string>

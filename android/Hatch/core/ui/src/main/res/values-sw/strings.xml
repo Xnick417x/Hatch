@@ -38,7 +38,7 @@
     <string name="ui_editor_stats">Mistari %1$d · herufi %2$d · %3$s</string>
     <string name="ui_editor_truncated_badge">MB 2 za kwanza</string>
     <string name="ui_editor_truncated_banner">Faili ina ukubwa wa %1$s — inaonyesha MB 2 za kwanza katika hali ya kusoma tu.</string>
-    <string name="ui_editor_not_utf8_banner">Faili hii si maandishi ya UTF-8, kwa hivyo inafunguka kwa kusoma tu: kuihifadhi hapa kungeharibu herufi zake maalum.</string>
+    <string name="ui_editor_not_utf8_banner">Faili hii si maandishi ya %1$s, kwa hivyo inafunguka kwa kusoma tu: kuihifadhi hapa kungeharibu herufi zake maalum.</string>
     <string name="ui_editor_unsaved_title">Hifadhi mabadiliko?</string>
     <string name="ui_editor_unsaved_body">%1$s ina mabadiliko ambayo hayajahifadhiwa.</string>
     <string name="ui_editor_discard">Tupa</string>

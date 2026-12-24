@@ -133,6 +133,11 @@
     <string name="browser_compress_delete_source">압축 후 원본 삭제</string>
     <string name="browser_compress_separate_archives">항목마다 별도의 압축 파일 만들기</string>
     <string name="browser_compress_separate_hint">이 폴더에 %2$s 압축 파일 %1$d개를 따로 만듭니다.</string>
+    <string name="browser_stopped_zip_title">완료되지 않은 ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” 압축이 완료되지 않았습니다. 지금까지 압축된 파일은 이 안에만 있습니다.</string>
+    <string name="browser_stopped_zip_continue">압축 계속하기</string>
+    <string name="browser_stopped_zip_restore">파일 되돌리기</string>
+    <string name="browser_stopped_zip_finish">이대로 완료</string>
     <string name="browser_compress_overwrite_title">압축 파일이 이미 있습니다</string>
     <string name="browser_compress_overwrite_body_one">이 폴더에 \"%1$s\"이(가) 이미 있습니다. 덮어쓰거나 이름을 바꾸시겠습니까?</string>
     <string name="browser_compress_overwrite_body_many">이 폴더에 압축 파일 %1$d개가 이미 있습니다. 덮어쓰거나 이름을 바꾸시겠습니까?</string>

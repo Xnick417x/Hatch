@@ -148,6 +148,11 @@
     <string name="browser_compress_delete_source">Удалить исходные файлы после сжатия</string>
     <string name="browser_compress_separate_archives">Создать отдельный архив для каждого объекта</string>
     <string name="browser_compress_separate_hint">В этой папке будет создано отдельных архивов (%2$s): %1$d.</string>
+    <string name="browser_stopped_zip_title">Незавершённый ZIP</string>
+    <string name="browser_stopped_zip_body">Создание «%1$s» не завершено. Уже упакованные файлы теперь есть только здесь.</string>
+    <string name="browser_stopped_zip_continue">Продолжить упаковку</string>
+    <string name="browser_stopped_zip_restore">Вернуть файлы на место</string>
+    <string name="browser_stopped_zip_finish">Завершить как есть</string>
     <string name="browser_compress_overwrite_title">Архив уже существует</string>
     <string name="browser_compress_overwrite_body_one">Файл «%1$s» уже есть в этой папке. Перезаписать его или переименовать?</string>
     <string name="browser_compress_overwrite_body_many">Архивы в этой папке уже существуют (%1$d). Перезаписать их или переименовать?</string>

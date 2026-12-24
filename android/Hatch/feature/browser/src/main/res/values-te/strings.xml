@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">కంప్రెస్ చేశాక మూలాన్ని తొలగించండి</string>
     <string name="browser_compress_separate_archives">ప్రతి అంశానికి విడిగా ఆర్కైవ్‌ను సృష్టించండి</string>
     <string name="browser_compress_separate_hint">ఈ ఫోల్డర్‌లో %1$d విడి %2$s ఆర్కైవ్‌లను సృష్టిస్తుంది.</string>
+    <string name="browser_stopped_zip_title">పూర్తి కాని ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” పూర్తి కాలేదు. ఇప్పటివరకు ప్యాక్ చేసిన ఫైల్‌లు ఇప్పుడు ఇందులో మాత్రమే ఉన్నాయి.</string>
+    <string name="browser_stopped_zip_continue">ప్యాక్ చేయడం కొనసాగించండి</string>
+    <string name="browser_stopped_zip_restore">ఫైల్‌లను తిరిగి ఉంచండి</string>
+    <string name="browser_stopped_zip_finish">ఉన్నట్టుగా ముగించండి</string>
     <string name="browser_compress_overwrite_title">ఆర్కైవ్ ఇప్పటికే ఉంది</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” ఈ ఫోల్డర్‌లో ఇప్పటికే ఉంది. ఓవర్‌రైట్ చేయాలా లేదా పేరు మార్చాలా?</string>
     <string name="browser_compress_overwrite_body_many">ఈ ఫోల్డర్‌లో %1$d ఆర్కైవ్‌లు ఇప్పటికే ఉన్నాయి. వాటిని ఓవర్‌రైట్ చేయాలా లేదా పేరు మార్చాలా?</string>

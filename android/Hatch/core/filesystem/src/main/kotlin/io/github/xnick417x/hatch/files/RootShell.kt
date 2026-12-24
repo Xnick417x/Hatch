@@ -17,6 +17,9 @@ internal data class RootResult(val status: Int, val output: String) {
 
 // The shell Shizuku lends. Short commands share one; long ones get their own.
 internal object RootShell {
+    // Starts a process; tests use a plain shell here.
+    internal var starter: (List<String>) -> Process = ShizukuAccess::start
+
     private val lock = Any()
     private var session: Session? = null
 
@@ -64,7 +67,7 @@ internal object RootShell {
     private fun open(): Session {
         session?.close()
         session = null
-        return Session(ShizukuAccess.start(listOf("sh"))).also { session = it }
+        return Session(starter(listOf("sh"))).also { session = it }
     }
 
     private fun send(s: Session, script: String, timeoutMs: Long): RootResult {
@@ -140,7 +143,7 @@ internal object RootShell {
     internal fun writtenBytes(io: String): Long? =
         io.lineSequence().firstOrNull { it.startsWith("wchar:") }?.substringAfter(':')?.trim()?.toLongOrNull()
 
-    private fun launch(command: String): Process = ShizukuAccess.start(listOf("sh", "-c", command))
+    private fun launch(command: String): Process = starter(listOf("sh", "-c", command))
 
     // Starts [command] in its own shell, for reading a file out byte for byte.
     fun stream(command: String): Process {

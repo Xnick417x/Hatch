@@ -673,6 +673,33 @@ fn a_paused_archive_shared_again_under_a_new_link_continues() {
     assert!(bridge::progress_of(&first).unwrap().is_null());
 }
 
+#[test]
+fn another_archive_with_a_paused_runs_file_number_starts_its_own() {
+    use std::os::unix::fs::MetadataExt;
+    let dir = tempfile::tempdir().unwrap();
+    let (archive, _) = make_zip(dir.path(), "game.zip", None);
+    let first = format!("content://test/old{}", dir.path().display());
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &first, &archive, &dir.path().join("out"), None), true, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("paused"), "{:?}", r.updates);
+
+    // Written over in place, as a new download can get a deleted file's number.
+    let number = std::fs::metadata(&archive).unwrap().ino();
+    let mut zip = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
+    zip.start_file("new.txt", zip::write::SimpleFileOptions::default()).unwrap();
+    std::io::Write::write_all(&mut zip, &vec![b'n'; 5000]).unwrap();
+    zip.finish().unwrap();
+    assert_eq!(std::fs::metadata(&archive).unwrap().ino(), number);
+
+    let new = format!("content://test/new{}", dir.path().display());
+    let out = dir.path().join("out2");
+    let mut r = Recorder::default();
+    run_held(&held_request("extract", &new, &archive, &out, None), false, &mut r);
+    assert_eq!(r.types().last().map(String::as_str), Some("extracted"), "{:?}", r.updates);
+    assert_eq!(std::fs::read(out.join("new.txt")).unwrap().len(), 5000);
+    assert!(bridge::progress_of(&first).unwrap().is_object());
+}
+
 fn one_file_stream(dir: &Path, format: &str, name: &str) -> (PathBuf, Vec<u8>) {
     let src = dir.join("game.img");
     let data: Vec<u8> = (0..3_000_000usize).map(|n| (n * 7 % 251) as u8).collect();

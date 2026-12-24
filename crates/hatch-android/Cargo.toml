@@ -27,6 +27,7 @@ lz4_flex = "0.14.0"
 lzma-rust2 = { version = "0.26.0", default-features = false, features = ["std", "optimization", "encoder", "xz"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.11.1"
 sevenz-rust2 = { version = "0.27.0", default-features = false, features = ["compress", "aes256", "bzip2", "deflate", "zstd"] }
 tar.workspace = true
 zip.workspace = true

@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">Quelle nach dem Komprimieren löschen</string>
     <string name="browser_compress_separate_archives">Für jedes Element ein eigenes Archiv erstellen</string>
     <string name="browser_compress_separate_hint">Erstellt %1$d separate %2$s-Archive in diesem Ordner.</string>
+    <string name="browser_stopped_zip_title">Unvollständiges ZIP</string>
+    <string name="browser_stopped_zip_body">„%1$s“ wurde nicht fertiggestellt. Die bisher gepackten Dateien sind jetzt nur noch hier.</string>
+    <string name="browser_stopped_zip_continue">Weiter packen</string>
+    <string name="browser_stopped_zip_restore">Dateien zurücklegen</string>
+    <string name="browser_stopped_zip_finish">So abschließen</string>
     <string name="browser_compress_overwrite_title">Archiv existiert bereits</string>
     <string name="browser_compress_overwrite_body_one">„%1$s“ existiert bereits in diesem Ordner. Überschreiben oder umbenennen?</string>
     <string name="browser_compress_overwrite_body_many">%1$d Archive existieren bereits in diesem Ordner. Überschreiben oder umbenennen?</string>

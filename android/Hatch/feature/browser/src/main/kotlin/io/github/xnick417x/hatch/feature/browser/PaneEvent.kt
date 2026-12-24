@@ -4,6 +4,7 @@ import io.github.xnick417x.hatch.data.ViewMode
 import io.github.xnick417x.hatch.files.ArchiveEncryption
 import io.github.xnick417x.hatch.files.ArchiveFormat
 import io.github.xnick417x.hatch.files.FileItem
+import io.github.xnick417x.hatch.files.PackResume
 import io.github.xnick417x.hatch.files.SortOrder
 
 // Everything the pane's UI can ask for. The stateful wrapper routes each one.
@@ -55,6 +56,7 @@ internal sealed interface PaneEvent {
         val removeSources: Boolean = false,
         val solid: Boolean = false,
     ) : PaneEvent
+    data class ResumeZip(val zipPath: String, val how: PackResume) : PaneEvent
     data class RenameCompress(val dialog: BrowserDialog.ConfirmCompressOverwrite) : PaneEvent
     // The compress dialog's delete and separate ticks become the Settings defaults.
     data class RememberCompress(val after: Boolean, val during: Boolean, val separate: Boolean) : PaneEvent

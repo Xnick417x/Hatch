@@ -45,6 +45,8 @@ pub struct CompressState {
     pub done: AtomicU64,
     pub total: AtomicU64,
     pub stop: AtomicBool,
+    // Files a finished pack left out or did not delete, each with why.
+    pub notes: Mutex<Vec<String>>,
 }
 
 impl CompressState {
@@ -64,6 +66,7 @@ pub fn op_new() -> i64 {
         done: AtomicU64::new(0),
         total: AtomicU64::new(0),
         stop: AtomicBool::new(false),
+        notes: Mutex::default(),
     });
     OPS.lock().unwrap_or_else(|e| e.into_inner()).insert(id, state);
     id
@@ -85,6 +88,10 @@ pub fn op_stop(id: i64) {
     }
 }
 
+pub fn op_notes(id: i64) -> Vec<String> {
+    std::mem::take(&mut *state_for(id).notes.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
 pub fn op_free(id: i64) {
     OPS.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
 }
@@ -99,6 +106,7 @@ pub(crate) fn state_for(id: i64) -> Arc<CompressState> {
                 done: AtomicU64::new(0),
                 total: AtomicU64::new(0),
                 stop: AtomicBool::new(false),
+                notes: Mutex::default(),
             })
         })
 }
@@ -159,6 +167,9 @@ pub struct CompressRequest {
     // RAR only: all files in one compressed stream.
     #[serde(default)]
     pub solid: bool,
+    // For a ZIP whose pack stopped: "continue", "finish" as it is, or "restore" its files.
+    #[serde(default)]
+    pub resume: Option<String>,
 }
 
 fn default_level() -> i32 {
@@ -496,6 +507,76 @@ fn items_of(sources: &[String]) -> Result<(PathBuf, Vec<String>)> {
     Ok((folder.ok_or_else(|| anyhow!("no source files provided"))?.to_path_buf(), items))
 }
 
+// The folder and items of the stopped pack into `output`, from its journal's first line.
+fn stopped_pack(output: &Path) -> Result<Option<(PathBuf, Option<Vec<String>>)>> {
+    use hatchzip_core::pack::remove::JOURNAL_SUFFIX;
+    #[derive(Deserialize)]
+    struct Head {
+        source: PathBuf,
+        items: Option<Vec<String>>,
+    }
+    let mut journal = output.as_os_str().to_owned();
+    journal.push(JOURNAL_SUFFIX);
+    let file = match File::open(&journal) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(e).context("reading the progress of this ZIP"),
+    };
+    let head = serde_json::Deserializer::from_reader(BufReader::new(file)).into_iter::<Head>().next();
+    let head = head.ok_or_else(|| anyhow!("the progress of this ZIP is empty"))?.context("reading the progress of this ZIP")?;
+    Ok(Some((head.source, head.items)))
+}
+
+const PACK_KEEP_FREE: u64 = 256 << 20;
+
+// Goes on with a stopped pack, ends it as a normal ZIP, or puts its files back.
+fn resume_pack(output: &Path, how: &str, state: &Arc<CompressState>) -> Result<bool> {
+    use hatchzip_core::pack::{Method, remove};
+    let Some((source, items)) = stopped_pack(output)? else {
+        bail!("{} has no unfinished compression to go on with", output.display())
+    };
+    let known = |e: anyhow::Error| {
+        if format!("{e:#}").contains("has no record") {
+            return anyhow!("Hatch has no record of starting this ZIP. \"Finish as it is\" still makes a normal ZIP of the files in it");
+        }
+        e
+    };
+    match how {
+        "continue" => {
+            // The method is only for a new pack; this one keeps its own.
+            let opts = remove::Options { method: Method::Store, encrypt: false, keep_free: PACK_KEEP_FREE, keep_hard_links: false, drop_metadata: false, allow_sparse: false };
+            let plan = match items {
+                Some(items) => remove::plan_items(&source, &items, output, &opts),
+                None => remove::plan(&source, output, &opts),
+            };
+            run_pack(plan.map_err(known)?, state)
+        }
+        "finish" => remove::finish(output, None, &state.stop).map(|_| true),
+        "restore" => {
+            let mut work = output.as_os_str().to_owned();
+            work.push(remove::WORK_SUFFIX);
+            state.total.store(std::fs::metadata(&work).map_or(0, |m| m.len()), Ordering::Relaxed);
+            let mut progress = || {
+                let state = state.clone();
+                hatchzip_core::engine::Progress {
+                    on_bytes: Box::new(move |n| {
+                        state.done.fetch_add(n, Ordering::Relaxed);
+                    }),
+                    on_commit: Box::new(|_| {}),
+                }
+            };
+            match remove::restore(output, None, None, PACK_KEEP_FREE, &state.stop, &mut progress).map_err(known)? {
+                remove::RestoreOutcome::Finished(done) => {
+                    state.notes.lock().unwrap_or_else(|e| e.into_inner()).extend(done.warning);
+                    Ok(true)
+                }
+                remove::RestoreOutcome::Paused => bail!("Stopped. Put the files back again to go on"),
+            }
+        }
+        other => bail!("unknown way to go on with a ZIP: {other}"),
+    }
+}
+
 // Upstream's pack: each batch is written, flushed and read back before its files go.
 fn pack_removing(req: &CompressRequest, output: &Path, state: &CompressState) -> Result<bool> {
     use hatchzip_core::pack::{Method, remove};
@@ -503,14 +584,23 @@ fn pack_removing(req: &CompressRequest, output: &Path, state: &CompressState) ->
         bail!("deleting files as they are added needs a plain ZIP");
     }
     let method = match req.level { l if l <= 0 => Method::Store, l => Method::Deflate(l.clamp(1, 9) as u32) };
-    let opts = remove::Options { method, encrypt: false, keep_free: 256 << 20, keep_hard_links: false, drop_metadata: false, allow_sparse: false };
+    let opts = remove::Options { method, encrypt: false, keep_free: PACK_KEEP_FREE, keep_hard_links: false, drop_metadata: false, allow_sparse: false };
     let plan = match req.sources.as_slice() {
         [source] if Path::new(source).is_dir() => remove::plan(Path::new(source), output, &opts)?,
         sources => {
             let (folder, items) = items_of(sources)?;
+            if stopped_pack(output)?.is_some_and(|(_, packed)| packed.as_ref() != Some(&items)) {
+                let name = output.file_name().unwrap_or_default().to_string_lossy();
+                bail!("An unfinished ZIP with this name is here. Tap {name}{} in Files to continue it or put its files back", remove::WORK_SUFFIX);
+            }
             remove::plan_items(&folder, &items, output, &opts)?
         }
     };
+    run_pack(plan, state)
+}
+
+fn run_pack(plan: hatchzip_core::pack::remove::Plan, state: &CompressState) -> Result<bool> {
+    use hatchzip_core::pack::remove;
     state.total.store(plan.bytes, Ordering::Relaxed);
     let mut read = |n: u64| {
         state.done.fetch_add(n, Ordering::Relaxed);
@@ -518,18 +608,26 @@ fn pack_removing(req: &CompressRequest, output: &Path, state: &CompressState) ->
     let mut committed = |_: u64| {};
     let mut progress = remove::Progress { read: &mut read, committed: &mut committed };
     match remove::run(plan, None, &state.stop, &mut progress)? {
-        remove::Outcome::Finished(_) => Ok(true),
-        remove::Outcome::Paused => bail!("Stopped. Compress the same folder to the same ZIP again to go on"),
+        remove::Outcome::Finished(report) => {
+            let left = report.left.iter().map(|(name, why)| format!("{name} is not in the ZIP: {why}"));
+            let kept = report.kept.iter().map(|(name, why)| format!("{name} was not deleted: {why}"));
+            state.notes.lock().unwrap_or_else(|e| e.into_inner()).extend(left.chain(kept));
+            Ok(true)
+        }
+        remove::Outcome::Paused => bail!("Stopped. Tap the unfinished ZIP in Files to go on"),
     }
 }
 
 pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
     let req: CompressRequest =
         serde_json::from_str(request_json).context("invalid compression request")?;
+    let output = PathBuf::from(&req.output);
+    if let Some(how) = &req.resume {
+        return resume_pack(&output, how, &state_for(op_id));
+    }
     if req.sources.is_empty() {
         bail!("no source files provided");
     }
-    let output = PathBuf::from(&req.output);
     if req.remove_sources {
         return pack_removing(&req, &output, &state_for(op_id));
     }
@@ -1129,6 +1227,94 @@ pub fn extract_compressed_tar_fallback(
 mod tests {
     use super::*;
 
+    fn hatchzip_state() {
+        static STATE: std::sync::Once = std::sync::Once::new();
+        STATE.call_once(|| {
+            let state = tempfile::tempdir().unwrap().keep();
+            hatchzip_core::session::set_state_dir(state);
+        });
+    }
+
+    // 600 picked files packed with removal, stopped after the first batch of 512.
+    fn stopped_pack_in(dir: &Path) -> PathBuf {
+        use hatchzip_core::pack::{Method, remove};
+        hatchzip_state();
+        let names: Vec<String> = (0..600).map(|i| format!("{i:03}.txt")).collect();
+        for name in &names {
+            std::fs::write(dir.join(name), name).unwrap();
+        }
+        let out = dir.join("out.zip");
+        let opts = remove::Options { method: Method::Store, encrypt: false, keep_free: 0, keep_hard_links: false, drop_metadata: false, allow_sparse: false };
+        let plan = remove::plan_items(dir, &names, &out, &opts).unwrap();
+        let stop = AtomicBool::new(false);
+        let mut read = |_: u64| {};
+        let mut committed = |_: u64| stop.store(true, Ordering::Relaxed);
+        let mut progress = remove::Progress { read: &mut read, committed: &mut committed };
+        assert!(matches!(remove::run(plan, None, &stop, &mut progress).unwrap(), remove::Outcome::Paused));
+        out
+    }
+
+    fn resume(out: &Path, how: &str) -> Result<bool> {
+        compress_run(&serde_json::json!({ "sources": [], "output": out, "format": "zip", "resume": how }).to_string(), -1)
+    }
+
+    #[test]
+    fn a_stopped_pack_goes_on_ends_or_is_put_back() {
+        for how in ["continue", "finish", "restore"] {
+            let dir = tempfile::tempdir().unwrap();
+            let out = stopped_pack_in(dir.path());
+            let loose = || std::fs::read_dir(dir.path()).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "txt")).count();
+            let before = loose();
+            assert!(before > 0 && before < 600, "{before} left");
+            resume(&out, how).unwrap();
+            assert!(!dir.path().join("out.zip.hatchzip-packing").exists() && !dir.path().join("out.zip.hatchzip-pack").exists(), "{how}");
+            let expected = match how { "continue" => 0, "finish" => before, _ => 600 };
+            assert_eq!(loose(), expected, "{how}");
+            assert_eq!(out.exists(), how != "restore");
+            let mut zip = (how != "restore").then(|| zip::ZipArchive::new(File::open(&out).unwrap()).unwrap());
+            for i in 0..600 {
+                let name = format!("{i:03}.txt");
+                let mut got = String::new();
+                match zip.as_mut().and_then(|z| z.by_name(&name).ok()) {
+                    Some(mut f) => drop(f.read_to_string(&mut got).unwrap()),
+                    None => got = std::fs::read_to_string(dir.path().join(&name)).unwrap(),
+                }
+                assert_eq!(got, name, "{how}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_file_the_pack_could_not_delete_is_named() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        hatchzip_state();
+        let locked = dir.path().join("locked");
+        std::fs::create_dir(&locked).unwrap();
+        std::fs::write(locked.join("a.txt"), "a").unwrap();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let id = op_new();
+        let request = serde_json::json!({ "sources": [locked], "output": dir.path().join("out.zip"), "format": "zip", "removeSources": true });
+        let ran = compress_run(&request.to_string(), id);
+        let notes = op_notes(id);
+        op_free(id);
+        let _ = std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755));
+        ran.unwrap();
+        assert_eq!(notes.len(), 1, "{notes:?}");
+        assert!(notes[0].contains("a.txt was not deleted: "), "{notes:?}");
+        assert!(locked.join("a.txt").exists());
+    }
+
+    #[test]
+    fn other_files_are_not_packed_into_a_stopped_zip() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = stopped_pack_in(dir.path());
+        let request = serde_json::json!({ "sources": [dir.path().join("599.txt")], "output": out, "format": "zip", "removeSources": true });
+        let refused = compress_run(&request.to_string(), -1).unwrap_err().to_string();
+        assert!(refused.contains("out.zip.hatchzip-packing"), "{refused}");
+        assert!(dir.path().join("599.txt").exists());
+    }
+
     // A stopped reader must not report Interrupted, or cancel hangs.
     #[test]
     fn stopped_reader_ends_io_copy() {
@@ -1138,6 +1324,7 @@ mod tests {
                 done: AtomicU64::new(0),
                 total: AtomicU64::new(0),
                 stop: AtomicBool::new(true),
+                notes: Mutex::default(),
             });
             let mut reader = ProgressReader::new(&[7u8; 64][..], state);
             let _ = tx.send(io::copy(&mut reader, &mut io::sink()).is_err());
@@ -1472,6 +1659,7 @@ mod tests {
             overwrite: true,
             split: None,
             remove_sources: false,
+            resume: None,
             solid: false,
         };
         write_zip(&zip_out, &entries, 5_000_000_000, &req, &state).unwrap();

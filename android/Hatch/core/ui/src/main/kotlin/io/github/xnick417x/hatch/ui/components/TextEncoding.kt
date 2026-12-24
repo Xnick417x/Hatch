@@ -1,5 +1,6 @@
 package io.github.xnick417x.hatch.ui.components
 
+import java.nio.ByteBuffer
 import java.nio.CharBuffer
 import java.nio.charset.Charset
 import java.nio.charset.CodingErrorAction
@@ -27,6 +28,14 @@ fun bomBytes(charset: Charset): ByteArray = when (charset) {
     Charsets.UTF_16BE -> byteArrayOf(0xFE.toByte(), 0xFF.toByte())
     else -> ByteArray(0)
 }
+
+// Whether every byte decodes in [charset], so saving can write them all back.
+fun isTextIn(charset: Charset, bytes: ByteArray, from: Int, length: Int): Boolean = runCatching {
+    charset.newDecoder()
+        .onMalformedInput(CodingErrorAction.REPORT)
+        .onUnmappableCharacter(CodingErrorAction.REPORT)
+        .decode(ByteBuffer.wrap(bytes, from, length))
+}.isSuccess
 
 // Throws CharacterCodingException when a character doesn't fit.
 fun encodeText(text: String, charset: Charset, bom: Boolean): ByteArray {

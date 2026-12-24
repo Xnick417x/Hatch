@@ -1,5 +1,6 @@
 package io.github.xnick417x.hatch.ui.components
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,7 +109,9 @@ class EditorToolsTest {
     fun lineStateReplacesAndKeepsCrLf() {
         val st = LineEditorState("a1\r\nb1\r\na2")
         val q = FindQuery("\\d", regex = true)
-        assertEquals(3, st.replaceAll(q.pattern!!, q.replacement("#")))
+        val (out, n) = replaceInLines(st.doc.lines.toList(), q.pattern!!, q.replacement("#"))
+        assertEquals(3, n)
+        st.setReplaced(out)
         assertEquals("a#\r\nb#\r\na#", st.doc.text())
         st.setEnding("\n")
         assertEquals("a#\nb#\na#", st.doc.text())
@@ -184,6 +187,16 @@ class EditorToolsTest {
     }
 
     @Test
+    fun bytesThatDoNotFitTheEncodingAreNoticed() {
+        val latin = "café".toByteArray(Charsets.ISO_8859_1)
+        assertFalse(isTextIn(Charsets.UTF_8, latin, 0, latin.size))
+        assertTrue(isTextIn(Charsets.ISO_8859_1, latin, 0, latin.size))
+        val marked = encodeText("é", Charsets.UTF_8, bom = true) + 0xE9.toByte()
+        assertFalse(isTextIn(Charsets.UTF_8, marked, 3, marked.size - 3))
+        assertFalse(isTextIn(Charsets.UTF_16LE, "abc".toByteArray(), 0, 3))
+    }
+
+    @Test
     fun aCharacterTheEncodingLacksIsRefused() {
         val latin = java.nio.charset.Charset.forName("ISO-8859-1")
         assertEquals(listOf(0x63, 0xE9), encodeText("cé", latin, bom = false).map { it.toInt() and 0xFF })
@@ -202,5 +215,26 @@ class EditorToolsTest {
         assertEquals(1 to 0, st.cursor())
         st.step(forward = false)
         assertEquals(0 to 3, st.cursor())
+    }
+
+    @Test
+    fun `a pattern that never ends or runs out of stack is given up`() = runBlocking {
+        val slow = FindQuery("(x+x+)+\\1y", regex = true).pattern!!
+        val began = System.nanoTime()
+        assertNull(searchAside(limitMs = 300) { findRanges("x".repeat(60), slow, stopped = it) })
+        assertTrue((System.nanoTime() - began) / 1_000_000 < 5_000)
+        val deep = FindQuery("(a|b)*c", regex = true).pattern!!
+        assertNull(searchAside { findRanges("ab".repeat(500_000), deep, stopped = it) })
+        assertEquals(listOf(0..0), searchAside { findRanges("a", FindQuery("a").pattern!!, stopped = it) })
+    }
+
+    @Test
+    fun `arrows step over a whole emoji and on to the next line`() {
+        val st = LineEditorState("a\uD83D\uDE00e\u0301b\nc")
+        st.activate(0, 0)
+        val columns = List(5) { st.step(forward = true); st.cursor() }
+        assertEquals(listOf(0 to 1, 0 to 3, 0 to 5, 0 to 6, 1 to 0), columns)
+        val back = List(6) { st.step(forward = false); st.cursor() }
+        assertEquals(listOf(0 to 6, 0 to 5, 0 to 3, 0 to 1, 0 to 0, 0 to 0), back)
     }
 }

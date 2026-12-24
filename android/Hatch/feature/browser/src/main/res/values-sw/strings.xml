@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">Futa chanzo baada ya kubana</string>
     <string name="browser_compress_separate_archives">Unda kumbukumbu tofauti kwa kila kipengee</string>
     <string name="browser_compress_separate_hint">Huunda kumbukumbu %1$d tofauti za %2$s katika folda hii.</string>
+    <string name="browser_stopped_zip_title">ZIP haijakamilika</string>
+    <string name="browser_stopped_zip_body">“%1$s” haikukamilika. Faili zilizopakiwa hadi sasa zimo humu pekee.</string>
+    <string name="browser_stopped_zip_continue">Endelea kupakia</string>
+    <string name="browser_stopped_zip_restore">Rudisha faili</string>
+    <string name="browser_stopped_zip_finish">Kamilisha ilivyo</string>
     <string name="browser_compress_overwrite_title">Kumbukumbu tayari ipo</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” tayari ipo katika folda hii. Kuibadilisha au kubadilisha jina?</string>
     <string name="browser_compress_overwrite_body_many">Kumbukumbu %1$d tayari zipo katika folda hii. Kuzibadilisha au kubadilisha majina?</string>

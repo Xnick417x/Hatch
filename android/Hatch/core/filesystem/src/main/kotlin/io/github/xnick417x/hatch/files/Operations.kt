@@ -115,7 +115,11 @@ private data class NativeCompressRequest(
     val split: Long? = null,
     val removeSources: Boolean = false,
     val solid: Boolean = false,
+    val resume: String? = null,
 )
+
+// What to do with a ZIP whose pack stopped: pack the rest, end it as it is, or undo it.
+enum class PackResume { CONTINUE, FINISH, RESTORE }
 
 // A compress split into parts starts at name.001.
 fun FileOperation.Compress.resultPath(): String =
@@ -148,6 +152,8 @@ sealed interface FileOperation {
         val removeSources: Boolean = false,
         // RAR only: all files in one compressed stream.
         val solid: Boolean = false,
+        // Set for a stopped pack into zipPath; its journal knows the files.
+        val resume: PackResume? = null,
     ) : FileOperation
 
     // Streams and .tar.lz4; `layer`: inner file, `salvage`: damaged ZIP, `picks`: only those.
@@ -216,7 +222,7 @@ data class OperationState(
         get() = when (val o = operation) {
             is FileOperation.Copy -> o.destination
             is FileOperation.Move -> o.destination
-            is FileOperation.Compress -> o.zipPath
+            is FileOperation.Compress -> if (o.resume == PackResume.RESTORE) File(o.zipPath).parent else o.zipPath
             is FileOperation.ExtractExtra -> o.outputDir.takeIf { o.sendTo == null }
             else -> null
         }
@@ -802,6 +808,13 @@ class LocalOperationsRepository(
         for (s in present) {
             if (within(destination, s) && RootAccess.isDirectory(s)) throw IOException(Words.get(R.string.files_err_inside_itself, File(s).name))
         }
+        RootAccess.halfExtracted(present).firstOrNull()?.let { throw IOException(Words.get(R.string.files_err_half_copy, File(it).name)) }
+        if (move) {
+            for (s in present) {
+                val folder = RootAccess.stat(s)?.let { it.isDirectory && !it.isSymlink } == true
+                if (folder && RootAccess.holdsHalfExtracted(s)) throw IOException(Words.get(R.string.files_err_holds_half_move, File(s).name))
+            }
+        }
         update(ctx.id) { it.copy(itemsTotal = present.size) }
         // A move within one partition is a rename and needs no space.
         val copied = present.filter { s -> !move || File(s).parent?.let { RootAccess.canRename(it, destination) } != true }
@@ -834,7 +847,10 @@ class LocalOperationsRepository(
         }
         var target = wanted
         var replace = false
-        val existing = RootAccess.stat(target)
+        val existing = RootAccess.lookup(target).getOrElse {
+            ctx.error("$name: ${it.message}")
+            return
+        }
         if (existing != null) {
             val srcFolder = src.isDirectory && !src.isSymlink
             val targetFolder = existing.isDirectory && !existing.isSymlink
@@ -858,6 +874,10 @@ class LocalOperationsRepository(
                 }
                 ConflictChoice.KEEP_BOTH -> target = RootAccess.uniqueName(target, srcFolder)
                 ConflictChoice.REPLACE -> when {
+                    !targetFolder && RootAccess.halfExtracted(listOf(target)).isNotEmpty() -> {
+                        ctx.error(Words.get(R.string.files_err_half_no_replace, existing.name))
+                        return
+                    }
                     // Replacing a link replaces the link, never what it points to.
                     existing.isSymlink -> RootAccess.delete(target).onFailure {
                         ctx.error(Words.get(R.string.files_err_link_in_way, existing.name))
@@ -1143,7 +1163,7 @@ class LocalOperationsRepository(
             throw IOException(Words.get(R.string.files_err_inside_deleted, target.name))
         }
         val native = backend
-        if (op.removeSources) {
+        if (op.removeSources || op.resume != null) {
             val engine = native ?: throw IOException(Words.get(R.string.files_err_no_compressor))
             compressNative(ctx, op, engine)
             return
@@ -1221,6 +1241,7 @@ class LocalOperationsRepository(
                 split = op.splitBytes,
                 removeSources = op.removeSources,
                 solid = op.solid && op.format == ArchiveFormat.RAR,
+                resume = op.resume?.name?.lowercase(),
             ),
         )
         val poller = launch {
@@ -1233,7 +1254,8 @@ class LocalOperationsRepository(
         try {
             val result = native.compressRun(payload, opId)
             currentCoroutineContext().ensureActive()
-            result.getOrThrow()
+            val notes = result.getOrThrow()
+            update(ctx.id) { it.copy(errors = it.errors + notes.take(MAX_ERRORS)) }
         } catch (e: CancellationException) {
             native.compressStop(opId)
             throw e

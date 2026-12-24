@@ -38,7 +38,7 @@
     <string name="ui_editor_stats">%1$d satır · %2$d karakter · %3$s</string>
     <string name="ui_editor_truncated_badge">İlk 2 MB</string>
     <string name="ui_editor_truncated_banner">Dosya boyutu %1$s — salt okunur modda ilk 2 MB gösteriliyor.</string>
-    <string name="ui_editor_not_utf8_banner">Bu dosya UTF-8 metin değil, bu yüzden salt okunur açıldı: burada kaydetmek özel karakterlerini bozar.</string>
+    <string name="ui_editor_not_utf8_banner">Bu dosya %1$s metin değil, bu yüzden salt okunur açıldı: burada kaydetmek özel karakterlerini bozar.</string>
     <string name="ui_editor_unsaved_title">Değişiklikler kaydedilsin mi?</string>
     <string name="ui_editor_unsaved_body">%1$s dosyasında kaydedilmemiş düzenlemeler var.</string>
     <string name="ui_editor_discard">Vazgeç</string>

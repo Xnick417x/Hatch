@@ -133,6 +133,11 @@
     <string name="browser_compress_delete_source">壓縮後刪除來源檔案</string>
     <string name="browser_compress_separate_archives">為每個項目分別建立壓縮檔</string>
     <string name="browser_compress_separate_hint">將在這個資料夾中建立 %1$d 個獨立的 %2$s 壓縮檔。</string>
+    <string name="browser_stopped_zip_title">未完成的 ZIP</string>
+    <string name="browser_stopped_zip_body">「%1$s」尚未完成。目前已壓縮的檔案只存在於此檔案中。</string>
+    <string name="browser_stopped_zip_continue">繼續壓縮</string>
+    <string name="browser_stopped_zip_restore">把檔案放回原處</string>
+    <string name="browser_stopped_zip_finish">依現狀完成</string>
     <string name="browser_compress_overwrite_title">壓縮檔已存在</string>
     <string name="browser_compress_overwrite_body_one">這個資料夾中已有「%1$s」。要覆寫還是重新命名？</string>
     <string name="browser_compress_overwrite_body_many">這個資料夾中已有 %1$d 個壓縮檔。要覆寫還是重新命名？</string>

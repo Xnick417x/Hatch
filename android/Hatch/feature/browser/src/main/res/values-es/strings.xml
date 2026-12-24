@@ -143,6 +143,11 @@
     <string name="browser_compress_delete_source">Eliminar el origen tras comprimir</string>
     <string name="browser_compress_separate_archives">Crear un archivo comprimido separado para cada elemento</string>
     <string name="browser_compress_separate_hint">Crea %1$d archivos comprimidos %2$s separados en esta carpeta.</string>
+    <string name="browser_stopped_zip_title">ZIP sin terminar</string>
+    <string name="browser_stopped_zip_body">«%1$s» no se terminó. Los archivos comprimidos hasta ahora solo están aquí.</string>
+    <string name="browser_stopped_zip_continue">Seguir comprimiendo</string>
+    <string name="browser_stopped_zip_restore">Devolver los archivos</string>
+    <string name="browser_stopped_zip_finish">Terminarlo como está</string>
     <string name="browser_compress_overwrite_title">El archivo comprimido ya existe</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” ya existe en esta carpeta. ¿Sobrescribirlo o cambiar el nombre?</string>
     <string name="browser_compress_overwrite_body_many">Ya existen %1$d archivos comprimidos en esta carpeta. ¿Sobrescribirlos o cambiar el nombre?</string>

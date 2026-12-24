@@ -74,6 +74,7 @@ import io.github.xnick417x.hatch.files.CompressionLevel
 import io.github.xnick417x.hatch.files.FileItem
 import io.github.xnick417x.hatch.files.FilesGraph
 import io.github.xnick417x.hatch.files.NameProblem
+import io.github.xnick417x.hatch.files.PackResume
 import io.github.xnick417x.hatch.ui.components.FileIcon
 import io.github.xnick417x.hatch.ui.components.FolderPickerDialog
 import io.github.xnick417x.hatch.ui.components.LoadingPane
@@ -145,6 +146,7 @@ internal fun PaneDialogs(
             },
             onDismiss = dismiss,
         )
+        is BrowserDialog.StoppedZip -> StoppedZipDialog(d.zipPath, { onEvent(PaneEvent.ResumeZip(d.zipPath, it)) }, dismiss)
         is BrowserDialog.ConfirmCompressOverwrite -> CompressOverwriteDialog(
             dialog = d,
             onOverwrite = {
@@ -614,6 +616,23 @@ private fun CompressOverwriteDialog(
         stringResource(R.string.browser_compress_overwrite_body_many, dialog.existingNames.size)
     }
     OverwriteDialog(stringResource(R.string.browser_compress_overwrite_title), body, onOverwrite, onRename, onDismiss)
+}
+
+@Composable
+private fun StoppedZipDialog(zipPath: String, onPick: (PackResume) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.browser_stopped_zip_title)) },
+        text = { Text(stringResource(R.string.browser_stopped_zip_body, nameOf(zipPath)), style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+                TextButton(onClick = { onPick(PackResume.CONTINUE) }) { Text(stringResource(R.string.browser_stopped_zip_continue)) }
+                TextButton(onClick = { onPick(PackResume.RESTORE) }) { Text(stringResource(R.string.browser_stopped_zip_restore)) }
+                TextButton(onClick = { onPick(PackResume.FINISH) }) { Text(stringResource(R.string.browser_stopped_zip_finish)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.browser_cancel)) }
+            }
+        },
+    )
 }
 
 @Composable

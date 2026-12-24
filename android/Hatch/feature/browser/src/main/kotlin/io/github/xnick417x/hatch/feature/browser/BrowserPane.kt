@@ -228,6 +228,7 @@ internal fun BrowserPane(
                 is PaneEvent.Create -> vm.create(event.name, event.folder)
                 is PaneEvent.Rename -> vm.rename(event.item, event.name, event.overwrite)
                 is PaneEvent.EditRename -> vm.editRename(event.item, event.name)
+                is PaneEvent.ResumeZip -> vm.resumeZip(event.zipPath, event.how)
                 is PaneEvent.Compress -> vm.compress(
                     event.sources,
                     event.name,

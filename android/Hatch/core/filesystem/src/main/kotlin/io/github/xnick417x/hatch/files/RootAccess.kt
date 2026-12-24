@@ -48,6 +48,7 @@ object RootAccess {
 
     // Bigger files are not copied out to be opened, so a tap can't fill the cache.
     const val MAX_COPY_BYTES: Long = 256L * 1024 * 1024
+    private const val MAX_JOURNAL = 4 shl 20
 
     // Reading.
 
@@ -65,12 +66,20 @@ object RootAccess {
     }
 
     // One file or folder read through Shizuku, or null when it doesn't exist.
-    suspend fun stat(path: String): FileItem? = withContext(Dispatchers.IO) {
-        val norm = normalize(path)
-        if (norm == "/") return@withContext FileItem("/", "/", true, 0, 0, false, false, true, false, FileKind.FOLDER)
-        val parent = parentPath(norm) ?: return@withContext null
-        val r = runCatching { RootShell.call(statScript(parent, nameOfPath(norm)), timeoutMs = 20_000) }.getOrNull() ?: return@withContext null
-        if (!r.ok) null else r.output.lineSequence().mapNotNull { parseEntry(parent, it) }.firstOrNull()
+    suspend fun stat(path: String): FileItem? = lookup(path).getOrNull()
+
+    // As [stat], but fails when Shizuku gives no answer: only null means nothing is there.
+    suspend fun lookup(path: String): Result<FileItem?> = withContext(Dispatchers.IO) {
+        runCatching {
+            val norm = normalize(path)
+            if (norm == "/") return@runCatching FileItem("/", "/", true, 0, 0, false, false, true, false, FileKind.FOLDER)
+            val parent = parentPath(norm) ?: return@runCatching null
+            val r = RootShell.call(statScript(parent, nameOfPath(norm)), timeoutMs = 20_000)
+            if (r.status == MISSING) return@runCatching null
+            val failed = Words.get(R.string.files_read_failed_named, nameOfPath(norm))
+            if (!r.ok) throw IOException(failure(r, failed))
+            r.output.lineSequence().mapNotNull { parseEntry(parent, it) }.firstOrNull() ?: throw IOException(failed)
+        }
     }
 
     suspend fun exists(path: String): Boolean = test("[ -e ${quote(path)} ] || [ -L ${quote(path)} ]")
@@ -182,7 +191,8 @@ object RootAccess {
             refuseProtected(path)
             val parent = parentPath(normalize(path)) ?: throw IOException(Words.get(R.string.files_err_cant_rename))
             val target = childPath(parent, newName)
-            val r = RootShell.call(renameScript(path, target, overwrite))
+            val caseOnly = newName.equals(nameOfPath(path), ignoreCase = true)
+            val r = RootShell.call(if (caseOnly) caseRenameScript(path, target, childPath(parent, ".hatch-rename-${System.nanoTime()}")) else renameScript(path, target, overwrite))
             if (r.status == EXISTS) throw IOException(Words.get(R.string.files_name_exists))
             if (!r.ok) throw IOException(failure(r, Words.get(R.string.files_rename_item_failed)))
             stat(target) ?: throw IOException(Words.get(R.string.files_rename_item_failed))
@@ -222,6 +232,7 @@ object RootAccess {
     suspend fun copy(source: String, target: String, replace: Boolean, onWritten: ((Long) -> Unit)? = null): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val parent = parentPath(normalize(target)) ?: throw IOException(Words.get(R.string.files_net_dest_unavailable))
+            if (!replace) refuseTaken(target)
             val into = if (replace) childPath(parent, ".${nameOfPath(target)}.hatch-copy") else target
             try {
                 // Shared storage can't hold links, so a link to a file copies the file.
@@ -246,6 +257,7 @@ object RootAccess {
             val targetParent = parentPath(normalize(target)) ?: throw IOException(Words.get(R.string.files_net_dest_unavailable))
             val sourceParent = parentPath(normalize(source)) ?: throw IOException(Words.get(R.string.files_shizuku_not_moved))
             if (canRename(sourceParent, targetParent)) {
+                if (!replace) refuseTaken(target)
                 val r = RootShell.exec("mv ${if (replace) "-f" else "-n"} -- ${quote(source)} ${quote(target)}")
                 if (!r.ok || exists(source)) throw IOException(failure(r, Words.get(R.string.files_shizuku_not_moved)))
             } else {
@@ -325,6 +337,43 @@ object RootAccess {
         val r = runCatching { RootShell.exec(command) { line -> found = line.trim().substringBefore('\t').substringBefore(' ').toLongOrNull() ?: found } }.getOrNull()
         currentCoroutineContext().ensureActive()
         return found.takeIf { r?.ok == true }
+    }
+
+    // A failed copy removes its target, so nothing may be there before it starts.
+    private suspend fun refuseTaken(target: String) {
+        if (lookup(target).getOrThrow() != null) throw IOException(Words.get(R.string.files_name_exists))
+    }
+
+    // Progress files of extracting and packing in [dir], and in its subfolders when [deep].
+    private suspend fun journals(dir: String, deep: Boolean): List<String> {
+        val inside = quote(if (dir.endsWith("/")) dir else "$dir/")
+        val depth = if (deep) "" else "-maxdepth 1 "
+        val found = ArrayList<String>()
+        val r = RootShell.exec("find $inside $depth-type f -name '*.hatchzip*'") { found += it.replace("//", "/") }
+        // Folders Shizuku can't read are named in the output; no words at all means it stopped.
+        if (!r.ok && r.output.isEmpty()) throw IOException(Words.get(R.string.files_shizuku_stopped))
+        return found
+    }
+
+    // Which of [paths] are part of a half-extracted or half-packed archive.
+    suspend fun halfExtracted(paths: List<String>): Set<String> = withContext(Dispatchers.IO) {
+        paths.groupBy { parentPath(normalize(it)) }.flatMap { (parent, files) ->
+            val journals = parent?.let { journals(it, deep = false) }.orEmpty()
+            if (journals.isEmpty()) emptyList() else files.filter { HalfExtracted.isArchive(normalize(it), journals, ::exists) && !isDirectory(it) }
+        }.toSet()
+    }
+
+    // Whether a half-extracted or half-packed archive is somewhere in the folder [dir].
+    suspend fun holdsHalfExtracted(dir: String): Boolean = withContext(Dispatchers.IO) {
+        val journals = journals(dir, deep = true)
+        journals.any { j ->
+            when {
+                j.endsWith(Archives.PACKING) -> j.removeSuffix(Archives.PACKING) + ".hatchzip-pack" in journals
+                !j.endsWith(".hatchzip") -> false
+                exists(j.removeSuffix(".hatchzip")) -> true
+                else -> HalfExtracted.unfinished(readStart(j, MAX_JOURNAL).getOrNull()?.first?.decodeToString())
+            }
+        }
     }
 
     // Stops a change to a folder the phone needs.
@@ -457,13 +506,14 @@ object RootAccess {
         printf '%s|%s|%s|%s\n' "${'$'}t" "${'$'}l" "${'$'}s" "${'$'}f"
     """.trimIndent()
 
+    // One stat reads many files at once; only links are followed one by one.
     internal fun listScript(path: String): String = """
         [ -d ${quote(path)} ] || exit $MISSING
         [ -r ${quote(path)} ] && [ -x ${quote(path)} ] || exit $DENIED
         cd -- ${quote(path)} || exit 1
-        for f in * .*; do
-        case "${'$'}f" in .|..) continue ;; esac
-        [ -e "${'$'}f" ] || [ -L "${'$'}f" ] || continue
+        find . -mindepth 1 -maxdepth 1 ! -type l -exec stat -c '%F|0|%s|%Y|%n' {} + 2>/dev/null | sed -e 's/^directory|/d|/' -e 's/^[^|]\{2,\}|/f|/' -e 's:|\./:|:'
+        find . -mindepth 1 -maxdepth 1 -type l 2>/dev/null | while IFS= read -r f; do
+        f="${'$'}{f#./}"
         $ENTRY
         done
     """.trimIndent()
@@ -486,6 +536,15 @@ object RootAccess {
         val to = quote(target)
         val taken = if (overwrite) "[ -d $to ] || { [ -d $from ] && [ -e $to ]; }" else "[ -e $to ] || [ -L $to ]"
         return "{ $taken; } && exit $EXISTS\nmv ${if (overwrite) "-f " else ""}-- $from $to"
+    }
+
+    // A name that differs only in case finds the file itself, so it goes through [temp].
+    internal fun caseRenameScript(path: String, target: String, temp: String): String {
+        val from = quote(path)
+        val to = quote(target)
+        val tmp = quote(temp)
+        val taken = "{ [ -e $to ] || [ -L $to ]; } && ! [ $from -ef $to ]"
+        return "$taken && exit $EXISTS\nmv -- $from $tmp || exit 1\nmv -- $tmp $to || { mv -- $tmp $from; exit 1; }"
     }
 
     // The first save keeps the old file as a backup that nothing will run or load.

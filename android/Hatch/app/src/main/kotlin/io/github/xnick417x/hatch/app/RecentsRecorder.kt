@@ -11,6 +11,7 @@ import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.OperationState
 import io.github.xnick417x.hatch.files.OperationStatus
 import io.github.xnick417x.hatch.files.OperationsRepository
+import io.github.xnick417x.hatch.files.PackResume
 import io.github.xnick417x.hatch.files.resultPath
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +64,7 @@ internal class RecentsRecorder(
         scope.launch {
             operations.finished.collect { op ->
                 when (val o = op.operation) {
-                    is FileOperation.Compress -> if (op.status == OperationStatus.DONE) {
+                    is FileOperation.Compress -> if (op.status == OperationStatus.DONE && o.resume != PackResume.RESTORE) {
                         val made = withContext(Dispatchers.IO) { o.resultPath() }
                         runCatching { places.recordRecent(made, isArchive = true) }
                     }

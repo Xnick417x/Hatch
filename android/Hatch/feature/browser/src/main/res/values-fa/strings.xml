@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">حذف منبع پس از فشرده‌سازی</string>
     <string name="browser_compress_separate_archives">ایجاد بایگانی جداگانه برای هر مورد</string>
     <string name="browser_compress_separate_hint">%1$d بایگانی %2$s جداگانه در این پوشه ایجاد می‌کند.</string>
+    <string name="browser_stopped_zip_title">ZIP ناتمام</string>
+    <string name="browser_stopped_zip_body">«%1$s» کامل نشد. فایل‌هایی که تاکنون فشرده شده‌اند اکنون فقط اینجا هستند.</string>
+    <string name="browser_stopped_zip_continue">ادامه فشرده‌سازی</string>
+    <string name="browser_stopped_zip_restore">بازگرداندن فایل‌ها</string>
+    <string name="browser_stopped_zip_finish">پایان دادن به همین شکل</string>
     <string name="browser_compress_overwrite_title">بایگانی از قبل وجود دارد</string>
     <string name="browser_compress_overwrite_body_one">«%1$s» از قبل در این پوشه وجود دارد. جایگزین شود یا نامش تغییر کند؟</string>
     <string name="browser_compress_overwrite_body_many">%1$d بایگانی از قبل در این پوشه وجود دارد. جایگزین شوند یا نامشان تغییر کند؟</string>

@@ -183,7 +183,7 @@ fn existing_files_are_asked_about_and_kept_or_put_beside() {
 }
 
 #[test]
-fn here_uses_the_folder_beside_and_in_place_is_refused() {
+fn here_uses_the_folder_beside_and_the_archive_always_stays() {
     let tmp = tempfile::tempdir().unwrap();
     for f in std::fs::read_dir(fixture("rar5", "")).unwrap() {
         let f = f.unwrap().path();
@@ -194,12 +194,12 @@ fn here_uses_the_folder_beside_and_in_place_is_refused() {
     extract(&arc, None, true, true, &mut rec);
     assert_eq!(rec.types.last().unwrap(), "extracted", "{:?}", rec.last);
     assert!(tmp.path().join("game/a.pak").exists());
-    let mut refused = Recorder::default();
-    extract(&arc, Some(&tmp.path().join("x")), false, false, &mut refused);
-    let last = refused.last.unwrap();
-    assert_eq!(last["type"], "failed");
-    assert!(last["message"].as_str().unwrap().contains("Keep the archive"), "{last}");
-    assert!(arc.exists() && !tmp.path().join("x").exists());
+    // The file list asks with the archive not kept unless Settings says so.
+    let mut kept = Recorder::default();
+    extract(&arc, Some(&tmp.path().join("x")), false, false, &mut kept);
+    let last = kept.last.unwrap();
+    assert_eq!((last["type"].as_str(), last["keep"].as_bool()), (Some("extracted"), Some(true)), "{last}");
+    assert!(arc.exists() && tmp.path().join("x/game/a.pak").exists());
 }
 
 #[test]
@@ -215,4 +215,62 @@ fn cancel_pauses_and_keeps_the_archive() {
     assert_eq!(rec.types.last().unwrap(), "paused", "{:?}", rec.last);
     assert_eq!(rec.saves, [serde_json::json!(false)]);
     assert!(arc.exists());
+}
+
+#[test]
+fn a_file_left_out_of_an_extract_is_named() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut rec = Recorder::default();
+    extract(&fixture("rar5-through", "set.rar"), Some(&tmp.path().join("out")), true, false, &mut rec);
+    let last = rec.last.unwrap();
+    assert_eq!(last["type"], "failed", "{last}");
+    assert!(last["message"].as_str().unwrap().contains("a/b was left out"), "{last}");
+}
+
+#[test]
+fn a_password_for_the_data_alone_is_asked_for_and_checked_first() {
+    let tmp = tempfile::tempdir().unwrap();
+    let arc = fixture("rar5-pw", "set.part1.rar");
+    let path = arc.to_str().unwrap();
+    for (typed, kind) in [(None, "password_needed"), (Some("nope".to_string()), "wrong_password")] {
+        let e = bridge::open(path, typed, 0).err().unwrap();
+        assert!(bridge::error(&e).contains(kind), "{}", bridge::error(&e));
+    }
+    assert!(bridge::open(path, Some("secret".into()), 0).unwrap().encrypted);
+    let mut rec = Recorder { passwords: vec!["nope".into(), "secret".into()], ..Default::default() };
+    extract(&arc, Some(&tmp.path().join("out")), true, false, &mut rec);
+    assert_eq!(rec.asked, [false, true]);
+    assert_eq!(rec.types, ["checking", "unlocked", "working", "extracted"], "{:?}", rec.last);
+}
+
+fn test(archive: &Path, stop: bool, rec: &mut Recorder) {
+    let request = bridge::parse_request(&serde_json::json!({ "type": "test", "archive": archive, "password": null }).to_string()).unwrap();
+    let (_, state) = bridge::task_new();
+    state.counters.stop.store(stop, Ordering::Relaxed);
+    bridge::task_run(&request, &state, rec);
+    if rec.types.last().is_some_and(|t| t == "tested") {
+        assert_eq!(state.counters.done.load(Ordering::Relaxed), state.counters.total.load(Ordering::Relaxed));
+    }
+}
+
+#[test]
+fn a_test_reads_every_file_and_finds_damage() {
+    let tmp = tempfile::tempdir().unwrap();
+    for (set, file) in [("rar5-solid", "set.part1.rar"), ("rar5-solid-one", "set.rar"), ("rar5-solid-pw", "set.part1.rar"), ("rar5-hardlink", "set.rar"), ("rar5-pw", "set.part2.rar")] {
+        let mut rec = Recorder { passwords: vec!["secret".into()], ..Default::default() };
+        test(&fixture(set, file), false, &mut rec);
+        assert_eq!(rec.types.last().unwrap(), "tested", "{set}: {:?}", rec.last);
+    }
+    let mut stopped = Recorder::default();
+    test(&fixture("rar5-solid", "set.part1.rar"), true, &mut stopped);
+    assert_eq!(stopped.types, ["checking", "verifying", "paused"]);
+    let mut bytes = std::fs::read(fixture("rar5-solid-one", "set.rar")).unwrap();
+    let middle = bytes.len() / 2;
+    bytes[middle] ^= 0xff;
+    let bad = tmp.path().join("bad.rar");
+    std::fs::write(&bad, bytes).unwrap();
+    let mut rec = Recorder::default();
+    test(&bad, false, &mut rec);
+    let last = rec.last.unwrap();
+    assert_eq!(last["type"], "failed", "{last}");
 }

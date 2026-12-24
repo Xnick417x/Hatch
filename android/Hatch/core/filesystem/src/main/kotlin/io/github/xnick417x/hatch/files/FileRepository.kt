@@ -292,7 +292,8 @@ class LocalFileRepository(
         if (shizukuParent != null && RootAccess.reaches(shizukuParent) && !RootAccess.appCanWriteIn(shizukuParent)) {
             val trimmed = newName.trim()
             if (trimmed == File(path).name) return@withContext RootAccess.stat(path)?.let { Result.success(it) } ?: Result.failure(IOException(Words.get(R.string.files_gone_named, File(path).name)))
-            nameProblem(shizukuParent, trimmed)?.takeUnless { overwrite && it == NameProblem.EXISTS }?.let { return@withContext Result.failure(IllegalArgumentException(describe(it))) }
+            val caseOnly = trimmed.equals(File(path).name, ignoreCase = true)
+            nameProblem(shizukuParent, trimmed)?.takeUnless { (overwrite || caseOnly) && it == NameProblem.EXISTS }?.let { return@withContext Result.failure(IllegalArgumentException(describe(it))) }
             return@withContext RootAccess.rename(path, trimmed, overwrite)
         }
         runCatching {

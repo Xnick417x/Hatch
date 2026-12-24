@@ -149,6 +149,11 @@
     <string name="browser_compress_delete_source">Delete source after compression</string>
     <string name="browser_compress_separate_archives">Create separate archive for each item</string>
     <string name="browser_compress_separate_hint">Creates %1$d separate %2$s archives in this folder.</string>
+    <string name="browser_stopped_zip_title">Unfinished ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” wasn\'t finished. The files packed so far are now only in here.</string>
+    <string name="browser_stopped_zip_continue">Continue packing</string>
+    <string name="browser_stopped_zip_restore">Put the files back</string>
+    <string name="browser_stopped_zip_finish">Finish as it is</string>
     <string name="browser_compress_overwrite_title">Archive already exists</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” already exists in this folder. Overwrite it or rename?</string>
     <string name="browser_compress_overwrite_body_many">%1$d archives already exist in this folder. Overwrite them or rename?</string>

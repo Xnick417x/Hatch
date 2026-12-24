@@ -38,7 +38,7 @@
     <string name="ui_editor_stats">%1$d लाइन · %2$d वर्ण · %3$s</string>
     <string name="ui_editor_truncated_badge">पहले 2 MB</string>
     <string name="ui_editor_truncated_banner">फ़ाइल %1$s की है — केवल-पढ़ने मोड में पहले 2 MB दिखाए जा रहे हैं।</string>
-    <string name="ui_editor_not_utf8_banner">यह फ़ाइल UTF-8 टेक्स्ट नहीं है, इसलिए यह केवल-पढ़ने मोड में खुलती है: यहाँ सेव करने से इसके विशेष वर्ण खराब हो जाएँगे।</string>
+    <string name="ui_editor_not_utf8_banner">यह फ़ाइल %1$s टेक्स्ट नहीं है, इसलिए यह केवल-पढ़ने मोड में खुलती है: यहाँ सेव करने से इसके विशेष वर्ण खराब हो जाएँगे।</string>
     <string name="ui_editor_unsaved_title">बदलाव सेव करें?</string>
     <string name="ui_editor_unsaved_body">%1$s में बिना सेव किए बदलाव हैं।</string>
     <string name="ui_editor_discard">छोड़ें</string>

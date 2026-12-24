@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">Sıkıştırmadan sonra kaynağı sil</string>
     <string name="browser_compress_separate_archives">Her öğe için ayrı arşiv oluştur</string>
     <string name="browser_compress_separate_hint">Bu klasörde %1$d ayrı %2$s arşivi oluşturur.</string>
+    <string name="browser_stopped_zip_title">Tamamlanmamış ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” tamamlanmadı. Şimdiye kadar paketlenen dosyalar artık yalnızca burada.</string>
+    <string name="browser_stopped_zip_continue">Paketlemeye devam et</string>
+    <string name="browser_stopped_zip_restore">Dosyaları geri koy</string>
+    <string name="browser_stopped_zip_finish">Olduğu gibi bitir</string>
     <string name="browser_compress_overwrite_title">Arşiv zaten var</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” bu klasörde zaten var. Üzerine yazılsın mı yoksa yeniden adlandırılsın mı?</string>
     <string name="browser_compress_overwrite_body_many">%1$d arşiv bu klasörde zaten var. Üzerlerine yazılsın mı yoksa yeniden adlandırılsın mı?</string>

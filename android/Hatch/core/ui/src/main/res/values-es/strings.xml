@@ -39,7 +39,7 @@
     <string name="ui_editor_stats">%1$d líneas · %2$d caracteres · %3$s</string>
     <string name="ui_editor_truncated_badge">Primeros 2 MB</string>
     <string name="ui_editor_truncated_banner">El archivo pesa %1$s: se muestran los primeros 2 MB en modo de solo lectura.</string>
-    <string name="ui_editor_not_utf8_banner">Este archivo no es texto UTF-8, así que se abre en solo lectura: guardarlo aquí dañaría sus caracteres especiales.</string>
+    <string name="ui_editor_not_utf8_banner">Este archivo no es texto %1$s, así que se abre en solo lectura: guardarlo aquí dañaría sus caracteres especiales.</string>
     <string name="ui_editor_unsaved_title">¿Guardar los cambios?</string>
     <string name="ui_editor_unsaved_body">%1$s tiene cambios sin guardar.</string>
     <string name="ui_editor_discard">Descartar</string>

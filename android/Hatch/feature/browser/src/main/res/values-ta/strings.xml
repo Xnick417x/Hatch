@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">சுருக்கிய பிறகு மூலத்தை நீக்கு</string>
     <string name="browser_compress_separate_archives">ஒவ்வொரு உருப்படிக்கும் தனிக் காப்பகத்தை உருவாக்கு</string>
     <string name="browser_compress_separate_hint">இந்தக் கோப்புறையில் %1$d தனி %2$s காப்பகங்களை உருவாக்கும்.</string>
+    <string name="browser_stopped_zip_title">முடிவடையாத ZIP</string>
+    <string name="browser_stopped_zip_body">“%1$s” முடிவடையவில்லை. இதுவரை சுருக்கப்பட்ட கோப்புகள் இப்போது இதில் மட்டுமே உள்ளன.</string>
+    <string name="browser_stopped_zip_continue">சுருக்குவதைத் தொடர்</string>
+    <string name="browser_stopped_zip_restore">கோப்புகளைத் திரும்ப வை</string>
+    <string name="browser_stopped_zip_finish">இப்படியே முடி</string>
     <string name="browser_compress_overwrite_title">காப்பகம் ஏற்கெனவே உள்ளது</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” ஏற்கெனவே இந்தக் கோப்புறையில் உள்ளது. மேலெழுதவா அல்லது மறுபெயரிடவா?</string>
     <string name="browser_compress_overwrite_body_many">%1$d காப்பகங்கள் ஏற்கெனவே இந்தக் கோப்புறையில் உள்ளன. அவற்றை மேலெழுதவா அல்லது மறுபெயரிடவா?</string>

@@ -158,6 +158,11 @@
     <string name="browser_compress_delete_source">حذف المصدر بعد الضغط</string>
     <string name="browser_compress_separate_archives">إنشاء أرشيف منفصل لكل عنصر</string>
     <string name="browser_compress_separate_hint">سيتم إنشاء %1$d أرشيف %2$s منفصل في هذا المجلد.</string>
+    <string name="browser_stopped_zip_title">ملف ZIP غير مكتمل</string>
+    <string name="browser_stopped_zip_body">لم يكتمل «%1$s». الملفات التي ضُغطت حتى الآن موجودة هنا فقط.</string>
+    <string name="browser_stopped_zip_continue">متابعة الضغط</string>
+    <string name="browser_stopped_zip_restore">إعادة الملفات إلى مكانها</string>
+    <string name="browser_stopped_zip_finish">إنهاؤه كما هو</string>
     <string name="browser_compress_overwrite_title">الأرشيف موجود بالفعل</string>
     <string name="browser_compress_overwrite_body_one">“%1$s” موجود بالفعل في هذا المجلد. هل تريد استبداله أم إعادة تسميته؟</string>
     <string name="browser_compress_overwrite_body_many">توجد %1$d أرشيفات بالفعل في هذا المجلد. هل تريد استبدالها أم إعادة تسميتها؟</string>

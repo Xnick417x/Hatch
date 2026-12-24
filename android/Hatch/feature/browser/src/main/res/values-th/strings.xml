@@ -133,6 +133,11 @@
     <string name="browser_compress_delete_source">ลบต้นฉบับหลังบีบอัด</string>
     <string name="browser_compress_separate_archives">สร้างไฟล์บีบอัดแยกสำหรับแต่ละรายการ</string>
     <string name="browser_compress_separate_hint">สร้างไฟล์บีบอัด %2$s แยกกัน %1$d ไฟล์ในโฟลเดอร์นี้</string>
+    <string name="browser_stopped_zip_title">ZIP ที่ยังไม่เสร็จ</string>
+    <string name="browser_stopped_zip_body">“%1$s” ยังไม่เสร็จ ไฟล์ที่บีบอัดไปแล้วตอนนี้อยู่ในนี้เท่านั้น</string>
+    <string name="browser_stopped_zip_continue">บีบอัดต่อ</string>
+    <string name="browser_stopped_zip_restore">นำไฟล์กลับไปไว้ที่เดิม</string>
+    <string name="browser_stopped_zip_finish">จบตามที่เป็นอยู่</string>
     <string name="browser_compress_overwrite_title">มีไฟล์บีบอัดอยู่แล้ว</string>
     <string name="browser_compress_overwrite_body_one">มี “%1$s” ในโฟลเดอร์นี้อยู่แล้ว จะเขียนทับหรือเปลี่ยนชื่อ</string>
     <string name="browser_compress_overwrite_body_many">มีไฟล์บีบอัด %1$d ไฟล์ในโฟลเดอร์นี้อยู่แล้ว จะเขียนทับหรือเปลี่ยนชื่อ</string>

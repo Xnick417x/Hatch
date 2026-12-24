@@ -138,6 +138,11 @@
     <string name="browser_compress_delete_source">I-delete ang source pagkatapos mag-compress</string>
     <string name="browser_compress_separate_archives">Gumawa ng hiwalay na archive para sa bawat item</string>
     <string name="browser_compress_separate_hint">Gagawa ng %1$d hiwalay na %2$s archive sa folder na ito.</string>
+    <string name="browser_stopped_zip_title">Hindi tapos na ZIP</string>
+    <string name="browser_stopped_zip_body">Hindi natapos ang “%1$s”. Nandito na lang ang mga file na na-pack na.</string>
+    <string name="browser_stopped_zip_continue">Ituloy ang pag-pack</string>
+    <string name="browser_stopped_zip_restore">Ibalik ang mga file</string>
+    <string name="browser_stopped_zip_finish">Tapusin nang ganito</string>
     <string name="browser_compress_overwrite_title">Mayroon nang archive</string>
     <string name="browser_compress_overwrite_body_one">Nasa folder na ito na ang “%1$s”. I-overwrite ito o palitan ang pangalan?</string>
     <string name="browser_compress_overwrite_body_many">%1$d archive ang nasa folder na ito na. I-overwrite ang mga ito o palitan ang pangalan?</string>

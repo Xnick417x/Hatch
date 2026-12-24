@@ -151,6 +151,29 @@ class EditorToolsTest {
     }
 
     @Test
+    fun shellCommandsAreColouredOnlyInShellFiles() {
+        fun words(name: String, line: String) =
+            Syntax.forName(name)!!.line(line, 0).first.filter { it.kind == Tok.KEYWORD }.map { line.substring(it.start, it.end) }
+        assertEquals(listOf("echo", "sleep", "rm"), words("a.sh", "echo hi; sleep 3; rm x"))
+        assertEquals(listOf("cd"), words(".bashrc", "cd dir"))
+        assertEquals(listOf("if", "then", "fi"), words("a.bash", "if x; then y; fi"))
+        assertEquals(emptyList<String>(), words("a.sh", "def None lambda sleeper"))
+        assertEquals(listOf("def"), words("a.py", "def sleep"))
+        // Quotes in a row don't open a long string, as they do in Python.
+        assertEquals(LineState.NONE, Syntax.forName("a.sh")!!.line("x=\"\"\"", 0).second)
+    }
+
+    @Test
+    fun aHashInsideAShellWordIsNotAComment() {
+        fun comment(name: String, line: String) =
+            Syntax.forName(name)!!.line(line, 0).first.firstOrNull { it.kind == Tok.COMMENT }?.let { line.substring(it.start, it.end) }
+        listOf("if [ \$# -lt 1 ]; then", "n=\${#name}", "p=\${path#/sdcard}", "echo a#b").forEach { assertNull(it, comment("a.sh", it)) }
+        listOf("# top", "echo hi # end", "exit;# end", "(x)# end").forEach { assertEquals(it.substring(it.indexOf('#')), comment("a.sh", it)) }
+        assertEquals("#!/bin/sh", comment("a.sh", "#!/bin/sh"))
+        assertEquals("#b", comment("a.py", "a#b"))
+    }
+
+    @Test
     fun documentFactsCountWordsBytesAndBreaks() {
         val doc = LineText.of("héllo world\r\nok\r\n")
         val f = docFacts(doc.lines, doc.ending)

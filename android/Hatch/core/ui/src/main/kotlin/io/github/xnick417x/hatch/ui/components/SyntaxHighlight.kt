@@ -46,6 +46,19 @@ private val hashWords = setOf(
     "yes", "no", "on", "off", "null",
 )
 
+// Shell words, then everyday commands; ones common in file names are left out.
+private val shellWords = setOf(
+    "if", "then", "elif", "else", "fi", "for", "in", "do", "done", "while", "until", "case", "esac", "select",
+    "function", "return", "break", "continue", "exit", "export", "local", "readonly", "declare", "typeset",
+    "set", "unset", "shift", "trap", "eval", "exec", "source", "alias", "unalias", "let", "getopts", "true",
+    "false", "echo", "printf", "read", "wait", "sleep", "cd", "pwd", "umask", "command", "which", "basename",
+    "dirname", "ls", "cp", "mv", "rm", "mkdir", "rmdir", "ln", "touch", "cat", "head", "tail", "chmod", "chown",
+    "chgrp", "stat", "find", "xargs", "grep", "sed", "awk", "cut", "sort", "uniq", "tr", "wc", "tee", "dd", "du",
+    "df", "sync", "mount", "umount", "tar", "gzip", "gunzip", "zip", "unzip", "curl", "wget", "ssh", "scp",
+    "rsync", "ps", "kill", "killall", "pkill", "su", "sudo", "uname", "date", "sha256sum", "md5sum", "am", "pm",
+    "getprop", "setprop", "logcat", "reboot",
+)
+
 private val sqlWords = setOf(
     "add", "all", "alter", "and", "as", "asc", "between", "by", "case", "check", "column", "constraint",
     "create", "database", "default", "delete", "desc", "distinct", "drop", "else", "end", "exists", "foreign",
@@ -67,6 +80,8 @@ class Syntax private constructor(
     private val words: Set<String>,
     private val ignoreCase: Boolean = false,
     private val lineComments: List<String> = emptyList(),
+    // In shell, # inside a word such as $# is not a comment.
+    private val wordComments: Boolean = false,
     private val block: Pair<String, String>? = null,
     private val quotes: String = "\"'",
     private val triple: Boolean = false,
@@ -145,7 +160,7 @@ class Syntax private constructor(
                 }
             }
             val c = s[i]
-            if (lineComments.any { startsAt(s, i, it) }) {
+            if (lineComments.any { startsAt(s, i, it) } && (!wordComments || i == 0 || s[i - 1].isWhitespace() || s[i - 1] in ";&|()")) {
                 out += TokSpan(i, n, Tok.COMMENT)
                 return LineState.NONE
             }
@@ -411,6 +426,7 @@ class Syntax private constructor(
         private val SCSS = Syntax(emptySet(), lineComments = listOf("//"), block = "/*" to "*/")
         private val JSON = Syntax(dataWords, lineComments = listOf("//"), block = "/*" to "*/", quotes = "\"", jsonKeys = true)
         private val HASH = Syntax(hashWords, lineComments = listOf("#"), triple = true)
+        private val SHELL = Syntax(shellWords, lineComments = listOf("#"), wordComments = true)
         private val DATA = Syntax(dataWords, ignoreCase = true, lineComments = listOf("#"), keys = true, sections = true)
         private val INI = Syntax(dataWords, ignoreCase = true, lineComments = listOf(";", "#"), keys = true, sections = true)
         private val SQL = Syntax(sqlWords, ignoreCase = true, lineComments = listOf("--"), block = "/*" to "*/")
@@ -425,7 +441,8 @@ class Syntax private constructor(
             put("css", CSS)
             listOf("scss", "less").forEach { put(it, SCSS) }
             listOf("json", "jsonc", "jsonl").forEach { put(it, JSON) }
-            listOf("py", "sh", "bash", "zsh", "fish", "rb", "pl", "r", "mk", "cmake", "awk", "nix", "ps1").forEach { put(it, HASH) }
+            listOf("sh", "bash", "zsh").forEach { put(it, SHELL) }
+            listOf("py", "fish", "rb", "pl", "r", "mk", "cmake", "awk", "nix", "ps1").forEach { put(it, HASH) }
             listOf("yaml", "yml", "toml", "conf", "config", "properties", "prop", "env", "desktop", "editorconfig", "gitconfig").forEach { put(it, DATA) }
             listOf("ini", "inf", "reg", "cfg").forEach { put(it, INI) }
             put("sql", SQL)
@@ -437,8 +454,8 @@ class Syntax private constructor(
         }
 
         private val byName = mapOf(
-            "makefile" to HASH, "dockerfile" to HASH, ".bashrc" to HASH, ".zshrc" to HASH, ".profile" to HASH,
-            ".bash_profile" to HASH, ".gitignore" to HASH, ".gitattributes" to HASH, ".env" to DATA,
+            "makefile" to HASH, "dockerfile" to HASH, ".bashrc" to SHELL, ".zshrc" to SHELL, ".profile" to SHELL,
+            ".bash_profile" to SHELL, ".gitignore" to HASH, ".gitattributes" to HASH, ".env" to DATA,
             ".editorconfig" to DATA, ".gitconfig" to DATA, ".tmux.conf" to HASH, "cmakelists.txt" to HASH,
         )
 

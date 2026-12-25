@@ -39,6 +39,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -1148,6 +1149,8 @@ private fun VideoPlayerPage(
                             activeTrackColor = MaterialTheme.colorScheme.primary,
                             inactiveTrackColor = Color.White.copy(alpha = 0.28f),
                         ),
+                        // Its ends reach the edges, where a swipe would go back.
+                        modifier = Modifier.systemGestureExclusion(),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),

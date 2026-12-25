@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -480,7 +481,8 @@ private fun PlayerScreen(controller: MediaController?, onCollapse: () -> Unit, o
                 },
                 valueRange = 0f..duration.toFloat().coerceAtLeast(1f),
                 enabled = duration > 0,
-                modifier = Modifier.padding(top = 16.dp),
+                // Its ends are near the edges, where a swipe would go back.
+                modifier = Modifier.padding(top = 16.dp).systemGestureExclusion(),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(formatMediaDuration((seeking ?: position).toLong()), style = MaterialTheme.typography.labelSmall)
@@ -647,7 +649,8 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                 context.startActivity(Intent(context, AudioPlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
             },
         ) {
-            Column {
+            // Beside a tab rail the bar is lowest, so it clears the system bar.
+            Column(Modifier.navigationBarsPadding()) {
                 androidx.compose.material3.LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(

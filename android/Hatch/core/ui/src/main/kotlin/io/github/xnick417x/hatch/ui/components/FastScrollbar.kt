@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -268,7 +269,8 @@ private fun FastScrollbarOverlay(
                 .height(thumbHeightDp + 32.dp)
                 .then(
                     if (visible || dragging) {
-                        Modifier.pointerInput(metrics.totalItems, usableTrackPx, thumbHeightPx) {
+                        // A drag from the edge moves the list instead of going back.
+                        Modifier.systemGestureExclusion().pointerInput(metrics.totalItems, usableTrackPx, thumbHeightPx) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
                                 // The finger keeps its spot on the thumb, so nothing jumps.

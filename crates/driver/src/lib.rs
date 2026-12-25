@@ -605,7 +605,12 @@ fn extract(
             }
             let room = plan.free.saturating_sub(plan.keep_free);
             send(Update::Planned(plan));
-            session::clear_uncommitted(&job, &journal.output)?;
+            let cleared = session::clear_uncommitted(&job, &journal.output, Some(&counters.stop));
+            if cleared.is_err() && counters.stop.load(Ordering::Relaxed) {
+                send(Update::Paused);
+                return Ok(());
+            }
+            cleared?;
             (job, journal, room)
         }
         State::Fresh(job, out) => {

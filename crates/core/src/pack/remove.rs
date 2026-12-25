@@ -265,10 +265,10 @@ impl Plan {
         let Some(journal) = &self.resume else {
             return Ok(password.clone());
         };
-        let file = if journal.done {
-            &self.archive
-        } else {
+        let file = if !journal.done || present(&self.work)? {
             &self.work
+        } else {
+            &self.archive
         };
         check_password_in(file, &journal.entries, password)
     }
@@ -2835,12 +2835,13 @@ fn restore_password(
     };
     // Once its extraction began, the archive is shorter and its own journal
     // knows what is left; the extraction checks the password then.
-    let unfinished = !journal.done;
-    let named = present(&places.archive)? && !present(&suffixed(&places.archive, ".hatchzip"))?;
-    if !unfinished && !named {
+    let at_work = !journal.done || present(&places.work)?;
+    let named =
+        !at_work && present(&places.archive)? && !present(&suffixed(&places.archive, ".hatchzip"))?;
+    if !at_work && !named {
         return Ok(Some(password.clone()));
     }
-    let file = if unfinished {
+    let file = if at_work {
         &places.work
     } else {
         &places.archive
@@ -3255,7 +3256,7 @@ fn put_back(
                         );
                     }
                     // Its own part files, before the space is counted.
-                    session::clear_uncommitted(&job, &j.output)?;
+                    session::clear_uncommitted(&job, &j.output, None)?;
                     (job, j, false)
                 }
                 State::Fresh(mut job, out) => {

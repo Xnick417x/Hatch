@@ -1719,21 +1719,42 @@ private fun editMedia(context: android.content.Context, entry: MediaEntry) {
 private fun startEditor(context: android.content.Context, links: List<android.net.Uri>, mime: String) {
     val read = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
     val grants = listOf(read or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION, read)
+    val galleries = videoGalleries(context, mime)
     // A link or grant Android won't let Hatch pass on falls back to the next.
     for (uri in links) {
         for (grant in grants) {
             val intent = android.content.Intent(android.content.Intent.ACTION_EDIT)
                 .setDataAndType(uri, mime)
                 .addFlags(grant)
+            val viaGallery = galleries.map {
+                android.content.Intent(REVIEW_ACTION).setComponent(it).setDataAndType(uri, mime).addFlags(grant)
+            }
             val started = runCatching {
                 context.startActivity(
                     android.content.Intent.createChooser(intent, null)
+                        .putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, viaGallery.toTypedArray())
                         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or grant),
                 )
             }.isSuccess
             if (started) return
         }
     }
+}
+
+private const val REVIEW_ACTION = "com.android.camera.action.REVIEW"
+private val SAMPLE_MEDIA = android.net.Uri.parse("content://media/external/file/1")
+
+private fun activitiesFor(context: android.content.Context, action: String, mime: String): List<android.content.ComponentName> = runCatching {
+    context.packageManager.queryIntentActivities(android.content.Intent(action).setDataAndType(SAMPLE_MEDIA, mime), 0)
+        .map { android.content.ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+}.getOrDefault(emptyList())
+
+// Galleries that keep their video editor to themselves; it opens from their own Edit button.
+private fun videoGalleries(context: android.content.Context, mime: String): List<android.content.ComponentName> {
+    if (!mime.startsWith("video/")) return emptyList()
+    val editors = activitiesFor(context, android.content.Intent.ACTION_EDIT, mime).map { it.packageName }
+    val photoApps = activitiesFor(context, REVIEW_ACTION, "image/jpeg").map { it.packageName }
+    return activitiesFor(context, REVIEW_ACTION, mime).filter { it.packageName in photoApps && it.packageName !in editors }
 }
 
 // Editors such as Google Photos work best with the gallery's own link.
@@ -1755,9 +1776,7 @@ internal fun canEditMedia(context: android.content.Context, entry: MediaEntry): 
     // Server files and archive previews live in Hatch's own storage.
     if (!isContentSource(entry.path) && isAppPrivate(context, entry.path)) return false
     val mime = io.github.xnick417x.hatch.files.mimeTypeOf(entry.name)
-    val probe = android.content.Intent(android.content.Intent.ACTION_EDIT)
-        .setDataAndType(android.net.Uri.parse("content://media/external/file/1"), mime)
-    return runCatching { context.packageManager.queryIntentActivities(probe, 0).isNotEmpty() }.getOrDefault(false)
+    return activitiesFor(context, android.content.Intent.ACTION_EDIT, mime).isNotEmpty() || videoGalleries(context, mime).isNotEmpty()
 }
 
 private fun isAppPrivate(context: android.content.Context, path: String): Boolean {

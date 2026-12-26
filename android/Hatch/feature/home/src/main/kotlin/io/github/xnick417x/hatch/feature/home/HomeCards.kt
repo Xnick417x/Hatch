@@ -857,6 +857,16 @@ internal fun BookmarksSection(bookmarks: List<BookmarkEntry>, actions: HomeActio
     }
 }
 
+// A preview of a file on the phone, else its type icon.
+@Composable
+private fun LocalPreview(path: String, kind: FileKind, modifier: Modifier) {
+    if (kind == FileKind.IMAGE || kind == FileKind.VIDEO) {
+        QuickThumbnail(remember(path) { java.io.File(path) }, kind, modifier)
+    } else {
+        FileThumbnail(path, kind, modifier)
+    }
+}
+
 @Composable
 private fun BookmarkRow(entry: BookmarkEntry, actions: HomeActions) {
     var menu by remember { mutableStateOf(false) }
@@ -870,14 +880,7 @@ private fun BookmarkRow(entry: BookmarkEntry, actions: HomeActions) {
         leading = {
             val dim = Modifier.alpha(if (entry.missing) DIMMED else 1f)
             when {
-                entry.isFile && entry.previewPath != null -> {
-                    val kind = FileKind.of(entry.fileName, false)
-                    if (kind == FileKind.IMAGE || kind == FileKind.VIDEO) {
-                        QuickThumbnail(remember(entry.previewPath) { java.io.File(entry.previewPath) }, kind, dim)
-                    } else {
-                        FileThumbnail(entry.previewPath, kind, dim)
-                    }
-                }
+                entry.isFile && entry.previewPath != null -> LocalPreview(entry.previewPath, FileKind.of(entry.fileName, false), dim)
                 entry.isFile && entry.previewDocument != null -> {
                     val (tree, doc) = entry.previewDocument
                     DocumentThumbnail(tree, doc, FileKind.of(entry.fileName, false), dim)
@@ -1003,10 +1006,9 @@ private fun RecentRow(entry: RecentEntry, actions: HomeActions) {
         onLongClick = { menu = true },
         dimmed = entry.missing,
         leading = {
-            FileIcon(
-                entry.kind ?: if (entry.isArchive) FileKind.ARCHIVE else FileKind.FOLDER,
-                Modifier.alpha(if (entry.missing) DIMMED else 1f),
-            )
+            val kind = entry.kind ?: if (entry.isArchive) FileKind.ARCHIVE else FileKind.FOLDER
+            val dim = Modifier.alpha(if (entry.missing) DIMMED else 1f)
+            if (entry.missing) FileIcon(kind, dim) else LocalPreview(entry.path, kind, dim)
         },
         trailing = {
             Box {

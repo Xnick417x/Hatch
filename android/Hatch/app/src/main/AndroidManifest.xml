@@ -106,6 +106,14 @@
             <action android:name="android.intent.action.EDIT" />
             <data android:scheme="content" android:mimeType="video/*" />
         </intent>
+        <intent>
+            <action android:name="com.android.camera.action.REVIEW" />
+            <data android:scheme="content" android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="com.android.camera.action.REVIEW" />
+            <data android:scheme="content" android:mimeType="video/*" />
+        </intent>
     </queries>
 
     <application

@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Afficher les fichiers masqués</string>
     <string name="settings_show_hidden_summary">Fichiers et dossiers dont le nom commence par un point</string>
     <string name="settings_show_thumbnails">Afficher les miniatures</string>
-    <string name="settings_show_thumbnails_summary">Aperçus des images et des vidéos</string>
+    <string name="settings_show_thumbnails_summary">Aperçus des images, des vidéos et des chansons</string>
     <string name="settings_folders_first">Dossiers en premier</string>
     <string name="settings_folders_first_summary">Lister les dossiers avant les fichiers</string>
     <string name="settings_dual_pane">Deux volets sur les grands écrans</string>

@@ -90,6 +90,7 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionToken
 import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.data.ThemeMode
+import io.github.xnick417x.hatch.ui.components.songCover
 import io.github.xnick417x.hatch.ui.theme.HatchZipTheme
 import io.github.xnick417x.hatch.ui.theme.ThemeChoice
 import java.io.File
@@ -264,17 +265,20 @@ class AudioPlayerActivity : ComponentActivity() {
                     )
                     onDispose {}
                 }
-                PlayerScreen(
-                    controller = controller,
-                    onCollapse = ::finish,
-                    onStop = {
-                        controller?.run {
-                            stop()
-                            clearMediaItems()
-                        }
-                        finish()
-                    },
-                )
+                // Sets the text and icon color for the theme.
+                androidx.compose.material3.Surface {
+                    PlayerScreen(
+                        controller = controller,
+                        onCollapse = ::finish,
+                        onStop = {
+                            controller?.run {
+                                stop()
+                                clearMediaItems()
+                            }
+                            finish()
+                        },
+                    )
+                }
             }
         }
     }
@@ -408,7 +412,7 @@ private fun PlayerScreen(controller: MediaController?, onCollapse: () -> Unit, o
     val meta = controller?.mediaMetadata
     val art = remember(meta?.artworkData, currentTick) {
         meta?.artworkData?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
-    }
+    } ?: ownerCover(controller?.currentMediaItem?.mediaId)
     val duration = controller?.duration?.takeIf { it > 0 } ?: 0L
     val playing = controller?.isPlaying == true
     val shuffle = controller?.shuffleModeEnabled == true
@@ -553,9 +557,22 @@ private fun PlayerScreen(controller: MediaController?, onCollapse: () -> Unit, o
     }
 }
 
+// A cover kept outside the song by the app that owns it.
+@Composable
+private fun ownerCover(mediaId: String?): androidx.compose.ui.graphics.ImageBitmap? {
+    if (mediaId == null || !isContentSource(mediaId)) return null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var cover by remember(mediaId) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(mediaId) {
+        val file = songCover(context, Uri.parse(mediaId)) ?: return@LaunchedEffect
+        cover = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { BitmapFactory.decodeFile(file.path)?.asImageBitmap() }
+    }
+    return cover
+}
+
 // What's playing, for the mini player; main thread only.
 object NowPlaying {
-    data class Info(val title: String, val artist: String?, val art: ByteArray?, val playing: Boolean)
+    data class Info(val title: String, val artist: String?, val art: ByteArray?, val playing: Boolean, val mediaId: String?)
 
     private val _info = kotlinx.coroutines.flow.MutableStateFlow<Info?>(null)
     val info: kotlinx.coroutines.flow.StateFlow<Info?> = _info
@@ -570,6 +587,7 @@ object NowPlaying {
                 artist = p.mediaMetadata.artist?.toString()?.takeIf { it.isNotBlank() },
                 art = p.mediaMetadata.artworkData,
                 playing = p.isPlaying,
+                mediaId = p.currentMediaItem?.mediaId,
             )
         }
     }
@@ -617,7 +635,7 @@ fun MiniPlayerBar(modifier: Modifier = Modifier) {
                 delay(500)
             }
         }
-        val art = remember(now.art) { now.art?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
+        val art = remember(now.art) { now.art?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } } ?: ownerCover(now.mediaId)
         // Swiping the bar away stops the music, playing or paused.
         var swipe by remember { mutableFloatStateOf(0f) }
         var barWidth by remember { mutableFloatStateOf(1f) }

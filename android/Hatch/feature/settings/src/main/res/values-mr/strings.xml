@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">लपवलेल्या फाइल्स दाखवा</string>
     <string name="settings_show_hidden_summary">ज्यांची नावे बिंदूने सुरू होतात त्या फाइल्स आणि फोल्डर</string>
     <string name="settings_show_thumbnails">थंबनेल दाखवा</string>
-    <string name="settings_show_thumbnails_summary">चित्रे आणि व्हिडिओंचे पूर्वावलोकन</string>
+    <string name="settings_show_thumbnails_summary">चित्रे, व्हिडिओ आणि गाण्यांचे पूर्वावलोकन</string>
     <string name="settings_folders_first">आधी फोल्डर</string>
     <string name="settings_folders_first_summary">फाइल्सच्या आधी फोल्डर दाखवा</string>
     <string name="settings_dual_pane">रुंद स्क्रीनवर दोन पेन</string>

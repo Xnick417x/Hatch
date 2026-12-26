@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">แสดงไฟล์ที่ซ่อนอยู่</string>
     <string name="settings_show_hidden_summary">ไฟล์และโฟลเดอร์ที่ชื่อขึ้นต้นด้วยจุด</string>
     <string name="settings_show_thumbnails">แสดงภาพขนาดย่อ</string>
-    <string name="settings_show_thumbnails_summary">ตัวอย่างสำหรับรูปภาพและวิดีโอ</string>
+    <string name="settings_show_thumbnails_summary">ตัวอย่างสำหรับรูปภาพ วิดีโอ และเพลง</string>
     <string name="settings_folders_first">โฟลเดอร์ก่อน</string>
     <string name="settings_folders_first_summary">แสดงโฟลเดอร์ก่อนไฟล์</string>
     <string name="settings_dual_pane">สองบานหน้าต่างบนหน้าจอกว้าง</string>

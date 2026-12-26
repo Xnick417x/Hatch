@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">লুকানো ফাইল দেখান</string>
     <string name="settings_show_hidden_summary">যে ফাইল ও ফোল্ডারের নাম ডট দিয়ে শুরু</string>
     <string name="settings_show_thumbnails">থাম্বনেইল দেখান</string>
-    <string name="settings_show_thumbnails_summary">ছবি ও ভিডিওর প্রিভিউ</string>
+    <string name="settings_show_thumbnails_summary">ছবি, ভিডিও ও গানের প্রিভিউ</string>
     <string name="settings_folders_first">আগে ফোল্ডার</string>
     <string name="settings_folders_first_summary">ফাইলের আগে ফোল্ডার তালিকাভুক্ত করুন</string>
     <string name="settings_dual_pane">চওড়া স্ক্রিনে দুটি প্যান</string>

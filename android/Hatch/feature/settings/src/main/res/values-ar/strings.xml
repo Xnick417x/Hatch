@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">إظهار الملفات المخفية</string>
     <string name="settings_show_hidden_summary">الملفات والمجلدات التي تبدأ أسماؤها بنقطة</string>
     <string name="settings_show_thumbnails">إظهار الصور المصغّرة</string>
-    <string name="settings_show_thumbnails_summary">معاينات للصور ومقاطع الفيديو</string>
+    <string name="settings_show_thumbnails_summary">معاينات للصور ومقاطع الفيديو والأغاني</string>
     <string name="settings_folders_first">المجلدات أولاً</string>
     <string name="settings_folders_first_summary">عرض المجلدات قبل الملفات</string>
     <string name="settings_dual_pane">لوحتان على الشاشات العريضة</string>

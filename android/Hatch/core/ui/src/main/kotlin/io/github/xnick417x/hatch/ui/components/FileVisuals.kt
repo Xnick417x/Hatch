@@ -133,7 +133,7 @@ fun FileIcon(
     }
 }
 
-// An image, video frame or APK icon, else the type icon.
+// An image, video frame, cover art or APK icon, else the type icon.
 @Composable
 fun FileThumbnail(
     path: String,
@@ -171,6 +171,10 @@ fun FileThumbnail(
         }
         return
     }
+    if (kind == FileKind.AUDIO) {
+        CoverThumbnail(path, kind, modifier, size, fillMedia, shape)
+        return
+    }
     if (kind != FileKind.IMAGE && kind != FileKind.VIDEO) {
         FileIcon(kind, modifier, size, selected)
         return
@@ -192,7 +196,42 @@ fun FileThumbnail(
         contentScale = ContentScale.Crop,
         modifier = imageModifier,
         loading = { FileIcon(kind, Modifier.size(size), size) },
-        error = { FileIcon(kind, Modifier.size(size), size) },
+        error = {
+            // A video file without a video track can still have a cover.
+            if (kind == FileKind.VIDEO) {
+                CoverThumbnail(path, kind, Modifier, size, fillMedia, shape)
+            } else {
+                FileIcon(kind, Modifier.size(size), size)
+            }
+        },
+    )
+}
+
+// A song's cover art, else the type icon.
+@Composable
+private fun CoverThumbnail(
+    path: String,
+    kind: FileKind,
+    modifier: Modifier,
+    size: Dp,
+    fillMedia: Boolean,
+    shape: androidx.compose.ui.graphics.Shape,
+) {
+    val context = LocalContext.current
+    val cover by androidx.compose.runtime.produceState<File?>(null, path) {
+        value = withContext(coverReads) { cachedMediaPicture(context, File(path), FileKind.AUDIO) }
+    }
+    val source = cover
+    if (source == null) {
+        FileIcon(kind, modifier, size)
+        return
+    }
+    val request = remember(source) { ImageRequest.Builder(context).data(source).size(if (fillMedia) 512 else 256).build() }
+    coil3.compose.AsyncImage(
+        model = request,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = (if (fillMedia) modifier.fillMaxSize() else modifier.size(size)).clip(shape),
     )
 }
 
@@ -200,9 +239,10 @@ fun FileThumbnail(
 @Composable
 fun QuickThumbnail(model: Any, kind: FileKind, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val context = LocalContext.current
-    // A video frame is taken once and kept, so scrolling stays smooth.
-    val shown by androidx.compose.runtime.produceState<Any?>(if (kind == FileKind.VIDEO) null else model, model, kind) {
-        value = if (kind == FileKind.VIDEO) withContext(Dispatchers.IO) { cachedVideoFrame(context, model) } else model
+    // A frame or cover is taken once and kept, so scrolling stays smooth.
+    val media = kind == FileKind.VIDEO || kind == FileKind.AUDIO
+    val shown by androidx.compose.runtime.produceState<Any?>(if (media) null else model, model, kind) {
+        value = if (media) withContext(coverReads) { cachedMediaPicture(context, model, kind) } else model
     }
     val source = shown
     if (source == null) {
@@ -221,35 +261,68 @@ fun QuickThumbnail(model: Any, kind: FileKind, modifier: Modifier = Modifier, si
     }
 }
 
-// A video frame at one second, cached as a small JPEG.
-private fun cachedVideoFrame(context: Context, model: Any): File? = runCatching {
-    val key = when (model) {
+// The cover of a song in App Storage, for the player.
+suspend fun songCover(context: Context, song: android.net.Uri): File? =
+    withContext(coverReads) { cachedMediaPicture(context, song, FileKind.AUDIO) }
+
+// Some apps keep a song's cover beside it and give it only when asked.
+private fun ownerPicture(context: Context, uri: android.net.Uri): Bitmap? = runCatching {
+    android.provider.DocumentsContract.getDocumentThumbnail(context.contentResolver, uri, android.graphics.Point(512, 512), null)
+}.getOrNull()
+
+// A few files at a time, so a big music folder doesn't flood the disk.
+private val coverReads = Dispatchers.IO.limitedParallelism(4)
+
+// Files found to have no picture, so scrolling doesn't read them again.
+private val noPicture = LruCache<String, Boolean>(2000)
+
+// A video frame at one second or a cover, cached as a small JPEG.
+private fun cachedMediaPicture(context: Context, model: Any, kind: FileKind): File? = runCatching {
+    val source = when (model) {
         is File -> "${model.path}|${model.length()}|${model.lastModified()}"
         else -> model.toString()
     }
+    val key = if (kind == FileKind.AUDIO) "cover|$source" else source
     val hash = java.security.MessageDigest.getInstance("SHA-1").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
     val out = File(File(context.cacheDir, "video_frames").apply { mkdirs() }, "$hash.jpg")
     if (out.isFile && out.length() > 0) return@runCatching out
+    if (noPicture.get(key) != null) return@runCatching null
     val retriever = android.media.MediaMetadataRetriever()
-    try {
+    val found = try {
         when (model) {
             is File -> retriever.setDataSource(model.path)
             is android.net.Uri -> retriever.setDataSource(context, model)
             else -> return@runCatching null
         }
-        val frame = retriever.getScaledFrameAtTime(1_000_000, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 192, 192)
-            ?: return@runCatching null
-        writeCacheFile(out) { frame.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
-        out
+        val frame = if (kind == FileKind.VIDEO) {
+            retriever.getScaledFrameAtTime(1_000_000, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 192, 192)
+        } else {
+            null
+        }
+        frame ?: retriever.embeddedPicture?.let { decodeScaledBitmap(it, 512) }
+    } catch (_: RuntimeException) {
+        null
     } finally {
         runCatching { retriever.release() }
     }
+    val picture = found ?: if (kind == FileKind.AUDIO) {
+        val input = if (model is android.net.Uri) context.contentResolver.openInputStream(model) else (model as File).inputStream()
+        input?.use(::id3Cover)?.let { decodeScaledBitmap(it, 512) }
+    } else {
+        null
+    } ?: (model as? android.net.Uri)?.let { ownerPicture(context, it) }
+    if (picture == null) {
+        noPicture.put(key, true)
+        return@runCatching null
+    }
+    writeCacheFile(out) { picture.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
+    out
 }.getOrNull()
 
 // A preview from an App Storage document, else the type icon.
 @Composable
 fun DocumentThumbnail(treeUri: String, documentId: String, kind: FileKind, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    if (kind != FileKind.IMAGE && kind != FileKind.VIDEO) {
+    if (kind != FileKind.IMAGE && kind != FileKind.VIDEO && kind != FileKind.AUDIO) {
         FileIcon(kind, modifier, size)
         return
     }

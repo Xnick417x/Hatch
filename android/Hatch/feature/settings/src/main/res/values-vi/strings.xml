@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Hiện tệp ẩn</string>
     <string name="settings_show_hidden_summary">Các tệp và thư mục có tên bắt đầu bằng dấu chấm</string>
     <string name="settings_show_thumbnails">Hiện hình thu nhỏ</string>
-    <string name="settings_show_thumbnails_summary">Xem trước cho ảnh và video</string>
+    <string name="settings_show_thumbnails_summary">Xem trước cho ảnh, video và bài hát</string>
     <string name="settings_folders_first">Thư mục trước</string>
     <string name="settings_folders_first_summary">Liệt kê thư mục trước tệp</string>
     <string name="settings_dual_pane">Hai ngăn trên màn hình rộng</string>

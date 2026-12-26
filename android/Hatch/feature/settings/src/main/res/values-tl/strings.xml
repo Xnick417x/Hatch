@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Ipakita ang mga nakatagong file</string>
     <string name="settings_show_hidden_summary">Mga file at folder na nagsisimula sa tuldok ang pangalan</string>
     <string name="settings_show_thumbnails">Ipakita ang mga thumbnail</string>
-    <string name="settings_show_thumbnails_summary">Mga preview para sa mga larawan at video</string>
+    <string name="settings_show_thumbnails_summary">Mga preview para sa mga larawan, video at kanta</string>
     <string name="settings_folders_first">Mga folder muna</string>
     <string name="settings_folders_first_summary">Ilista ang mga folder bago ang mga file</string>
     <string name="settings_dual_pane">Dalawang pane sa malalapad na screen</string>

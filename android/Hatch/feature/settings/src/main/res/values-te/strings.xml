@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">దాచిన ఫైళ్లను చూపించు</string>
     <string name="settings_show_hidden_summary">పేర్లు చుక్కతో మొదలయ్యే ఫైళ్లు మరియు ఫోల్డర్‌లు</string>
     <string name="settings_show_thumbnails">థంబ్‌నెయిల్‌లను చూపించు</string>
-    <string name="settings_show_thumbnails_summary">చిత్రాలు మరియు వీడియోల ప్రివ్యూలు</string>
+    <string name="settings_show_thumbnails_summary">చిత్రాలు, వీడియోలు మరియు పాటల ప్రివ్యూలు</string>
     <string name="settings_folders_first">ముందు ఫోల్డర్‌లు</string>
     <string name="settings_folders_first_summary">ఫైళ్లకు ముందు ఫోల్డర్‌లను జాబితా చేయండి</string>
     <string name="settings_dual_pane">వెడల్పైన స్క్రీన్‌లపై రెండు పేన్‌లు</string>

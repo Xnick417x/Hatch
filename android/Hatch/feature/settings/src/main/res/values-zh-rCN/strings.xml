@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">显示隐藏文件</string>
     <string name="settings_show_hidden_summary">名称以点开头的文件和文件夹</string>
     <string name="settings_show_thumbnails">显示缩略图</string>
-    <string name="settings_show_thumbnails_summary">图片和视频的预览</string>
+    <string name="settings_show_thumbnails_summary">图片、视频和歌曲的预览</string>
     <string name="settings_folders_first">文件夹优先</string>
     <string name="settings_folders_first_summary">将文件夹排在文件之前</string>
     <string name="settings_dual_pane">宽屏上显示双窗格</string>

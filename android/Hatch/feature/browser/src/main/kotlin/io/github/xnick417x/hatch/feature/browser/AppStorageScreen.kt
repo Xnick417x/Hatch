@@ -1991,7 +1991,8 @@ private fun SafThumb(item: SafItem, size: androidx.compose.ui.unit.Dp, selected:
         FileIcon(item.kind, size = size)
         return
     }
-    if (selected || !enabled || item.isDirectory || (item.kind != FileKind.IMAGE && item.kind != FileKind.VIDEO)) {
+    val hasPreview = item.kind == FileKind.IMAGE || item.kind == FileKind.VIDEO || item.kind == FileKind.AUDIO
+    if (selected || !enabled || item.isDirectory || !hasPreview) {
         FileIcon(item.kind, size = size, selected = selected)
         return
     }

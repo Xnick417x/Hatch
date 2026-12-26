@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">顯示隱藏檔案</string>
     <string name="settings_show_hidden_summary">名稱以句點開頭的檔案和資料夾</string>
     <string name="settings_show_thumbnails">顯示縮圖</string>
-    <string name="settings_show_thumbnails_summary">圖片和影片的預覽</string>
+    <string name="settings_show_thumbnails_summary">圖片、影片和歌曲的預覽</string>
     <string name="settings_folders_first">資料夾優先</string>
     <string name="settings_folders_first_summary">將資料夾排在檔案之前</string>
     <string name="settings_dual_pane">寬螢幕上顯示雙窗格</string>

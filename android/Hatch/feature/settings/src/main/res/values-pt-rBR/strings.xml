@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Mostrar arquivos ocultos</string>
     <string name="settings_show_hidden_summary">Arquivos e pastas cujos nomes começam com ponto</string>
     <string name="settings_show_thumbnails">Mostrar miniaturas</string>
-    <string name="settings_show_thumbnails_summary">Pré-visualizações de imagens e vídeos</string>
+    <string name="settings_show_thumbnails_summary">Pré-visualizações de imagens, vídeos e músicas</string>
     <string name="settings_folders_first">Pastas primeiro</string>
     <string name="settings_folders_first_summary">Listar as pastas antes dos arquivos</string>
     <string name="settings_dual_pane">Dois painéis em telas largas</string>

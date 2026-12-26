@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Показывать скрытые файлы</string>
     <string name="settings_show_hidden_summary">Файлы и папки, названия которых начинаются с точки</string>
     <string name="settings_show_thumbnails">Показывать миниатюры</string>
-    <string name="settings_show_thumbnails_summary">Предпросмотр изображений и видео</string>
+    <string name="settings_show_thumbnails_summary">Предпросмотр изображений, видео и песен</string>
     <string name="settings_folders_first">Сначала папки</string>
     <string name="settings_folders_first_summary">Показывать папки перед файлами</string>
     <string name="settings_dual_pane">Две панели на широких экранах</string>

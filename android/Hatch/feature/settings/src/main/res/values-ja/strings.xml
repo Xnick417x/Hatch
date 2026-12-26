@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">隠しファイルを表示</string>
     <string name="settings_show_hidden_summary">名前がドットで始まるファイルとフォルダ</string>
     <string name="settings_show_thumbnails">サムネイルを表示</string>
-    <string name="settings_show_thumbnails_summary">画像と動画のプレビュー</string>
+    <string name="settings_show_thumbnails_summary">画像、動画、曲のプレビュー</string>
     <string name="settings_folders_first">フォルダを先頭に</string>
     <string name="settings_folders_first_summary">ファイルより先にフォルダを表示します</string>
     <string name="settings_dual_pane">広い画面で 2 ペイン表示</string>

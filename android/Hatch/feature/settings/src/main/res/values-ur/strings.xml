@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">چھپی ہوئی فائلیں دکھائیں</string>
     <string name="settings_show_hidden_summary">وہ فائلیں اور فولڈر جن کے نام ڈاٹ سے شروع ہوتے ہیں</string>
     <string name="settings_show_thumbnails">تھمب نیلز دکھائیں</string>
-    <string name="settings_show_thumbnails_summary">تصاویر اور ویڈیوز کے پیش منظر</string>
+    <string name="settings_show_thumbnails_summary">تصاویر، ویڈیوز اور گانوں کے پیش منظر</string>
     <string name="settings_folders_first">فولڈر پہلے</string>
     <string name="settings_folders_first_summary">فائلوں سے پہلے فولڈر دکھائیں</string>
     <string name="settings_dual_pane">چوڑی اسکرینز پر دو پین</string>

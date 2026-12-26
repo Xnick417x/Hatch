@@ -233,7 +233,7 @@ internal fun FolderListing(
                     }
                     items(state.items, key = { it.path }, contentType = { if (it.isDirectory) 0 else 1 }) { item ->
                         val selected = item.path in state.selection
-                        val isMedia = item.kind == FileKind.IMAGE || item.kind == FileKind.VIDEO
+                        val isMedia = item.kind == FileKind.IMAGE || item.kind == FileKind.VIDEO || item.kind == FileKind.AUDIO
                         FileGridCell(
                             title = item.name,
                             subtitle = if (compact) "" else subtitleOf(item, state.folderSizes[item.path], formats),

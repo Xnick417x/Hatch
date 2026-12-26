@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Tampilkan file tersembunyi</string>
     <string name="settings_show_hidden_summary">File dan folder yang namanya diawali titik</string>
     <string name="settings_show_thumbnails">Tampilkan gambar mini</string>
-    <string name="settings_show_thumbnails_summary">Pratinjau untuk gambar dan video</string>
+    <string name="settings_show_thumbnails_summary">Pratinjau untuk gambar, video, dan lagu</string>
     <string name="settings_folders_first">Folder dahulu</string>
     <string name="settings_folders_first_summary">Tampilkan folder sebelum file</string>
     <string name="settings_dual_pane">Dua panel pada layar lebar</string>

@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Onyesha faili zilizofichwa</string>
     <string name="settings_show_hidden_summary">Faili na folda ambazo majina yake huanza na nukta</string>
     <string name="settings_show_thumbnails">Onyesha vijipicha</string>
-    <string name="settings_show_thumbnails_summary">Hakiki za picha na video</string>
+    <string name="settings_show_thumbnails_summary">Hakiki za picha, video na nyimbo</string>
     <string name="settings_folders_first">Folda kwanza</string>
     <string name="settings_folders_first_summary">Orodhesha folda kabla ya faili</string>
     <string name="settings_dual_pane">Vidirisha viwili kwenye skrini pana</string>

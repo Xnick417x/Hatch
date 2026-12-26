@@ -57,7 +57,7 @@
     <string name="settings_show_hidden">Show hidden files</string>
     <string name="settings_show_hidden_summary">Files and folders whose names start with a dot</string>
     <string name="settings_show_thumbnails">Show thumbnails</string>
-    <string name="settings_show_thumbnails_summary">Previews for pictures and videos</string>
+    <string name="settings_show_thumbnails_summary">Previews for pictures, videos and songs</string>
     <string name="settings_folders_first">Folders first</string>
     <string name="settings_folders_first_summary">List folders before files</string>
     <string name="settings_dual_pane">Two panes on wide screens</string>

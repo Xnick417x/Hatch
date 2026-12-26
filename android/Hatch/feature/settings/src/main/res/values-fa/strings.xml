@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">نمایش فایل‌های پنهان</string>
     <string name="settings_show_hidden_summary">فایل‌ها و پوشه‌هایی که نامشان با نقطه شروع می‌شود</string>
     <string name="settings_show_thumbnails">نمایش پیش‌نمایش‌های کوچک</string>
-    <string name="settings_show_thumbnails_summary">پیش‌نمایش برای تصاویر و ویدیوها</string>
+    <string name="settings_show_thumbnails_summary">پیش‌نمایش برای تصاویر، ویدیوها و آهنگ‌ها</string>
     <string name="settings_folders_first">ابتدا پوشه‌ها</string>
     <string name="settings_folders_first_summary">فهرست کردن پوشه‌ها پیش از فایل‌ها</string>
     <string name="settings_dual_pane">دو پنجره در صفحه‌های عریض</string>

@@ -49,7 +49,7 @@
     <string name="settings_show_hidden">Gizli dosyaları göster</string>
     <string name="settings_show_hidden_summary">Adı nokta ile başlayan dosya ve klasörler</string>
     <string name="settings_show_thumbnails">Küçük resimleri göster</string>
-    <string name="settings_show_thumbnails_summary">Resim ve videolar için önizlemeler</string>
+    <string name="settings_show_thumbnails_summary">Resimler, videolar ve şarkılar için önizlemeler</string>
     <string name="settings_folders_first">Önce klasörler</string>
     <string name="settings_folders_first_summary">Klasörleri dosyalardan önce listele</string>
     <string name="settings_dual_pane">Geniş ekranlarda iki bölme</string>

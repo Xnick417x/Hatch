@@ -1,12 +1,14 @@
 // Multi-format native archive compression and single-stream/LZ4 extraction.
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::fs::{self, File};
-use std::io::{self, BufReader, BufWriter, Cursor, Read, Write};
+use std::io::{self, BufReader, BufWriter, Cursor, Read, Seek, SeekFrom, Write};
 use std::num::NonZeroU64;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Deserialize;
@@ -164,6 +166,9 @@ pub struct CompressRequest {
     // Deletes files once they are in the ZIP: items of one folder, no password or split.
     #[serde(default)]
     pub remove_sources: bool,
+    // The app deletes the sources afterwards, so what changed meanwhile must not be lost.
+    #[serde(default)]
+    pub delete_source: bool,
     // RAR only: all files in one compressed stream.
     #[serde(default)]
     pub solid: bool,
@@ -180,6 +185,8 @@ struct InputEntry {
     disk_path: PathBuf,
     archive_path: String,
     is_dir: bool,
+    // A file's size and date when it was listed.
+    seen: Option<(u64, Option<SystemTime>)>,
 }
 
 fn collect_entries(sources: &[PathBuf], output: &Path, state: &CompressState) -> Result<(Vec<InputEntry>, u64)> {
@@ -203,6 +210,16 @@ fn collect_entries(sources: &[PathBuf], output: &Path, state: &CompressState) ->
         bail!("nothing to compress: links and the archive itself are left out");
     }
     Ok((out, total))
+}
+
+// Stops before the sources are deleted if one changed or appeared since they were listed.
+fn check_unchanged(before: &[InputEntry], sources: &[PathBuf], output: &Path, state: &CompressState) -> Result<()> {
+    let (now, _) = collect_entries(sources, output, state)?;
+    let was: HashMap<&Path, _> = before.iter().map(|e| (e.disk_path.as_path(), e.seen)).collect();
+    if let Some(e) = now.iter().find(|e| was.get(e.disk_path.as_path()) != Some(&e.seen)) {
+        bail!("{} changed while it was compressed, so nothing was deleted. Compress it again", e.disk_path.display());
+    }
+    Ok(())
 }
 
 // The archive being written, its temp file or one of its parts.
@@ -245,6 +262,7 @@ fn walk_source(
             disk_path: path.to_path_buf(),
             archive_path: rel.to_string(),
             is_dir: true,
+            seen: None,
         });
         let mut children: Vec<PathBuf> = fs::read_dir(path)
             .with_context(|| format!("reading folder {}", path.display()))?
@@ -262,6 +280,7 @@ fn walk_source(
             disk_path: path.to_path_buf(),
             archive_path: rel.to_string(),
             is_dir: false,
+            seen: Some((meta.len(), meta.modified().ok())),
         });
     }
     Ok(())
@@ -303,8 +322,12 @@ fn append_tar<W: Write>(
             {
                 header.set_mtime(mtime.as_secs());
             }
-            let mut reader = ProgressReader::new(BufReader::with_capacity(IO_BUF_SIZE, file), state.clone());
+            // Exactly the size in the header, or the rest of the tar can't be read.
+            let mut reader = ProgressReader::new(BufReader::with_capacity(IO_BUF_SIZE, file), state.clone()).take(meta.len());
             builder.append_data(&mut header, &entry.archive_path, &mut reader)?;
+            if reader.limit() > 0 {
+                bail!("{} became shorter while it was compressed. Compress it again", entry.disk_path.display());
+            }
         }
     }
     Ok(())
@@ -648,7 +671,9 @@ pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
 
     let res = (|| -> Result<()> {
         if matches!(fmt.as_str(), "gz" | "bz2" | "xz" | "zst" | "lz4") {
-            return write_single_stream(&tmp, &sources, &fmt, req.level, req.split, &state);
+            let entries = if req.delete_source { collect_entries(&sources, &output, &state)?.0 } else { Vec::new() };
+            write_single_stream(&tmp, &sources, &fmt, req.level, req.split, &state)?;
+            return if req.delete_source { check_unchanged(&entries, &sources, &output, &state) } else { Ok(()) };
         }
         let (entries, total) = collect_entries(&sources, &output, &state)?;
         state.total.store(total, Ordering::Relaxed);
@@ -711,6 +736,9 @@ pub fn compress_run(request_json: &str, op_id: i64) -> Result<bool> {
             }
             other => bail!("unsupported format: {other}"),
         }
+        if req.delete_source {
+            check_unchanged(&entries, &sources, &output, &state)?;
+        }
         Ok(())
     })();
 
@@ -759,50 +787,304 @@ fn unpack_tar_stream<R: Read>(
     stop: &AtomicBool,
 ) -> Result<()> {
     fs::create_dir_all(out_dir)?;
-    let mut archive = tar::Archive::new(reader);
+    let read = Cell::new(0);
+    let mut reader = Counted { inner: reader, read: &read };
     let mut buf = vec![0u8; IO_BUF_SIZE];
-    for entry in archive.entries()? {
+    let mut made = Made::default();
+    loop {
         if stop.load(Ordering::Relaxed) {
             return Err(cancelled().into());
         }
-        let mut entry = entry?;
-        let Ok(rel) = safe_rel_path(&entry.path()?) else {
-            continue;
-        };
-        let target = out_dir.join(&rel);
-        let etype = entry.header().entry_type();
-        if etype.is_dir() {
-            fs::create_dir_all(&target)?;
-        } else if etype.is_file() {
-            let target = free_target(&target)?;
-            let res = (|| -> Result<()> {
-                let mut out = BufWriter::with_capacity(IO_BUF_SIZE, File::create_new(&target)?);
-                loop {
-                    if stop.load(Ordering::Relaxed) {
-                        return Err(cancelled().into());
-                    }
-                    let n = entry.read(&mut buf)?;
-                    if n == 0 {
-                        break;
-                    }
-                    out.write_all(&buf[..n])?;
+        // One entry per Archive, which would skip data that is not there.
+        let (start, stored) = {
+            let mut archive = tar::Archive::new(&mut reader);
+            let Some(entry) = archive.entries()?.next() else {
+                // Last, since each file made in a folder changes its date.
+                for (folder, time) in made.folders.iter().rev() {
+                    set_time(folder, *time);
                 }
-                out.flush()?;
-                Ok(())
-            })();
-            if let Err(e) = res {
-                let _ = fs::remove_file(&target);
-                return Err(e);
-            }
-        } else if etype.is_symlink() || etype.is_hard_link() {
-            let Some(link) = entry.link_name()? else {
-                continue;
+                return Ok(());
             };
-            let target = free_target(&target)?;
-            write_link(&target, &link)?;
+            let mut entry = entry?;
+            let start = read.get();
+            let stored = stored_size(&mut entry)?;
+            unpack_tar_entry(&mut entry, out_dir, stop, &mut buf, &mut made)?;
+            (start, stored)
+        };
+        let left = stored
+            .checked_next_multiple_of(512)
+            .and_then(|end| end.checked_sub(read.get() - start))
+            .ok_or_else(|| anyhow!("a size in the tar is invalid"))?;
+        if io::copy(&mut reader.by_ref().take(left), &mut io::sink())? != left {
+            bail!("the tar ends inside an entry, so it was cut off");
         }
     }
+}
+
+// What a tar has made so far: files by their name in it, and folders to date.
+#[derive(Default)]
+struct Made {
+    files: HashMap<PathBuf, PathBuf>,
+    folders: Vec<(PathBuf, Option<SystemTime>)>,
+}
+
+struct Counted<'a, R> {
+    inner: R,
+    read: &'a Cell<u64>,
+}
+
+impl<R: Read> Read for Counted<'_, R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        self.read.set(self.read.get() + n as u64);
+        Ok(n)
+    }
+}
+
+// Links and folders have no data, whatever size they claim; a pax link may.
+fn stored_size<R: Read>(entry: &mut tar::Entry<'_, R>) -> Result<u64> {
+    let etype = entry.header().entry_type();
+    if etype.is_dir()
+        || etype.is_symlink()
+        || (etype.is_hard_link() && entry.pax_extensions()?.is_none())
+    {
+        return Ok(0);
+    }
+    // A sparse entry's size() counts its holes too.
+    Ok(if etype.is_gnu_sparse() { entry.header().entry_size()? } else { entry.size() })
+}
+
+fn unpack_tar_entry<R: Read>(
+    entry: &mut tar::Entry<'_, R>,
+    out_dir: &Path,
+    stop: &AtomicBool,
+    buf: &mut [u8],
+    made: &mut Made,
+) -> Result<()> {
+    let sparse = pax_sparse(entry)?;
+    let time = entry_time(entry)?;
+    let path = match &sparse {
+        Some((name, _)) => name.clone(),
+        None => entry.path()?.into_owned(),
+    };
+    let Ok(rel) = safe_rel_path(&path) else {
+        return Ok(());
+    };
+    let target = out_dir.join(storage_path(&rel));
+    let etype = entry.header().entry_type();
+    let is_file = etype.is_file() || etype.is_contiguous() || etype.is_gnu_sparse();
+    // V7 tars end a folder's name with a slash; GNU's incremental ones use D.
+    let slash = is_file && sparse.is_none() && entry.path_bytes().ends_with(b"/");
+    if etype.is_dir() || etype.as_byte() == b'D' || slash {
+        if !target.exists() {
+            made.folders.push((target.clone(), time));
+        }
+        fs::create_dir_all(&target)?;
+    } else if is_file {
+        let target = free_target(&target)?;
+        let mut out = File::create_new(&target)?;
+        let res = match sparse {
+            Some((_, size)) => write_pax_sparse(entry, &mut out, size, stop, buf),
+            None if etype.is_gnu_sparse() => write_with_holes(entry, &mut out, stop, buf),
+            None => copy_until_stopped(entry, &mut out, stop, buf).map(|_| ()),
+        };
+        if let Err(e) = res {
+            let _ = fs::remove_file(&target);
+            return Err(e);
+        }
+        set_time(&target, time);
+        made.files.insert(rel, target);
+    } else if etype.is_symlink() || etype.is_hard_link() {
+        let Some(link) = entry.link_name()? else {
+            return Ok(());
+        };
+        let target = free_target(&target)?;
+        let linked = safe_rel_path(&link).ok().and_then(|l| made.files.get(&l));
+        match linked.filter(|_| etype.is_hard_link()) {
+            Some(file) => {
+                copy_linked(file, &target, stop, buf)?;
+                set_time(&target, time);
+            }
+            None => write_link(&target, &link)?,
+        }
+        made.files.insert(rel, target);
+    }
     Ok(())
+}
+
+// The entry's date: the pax one with its fraction, else the header's.
+fn entry_time<R: Read>(entry: &mut tar::Entry<'_, R>) -> Result<Option<SystemTime>> {
+    let mut pax = None;
+    for record in entry.pax_extensions()?.into_iter().flatten() {
+        let record = record?;
+        if record.key_bytes() == b"mtime" {
+            pax = record.value().ok().and_then(pax_time);
+        }
+    }
+    Ok(pax.or_else(|| at_seconds(entry.header().mtime().ok()? as i64)))
+}
+
+fn at_seconds(seconds: i64) -> Option<SystemTime> {
+    let by = Duration::from_secs(seconds.unsigned_abs());
+    if seconds < 0 { UNIX_EPOCH.checked_sub(by) } else { UNIX_EPOCH.checked_add(by) }
+}
+
+fn pax_time(text: &str) -> Option<SystemTime> {
+    let (whole, part) = text.split_once('.').unwrap_or((text, ""));
+    let nanos: u32 = format!("{part:0<9}").get(..9)?.parse().ok()?;
+    let base = at_seconds(whole.parse().ok()?)?;
+    let part = Duration::from_nanos(nanos.into());
+    // -1.25 is a quarter second before -1, not after it.
+    if whole.starts_with('-') { base.checked_sub(part) } else { base.checked_add(part) }
+}
+
+// Best effort: a file without its date is still the whole file.
+fn set_time(path: &Path, time: Option<SystemTime>) {
+    if let (Some(time), Ok(file)) = (time, File::open(path)) {
+        let _ = file.set_modified(time);
+    }
+}
+
+// The path with every name shared storage refuses changed, as the engine does.
+fn storage_path(rel: &Path) -> PathBuf {
+    rel.iter()
+        .map(|part| {
+            let name = part.to_string_lossy();
+            hatchzip_core::name_problem(&name)
+                .and_then(|_| hatchzip_core::safe_name(&name, 1))
+                .map_or_else(|| part.to_owned(), Into::into)
+        })
+        .collect()
+}
+
+// A hard link is its file again, copied since shared storage has no hard links.
+fn copy_linked(file: &Path, target: &Path, stop: &AtomicBool, buf: &mut [u8]) -> Result<()> {
+    if fs::symlink_metadata(file)?.is_symlink() {
+        return write_link(target, &fs::read_link(file)?);
+    }
+    let mut out = File::create_new(target)?;
+    if let Err(e) = write_with_holes(&mut File::open(file)?, &mut out, stop, buf) {
+        let _ = fs::remove_file(target);
+        return Err(e);
+    }
+    Ok(())
+}
+
+fn copy_until_stopped<R: Read>(
+    from: &mut R,
+    out: &mut File,
+    stop: &AtomicBool,
+    buf: &mut [u8],
+) -> Result<u64> {
+    let mut out = BufWriter::with_capacity(IO_BUF_SIZE, out);
+    let mut total = 0;
+    loop {
+        if stop.load(Ordering::Relaxed) {
+            return Err(cancelled().into());
+        }
+        let n = from.read(buf)?;
+        if n == 0 {
+            out.flush()?;
+            return Ok(total);
+        }
+        out.write_all(&buf[..n])?;
+        total += n as u64;
+    }
+}
+
+// Zeros are skipped over, so the holes of a sparse file take no space.
+fn write_with_holes<R: Read>(
+    from: &mut R,
+    out: &mut File,
+    stop: &AtomicBool,
+    buf: &mut [u8],
+) -> Result<()> {
+    let mut at = 0;
+    loop {
+        if stop.load(Ordering::Relaxed) {
+            return Err(cancelled().into());
+        }
+        let n = from.read(buf)?;
+        if n == 0 {
+            return Ok(out.set_len(at)?);
+        }
+        if buf[..n].iter().any(|&b| b != 0) {
+            out.seek(SeekFrom::Start(at))?;
+            out.write_all(&buf[..n])?;
+        }
+        at += n as u64;
+    }
+}
+
+// The real name and size of a pax 1.0 sparse file, as bsdtar and GNU tar write it.
+fn pax_sparse<R: Read>(entry: &mut tar::Entry<'_, R>) -> Result<Option<(PathBuf, u64)>> {
+    use std::os::unix::ffi::OsStrExt;
+    let (mut found, mut version, mut name, mut size) = (false, [None, None], None, None);
+    for record in entry.pax_extensions()?.into_iter().flatten() {
+        let record = record?;
+        let Some(key) = record.key_bytes().strip_prefix(b"GNU.sparse.") else {
+            continue;
+        };
+        found = true;
+        let number = || std::str::from_utf8(record.value_bytes()).ok()?.parse::<u64>().ok();
+        match key {
+            b"major" => version[0] = number(),
+            b"minor" => version[1] = number(),
+            b"realsize" => size = number(),
+            b"name" => name = Some(PathBuf::from(std::ffi::OsStr::from_bytes(record.value_bytes()))),
+            _ => {}
+        }
+    }
+    match (version, name, size) {
+        _ if !found => Ok(None),
+        ([Some(1), Some(0)], Some(name), Some(size)) => Ok(Some((name, size))),
+        _ => bail!("'{}' is a sparse file in an old form Hatch can't extract", entry.path()?.display()),
+    }
+}
+
+// The data starts with a text map of the pieces, padded to 512 bytes.
+fn write_pax_sparse<R: Read>(
+    entry: &mut R,
+    out: &mut File,
+    size: u64,
+    stop: &AtomicBool,
+    buf: &mut [u8],
+) -> Result<()> {
+    let mut at = 0;
+    for (offset, len) in sparse_map(entry)? {
+        let end = offset.checked_add(len).filter(|&end| offset >= at && end <= size);
+        at = end.ok_or_else(|| anyhow!("the map of a sparse file is damaged"))?;
+        out.seek(SeekFrom::Start(offset))?;
+        if copy_until_stopped(&mut entry.by_ref().take(len), out, stop, buf)? != len {
+            bail!("the tar ends inside a sparse file, so it was cut off");
+        }
+    }
+    Ok(out.set_len(size)?)
+}
+
+fn sparse_map<R: Read>(from: &mut R) -> Result<Vec<(u64, u64)>> {
+    let mut block = [0u8; 512];
+    let mut at = block.len();
+    let mut number = || -> Result<u64> {
+        let mut n = 0u64;
+        loop {
+            if at == block.len() {
+                from.read_exact(&mut block)?;
+                at = 0;
+            }
+            let c = block[at];
+            at += 1;
+            if c == b'\n' {
+                return Ok(n);
+            }
+            n = Some(c)
+                .filter(u8::is_ascii_digit)
+                .and_then(|c| n.checked_mul(10)?.checked_add(u64::from(c - b'0')))
+                .ok_or_else(|| anyhow!("the map of a sparse file is damaged"))?;
+        }
+    };
+    let pieces = number()?;
+    (0..pieces).map(|_| Ok((number()?, number()?))).collect()
 }
 
 // A free name beside `target`, so nothing already there is replaced.
@@ -1029,16 +1311,24 @@ pub fn extract_extra(archive_path: &str, output_dir: &str, op_id: i64, layer: bo
     let n = read_up_to(&mut file, &mut head)?;
     let magic = detect_stream_magic(&head[..n]);
     let file = File::open(&archive)?;
+    // One compressed file takes the archive's date, as the engine gives it.
+    let packed = file.metadata()?.modified().ok();
     let reader: Box<dyn Read> = Box::new(ProgressReader::new(BufReader::with_capacity(IO_BUF_SIZE, file), state.clone()));
     if layer {
         let codec = magic.ok_or_else(|| anyhow!("{name} is not a compressed file"))?;
-        return extract_layer(reader, codec, &layer_name(&name), &out_dir, &state.stop);
+        let made = extract_layer(reader, codec, &layer_name(&name), &out_dir, &state.stop)?;
+        set_time(Path::new(&made), packed);
+        return Ok(made);
     }
     // The name decides when it says; renamed files go by their contents.
     let (codec, suffix, name_is_tar) = codec_from_name(&lower)
         .or_else(|| magic.map(|c| (c, "", false)))
         .ok_or_else(|| anyhow!("unsupported compressed file: {name}"))?;
-    extract_stream_reader(reader, &name, &out_dir, &state.stop, codec, suffix, name_is_tar)
+    let made = extract_stream_reader(reader, &name, &out_dir, &state.stop, codec, suffix, name_is_tar)?;
+    if Path::new(&made).is_file() {
+        set_time(Path::new(&made), packed);
+    }
+    Ok(made)
 }
 
 // One decompressed layer, written whole as `out_name`.
@@ -1500,6 +1790,275 @@ mod tests {
     }
 
     #[test]
+    fn tar_stream_finds_files_after_a_link_or_folder_that_claims_a_size() {
+        use tar::EntryType::{Directory, Link, Symlink};
+        for (kind, pax) in [(Link, false), (Symlink, false), (Directory, false), (Link, true)] {
+            let tmp = tempfile::tempdir().unwrap();
+            let mut b = tar::Builder::new(Vec::new());
+            let file = |b: &mut tar::Builder<Vec<u8>>, name: &str| {
+                let mut h = tar::Header::new_ustar();
+                h.set_size(4);
+                h.set_mode(0o644);
+                b.append_data(&mut h, name, &b"data"[..]).unwrap();
+            };
+            file(&mut b, "a.txt");
+            if pax {
+                b.append_pax_extensions([("mtime", &b"1700000000.5"[..])]).unwrap();
+            }
+            let mut h = tar::Header::new_ustar();
+            h.set_entry_type(kind);
+            h.set_mode(0o755);
+            h.set_size(2000);
+            h.set_path("sized").unwrap();
+            h.set_link_name("a.txt").unwrap();
+            h.set_cksum();
+            // Only the pax link really has the bytes its size promises.
+            let data = vec![7u8; if pax { 2000 } else { 0 }];
+            b.append(&h, &data[..]).unwrap();
+            file(&mut b, "b.txt");
+            file(&mut b, "c.txt");
+            let tgz = tmp.path().join("t.tgz");
+            fs::write(&tgz, gzip(&b.into_inner().unwrap())).unwrap();
+            let out = tmp.path().join("out");
+            let id = op_new();
+            extract_extra(&tgz.to_string_lossy(), &out.to_string_lossy(), id, false).unwrap();
+            op_free(id);
+            for name in ["a.txt", "b.txt", "c.txt"] {
+                assert_eq!(fs::read(out.join(name)).ok().as_deref(), Some(&b"data"[..]), "{kind:?} {pax} {name}");
+            }
+        }
+    }
+
+    // A tar header by hand, since the tar crate can't write sparse files.
+    fn raw_header(name: &str, kind: u8, size: u64, edit: impl Fn(&mut [u8; 512])) -> Vec<u8> {
+        let mut h = tar::Header::new_gnu();
+        h.set_path(name).unwrap();
+        h.set_mode(0o644);
+        h.set_size(size);
+        h.set_entry_type(tar::EntryType::new(kind));
+        edit(h.as_mut_bytes());
+        h.set_cksum();
+        h.as_bytes().to_vec()
+    }
+
+    fn padded(data: &[u8]) -> Vec<u8> {
+        let mut d = data.to_vec();
+        d.resize(d.len().next_multiple_of(512), 0);
+        d
+    }
+
+    fn pax(records: &[(&str, &str)]) -> Vec<u8> {
+        let mut data = String::new();
+        for (k, v) in records {
+            let rest = k.len() + v.len() + 3;
+            let len = (rest + 1..).find(|n| n.to_string().len() + rest == *n).unwrap();
+            data += &format!("{len} {k}={v}\n");
+        }
+        [raw_header("pax", b'x', data.len() as u64, |_| {}), padded(data.as_bytes())].concat()
+    }
+
+    fn unpack(tar: &[u8]) -> (tempfile::TempDir, Result<()>) {
+        let tmp = tempfile::tempdir().unwrap();
+        let done = unpack_tar_stream(tar, tmp.path(), &AtomicBool::new(false));
+        (tmp, done)
+    }
+
+    #[test]
+    fn tar_stream_writes_sparse_files_and_what_follows_them() {
+        const MIB: usize = 1 << 20;
+        // Six pieces: four fit in the header, the rest in a block after it.
+        let pieces: Vec<(usize, usize)> = (0..6).map(|i| (i * MIB, 512)).chain([(6 * MIB, 0)]).collect();
+        let mut want = vec![0u8; 6 * MIB];
+        let mut data = Vec::new();
+        for (i, &(at, len)) in pieces.iter().enumerate() {
+            want[at..at + len].fill(i as u8 + 1);
+            data.extend(vec![i as u8 + 1; len]);
+        }
+        let fill = |to: &mut [u8], pieces: &[(usize, usize)]| {
+            for (slot, (at, len)) in to.chunks_exact_mut(24).zip(pieces) {
+                slot.copy_from_slice(format!("{at:011o}\0{len:011o}\0").as_bytes());
+            }
+        };
+        let mut gnu = raw_header("d/s.img", b'S', data.len() as u64, |h| {
+            fill(&mut h[386..482], &pieces[..4]);
+            h[482] = 1;
+            h[483..495].copy_from_slice(format!("{:011o}\0", 6 * MIB).as_bytes());
+        });
+        let mut more = [0u8; 512];
+        fill(&mut more[..504], &pieces[4..]);
+        gnu.extend(more);
+        gnu.extend(&data);
+
+        let map: String = pieces.iter().map(|(at, len)| format!("{at}\n{len}\n")).collect();
+        let body = [padded(format!("{}\n{map}", pieces.len()).as_bytes()), data.clone()].concat();
+        let size = (6 * MIB).to_string();
+        let modern = [
+            pax(&[
+                ("GNU.sparse.major", "1"),
+                ("GNU.sparse.minor", "0"),
+                ("GNU.sparse.name", "d/s.img"),
+                ("GNU.sparse.realsize", &size),
+            ]),
+            raw_header("GNUSparseFile.0/s.img", b'0', body.len() as u64, |_| {}),
+            body,
+        ]
+        .concat();
+
+        let after = [raw_header("after.txt", b'0', 4, |_| {}), padded(b"data"), vec![0; 1024]].concat();
+        for tar in [gnu, modern] {
+            let (tmp, done) = unpack(&[tar, after.clone()].concat());
+            done.unwrap();
+            assert!(fs::read(tmp.path().join("d/s.img")).unwrap() == want);
+            assert_eq!(fs::read(tmp.path().join("after.txt")).unwrap(), b"data");
+            assert_eq!(fs::read_dir(tmp.path()).unwrap().count(), 2);
+        }
+    }
+
+    #[test]
+    fn tar_stream_refuses_sparse_files_it_cannot_rebuild() {
+        let old = [
+            pax(&[("GNU.sparse.size", "9"), ("GNU.sparse.map", "0,4")]),
+            raw_header("s.img", b'0', 4, |_| {}),
+            padded(b"data"),
+        ]
+        .concat();
+        let (tmp, done) = unpack(&old);
+        assert!(done.unwrap_err().to_string().contains("sparse file in an old form"));
+        assert_eq!(fs::read_dir(tmp.path()).unwrap().count(), 0);
+
+        // Pieces past the end, out of order, not a number, and data cut off.
+        for map in ["1\n8\n9\n", "2\n4\n2\n0\n2\n", "1\nx\n4\n", "1\n0\n8\n"] {
+            let body = [padded(map.as_bytes()), b"data".to_vec()].concat();
+            let tar = [
+                pax(&[
+                    ("GNU.sparse.major", "1"),
+                    ("GNU.sparse.minor", "0"),
+                    ("GNU.sparse.name", "s.img"),
+                    ("GNU.sparse.realsize", "9"),
+                ]),
+                raw_header("GNUSparseFile.0/s.img", b'0', body.len() as u64, |_| {}),
+                padded(&body),
+            ]
+            .concat();
+            let (tmp, done) = unpack(&tar);
+            assert!(done.is_err(), "{map:?}");
+            assert_eq!(fs::read_dir(tmp.path()).unwrap().count(), 0, "{map:?}");
+        }
+    }
+
+    #[test]
+    fn tar_stream_makes_old_folders_and_real_copies_of_hard_links() {
+        let link = |name: &str, kind: u8, to: &str| {
+            raw_header(name, kind, 0, |h| h[157..157 + to.len()].copy_from_slice(to.as_bytes()))
+        };
+        let file = |name: &str| [raw_header(name, b'0', 4, |_| {}), padded(b"data")].concat();
+        let slash = raw_header("v7", b'0', 0, |h| h[2] = b'/');
+        let dump = [raw_header("inc", b'D', 3, |_| {}), padded(b"Yf\0")].concat();
+        let tar = [
+            slash,
+            file("v7/f"),
+            dump,
+            file("t/a"),
+            link("t/soft", b'2', "a"),
+            link("t/hard", b'1', "t/a"),
+            link("t/again", b'1', "t/hard"),
+            link("t/soft2", b'1', "t/soft"),
+            vec![0; 1024],
+        ]
+        .concat();
+        let (tmp, done) = unpack(&tar);
+        done.unwrap();
+        let at = |p: &str| tmp.path().join(p);
+        assert!(at("v7").is_dir() && at("inc").is_dir());
+        for name in ["v7/f", "t/a", "t/hard", "t/again"] {
+            assert!(!at(name).is_symlink(), "{name}");
+            assert_eq!(fs::read(at(name)).unwrap(), b"data", "{name}");
+        }
+        assert_eq!(fs::read_link(at("t/soft2")).unwrap(), Path::new("a"));
+        // A name already taken: the link still copies this tar's own file.
+        let two = tempfile::tempdir().unwrap();
+        fs::create_dir(two.path().join("t")).unwrap();
+        fs::write(two.path().join("t/a"), b"old").unwrap();
+        unpack_tar_stream(&tar[..], two.path(), &AtomicBool::new(false)).unwrap();
+        assert_eq!(fs::read(two.path().join("t/hard")).unwrap(), b"data");
+        assert_eq!(fs::read(two.path().join("t/a")).unwrap(), b"old");
+    }
+
+    #[test]
+    #[cfg(target_os = "android")]
+    fn tar_stream_renames_what_shared_storage_refuses() {
+        let file = |name: &str| [raw_header(name, b'0', 4, |_| {}), padded(b"data")].concat();
+        let hard = raw_header("n/copy", b'1', 0, |h| h[157..165].copy_from_slice(b"n/a:b?.t"));
+        let tar = [file("n/a:b?.t"), file("q*/c\\d"), file("n/plain"), hard, vec![0; 1024]].concat();
+        let (tmp, done) = unpack(&tar);
+        done.unwrap();
+        for name in ["n/a\u{ff1a}b\u{ff1f}.t", "q\u{ff0a}/c\u{ff3c}d", "n/plain", "n/copy"] {
+            assert_eq!(fs::read(tmp.path().join(name)).unwrap(), b"data", "{name}");
+        }
+    }
+
+    #[test]
+    fn dates_come_out_of_tars_and_single_compressed_files() {
+        let dated = |name: &str, kind: u8, size: u64, time: &[u8; 12]| {
+            raw_header(name, kind, size, |h| h[136..148].copy_from_slice(time))
+        };
+        let tar = [
+            dated("d", b'5', 0, b"07346361162\0"),
+            dated("d/a", b'0', 4, b"07346361162\0"),
+            padded(b"data"),
+            pax(&[("mtime", "1600000000.25")]),
+            dated("d/b", b'0', 0, b"07346361162\0"),
+            pax(&[("mtime", "-86400.5")]),
+            dated("d/c", b'0', 0, b"07346361162\0"),
+            vec![0; 1024],
+        ]
+        .concat();
+        let (tmp, done) = unpack(&tar);
+        done.unwrap();
+        let of = |p: &Path| fs::metadata(p).unwrap().modified().unwrap();
+        let old = UNIX_EPOCH + Duration::from_secs(0o7346361162);
+        assert_eq!(of(&tmp.path().join("d")), old);
+        assert_eq!(of(&tmp.path().join("d/a")), old);
+        assert_eq!(of(&tmp.path().join("d/b")), UNIX_EPOCH + Duration::from_millis(1_600_000_000_250));
+        assert_eq!(of(&tmp.path().join("d/c")), UNIX_EPOCH - Duration::from_millis(86_400_500));
+
+        let gz = tmp.path().join("one.txt.gz");
+        fs::write(&gz, gzip(b"inner")).unwrap();
+        set_time(&gz, Some(old));
+        for layer in [false, true] {
+            let id = op_new();
+            let made = extract_extra(&gz.to_string_lossy(), &tmp.path().join("o").to_string_lossy(), id, layer).unwrap();
+            op_free(id);
+            assert_eq!(of(Path::new(&made)), old, "{layer}");
+        }
+    }
+
+    #[test]
+    fn sources_that_change_while_they_are_compressed_are_kept() {
+        let tmp = tempfile::tempdir().unwrap();
+        let src = tmp.path().join("s");
+        fs::create_dir(&src).unwrap();
+        fs::write(src.join("a"), b"one").unwrap();
+        let (sources, out, state) = ([src.clone()], tmp.path().join("o.zip"), state_for(op_new()));
+        let (listed, _) = collect_entries(&sources, &out, &state).unwrap();
+        check_unchanged(&listed, &sources, &out, &state).unwrap();
+        fs::write(src.join("b"), b"new").unwrap();
+        assert!(check_unchanged(&listed, &sources, &out, &state).unwrap_err().to_string().contains("s/b changed"));
+        fs::remove_file(src.join("b")).unwrap();
+        fs::write(src.join("a"), b"longer").unwrap();
+        assert!(check_unchanged(&listed, &sources, &out, &state).unwrap_err().to_string().contains("s/a changed"));
+
+        // Its size reads as 0, but it has data, like a file that grows meanwhile.
+        let grows = InputEntry { disk_path: "/proc/self/stat".into(), archive_path: "p".into(), is_dir: false, seen: None };
+        let plain = InputEntry { disk_path: src.join("a"), archive_path: "a".into(), is_dir: false, seen: None };
+        let mut b = tar::Builder::new(Vec::new());
+        append_tar(&mut b, &[grows, plain], &state).unwrap();
+        let mut made = tar::Archive::new(Cursor::new(b.into_inner().unwrap()));
+        let names: Vec<_> = made.entries().unwrap().map(|e| e.unwrap().path().unwrap().into_owned()).collect();
+        assert_eq!(names, [Path::new("p"), Path::new("a")]);
+    }
+
+    #[test]
     fn compressing_a_folder_into_itself_skips_the_archive() {
         let tmp = tempfile::tempdir().unwrap();
         let src = sample_dir(tmp.path());
@@ -1659,6 +2218,7 @@ mod tests {
             overwrite: true,
             split: None,
             remove_sources: false,
+            delete_source: false,
             resume: None,
             solid: false,
         };

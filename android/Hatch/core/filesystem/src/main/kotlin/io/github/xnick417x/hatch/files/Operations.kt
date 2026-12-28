@@ -114,6 +114,7 @@ private data class NativeCompressRequest(
     val overwrite: Boolean = false,
     val split: Long? = null,
     val removeSources: Boolean = false,
+    val deleteSource: Boolean = false,
     val solid: Boolean = false,
     val resume: String? = null,
 )
@@ -1240,6 +1241,7 @@ class LocalOperationsRepository(
                 overwrite = op.overwrite,
                 split = op.splitBytes,
                 removeSources = op.removeSources,
+                deleteSource = op.deleteSource,
                 solid = op.solid && op.format == ArchiveFormat.RAR,
                 resume = op.resume?.name?.lowercase(),
             ),

@@ -51,3 +51,5 @@ pub use listing::one_line;
 pub use platform::shown_path;
 /// Used by the desktop history to recognize a paused archive on disk.
 pub use platform::{Identity as FileIdentity, meta_identity};
+/// What Android's own tar reader names a file its storage refuses.
+pub use platform::{name_problem, safe_name};

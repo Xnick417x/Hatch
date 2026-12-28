@@ -24,6 +24,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1227,22 +1228,26 @@ private fun VideoPlayerPage(
                             text = "${if (frames.active) formatFrameTime(displayedPos) else formatMediaDuration(displayedPos)} / ${formatMediaDuration(durationMs)}",
                             style = MaterialTheme.typography.labelMedium,
                             color = Color.White,
+                            maxLines = 1,
+                            softWrap = false,
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = {
+                        // The buttons share what the clock leaves, narrower on small screens.
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            val share = Modifier.weight(1f, fill = false)
+                            IconButton(modifier = share, onClick = {
                                 videoRotation = (videoRotation + 270) % 360
                                 touchTick++
                             }) {
                                 Icon(Icons.Outlined.RotateLeft, contentDescription = stringResource(R.string.browser_media_rotate_left), tint = Color.White)
                             }
-                            IconButton(onClick = {
+                            IconButton(modifier = share, onClick = {
                                 videoRotation = (videoRotation + 90) % 360
                                 touchTick++
                             }) {
                                 Icon(Icons.Outlined.RotateRight, contentDescription = stringResource(R.string.browser_media_rotate_right), tint = Color.White)
                             }
                             if (canSaveVideoRotation && videoRotation != savedVideoRotation) {
-                                IconButton(enabled = !savingVideoRotation, onClick = {
+                                IconButton(modifier = share, enabled = !savingVideoRotation, onClick = {
                                     touchTick++
                                     savingVideoRotation = true
                                     val turn = videoRotation
@@ -1260,7 +1265,7 @@ private fun VideoPlayerPage(
                                     Icon(Icons.Outlined.Save, contentDescription = stringResource(R.string.browser_media_save_rotation), tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
-                            IconButton(onClick = {
+                            IconButton(modifier = share, onClick = {
                                 onToggleFill()
                                 touchTick++
                             }) {
@@ -1270,7 +1275,7 @@ private fun VideoPlayerPage(
                                     tint = if (fillScreen) MaterialTheme.colorScheme.primary else Color.White,
                                 )
                             }
-                            IconButton(onClick = {
+                            IconButton(modifier = share, onClick = {
                                 muted = !muted
                                 touchTick++
                             }) {
@@ -1280,7 +1285,7 @@ private fun VideoPlayerPage(
                                     tint = Color.White,
                                 )
                             }
-                            IconButton(onClick = {
+                            IconButton(modifier = share, onClick = {
                                 looping = !looping
                                 touchTick++
                             }) {
@@ -1290,13 +1295,13 @@ private fun VideoPlayerPage(
                                     tint = if (looping) MaterialTheme.colorScheme.primary else Color.White,
                                 )
                             }
-                            TextButton(onClick = {
+                            TextButton(modifier = share, contentPadding = PaddingValues(0.dp), onClick = {
                                 speedIndex = (speedIndex + 1) % MediaPlaybackSpeeds.size
                                 touchTick++
                             }) {
                                 val speed = MediaPlaybackSpeeds[speedIndex]
                                 val label = if (speed % 1f == 0f) "${speed.toInt()}×" else "${speed}×"
-                                Text(label, color = Color.White)
+                                Text(label, color = Color.White, maxLines = 1, softWrap = false)
                             }
                         }
                     }

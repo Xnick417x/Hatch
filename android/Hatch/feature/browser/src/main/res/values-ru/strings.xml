@@ -507,6 +507,8 @@
     <string name="browser_media_pause">Пауза</string>
     <string name="browser_media_rewind">Назад на 10 секунд</string>
     <string name="browser_media_forward">Вперёд на 10 секунд</string>
+    <string name="browser_media_frame_previous">Предыдущий кадр</string>
+    <string name="browser_media_frame_next">Следующий кадр</string>
     <string name="browser_media_mute">Отключить звук</string>
     <string name="browser_media_loop">Повтор</string>
     <string name="browser_media_speed">Скорость %1$s</string>

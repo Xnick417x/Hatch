@@ -408,6 +408,8 @@
     <string name="browser_media_pause">일시중지</string>
     <string name="browser_media_rewind">10초 뒤로</string>
     <string name="browser_media_forward">10초 앞으로</string>
+    <string name="browser_media_frame_previous">이전 프레임</string>
+    <string name="browser_media_frame_next">다음 프레임</string>
     <string name="browser_media_mute">음소거</string>
     <string name="browser_media_loop">반복</string>
     <string name="browser_media_speed">속도 %1$s</string>

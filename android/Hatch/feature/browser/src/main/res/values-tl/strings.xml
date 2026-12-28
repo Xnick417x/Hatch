@@ -441,6 +441,8 @@
     <string name="browser_media_pause">I-pause</string>
     <string name="browser_media_rewind">I-rewind nang 10 segundo</string>
     <string name="browser_media_forward">I-forward nang 10 segundo</string>
+    <string name="browser_media_frame_previous">Nakaraang frame</string>
+    <string name="browser_media_frame_next">Susunod na frame</string>
     <string name="browser_media_mute">I-mute</string>
     <string name="browser_media_loop">I-loop</string>
     <string name="browser_media_speed">Bilis %1$s</string>

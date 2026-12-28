@@ -408,6 +408,8 @@
     <string name="browser_media_pause">一時停止</string>
     <string name="browser_media_rewind">10 秒戻る</string>
     <string name="browser_media_forward">10 秒進む</string>
+    <string name="browser_media_frame_previous">前のフレーム</string>
+    <string name="browser_media_frame_next">次のフレーム</string>
     <string name="browser_media_mute">ミュート</string>
     <string name="browser_media_loop">ループ</string>
     <string name="browser_media_speed">速度 %1$s</string>

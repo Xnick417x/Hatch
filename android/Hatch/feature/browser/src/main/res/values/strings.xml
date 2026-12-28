@@ -466,6 +466,8 @@
     <string name="browser_media_pause">Pause</string>
     <string name="browser_media_rewind">Rewind 10 seconds</string>
     <string name="browser_media_forward">Forward 10 seconds</string>
+    <string name="browser_media_frame_previous">Previous frame</string>
+    <string name="browser_media_frame_next">Next frame</string>
     <string name="browser_media_mute">Mute</string>
     <string name="browser_media_loop">Loop</string>
     <string name="browser_media_speed">Speed %1$s</string>

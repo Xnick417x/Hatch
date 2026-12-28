@@ -441,6 +441,8 @@
     <string name="browser_media_pause">বিরতি</string>
     <string name="browser_media_rewind">১০ সেকেন্ড পিছিয়ে যান</string>
     <string name="browser_media_forward">১০ সেকেন্ড এগিয়ে যান</string>
+    <string name="browser_media_frame_previous">আগের ফ্রেম</string>
+    <string name="browser_media_frame_next">পরের ফ্রেম</string>
     <string name="browser_media_mute">মিউট করুন</string>
     <string name="browser_media_loop">লুপ</string>
     <string name="browser_media_speed">গতি %1$s</string>

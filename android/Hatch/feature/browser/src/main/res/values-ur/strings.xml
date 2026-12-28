@@ -441,6 +441,8 @@
     <string name="browser_media_pause">روکیں</string>
     <string name="browser_media_rewind">10 سیکنڈ پیچھے</string>
     <string name="browser_media_forward">10 سیکنڈ آگے</string>
+    <string name="browser_media_frame_previous">پچھلا فریم</string>
+    <string name="browser_media_frame_next">اگلا فریم</string>
     <string name="browser_media_mute">خاموش کریں</string>
     <string name="browser_media_loop">لوپ</string>
     <string name="browser_media_speed">رفتار %1$s</string>

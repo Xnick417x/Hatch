@@ -441,6 +441,8 @@
     <string name="browser_media_pause">Duraklat</string>
     <string name="browser_media_rewind">10 saniye geri sar</string>
     <string name="browser_media_forward">10 saniye ileri sar</string>
+    <string name="browser_media_frame_previous">Önceki kare</string>
+    <string name="browser_media_frame_next">Sonraki kare</string>
     <string name="browser_media_mute">Sesi kapat</string>
     <string name="browser_media_loop">Döngü</string>
     <string name="browser_media_speed">Hız %1$s</string>

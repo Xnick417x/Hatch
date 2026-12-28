@@ -573,6 +573,8 @@
     <string name="browser_media_pause">إيقاف مؤقت</string>
     <string name="browser_media_rewind">رجوع 10 ثوانٍ</string>
     <string name="browser_media_forward">تقديم 10 ثوانٍ</string>
+    <string name="browser_media_frame_previous">الإطار السابق</string>
+    <string name="browser_media_frame_next">الإطار التالي</string>
     <string name="browser_media_mute">كتم الصوت</string>
     <string name="browser_media_loop">تكرار</string>
     <string name="browser_media_speed">السرعة %1$s</string>

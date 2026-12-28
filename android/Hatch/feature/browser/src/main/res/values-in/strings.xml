@@ -408,6 +408,8 @@
     <string name="browser_media_pause">Jeda</string>
     <string name="browser_media_rewind">Mundur 10 detik</string>
     <string name="browser_media_forward">Maju 10 detik</string>
+    <string name="browser_media_frame_previous">Bingkai sebelumnya</string>
+    <string name="browser_media_frame_next">Bingkai berikutnya</string>
     <string name="browser_media_mute">Bisukan</string>
     <string name="browser_media_loop">Ulangi</string>
     <string name="browser_media_speed">Kecepatan %1$s</string>

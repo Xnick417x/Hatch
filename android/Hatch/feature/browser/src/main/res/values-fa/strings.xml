@@ -441,6 +441,8 @@
     <string name="browser_media_pause">توقف موقت</string>
     <string name="browser_media_rewind">10 ثانیه به عقب</string>
     <string name="browser_media_forward">10 ثانیه به جلو</string>
+    <string name="browser_media_frame_previous">فریم قبلی</string>
+    <string name="browser_media_frame_next">فریم بعدی</string>
     <string name="browser_media_mute">بی‌صدا</string>
     <string name="browser_media_loop">تکرار</string>
     <string name="browser_media_speed">سرعت %1$s</string>

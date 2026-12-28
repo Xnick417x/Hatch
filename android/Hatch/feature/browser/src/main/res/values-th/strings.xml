@@ -408,6 +408,8 @@
     <string name="browser_media_pause">หยุดชั่วคราว</string>
     <string name="browser_media_rewind">ย้อนกลับ 10 วินาที</string>
     <string name="browser_media_forward">ข้ามไปข้างหน้า 10 วินาที</string>
+    <string name="browser_media_frame_previous">เฟรมก่อนหน้า</string>
+    <string name="browser_media_frame_next">เฟรมถัดไป</string>
     <string name="browser_media_mute">ปิดเสียง</string>
     <string name="browser_media_loop">เล่นซ้ำ</string>
     <string name="browser_media_speed">ความเร็ว %1$s</string>

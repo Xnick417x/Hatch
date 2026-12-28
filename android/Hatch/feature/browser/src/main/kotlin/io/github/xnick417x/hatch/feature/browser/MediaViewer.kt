@@ -105,16 +105,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -860,6 +864,12 @@ private fun VideoPlayerPage(
     var videoHeight by remember(entry.path) { mutableIntStateOf(0) }
     var errorText by remember(entry.path, active) { mutableStateOf<String?>(null) }
     var touchTick by remember { mutableIntStateOf(0) }
+    // A finger on the bar, moving or not, keeps the controls shown.
+    var touchingBar by remember(entry.path, active) { mutableStateOf(false) }
+    // Set while a touch on the bar paused a playing video.
+    var playAfterTouch by remember(entry.path, active) { mutableStateOf(false) }
+    val frames = remember(entry.path, active) { FrameScrub(videoContext, entry.path, videoSaveScope) }
+    val haptics = LocalHapticFeedback.current
     // The player's listeners outlive this frame; they read the current Fit or Fill.
     val fillNow by androidx.compose.runtime.rememberUpdatedState(fillScreen)
 
@@ -879,7 +889,49 @@ private fun VideoPlayerPage(
         view.setTransform(m)
     }
 
+    // Back to normal playing, from the frame that is shown.
+    fun leaveFrames() {
+        if (!frames.active) return
+        positionMs = frames.timeMs
+        frames.leave()
+        touchTick++
+    }
+
+    fun holdFrames(): Boolean {
+        val mp = player ?: return false
+        if (!prepared) return false
+        playAfterTouch = false
+        if (mp.isPlaying) mp.pause()
+        playing = false
+        val at = if (frames.active) frames.timeMs else if (scrubbing) scrubMs else positionMs
+        scrubbing = false
+        frames.enter(mp, at)
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        return true
+    }
+
+    // The video waits under a finger, so the bar can't move away from it.
+    fun touchBar(down: Boolean) {
+        touchingBar = down
+        val mp = player ?: return
+        if (!prepared) return
+        if (down && mp.isPlaying) {
+            mp.pause()
+            playing = false
+            playAfterTouch = true
+        } else if (!down && playAfterTouch) {
+            playAfterTouch = false
+            mp.start()
+            playing = true
+        }
+    }
+
+    fun stepFrames(count: Int) {
+        if (frames.step(count)) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+
     fun releasePlayer() {
+        frames.leave()
         player?.let { mp ->
             runCatching { if (mp.isPlaying) mp.stop() }
             runCatching { mp.setSurface(null) }
@@ -895,6 +947,7 @@ private fun VideoPlayerPage(
     fun seekRelative(deltaMs: Long) {
         val mp = player ?: return
         if (!prepared) return
+        leaveFrames()
         val next = (mp.currentPosition.toLong() + deltaMs).coerceIn(0L, durationMs.coerceAtLeast(0L))
         seekPlayer(mp, next)
         positionMs = next
@@ -904,6 +957,7 @@ private fun VideoPlayerPage(
     fun togglePlayPause() {
         val mp = player ?: return
         if (!prepared) return
+        leaveFrames()
         if (mp.isPlaying) {
             mp.pause()
             playing = false
@@ -915,6 +969,7 @@ private fun VideoPlayerPage(
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        playAfterTouch = false
         player?.let { mp ->
             if (prepared && mp.isPlaying) {
                 runCatching { mp.pause() }
@@ -924,7 +979,10 @@ private fun VideoPlayerPage(
     }
 
     DisposableEffect(entry.path, active) {
-        onDispose { releasePlayer() }
+        onDispose {
+            releasePlayer()
+            frames.close()
+        }
     }
 
     LaunchedEffect(fillScreen, videoWidth, videoHeight, textureRef, videoRotation) {
@@ -951,8 +1009,8 @@ private fun VideoPlayerPage(
         }
     }
 
-    LaunchedEffect(playing, controlsVisible, touchTick, scrubbing) {
-        if (playing && controlsVisible && !scrubbing) {
+    LaunchedEffect(playing, controlsVisible, touchTick, scrubbing, touchingBar) {
+        if (playing && controlsVisible && !scrubbing && !touchingBar) {
             delay(3_500L)
             onControlsVisibilityChanged(false)
         }
@@ -1078,7 +1136,8 @@ private fun VideoPlayerPage(
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(Modifier.fillMaxSize()) {
-                Row(
+                // Hidden over single frames, where they would cover the picture.
+                if (!frames.active) Row(
                     modifier = Modifier.align(Alignment.Center),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1123,11 +1182,13 @@ private fun VideoPlayerPage(
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
-                    val displayedPos = if (scrubbing) scrubMs else positionMs
+                    val displayedPos = if (frames.active) frames.timeMs else if (scrubbing) scrubMs else positionMs
                     val maxDur = max(durationMs, 1L)
+                    if (frames.active) FrameStrip(frames, videoRotation, ::stepFrames, ::leaveFrames)
                     Slider(
                         value = (displayedPos.toFloat() / maxDur.toFloat()).coerceIn(0f, 1f),
                         onValueChange = { frac ->
+                            leaveFrames()
                             scrubbing = true
                             scrubMs = (frac * maxDur).toLong()
                             touchTick++
@@ -1139,8 +1200,11 @@ private fun VideoPlayerPage(
                             }
                         },
                         onValueChangeFinished = {
-                            player?.let { mp -> if (prepared) seekPlayer(mp, scrubMs) }
-                            positionMs = scrubMs
+                            // Not after a hold, which ended this drag at its own frame.
+                            if (scrubbing) {
+                                player?.let { mp -> if (prepared) seekPlayer(mp, scrubMs) }
+                                positionMs = scrubMs
+                            }
                             scrubbing = false
                             touchTick++
                         },
@@ -1150,7 +1214,9 @@ private fun VideoPlayerPage(
                             inactiveTrackColor = Color.White.copy(alpha = 0.28f),
                         ),
                         // Its ends reach the edges, where a swipe would go back.
-                        modifier = Modifier.systemGestureExclusion(),
+                        modifier = Modifier
+                            .systemGestureExclusion()
+                            .holdForFrames(frames, LocalLayoutDirection.current == LayoutDirection.Rtl, ::touchBar, ::holdFrames, ::stepFrames),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1158,7 +1224,7 @@ private fun VideoPlayerPage(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = "${formatMediaDuration(displayedPos)} / ${formatMediaDuration(durationMs)}",
+                            text = "${if (frames.active) formatFrameTime(displayedPos) else formatMediaDuration(displayedPos)} / ${formatMediaDuration(durationMs)}",
                             style = MaterialTheme.typography.labelMedium,
                             color = Color.White,
                         )

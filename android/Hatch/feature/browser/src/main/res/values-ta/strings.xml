@@ -441,6 +441,8 @@
     <string name="browser_media_pause">இடைநிறுத்து</string>
     <string name="browser_media_rewind">10 வினாடிகள் பின்செல்</string>
     <string name="browser_media_forward">10 வினாடிகள் முன்செல்</string>
+    <string name="browser_media_frame_previous">முந்தைய சட்டகம்</string>
+    <string name="browser_media_frame_next">அடுத்த சட்டகம்</string>
     <string name="browser_media_mute">ஒலியடக்கு</string>
     <string name="browser_media_loop">சுழற்சி</string>
     <string name="browser_media_speed">வேகம் %1$s</string>

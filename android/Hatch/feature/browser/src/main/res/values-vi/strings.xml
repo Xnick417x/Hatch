@@ -408,6 +408,8 @@
     <string name="browser_media_pause">Tạm dừng</string>
     <string name="browser_media_rewind">Tua lại 10 giây</string>
     <string name="browser_media_forward">Tua tới 10 giây</string>
+    <string name="browser_media_frame_previous">Khung hình trước</string>
+    <string name="browser_media_frame_next">Khung hình tiếp theo</string>
     <string name="browser_media_mute">Tắt tiếng</string>
     <string name="browser_media_loop">Lặp lại</string>
     <string name="browser_media_speed">Tốc độ %1$s</string>

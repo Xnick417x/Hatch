@@ -441,6 +441,8 @@
     <string name="browser_media_pause">Pausieren</string>
     <string name="browser_media_rewind">10 Sekunden zurück</string>
     <string name="browser_media_forward">10 Sekunden vor</string>
+    <string name="browser_media_frame_previous">Vorheriges Einzelbild</string>
+    <string name="browser_media_frame_next">Nächstes Einzelbild</string>
     <string name="browser_media_mute">Stummschalten</string>
     <string name="browser_media_loop">Wiederholen</string>
     <string name="browser_media_speed">Geschwindigkeit %1$s</string>

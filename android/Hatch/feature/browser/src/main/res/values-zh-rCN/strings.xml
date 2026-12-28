@@ -408,6 +408,8 @@
     <string name="browser_media_pause">暂停</string>
     <string name="browser_media_rewind">后退 10 秒</string>
     <string name="browser_media_forward">快进 10 秒</string>
+    <string name="browser_media_frame_previous">上一帧</string>
+    <string name="browser_media_frame_next">下一帧</string>
     <string name="browser_media_mute">静音</string>
     <string name="browser_media_loop">循环</string>
     <string name="browser_media_speed">速度 %1$s</string>

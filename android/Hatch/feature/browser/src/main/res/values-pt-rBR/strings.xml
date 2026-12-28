@@ -474,6 +474,8 @@
     <string name="browser_media_pause">Pausar</string>
     <string name="browser_media_rewind">Voltar 10 segundos</string>
     <string name="browser_media_forward">Avançar 10 segundos</string>
+    <string name="browser_media_frame_previous">Quadro anterior</string>
+    <string name="browser_media_frame_next">Próximo quadro</string>
     <string name="browser_media_mute">Silenciar</string>
     <string name="browser_media_loop">Repetir em loop</string>
     <string name="browser_media_speed">Velocidade %1$s</string>

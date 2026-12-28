@@ -441,6 +441,8 @@
     <string name="browser_media_pause">పాజ్ చేయండి</string>
     <string name="browser_media_rewind">10 సెకన్లు వెనక్కి</string>
     <string name="browser_media_forward">10 సెకన్లు ముందుకు</string>
+    <string name="browser_media_frame_previous">మునుపటి ఫ్రేమ్</string>
+    <string name="browser_media_frame_next">తదుపరి ఫ్రేమ్</string>
     <string name="browser_media_mute">మ్యూట్ చేయండి</string>
     <string name="browser_media_loop">లూప్</string>
     <string name="browser_media_speed">వేగం %1$s</string>

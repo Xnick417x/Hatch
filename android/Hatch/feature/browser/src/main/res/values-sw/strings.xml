@@ -441,6 +441,8 @@
     <string name="browser_media_pause">Sitisha</string>
     <string name="browser_media_rewind">Rudisha nyuma sekunde 10</string>
     <string name="browser_media_forward">Peleka mbele sekunde 10</string>
+    <string name="browser_media_frame_previous">Fremu iliyotangulia</string>
+    <string name="browser_media_frame_next">Fremu inayofuata</string>
     <string name="browser_media_mute">Nyamazisha</string>
     <string name="browser_media_loop">Rudia</string>
     <string name="browser_media_speed">Kasi %1$s</string>

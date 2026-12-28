@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
@@ -343,6 +344,8 @@ internal fun FrameStrip(frames: FrameScrub, turn: Int, onStep: (Int) -> Unit, on
             LaunchedEffect(shown) {
                 frames.showThumbs(shown.filterNotNull().sortedBy { abs(it - frames.timeUs) })
             }
+            // Lying down before a quarter turn, so it fills the square once turned.
+            val size = if (turn % 180 != 0) Modifier.requiredSize(FrameHeight, FrameWidth) else Modifier.fillMaxSize()
             Row(horizontalArrangement = Arrangement.Center) {
                 shown.forEachIndexed { index, time ->
                     val current = index == side
@@ -354,9 +357,10 @@ internal fun FrameStrip(frames: FrameScrub, turn: Int, onStep: (Int) -> Unit, on
                             .clip(shape)
                             .background(if (time == null) Color.Transparent else Color.White.copy(alpha = 0.12f))
                             .border(if (current) 2.dp else 0.5.dp, if (current) MaterialTheme.colorScheme.primary else Color.Transparent, shape),
+                        contentAlignment = Alignment.Center,
                     ) {
                         time?.let { frames.thumbs[it] }?.let {
-                            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize().rotate(turn.toFloat()), contentScale = ContentScale.Crop)
+                            Image(it, contentDescription = null, modifier = size.rotate(turn.toFloat()), contentScale = ContentScale.Crop)
                         }
                     }
                 }

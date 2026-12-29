@@ -3,7 +3,7 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::fs::{self, File};
-use std::io::{self, BufReader, BufWriter, Cursor, Read, Seek, SeekFrom, Write};
+use std::io::{self, BufRead, BufReader, BufWriter, Cursor, Read, Seek, SeekFrom, Write};
 use std::num::NonZeroU64;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
@@ -1170,16 +1170,74 @@ fn codec_from_name(lower: &str) -> Option<(StreamCodec, &'static str, bool)> {
     None
 }
 
+// Reads every stream joined in one file; zeros after the last are padding.
+struct Joined<D, R> {
+    current: Option<D>,
+    start: fn(R) -> D,
+    finish: fn(D) -> R,
+}
+
+impl<D: Read, R: BufRead> Joined<D, R> {
+    fn new(input: R, start: fn(R) -> D, finish: fn(D) -> R) -> Self {
+        Self { current: Some(start(input)), start, finish }
+    }
+}
+
+impl<D: Read, R: BufRead> Read for Joined<D, R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        while let Some(current) = self.current.as_mut() {
+            let n = current.read(buf)?;
+            if n > 0 || buf.is_empty() {
+                return Ok(n);
+            }
+            let Some(done) = self.current.take() else { break };
+            let mut input = (self.finish)(done);
+            match input.fill_buf()?.first() {
+                None => {}
+                Some(0) => skip_padding(input)?,
+                Some(_) => self.current = Some((self.start)(input)),
+            }
+        }
+        Ok(0)
+    }
+}
+
+fn skip_padding(mut input: impl BufRead) -> io::Result<()> {
+    loop {
+        let data = input.fill_buf()?;
+        if data.iter().any(|&b| b != 0) {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "data after the zero padding"));
+        }
+        let n = data.len();
+        if n == 0 {
+            return Ok(());
+        }
+        input.consume(n);
+    }
+}
+
 fn wrap_stream_decoder<'a>(
     codec: StreamCodec,
     reader: Box<dyn Read + 'a>,
 ) -> Result<Box<dyn Read + 'a>> {
     Ok(match codec {
-        StreamCodec::Gz => Box::new(flate2::read::GzDecoder::new(reader)),
-        StreamCodec::Bz2 => Box::new(bzip2::read::BzDecoder::new(reader)),
+        StreamCodec::Gz => Box::new(Joined::new(
+            BufReader::with_capacity(IO_BUF_SIZE, reader),
+            flate2::bufread::GzDecoder::new,
+            flate2::bufread::GzDecoder::into_inner,
+        )),
+        StreamCodec::Bz2 => Box::new(Joined::new(
+            BufReader::with_capacity(IO_BUF_SIZE, reader),
+            bzip2::bufread::BzDecoder::new,
+            bzip2::bufread::BzDecoder::into_inner,
+        )),
         StreamCodec::Xz => Box::new(lzma_rust2::XzReader::new(reader, true)),
         StreamCodec::Zst => Box::new(zstd::stream::read::Decoder::new(reader)?),
-        StreamCodec::Lz4 => Box::new(lz4_flex::frame::FrameDecoder::new(reader)),
+        StreamCodec::Lz4 => Box::new(Joined::new(
+            BufReader::with_capacity(IO_BUF_SIZE, reader),
+            lz4_flex::frame::FrameDecoder::new,
+            lz4_flex::frame::FrameDecoder::into_inner,
+        )),
     })
 }
 
@@ -2303,5 +2361,115 @@ mod tests {
         crate::bridge::close(opened.handle);
         assert_eq!(fs::read(got).unwrap(), b"in a folder");
         assert_eq!(fs::read(loose).unwrap(), b"loose");
+    }
+
+    fn packed(codec: StreamCodec, data: &[u8]) -> Vec<u8> {
+        match codec {
+            StreamCodec::Gz => {
+                let mut e = flate2::write::GzEncoder::new(Vec::new(), Default::default());
+                e.write_all(data).unwrap();
+                e.finish().unwrap()
+            }
+            StreamCodec::Bz2 => {
+                let mut e = bzip2::write::BzEncoder::new(Vec::new(), Default::default());
+                e.write_all(data).unwrap();
+                e.finish().unwrap()
+            }
+            StreamCodec::Lz4 => {
+                let mut e = lz4_flex::frame::FrameEncoder::new(Vec::new());
+                e.write_all(data).unwrap();
+                e.finish().unwrap()
+            }
+            StreamCodec::Zst => zstd::encode_all(data, 1).unwrap(),
+            StreamCodec::Xz => {
+                let mut e = lzma_rust2::XzWriter::new(Vec::new(), lzma_rust2::XzOptions::with_preset(1)).unwrap();
+                e.write_all(data).unwrap();
+                e.finish().unwrap()
+            }
+        }
+    }
+
+    const CODECS: [(StreamCodec, &str); 5] = [
+        (StreamCodec::Gz, "gz"),
+        (StreamCodec::Bz2, "bz2"),
+        (StreamCodec::Xz, "xz"),
+        (StreamCodec::Zst, "zst"),
+        (StreamCodec::Lz4, "lz4"),
+    ];
+
+    // Longer than the read buffer, so streams end at odd places in it.
+    fn noise(len: usize) -> Vec<u8> {
+        let mut x = 7u32;
+        (0..len)
+            .map(|_| {
+                x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (x >> 24) as u8
+            })
+            .collect()
+    }
+
+    fn extra(name: &str, data: &[u8], layer: bool) -> Result<Vec<u8>> {
+        let tmp = tempfile::tempdir().unwrap();
+        let archive = tmp.path().join(name);
+        fs::write(&archive, data).unwrap();
+        let out = tmp.path().join("out");
+        let made = extract_extra(&archive.to_string_lossy(), &out.to_string_lossy(), -1, layer)?;
+        Ok(fs::read(made)?)
+    }
+
+    #[test]
+    fn joined_streams_come_out_whole() {
+        let want = noise(700_001);
+        for (codec, ext) in CODECS {
+            let joined: Vec<u8> = [&want[..300_000], &[], &want[300_000..300_003], &want[300_003..]]
+                .iter()
+                .flat_map(|part| packed(codec, part))
+                .collect();
+            for layer in [false, true] {
+                let got = extra(&format!("a.bin.{ext}"), &joined, layer).unwrap();
+                assert!(got == want, "{ext}, layer {layer}: {} bytes", got.len());
+            }
+        }
+    }
+
+    #[test]
+    fn zeros_after_a_stream_are_padding_and_other_data_is_refused() {
+        for (codec, ext) in [CODECS[0], CODECS[1], CODECS[4]] {
+            let name = format!("a.bin.{ext}");
+            let one = packed(codec, b"one");
+            for layer in [false, true] {
+                let zeros = [one.clone(), vec![0; IO_BUF_SIZE + 512]].concat();
+                assert_eq!(extra(&name, &zeros, layer).unwrap(), b"one", "{ext}");
+                let after = [zeros, b"x".to_vec()].concat();
+                assert!(extra(&name, &after, layer).is_err(), "{ext}: data after zeros");
+                let cut = [one.clone(), packed(codec, &noise(5000))[..2000].to_vec()].concat();
+                assert!(extra(&name, &cut, layer).is_err(), "{ext}: second stream cut");
+            }
+        }
+    }
+
+    #[test]
+    fn a_tar_in_joined_streams_gives_every_file() {
+        let mut tar = tar::Builder::new(Vec::new());
+        let files: Vec<(String, Vec<u8>)> = (0..6).map(|i| (format!("f{i}.bin"), noise(90_000 + i))).collect();
+        for (name, data) in &files {
+            let mut h = tar::Header::new_ustar();
+            h.set_size(data.len() as u64);
+            h.set_mode(0o644);
+            h.set_cksum();
+            tar.append_data(&mut h, name, &data[..]).unwrap();
+        }
+        let tar = tar.into_inner().unwrap();
+        for (codec, ext) in CODECS {
+            let tmp = tempfile::tempdir().unwrap();
+            let archive = tmp.path().join(format!("a.tar.{ext}"));
+            let joined: Vec<u8> = tar.chunks(100_000).flat_map(|c| packed(codec, c)).collect();
+            fs::write(&archive, joined).unwrap();
+            let out = tmp.path().join("out");
+            assert!(extract_compressed_tar_fallback(&archive, &out, &Arc::default()).unwrap());
+            for (name, data) in &files {
+                assert!(fs::read(out.join(name)).unwrap() == *data, "{ext}: {name}");
+            }
+        }
     }
 }

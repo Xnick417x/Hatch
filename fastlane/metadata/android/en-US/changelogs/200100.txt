@@ -1,0 +1,11 @@
+- Shizuku: open and change Android/data and Android/obb without root
+- Browse system folders
+- Song covers, and previews in Recents
+- Videos: step frame by frame
+- FTP server: connect with a QR code
+- Finish or undo a ZIP that stopped while deleting its files
+- Some .tar and joined .gz files no longer come out incomplete
+- New green look, or HatchZip's yellow
+- Gesture, search and text editor fixes
+- A notification when every job finishes
+- FOSS build: better RAR 5

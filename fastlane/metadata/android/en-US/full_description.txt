@@ -17,15 +17,16 @@ Compressing:
 - Run several compressions and extractions at the same time, each with its own Cancel, while copies and moves keep going
 
 Built-in viewers & editor:
-- Swipeable image, video, and audio viewer with pinch-zoom, rotate, scrubbing, playback speed, loop, mute, details sheet, and an Edit button for your editor app
+- Swipeable image, video, and audio viewer with pinch-zoom, rotate, scrubbing, playback speed, loop, mute, details sheet, and an Edit button for your editor app or gallery
 - Built-in text editor (line-by-line mode, undo, find and replace, syntax highlighting, encodings) and offline HTML viewer
 
 Managing files & network transfers:
 - Internal storage, SD cards, USB drives, and App Storage (SAF)
-- Copy, cut, paste, move, rename, delete, share, search, sort, Trash with undo, APK icons, and dual-pane tablet layout
+- Copy, cut, paste, move, rename, delete, share, search, sort, Trash with undo, picture, video and song cover thumbnails, APK icons, and dual-pane tablet layout
 - Recents with the files you opened, new downloads, photos and screenshots, extracted folders, and new archives, plus Go to location from Recents, bookmarks, and search
-- Built-in FTP, FTPS, and SFTP client plus an optional local Wi-Fi FTP server for cable-free transfers
-- Material You dynamic colors, pure black OLED dark theme, and high contrast
+- Optional Shizuku support to open and change Android/data and Android/obb without root, and a view of the phone's system folders to copy files from
+- Built-in FTP, FTPS, and SFTP client plus an optional local Wi-Fi FTP server with a QR code for cable-free transfers
+- Material You dynamic colors, green or yellow, pure black OLED dark theme, and high contrast
 
 Private & free software:
 Zero ads, zero analytics, zero telemetry, and zero non-free UnRAR code. Network permissions are used strictly for user-configured FTP/SFTP servers and the optional local Wi-Fi FTP server.

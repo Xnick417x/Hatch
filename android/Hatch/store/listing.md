@@ -35,27 +35,28 @@ Compressing
 - Run several compressions and extractions at the same time, each with its own Cancel, while copies and moves keep going
 
 Built-in viewers & editor
-- Swipeable image, video, and audio viewer with pinch-to-zoom, rotate, Fit/Fill, playback speed, loop, mute, scrubbing, and media metadata details
-- Edit button that opens the current photo or video in your editor app
+- Swipeable image, video, and audio viewer with pinch-to-zoom, rotate, Fit/Fill, playback speed, loop, mute, frame-by-frame scrubbing, and media metadata details
+- Edit button that opens the current photo or video in your editor app or gallery
 - Built-in text editor (line-by-line mode, undo, find and replace, syntax highlighting, encodings) and offline HTML viewer
 
 Managing files
 - Internal storage, SD cards, USB drives, and App Storage (SAF) for apps like Termux and emulators
 - Copy, cut, paste, move, rename, delete, and share with live progress and cancel
 - Trash with undo, plus an option to delete permanently
-- Search by name, sort, list or grid view, image/video thumbnails, APK app icons, and hidden files
+- Search by name, sort, list or grid view, picture, video and song cover thumbnails, APK app icons, and hidden files
 - Recents with the files you opened, new downloads, photos and screenshots, extracted folders, and archives you made
 - Go to location from Recents, bookmarks, and search opens the folder and highlights the item
 - Bookmarks for files and folders
 - Dual-pane layout on tablets and foldables
+- Optional Shizuku support to open and change Android/data and Android/obb without root, and a view of the phone's system folders to copy files from
 
 Network & Wi-Fi transfer
 - Connect to FTP, FTPS, and SFTP servers and copy or move files directly between local and remote storage
-- Built-in local Wi-Fi FTP server so you can transfer files from a PC or another device without cables
+- Built-in local Wi-Fi FTP server with a QR code to connect, so you can transfer files to a PC or phone without cables
 
 Made for every screen
 - Phones, tablets, and foldables in portrait and landscape
-- Light and dark themes following the system, dynamic Material You colors, pure black for OLED screens, and high contrast
+- Light and dark themes following the system, dynamic Material You colors, green or yellow, pure black for OLED screens, and high contrast
 
 Private by design
 Hatch contains no ads, analytics, or telemetry. It collects nothing and shares nothing. All Files Access is required for core file management and to shrink archive files in place during extraction. Network permissions are used strictly when you connect to your own FTP/FTPS/SFTP servers or start the optional local Wi-Fi FTP server.
@@ -88,7 +89,7 @@ Category: Tools. Tags: File manager, Utilities.
 ## Request install packages declaration
 
 - Permitted category: File sharing, transfer, or management.
-- Core feature: Hatch is a full local file manager and archive manager; when the user explicitly taps an `.apk` file in local storage or inside an archive, Hatch hands it to Android's system Package Installer.
+- Core feature: Hatch is a full local file manager and archive manager; when the user explicitly taps an `.apk` file or an `.xapk`, `.apks` or `.apkm` bundle in local storage, or an `.apk` inside an archive, Hatch hands it to Android's system Package Installer.
 - Video: browse to an `.apk` file in Hatch, tap it, and show Android's system Package Installer prompt appearing (do not demonstrate self-updating the Play Store build).
 
 ## Foreground service declaration
@@ -103,6 +104,10 @@ Category: Tools. Tags: File manager, Utilities.
 - Type: `connectedDevice`, used only by the optional local Wi-Fi FTP server, which lets the user's own computer or another phone on the same Wi-Fi or hotspot browse, copy and add files. No data is sent to the developer or any third party.
 - Service: `LocalFtpService` starts only when the user taps Start, shows an ongoing notification with a Stop button, and stops by itself after the inactivity time the user chose (2 minutes by default).
 - Video: start the server in the Network tab, connect to it from a second device, copy a file, then show the notification and stop the server.
+
+- Type: `mediaPlayback`, used only to keep playing audio the user started in Hatch's audio player. No data is sent to the developer or any third party.
+- Service: `HatchAudioService` starts only when the user plays an audio file and shows a media notification with playback controls.
+- Video: play an audio file, leave Hatch, and pause it from the notification.
 
 ## Screenshots to take
 

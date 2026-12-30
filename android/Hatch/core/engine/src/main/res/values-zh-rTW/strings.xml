@@ -57,4 +57,12 @@
     <string name="engine_error_held_gone">Hatch 已無法讀取此檔案。請從來源應用程式再次用 Hatch 分享或開啟。</string>
     <string name="engine_error_file_busy">此壓縮檔或其所在資料夾正在進行複製、移動或刪除。完成後請重新執行。</string>
     <string name="engine_error_stopped_unexplained">工作在未說明原因的情況下停止了。請重新執行以繼續。</string>
+    <string name="engine_step_preparing">正在準備接下來的檔案</string>
+    <string name="engine_step_checking_archive">正在檢查壓縮檔的資料</string>
+    <string name="engine_step_writing_out">正在將檔案寫入儲存空間</string>
+    <string name="engine_step_checking_files">正在檢查已解壓縮的檔案</string>
+    <string name="engine_step_saving_progress">正在儲存進度</string>
+    <string name="engine_step_freeing_space">正在釋放壓縮檔占用的空間</string>
+    <string name="engine_step_undoing">正在移除未完成的檔案</string>
+    <string name="engine_step_finishing">正在收尾</string>
 </resources>

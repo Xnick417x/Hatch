@@ -61,4 +61,12 @@
     <string name="engine_error_held_gone">Hatch haiwezi tena kusoma faili hii. Ishiriki au uifungue tena kwa Hatch kutoka programu ilikotoka.</string>
     <string name="engine_error_file_busy">Kunakili, kuhamisha au kufuta kunaendelea kwenye kumbukumbu hii au folda yake. Iendeshe tena kukimaliza.</string>
     <string name="engine_error_stopped_unexplained">Kazi ilisimama bila kueleza sababu. Iendeshe tena ili kuendelea.</string>
+    <string name="engine_step_preparing">Inaandaa faili zinazofuata</string>
+    <string name="engine_step_checking_archive">Inakagua data ya kumbukumbu</string>
+    <string name="engine_step_writing_out">Inaandika faili kwenye hifadhi</string>
+    <string name="engine_step_checking_files">Inakagua faili zilizotolewa</string>
+    <string name="engine_step_saving_progress">Inahifadhi maendeleo</string>
+    <string name="engine_step_freeing_space">Inafungua nafasi kwenye kumbukumbu</string>
+    <string name="engine_step_undoing">Inaondoa faili ambazo hazijakamilika</string>
+    <string name="engine_step_finishing">Inamalizia</string>
 </resources>

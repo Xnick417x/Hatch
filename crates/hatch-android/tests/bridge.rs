@@ -194,8 +194,9 @@ fn opens_lists_plans_and_extracts_in_place() {
     let p = bridge::task_progress(id);
     assert_eq!(p[0], p[1], "every byte counted");
     assert_eq!(p[5], 0, "no longer running");
+    assert_eq!(p[8], 8, "the last step was finishing");
     bridge::task_free(id);
-    assert_eq!(bridge::task_progress(id), [0; 8]);
+    assert_eq!(bridge::task_progress(id), [0; 9]);
 }
 
 #[test]

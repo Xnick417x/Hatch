@@ -57,4 +57,12 @@
     <string name="engine_error_held_gone">Hatch tidak bisa lagi membaca file ini. Bagikan atau buka lagi dengan Hatch dari aplikasi asalnya.</string>
     <string name="engine_error_file_busy">Proses salin, pindah, atau hapus sedang berjalan pada arsip ini atau foldernya. Jalankan lagi setelah selesai.</string>
     <string name="engine_error_stopped_unexplained">Tugas berhenti tanpa alasan. Jalankan lagi untuk melanjutkan.</string>
+    <string name="engine_step_preparing">Menyiapkan file berikutnya</string>
+    <string name="engine_step_checking_archive">Memeriksa data arsip</string>
+    <string name="engine_step_writing_out">Menulis file ke penyimpanan</string>
+    <string name="engine_step_checking_files">Memeriksa file yang diekstrak</string>
+    <string name="engine_step_saving_progress">Menyimpan progres</string>
+    <string name="engine_step_freeing_space">Mengosongkan ruang di arsip</string>
+    <string name="engine_step_undoing">Menghapus file yang belum selesai</string>
+    <string name="engine_step_finishing">Menyelesaikan</string>
 </resources>

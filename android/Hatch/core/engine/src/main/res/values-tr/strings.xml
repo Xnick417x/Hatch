@@ -61,4 +61,12 @@
     <string name="engine_error_held_gone">Hatch bu dosyayı artık okuyamıyor. Geldiği uygulamadan Hatch ile yeniden paylaşın veya açın.</string>
     <string name="engine_error_file_busy">Bu arşiv veya klasörü üzerinde bir kopyalama, taşıma ya da silme işlemi sürüyor. Bittiğinde yeniden çalıştırın.</string>
     <string name="engine_error_stopped_unexplained">Görev bir neden belirtmeden durdu. Devam etmek için yeniden çalıştırın.</string>
+    <string name="engine_step_preparing">Sonraki dosyalar hazırlanıyor</string>
+    <string name="engine_step_checking_archive">Arşivin verileri denetleniyor</string>
+    <string name="engine_step_writing_out">Dosyalar depolama alanına yazılıyor</string>
+    <string name="engine_step_checking_files">Çıkarılan dosyalar denetleniyor</string>
+    <string name="engine_step_saving_progress">İlerleme kaydediliyor</string>
+    <string name="engine_step_freeing_space">Arşivde yer açılıyor</string>
+    <string name="engine_step_undoing">Tamamlanmamış dosyalar kaldırılıyor</string>
+    <string name="engine_step_finishing">Tamamlanıyor</string>
 </resources>

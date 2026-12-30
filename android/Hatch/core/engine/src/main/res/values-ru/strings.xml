@@ -69,4 +69,12 @@
     <string name="engine_error_held_gone">Hatch больше не может прочитать этот файл. Снова поделитесь им или откройте его в Hatch из приложения, откуда он пришёл.</string>
     <string name="engine_error_file_busy">С этим архивом или его папкой сейчас выполняется копирование, перемещение или удаление. Запустите снова, когда оно закончится.</string>
     <string name="engine_error_stopped_unexplained">Задача остановилась без объяснения причины. Запустите её снова, чтобы продолжить.</string>
+    <string name="engine_step_preparing">Подготовка следующих файлов</string>
+    <string name="engine_step_checking_archive">Проверка данных архива</string>
+    <string name="engine_step_writing_out">Запись файлов в хранилище</string>
+    <string name="engine_step_checking_files">Проверка извлечённых файлов</string>
+    <string name="engine_step_saving_progress">Сохранение прогресса</string>
+    <string name="engine_step_freeing_space">Освобождение места в архиве</string>
+    <string name="engine_step_undoing">Удаление незавершённых файлов</string>
+    <string name="engine_step_finishing">Завершение</string>
 </resources>

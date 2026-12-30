@@ -65,4 +65,12 @@
     <string name="engine_error_held_gone">O Hatch não consegue mais ler este arquivo. Compartilhe ou abra-o de novo com o Hatch pelo app de onde ele veio.</string>
     <string name="engine_error_file_busy">Uma cópia, movimentação ou exclusão está em andamento neste arquivo ou na pasta dele. Execute de novo quando terminar.</string>
     <string name="engine_error_stopped_unexplained">A tarefa parou sem informar o motivo. Execute de novo para continuar.</string>
+    <string name="engine_step_preparing">Preparando os próximos arquivos</string>
+    <string name="engine_step_checking_archive">Verificando os dados do arquivo compactado</string>
+    <string name="engine_step_writing_out">Gravando os arquivos no armazenamento</string>
+    <string name="engine_step_checking_files">Verificando os arquivos extraídos</string>
+    <string name="engine_step_saving_progress">Salvando o progresso</string>
+    <string name="engine_step_freeing_space">Liberando espaço no arquivo compactado</string>
+    <string name="engine_step_undoing">Removendo arquivos incompletos</string>
+    <string name="engine_step_finishing">Finalizando</string>
 </resources>

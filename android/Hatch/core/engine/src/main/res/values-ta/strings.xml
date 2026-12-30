@@ -61,4 +61,12 @@
     <string name="engine_error_held_gone">Hatch இனி இந்தக் கோப்பைப் படிக்க முடியாது. அது வந்த ஆப்பிலிருந்து மீண்டும் Hatch மூலம் பகிரவும் அல்லது திறக்கவும்.</string>
     <string name="engine_error_file_busy">இந்தக் காப்பகத்தில் அல்லது அதன் கோப்புறையில் நகலெடுத்தல், நகர்த்தல் அல்லது நீக்குதல் நடக்கிறது. அது முடிந்ததும் மீண்டும் இயக்கவும்.</string>
     <string name="engine_error_stopped_unexplained">காரணம் சொல்லாமல் பணி நின்றது. தொடர மீண்டும் இயக்கவும்.</string>
+    <string name="engine_step_preparing">அடுத்த கோப்புகள் தயாராகின்றன</string>
+    <string name="engine_step_checking_archive">காப்பகத்தின் தரவு சரிபார்க்கப்படுகிறது</string>
+    <string name="engine_step_writing_out">கோப்புகள் சேமிப்பகத்தில் எழுதப்படுகின்றன</string>
+    <string name="engine_step_checking_files">பிரித்தெடுத்த கோப்புகள் சரிபார்க்கப்படுகின்றன</string>
+    <string name="engine_step_saving_progress">முன்னேற்றம் சேமிக்கப்படுகிறது</string>
+    <string name="engine_step_freeing_space">காப்பகத்தில் இடம் விடுவிக்கப்படுகிறது</string>
+    <string name="engine_step_undoing">முடிவடையாத கோப்புகள் அகற்றப்படுகின்றன</string>
+    <string name="engine_step_finishing">முடிக்கப்படுகிறது</string>
 </resources>

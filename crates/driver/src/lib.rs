@@ -1,7 +1,7 @@
 // A front end's worker: extract and test, reported as updates.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use anyhow::{Context, Result, bail};
@@ -23,6 +23,8 @@ pub struct Counters {
     pub reading: Arc<Reads>,
     // The run's files in the order written, counted against `done`.
     pub files: Mutex<FileWalk>,
+    // What the run is doing; empty for runs that don't report it.
+    pub activity: OnceLock<engine::ActivityMonitor>,
 }
 
 // Files counted as `done` passes their ends; only grows within a run.
@@ -587,7 +589,7 @@ fn extract(
         held: held.as_ref(),
     };
     let opened = open(&primary, &paths, output, how, secret, counters, send)?;
-    let (job, journal, room) = match opened {
+    let (mut job, journal, room) = match opened {
         State::Orphan(mut journal) => {
             let _warning = engine::finish_orphaned(&mut journal, &paths)?;
             send(Update::Extracted {
@@ -692,6 +694,7 @@ fn extract(
 
     // The journal's progress: a pause shows only this.
     let saved = Arc::new(AtomicU64::new(counters.done.load(Ordering::Relaxed)));
+    job.monitor(counters.activity.get_or_init(Default::default).clone());
     let (c1, c2, s2) = (counters.clone(), counters.clone(), saved.clone());
     let run = Run {
         job,

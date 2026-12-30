@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.engine.TaskKind
 import io.github.xnick417x.hatch.engine.englishBelow
 import io.github.xnick417x.hatch.engine.errorText
+import io.github.xnick417x.hatch.engine.stepText
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskState
 import io.github.xnick417x.hatch.files.FileKind
@@ -196,11 +197,18 @@ private fun TaskProgress(task: TaskState, formats: Formats) {
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
     val waiting = task.waitingFor
+    val step = task.step
     if (waiting != null && task.phase == TaskPhase.WORKING) {
         Text(
             stringResource(R.string.tasks_waiting_space, formats.size(waiting)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
+        )
+    } else if (step != null) {
+        Text(
+            stringResource(stepText(step)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else if (showsSpeed(task)) {
         val eta = task.etaSeconds

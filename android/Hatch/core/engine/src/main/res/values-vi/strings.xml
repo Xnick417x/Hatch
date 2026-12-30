@@ -57,4 +57,12 @@
     <string name="engine_error_held_gone">Hatch không còn đọc được tệp này. Hãy chia sẻ hoặc mở lại tệp bằng Hatch từ ứng dụng gốc.</string>
     <string name="engine_error_file_busy">Một thao tác sao chép, di chuyển hoặc xóa đang chạy trên tệp nén này hoặc thư mục của nó. Hãy chạy lại khi thao tác đó xong.</string>
     <string name="engine_error_stopped_unexplained">Tác vụ đã dừng mà không cho biết lý do. Hãy chạy lại để tiếp tục.</string>
+    <string name="engine_step_preparing">Đang chuẩn bị các tệp tiếp theo</string>
+    <string name="engine_step_checking_archive">Đang kiểm tra dữ liệu của tệp nén</string>
+    <string name="engine_step_writing_out">Đang ghi các tệp vào bộ nhớ</string>
+    <string name="engine_step_checking_files">Đang kiểm tra các tệp đã giải nén</string>
+    <string name="engine_step_saving_progress">Đang lưu tiến trình</string>
+    <string name="engine_step_freeing_space">Đang giải phóng dung lượng trong tệp nén</string>
+    <string name="engine_step_undoing">Đang xóa các tệp chưa hoàn tất</string>
+    <string name="engine_step_finishing">Đang hoàn tất</string>
 </resources>

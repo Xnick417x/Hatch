@@ -205,7 +205,11 @@ class ExtractionService : Service() {
                 append(Formatter.formatShortFileSize(this@ExtractionService, current.bytesDone))
                 append(" / ")
                 append(Formatter.formatShortFileSize(this@ExtractionService, current.bytesTotal))
-                if (current.speed > 0) {
+                val step = current.step
+                if (step != null) {
+                    append(" · ")
+                    append(getString(stepText(step)))
+                } else if (current.speed > 0) {
                     append(" · ")
                     val speed = Formatter.formatShortFileSize(this@ExtractionService, current.speed) + "/s"
                     val eta = current.etaSeconds

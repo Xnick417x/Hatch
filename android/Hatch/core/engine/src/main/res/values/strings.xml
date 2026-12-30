@@ -67,4 +67,12 @@
     <string name="engine_error_held_gone">Hatch can no longer read this file. Share or open it with Hatch again from the app it came from.</string>
     <string name="engine_error_file_busy">A copy, move or delete is working on this archive or its folder. Run it again once that is done.</string>
     <string name="engine_error_stopped_unexplained">The task stopped without saying why. Run it again to continue.</string>
+    <string name="engine_step_preparing">Preparing the next files</string>
+    <string name="engine_step_checking_archive">Checking the archive\'s data</string>
+    <string name="engine_step_writing_out">Writing the files to storage</string>
+    <string name="engine_step_checking_files">Checking the extracted files</string>
+    <string name="engine_step_saving_progress">Saving the progress</string>
+    <string name="engine_step_freeing_space">Freeing space in the archive</string>
+    <string name="engine_step_undoing">Removing unfinished files</string>
+    <string name="engine_step_finishing">Finishing up</string>
 </resources>

@@ -9,7 +9,7 @@ use anyhow::{Result, anyhow, bail};
 use hatchzip_core::archive::names::NameEncoding;
 use hatchzip_core::archive::storage::Reads;
 use hatchzip_core::archive::{Damaged, PasswordNeeded, Unsupported, WrongPassword};
-use hatchzip_core::engine::Job;
+use hatchzip_core::engine::{Activity, Job};
 use hatchzip_core::journal::{Journal, Paths};
 use hatchzip_core::replace::Choices;
 use hatchzip_core::session::{self, Output, SpacePlan, State};
@@ -1073,10 +1073,24 @@ fn run_rar(request: &Request, state: &TaskState, listener: &mut dyn Listener) {
     }
 }
 
-// done, total, archive left, read, read total, running.
-pub fn task_progress(id: i64) -> [i64; 8] {
+// EngineStep in TaskRepository.kt counts from 1 in this order; 0 shows nothing.
+fn step_code(activity: Activity) -> i64 {
+    match activity {
+        Activity::Preparing => 1,
+        Activity::CheckingStream => 2,
+        Activity::DecodingAndWriting | Activity::Flushing => 3,
+        Activity::CheckingFiles | Activity::ReadingBack => 4,
+        Activity::SavingProgress => 5,
+        Activity::FreeingSpace => 6,
+        Activity::RollingBack => 7,
+        Activity::MakingLinks | Activity::SettingFolders | Activity::Finishing => 8,
+    }
+}
+
+// done, total, archive left, read, read total, running, files, files out, step.
+pub fn task_progress(id: i64) -> [i64; 9] {
     let Some(t) = lock(&TASKS).get(&id).cloned() else {
-        return [0; 8];
+        return [0; 9];
     };
     let c = &t.counters;
     let done = c.done.load(Ordering::Relaxed);
@@ -1090,6 +1104,7 @@ pub fn task_progress(id: i64) -> [i64; 8] {
         i64::from(t.running.load(Ordering::Acquire)),
         files_left as i64,
         files_out as i64,
+        c.activity.get().map_or(0, |a| step_code(a.current())),
     ]
 }
 

@@ -57,4 +57,12 @@
     <string name="engine_error_held_gone">Hatch อ่านไฟล์นี้ไม่ได้แล้ว แชร์หรือเปิดด้วย Hatch อีกครั้งจากแอปที่ส่งมา</string>
     <string name="engine_error_file_busy">มีการคัดลอก ย้าย หรือลบกำลังทำงานกับไฟล์บีบอัดนี้หรือโฟลเดอร์ของมัน เรียกใช้อีกครั้งเมื่อเสร็จแล้ว</string>
     <string name="engine_error_stopped_unexplained">งานหยุดโดยไม่ระบุสาเหตุ เรียกใช้อีกครั้งเพื่อทำต่อ</string>
+    <string name="engine_step_preparing">กำลังเตรียมไฟล์ถัดไป</string>
+    <string name="engine_step_checking_archive">กำลังตรวจสอบข้อมูลของไฟล์บีบอัด</string>
+    <string name="engine_step_writing_out">กำลังเขียนไฟล์ลงในที่เก็บข้อมูล</string>
+    <string name="engine_step_checking_files">กำลังตรวจสอบไฟล์ที่แตกแล้ว</string>
+    <string name="engine_step_saving_progress">กำลังบันทึกความคืบหน้า</string>
+    <string name="engine_step_freeing_space">กำลังเพิ่มพื้นที่ว่างในไฟล์บีบอัด</string>
+    <string name="engine_step_undoing">กำลังลบไฟล์ที่ไม่สมบูรณ์</string>
+    <string name="engine_step_finishing">กำลังทำขั้นตอนสุดท้าย</string>
 </resources>

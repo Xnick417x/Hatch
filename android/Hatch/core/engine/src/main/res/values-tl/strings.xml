@@ -61,4 +61,12 @@
     <string name="engine_error_held_gone">Hindi na mabasa ng Hatch ang file na ito. Ibahagi o buksan ito ulit gamit ang Hatch mula sa app na pinanggalingan nito.</string>
     <string name="engine_error_file_busy">May kopya, paglipat o pagbura na tumatakbo sa archive na ito o sa folder nito. Patakbuhin ulit kapag tapos na iyon.</string>
     <string name="engine_error_stopped_unexplained">Huminto ang gawain nang walang sinabing dahilan. Patakbuhin ulit para magpatuloy.</string>
+    <string name="engine_step_preparing">Inihahanda ang mga susunod na file</string>
+    <string name="engine_step_checking_archive">Sinusuri ang data ng archive</string>
+    <string name="engine_step_writing_out">Isinusulat ang mga file sa storage</string>
+    <string name="engine_step_checking_files">Sinusuri ang mga na-extract na file</string>
+    <string name="engine_step_saving_progress">Sine-save ang progreso</string>
+    <string name="engine_step_freeing_space">Nagbabakante ng espasyo sa archive</string>
+    <string name="engine_step_undoing">Inaalis ang mga hindi natapos na file</string>
+    <string name="engine_step_finishing">Tinatapos na</string>
 </resources>

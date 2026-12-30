@@ -55,6 +55,18 @@ enum class TaskPhase {
         get() = this == EXTRACTED || this == TESTED || this == RESTORED
 }
 
+// What the engine does between bytes; the order is step_code's in bridge.rs.
+enum class EngineStep {
+    PREPARING,
+    CHECKING_ARCHIVE,
+    WRITING_OUT,
+    CHECKING_FILES,
+    SAVING_PROGRESS,
+    FREEING_SPACE,
+    UNDOING,
+    FINISHING,
+}
+
 data class TaskState(
     val id: Long,
     val kind: TaskKind,
@@ -76,6 +88,8 @@ data class TaskState(
     // Bytes per second, smoothed.
     val speed: Long = 0,
     val etaSeconds: Long? = null,
+    // What the engine is doing while no bytes come out.
+    val step: EngineStep? = null,
     // The disk is full: bytes to free before it goes on by itself.
     val waitingFor: Long? = null,
     val plan: SpacePlan? = null,
@@ -236,6 +250,9 @@ class EngineTaskRepository(
         @Volatile var stopRequested = false
         @Volatile var sawTerminal = false
         val timeLeft = TimeLeft()
+
+        // How long no bytes have come out.
+        var stillNanos = 0L
         val done = CompletableDeferred<Unit>()
     }
 
@@ -532,6 +549,9 @@ class EngineTaskRepository(
         // Files left when this run began, and how many of them are out.
         val filesLeft = p.getOrElse(6) { 0 }
         val filesOut = p.getOrElse(7) { 0 }
+        r.stillNanos = if (done == lastDone) r.stillNanos + elapsedNanos else 0
+        val stuck = !final && r.stillNanos >= STEP_AFTER_NANOS
+        val step = if (stuck) EngineStep.entries.getOrNull(p.getOrElse(8) { 0 }.toInt() - 1) else null
         update(r.taskId) { t ->
             val filesTotal = if (t.filesTotal >= filesLeft && t.filesTotal > 0) t.filesTotal else filesLeft
             val speed = if (t.waitingFor != null) {
@@ -551,6 +571,7 @@ class EngineTaskRepository(
                 readTotal = readTotal,
                 speed = speed,
                 etaSeconds = eta,
+                step = if (t.phase == TaskPhase.WORKING || t.phase == TaskPhase.PAUSING) step else null,
                 filesTotal = filesTotal,
                 filesDone = if (filesLeft > 0) filesTotal - filesLeft + filesOut else t.filesDone,
             )
@@ -790,6 +811,9 @@ class EngineTaskRepository(
     companion object {
         private const val HELD_GONE = "Hatch can no longer read this file. Share or open it with Hatch again from the app it came from."
         const val MAX_CONCURRENT_TASKS = 3
+
+        // Shorter stops are part of every batch and would only flicker.
+        private const val STEP_AFTER_NANOS = 1_000_000_000L
 
         // Shared storage ignores case, so its paths compare without it.
         private fun normalizePath(path: String): String =

@@ -53,7 +53,8 @@ class TaskRepositoryTest {
             return Result.success(id)
         }
 
-        override fun progress(id: Long) = longArrayOf(10, 10, 0, 0, 0, 0)
+        @Volatile var counters = longArrayOf(10, 10, 0, 0, 0, 0)
+        override fun progress(id: Long) = counters
         override fun stop(id: Long) {
             stopped += id
         }
@@ -90,6 +91,34 @@ class TaskRepositoryTest {
         val saved = repo.awaitDone(repo.submit(extract("/b.zip"), "b.zip"))
         assertEquals(TaskPhase.PAUSED, saved.phase)
         assertTrue(saved.savesProgress)
+    }
+
+    @Test
+    fun theStepShowsOnlyWhileNoBytesComeOut() = runBlocking<Unit> {
+        val backend = FakeBackend()
+        val end = CountDownLatch(1)
+        backend.counters = longArrayOf(5, 10, 0, 0, 0, 1, 0, 0, 3)
+        backend.scripts["/a.zip"] = Script { l, _, _ ->
+            l.onUpdate("""{"type":"working","output":"/out","keep":false,"block":0}""")
+            end.await(10, TimeUnit.SECONDS)
+            l.onUpdate("""{"type":"extracted","output":"/out","keep":false}""")
+        }
+        val repo = EngineTaskRepository(backend, stateFile = null)
+        val id = repo.submit(extract("/a.zip"), "a.zip")
+        suspend fun until(step: EngineStep?) = withTimeout(5_000) {
+            repo.tasks.first { list -> list.any { it.id == id && it.phase == TaskPhase.WORKING && it.bytesDone > 0 && it.step == step } }
+        }
+        until(null)
+        until(EngineStep.WRITING_OUT)
+        // Bytes come out again, so the speed is back.
+        backend.counters = longArrayOf(6, 10, 0, 0, 0, 1, 0, 0, 3)
+        until(null)
+        // A run that reports no step shows none, however long it stands still.
+        backend.counters = longArrayOf(7, 10, 0, 0, 0, 1, 0, 0, 0)
+        Thread.sleep(1_600)
+        assertNull(repo.tasks.value.first { it.id == id }.step)
+        end.countDown()
+        assertNull(repo.awaitDone(id).step)
     }
 
     @Test

@@ -30,3 +30,14 @@ fun errorText(context: Context, detail: ErrorDetail?): String? {
 // The engine's English under the app's words, unless the app is in English already.
 fun englishBelow(message: String?, translated: String?): String? =
     message?.takeIf { translated != null && Locale.getDefault().language != "en" && it != translated }
+
+fun stepText(step: EngineStep): Int = when (step) {
+    EngineStep.PREPARING -> R.string.engine_step_preparing
+    EngineStep.CHECKING_ARCHIVE -> R.string.engine_step_checking_archive
+    EngineStep.WRITING_OUT -> R.string.engine_step_writing_out
+    EngineStep.CHECKING_FILES -> R.string.engine_step_checking_files
+    EngineStep.SAVING_PROGRESS -> R.string.engine_step_saving_progress
+    EngineStep.FREEING_SPACE -> R.string.engine_step_freeing_space
+    EngineStep.UNDOING -> R.string.engine_step_undoing
+    EngineStep.FINISHING -> R.string.engine_step_finishing
+}

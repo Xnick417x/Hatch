@@ -62,6 +62,7 @@ import io.github.xnick417x.hatch.engine.ErrorKind
 import io.github.xnick417x.hatch.engine.englishBelow
 import io.github.xnick417x.hatch.engine.errorText
 import io.github.xnick417x.hatch.engine.TaskState
+import io.github.xnick417x.hatch.engine.stepText
 import io.github.xnick417x.hatch.files.StorageAccess
 import io.github.xnick417x.hatch.ui.components.AllFilesAccessCard
 import io.github.xnick417x.hatch.ui.components.rememberFormats
@@ -249,11 +250,14 @@ fun TaskPane(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+                val step = task.step
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (task.speed > 0) {
+                    if (step != null) {
+                        Text(stringResource(stepText(step)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (task.speed > 0) {
                         Text(formats.speed(task.speed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    task.etaSeconds?.let { eta ->
+                    task.etaSeconds?.takeIf { step == null }?.let { eta ->
                         Text(
                             stringResource(R.string.archive_busy_eta, formats.duration(eta)),
                             style = MaterialTheme.typography.bodyMedium,

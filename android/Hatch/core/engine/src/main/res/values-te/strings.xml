@@ -61,4 +61,12 @@
     <string name="engine_error_held_gone">Hatch ఇకపై ఈ ఫైల్‌ను చదవలేదు. ఇది వచ్చిన యాప్ నుండి మళ్లీ Hatch‌తో షేర్ చేయండి లేదా తెరవండి.</string>
     <string name="engine_error_file_busy">ఈ ఆర్కైవ్ లేదా దాని ఫోల్డర్‌పై కాపీ, తరలింపు లేదా తొలగింపు జరుగుతోంది. అది పూర్తయిన తర్వాత మళ్లీ రన్ చేయండి.</string>
     <string name="engine_error_stopped_unexplained">కారణం చెప్పకుండా పని ఆగిపోయింది. కొనసాగించడానికి మళ్లీ రన్ చేయండి.</string>
+    <string name="engine_step_preparing">తర్వాతి ఫైల్‌లు సిద్ధమవుతున్నాయి</string>
+    <string name="engine_step_checking_archive">ఆర్కైవ్ డేటా తనిఖీ అవుతోంది</string>
+    <string name="engine_step_writing_out">ఫైల్‌లు స్టోరేజ్‌లో రాయబడుతున్నాయి</string>
+    <string name="engine_step_checking_files">సంగ్రహించిన ఫైల్‌లు తనిఖీ అవుతున్నాయి</string>
+    <string name="engine_step_saving_progress">పురోగతి సేవ్ అవుతోంది</string>
+    <string name="engine_step_freeing_space">ఆర్కైవ్‌లో స్థలం ఖాళీ అవుతోంది</string>
+    <string name="engine_step_undoing">అసంపూర్ణ ఫైల్‌లు తీసివేయబడుతున్నాయి</string>
+    <string name="engine_step_finishing">పూర్తి చేస్తోంది</string>
 </resources>

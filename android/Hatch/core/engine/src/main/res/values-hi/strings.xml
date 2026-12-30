@@ -61,4 +61,12 @@
     <string name="engine_error_held_gone">Hatch अब यह फ़ाइल नहीं पढ़ सकता। जिस ऐप से यह आई है, वहाँ से इसे फिर से Hatch के साथ शेयर करें या खोलें।</string>
     <string name="engine_error_file_busy">इस आर्काइव या इसके फ़ोल्डर पर कॉपी, मूव या डिलीट चल रहा है। वह पूरा होने के बाद फिर से चलाएं।</string>
     <string name="engine_error_stopped_unexplained">काम बिना वजह बताए रुक गया। जारी रखने के लिए इसे फिर से चलाएं।</string>
+    <string name="engine_step_preparing">अगली फ़ाइलें तैयार की जा रही हैं</string>
+    <string name="engine_step_checking_archive">आर्काइव का डेटा जाँचा जा रहा है</string>
+    <string name="engine_step_writing_out">फ़ाइलें स्टोरेज में लिखी जा रही हैं</string>
+    <string name="engine_step_checking_files">निकाली गई फ़ाइलें जाँची जा रही हैं</string>
+    <string name="engine_step_saving_progress">प्रगति सहेजी जा रही है</string>
+    <string name="engine_step_freeing_space">आर्काइव में जगह खाली की जा रही है</string>
+    <string name="engine_step_undoing">अधूरी फ़ाइलें हटाई जा रही हैं</string>
+    <string name="engine_step_finishing">काम पूरा किया जा रहा है</string>
 </resources>

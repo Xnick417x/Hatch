@@ -6,29 +6,30 @@ An error is the expected result for a damaged archive. Only a panic, a crash, a 
 
 ## Running a target
 
-cargo-fuzz needs a nightly toolchain:
+cargo-fuzz needs a nightly toolchain, pinned here and in CI:
 
 ```sh
-rustup toolchain install nightly --profile minimal
-cargo install cargo-fuzz --locked
+rustup toolchain install nightly-2026-12-29 --profile minimal
+cargo install cargo-fuzz --version 0.13.2 --locked
+export RUSTUP_TOOLCHAIN=nightly-2026-12-29
 ```
 
 From the repository root:
 
 ```sh
-cargo +nightly fuzz run zip
-cargo +nightly fuzz run zip -- -max_total_time=120 -max_len=262144 -timeout=60 -rss_limit_mb=4096
-cargo +nightly fuzz run rar --features rar
-TMPDIR=/dev/shm cargo +nightly fuzz run pack_journal
+cargo fuzz run zip
+cargo fuzz run zip -- -max_total_time=120 -max_len=262144 -timeout=60 -rss_limit_mb=4096
+cargo fuzz run rar --features rar
+TMPDIR=/dev/shm cargo fuzz run pack_journal
 ```
 
 The second line uses the limits the CI workflow (`.github/workflows/fuzz.yml`) uses. The last one keeps the inputs in memory, which on Linux makes the targets that write files faster. The records a run keeps in the profile go to a temporary folder too, never to the profile of whoever fuzzes. A finding is saved under `fuzz/artifacts/<target>/`, and running the target on that file alone reproduces it:
 
 ```sh
-cargo +nightly fuzz run zip fuzz/artifacts/zip/crash-<hash>
+cargo fuzz run zip fuzz/artifacts/zip/crash-<hash>
 ```
 
-New inputs that reach new code are added to `fuzz/corpus/<target>/` as the fuzzer runs. Only the seeds there are committed; the rest can be discarded with `git clean -f fuzz/corpus`.
+New inputs that reach new code are added to `fuzz/corpus/<target>/` as the fuzzer runs. Only the seeds there are committed; the rest can be discarded with `git clean -f fuzz/corpus`. CI keeps the inputs each target adds in an actions cache between runs, and checks that `fuzz/Cargo.lock` still matches `fuzz/Cargo.toml` before building.
 
 ## Targets
 
@@ -48,7 +49,7 @@ Each target writes its input under a fixed name. The format is still recognized 
 | `ar` | `a.deb` | The ar reader (`archive/ar.rs`): member headers, GNU and BSD long names, linkers' symbol tables and padding. |
 | `rpm` | `a.rpm` | The RPM lead and headers, the payload in gzip, bzip2, xz, zstd, LZMA or plain, and the `newc` cpio archive in it with its links and hard-linked files (`archive/rpm.rs`). |
 | `iso` | `a.iso` | Disc images (`archive/iso.rs`, `archive/udf.rs`): ISO 9660 folders, Rock Ridge with its continuation areas and moved folders, Joliet, and UDF with its partition maps, metadata partition, file entries and links. Then the folders and descriptors `hatchzip restore` rewrites, as in `restore`. |
-| `dmg` | none | The UDIF reader (`archive/dmg.rs`), which nothing uses yet, compiled by path as `crates/core/tests/dmg.rs` does: the trailer, the property list, the chunk tables, and the disk they describe. It asserts the chunks cover the disk and that a read after a seek gives the same bytes. Nothing is written to disk. |
+| `dmg` | `a.dmg` | The UDIF trailer, property list and chunk tables, HFS+ and APFS listings and verification. Also checks that the chunks cover the disk and a seek reads the same bytes. |
 | `encrypted` | `archive` | ZIP (ZipCrypto and AES), 7z with and without an encrypted header and, with `--features rar`, RAR 4 and RAR 5, opened with the password every seed has, `secret`: key derivation, the password check before a run, and decryption in front of each decoder. |
 | `split` | `a.bin.001`, `a.z01` or `a.part1.rar`, and so on | The reader that joins volumes (`archive/storage.rs`), native split ZIPs with their own index and the one `hatchzip restore` gives them back and, with `--features rar`, RAR volumes. It asserts a numbered set lists and decodes exactly as the same bytes in one file do, except that a plain tar's set may refuse a volume past the tar's end. |
 | `restore` | `archive` | The index `hatchzip restore` rebuilds for an archive cut short (`archive::rebuild_index`), in every format that has one: the input is cut at the start of up to eight of its units, patched and given its new index. It asserts no patch lies past the cut, and that the result opens and lists exactly the entries below it, but for a ZIP with something in front of it, where a planted signature can be taken for the index and restore refuses. |

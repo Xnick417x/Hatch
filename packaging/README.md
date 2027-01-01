@@ -9,7 +9,7 @@ runs, so any step can be repeated by hand.
 | `hatchzip-<arch>-<os>.tar.gz`, `hatchzip-x86_64-windows.zip` | The CLI, man page, completions | `cargo build`, `tar`, `7z` | Each OS |
 | `HatchZip-x64-setup.exe` | App, CLI (`hatchzip.exe` and `hz.exe`) | [Inno Setup 6](https://jrsoftware.org/isinfo.php) | Windows |
 | `HatchZip-x64.msi` | The same as the setup | [WiX Toolset 5](https://wixtoolset.org) | Windows |
-| `HatchZip-x64-portable.zip` | The setup's files, nothing to install; the app adds the right-click menu from Settings | `7z` | Windows |
+| `HatchZip-x64-portable.zip`, `HatchZip-arm64-portable.zip` | The setup's files, nothing to install; the app adds the right-click menu from Settings | `7z` | Windows (x64 and ARM64) |
 | `HatchZip-aarch64.dmg`, `HatchZip-x86_64.dmg` | `HatchZip.app`, with the CLI and man page inside | `hdiutil`, `codesign`, [dmgbuild](https://dmgbuild.readthedocs.io) | macOS |
 | `hatchzip_amd64.deb`, `hatchzip_arm64.deb`, `hatchzip-x86_64.rpm` | App, CLI, `hz` link, man pages, completions, menu entry, icons | [nfpm](https://nfpm.goreleaser.com) | Ubuntu 22.04 (x86_64 and arm64) |
 | `HatchZip-x86_64.AppImage` | App | [linuxdeploy](https://github.com/linuxdeploy/linuxdeploy), [appimagetool](https://github.com/AppImage/appimagetool) | Ubuntu 22.04 |
@@ -55,20 +55,21 @@ does one thing that's easy to check:
 
 ## Icon
 
-`assets/icon/hatchzip.svg` uses a 16 px grid, with separate drawings for
-16 and 24 px. The macOS app and disk image share an icon drawn in
-`assets/icon/macos/hatchzip-macos.svg`, with simpler drawings for 16 and
-32 px. The generated files are committed so packaging never needs librsvg.
+`assets/icon/hatchzip.svg` is the master drawing. The 16 and 32 px sizes
+use `hatchzip-16.svg` and `hatchzip-32.svg` for legibility. The generated
+files are committed so packaging never needs librsvg.
 
 ```sh
 python3 -I assets/icon/build.py   # needs rsvg-convert
+python3 -I packaging/msstore/make-assets.py
+bash packaging/play/make-icon.sh  # also needs ImageMagick
+bash packaging/play/make-feature-graphic.sh
 ```
 
-It writes the PNGs in `assets/icon/png/`, `hatchzip.ico` (16 to 256 px) and
-the `hicolor` set in `packaging/linux/icons/`. On macOS it also runs
-`iconutil` to build `hatchzip.icns` (16 to 512 pt at 1x and 2x). Without
-`iconutil`, it leaves the existing ICNS in place. `site/favicon.svg` is a
-copy of the original drawing.
+The first command writes the PNGs in `assets/icon/png/`, the Windows ICO,
+Linux hicolor icons, Android vectors and the 32 px `site/favicon.svg`.
+On macOS it also runs `iconutil` to build `hatchzip.icns` (16 to 512 pt at
+1x and 2x). Without `iconutil`, it leaves the existing ICNS in place.
 
 ## Linux: .deb and .rpm
 
@@ -185,6 +186,44 @@ Windows Installer. It tries both refusals too.
 `build-msi.ps1` checks that the payload holds exactly the files the `.wxs`
 lists, since, unlike the setup, the MSI names each file. A file added to the
 zip has to be added there too.
+
+## Windows 11 Explorer menu
+
+With menu signing enabled, the setup and MSI install `hatchzip_explorer.dll` and
+`HatchZip.Menu.msix` beside the GUI. The latter contains only an identity,
+logos and registrations. The [Store manifest](msstore/AppxManifest.xml)
+supplies the same COM classes and verbs to both packages. The Store
+includes the DLL directly and manages registration itself.
+
+The installers already run `hatchzip-gui --register-shell` and
+`--unregister-shell`, as does the MSI rollback sequence. On Windows 11,
+registration uses `Add-AppxPackage -ExternalLocation` with the installation
+directory. Uninstall and switching off Explorer integration remove the
+current user's `Xevrion.HatchZip.Menu` package. The classic registry
+entries still work on Windows 10 and under **Show more options**.
+Portable builds and unsigned dry runs omit the DLL and MSIX. An untrusted
+test certificate or a policy blocking package installation leaves the
+classic entries available.
+
+To enable menu signing, set the Actions variable `WINDOWS_MENU_PUBLISHER`
+to the exact subject of the signing certificate, including the field order.
+Use the test certificate's subject for test signing. For SignPath, keep
+the existing `programs` configuration and add `programs-menu` from
+[programs-menu.xml](../.signpath/artifact-configurations/programs-menu.xml).
+After enabling it for the relevant policy, set `SIGNPATH_MENU_RELEASES`
+or `SIGNPATH_MENU_DRY_RUNS` to `true` for tags or manual runs respectively.
+Without the publisher or the corresponding SignPath opt-in, the workflow
+warns and signs the normal programs and installers with the classic menu.
+The Windows SDK packs the sparse manifest with `/nv` because the programs
+live outside it. Both files go through the programs signing request and
+signature checks before either installer is built.
+
+Windows CI loads the DLL without Explorer and checks the submenu and folder
+command. For a manual check, sign out and back in if Explorer has cached
+the old menu. Select two disposable ZIPs with spaces in their names, choose
+**HatchZip**, then **Extract here (keep archive)**. Compare both outputs
+and check both archives remain. Try **Pack with HatchZip** on a folder and
+on its background, then turn integration off and check both menus disappear.
 
 ## Windows: signing
 

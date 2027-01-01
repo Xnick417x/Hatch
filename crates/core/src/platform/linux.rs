@@ -34,6 +34,54 @@ pub use super::unix::{
     unlock_file_no_follow, unlock_folder, unread_cause, write_all_at, zip_link_target, zip_mode,
 };
 
+const ACCESS_ACL: &str = "system.posix_acl_access";
+
+pub(crate) fn edit_metadata_size(_path: &Path, original: &File) -> io::Result<u64> {
+    edit_attributes(original, None)
+}
+
+pub(super) fn clear_edit_acl(copy: &File) -> io::Result<()> {
+    use xattr::FileExt;
+    // Chmod can unmask named entries inherited from the parent. Remove
+    // them before applying permissions, then install only the ZIP's ACL.
+    match copy.remove_xattr(ACCESS_ACL) {
+        Err(e) if !matches!(e.raw_os_error(), Some(libc::ENODATA | libc::ENOTSUP)) => {
+            return Err(e);
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+pub(crate) fn edit_metadata(_path: &Path, original: &File, copy: &File) -> io::Result<()> {
+    let permissions = super::unix::edit_owner(original, copy)?;
+    // With an extended ACL the group bits are a mask, not the owning
+    // group's permissions. Never expose them as a plain group mode.
+    edit_attributes(original, Some(copy))?;
+    copy.set_permissions(permissions)
+}
+
+fn edit_attributes(original: &File, copy: Option<&File>) -> io::Result<u64> {
+    use xattr::FileExt;
+    let mut bytes = 0u64;
+    let names = match original.list_xattr() {
+        Ok(names) => names,
+        Err(e) if e.raw_os_error() == Some(libc::ENOTSUP) => return Ok(0),
+        Err(e) => return Err(e),
+    };
+    for name in names {
+        if (name.as_encoded_bytes().starts_with(b"user.") || name == ACCESS_ACL)
+            && let Some(value) = original.get_xattr(&name)?
+        {
+            bytes = bytes.saturating_add(value.len() as u64);
+            if let Some(copy) = copy {
+                copy.set_xattr(&name, &value)?;
+            }
+        }
+    }
+    Ok(bytes)
+}
+
 /// Renames `from` to `to`, failing with `AlreadyExists` instead of
 /// replacing a file already at `to`.
 pub fn rename_no_replace(from: &Path, to: &Path) -> io::Result<()> {
@@ -353,6 +401,62 @@ pub const SNAPSHOT_DICT_MAX: u32 = if cfg!(target_pointer_width = "64") {
 } else {
     16 << 20
 };
+
+/// The largest dictionary a solid RAR may have to be extracted in place. A
+/// resume point writes all of it to disk, and holds two in memory while it
+/// is checked.
+#[cfg(all(target_os = "linux", feature = "rar"))]
+pub const RAR_DICT_MAX: u64 = if cfg!(target_pointer_width = "64") {
+    1 << 30
+} else {
+    32 << 20
+};
+
+/// How much memory this process may use: the computer's, or less where a
+/// control group sets a limit, as a container does. `None` if it can't be
+/// read.
+#[cfg(feature = "rar")]
+pub fn memory() -> Option<u64> {
+    let all = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let kib = all.lines().find_map(|l| l.strip_prefix("MemTotal:"))?;
+    let all: u64 = kib.trim().strip_suffix("kB")?.trim().parse().ok()?;
+    let groups = std::fs::read_to_string("/proc/self/cgroup").unwrap_or_default();
+    let limit = group_limits(&groups)
+        .iter()
+        .filter_map(|p| std::fs::read_to_string(p).ok()?.trim().parse::<u64>().ok())
+        .min();
+    Some(all.checked_mul(1024)?.min(limit.unwrap_or(u64::MAX)))
+}
+
+/// The files that may hold a memory limit of the groups `/proc/self/cgroup`
+/// lists, each group's and every one's above it: version 2 has one line
+/// with no controllers, version 1 one that names `memory`. A container may
+/// see its own group as the root, which is in the list too. A file without
+/// a limit holds `max` or a number beyond any memory.
+#[cfg(feature = "rar")]
+fn group_limits(groups: &str) -> Vec<std::path::PathBuf> {
+    let mut files = Vec::new();
+    for line in groups.lines() {
+        let mut fields = line.splitn(3, ':').skip(1);
+        let (Some(controllers), Some(group)) = (fields.next(), fields.next()) else {
+            continue;
+        };
+        let (root, file) = if controllers.is_empty() {
+            ("/sys/fs/cgroup", "memory.max")
+        } else if controllers.split(',').any(|c| c == "memory") {
+            ("/sys/fs/cgroup/memory", "memory.limit_in_bytes")
+        } else {
+            continue;
+        };
+        let group = Path::new(group.trim_start_matches('/'));
+        files.extend(
+            group
+                .ancestors()
+                .map(|g| Path::new(root).join(g).join(file)),
+        );
+    }
+    files
+}
 
 /// Linux flushes a batch with one `syncfs`, and Android each file as it is
 /// finished: nothing is left for the commit to flush file by file.
@@ -2037,6 +2141,65 @@ pub(crate) fn data_ranges(file: &File, start: u64, end: u64) -> io::Result<Vec<(
 
 #[cfg(test)]
 mod tests {
+    /// A container's limit is in its own group or in one above it, by either
+    /// version of control groups, and never more than the computer has.
+    #[cfg(feature = "rar")]
+    #[test]
+    fn a_control_group_limits_the_memory() {
+        let groups = "4:memory:/box/a\n3:cpuset:/\n1:cpu,memory:/b\n0::/c\nodd\n";
+        let files = super::group_limits(groups);
+        let files: Vec<_> = files.iter().map(|p| p.to_str().unwrap()).collect();
+        assert_eq!(
+            files,
+            [
+                "/sys/fs/cgroup/memory/box/a/memory.limit_in_bytes",
+                "/sys/fs/cgroup/memory/box/memory.limit_in_bytes",
+                "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+                "/sys/fs/cgroup/memory/b/memory.limit_in_bytes",
+                "/sys/fs/cgroup/memory/memory.limit_in_bytes",
+                "/sys/fs/cgroup/c/memory.max",
+                "/sys/fs/cgroup/memory.max",
+            ]
+        );
+        assert!(super::memory().is_some_and(|m| m > 64 << 20));
+    }
+
+    #[test]
+    fn edit_removes_a_named_acl_missing_from_the_original() {
+        use xattr::FileExt;
+        let original = tempfile::tempfile().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let parent = std::fs::File::open(dir.path()).unwrap();
+        // Linux POSIX ACL v2, with a named user in addition to the mode bits.
+        let mut acl = 2u32.to_le_bytes().to_vec();
+        for (tag, permissions, id) in [
+            (1u16, 6u16, u32::MAX),
+            (2, 4, 12345),
+            (4, 4, u32::MAX),
+            (16, 4, u32::MAX),
+            (32, 0, u32::MAX),
+        ] {
+            acl.extend(tag.to_le_bytes());
+            acl.extend(permissions.to_le_bytes());
+            acl.extend(id.to_le_bytes());
+        }
+        if let Err(e) = parent.set_xattr("system.posix_acl_default", &acl) {
+            if e.raw_os_error() == Some(libc::ENOTSUP) {
+                return;
+            }
+            panic!("setting test ACL: {e}");
+        }
+        use std::os::unix::fs::PermissionsExt;
+        let copy = super::super::create_edit_file(&dir.path().join("stage")).unwrap();
+        assert_eq!(copy.metadata().unwrap().permissions().mode() & 0o077, 0);
+        assert!(copy.get_xattr(super::ACCESS_ACL).unwrap().is_none());
+        super::edit_metadata(std::path::Path::new("."), &original, &copy).unwrap();
+        assert_eq!(
+            copy.get_xattr(super::ACCESS_ACL).unwrap(),
+            original.get_xattr(super::ACCESS_ACL).unwrap()
+        );
+    }
+
     /// Runs on whatever holds the temporary folder: `TMPDIR` on btrfs or XFS
     /// shows the sharing, ext4 that there is none.
     #[test]

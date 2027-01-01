@@ -85,6 +85,9 @@ pub struct Storage {
     reads: Arc<Reads>,
     sfv_checked: AtomicBool,
     selected_volumes: bool,
+    // A kept set skips identification. Missing bindings alone do not tell
+    // us whether a separate attempt to extract in place would fail.
+    identification_attempted: bool,
     volume_bindings: Option<Vec<VolumeBinding>>,
     /// The file as it was when this opened it, for an archive of one file.
     /// A scan made from it can be reused only by an open that finds the
@@ -286,10 +289,17 @@ pub struct Budget {
 }
 
 impl Budget {
-    pub(super) fn exceeded(&self, entries: usize, decoded: u64) -> bool {
-        entries > self.entries
-            || decoded > self.decoded
-            || self.until.is_some_and(|t| std::time::Instant::now() >= t)
+    pub(crate) fn check(&self, entries: usize, decoded: u64) -> Result<()> {
+        let reason = if entries > self.entries {
+            "archive entry limit reached"
+        } else if decoded > self.decoded {
+            "archive byte limit reached"
+        } else if self.until.is_some_and(|t| std::time::Instant::now() >= t) {
+            "archive time limit reached"
+        } else {
+            return Ok(());
+        };
+        Err(super::OverBudget).context(reason)
     }
 }
 
@@ -884,7 +894,12 @@ impl Storage {
         self
     }
 
+    pub(crate) fn identification_failed(&self) -> bool {
+        self.identification_attempted && self.volume_bindings.is_none()
+    }
+
     pub(crate) fn identify_volumes(&mut self) -> Result<()> {
+        self.identification_attempted = true;
         let ids = self
             .parts
             .iter()
@@ -1056,6 +1071,7 @@ impl Storage {
             reads: Arc::default(),
             sfv_checked: AtomicBool::new(false),
             selected_volumes: false,
+            identification_attempted: false,
             volume_bindings: None,
             identity,
             held,
@@ -1278,8 +1294,19 @@ impl Storage {
     /// How much of the archive is still on disk, checking that what is left
     /// is an untouched prefix of the original.
     pub fn current_len(&self) -> Result<u64> {
+        self.current_len_from(0)
+    }
+
+    /// [`Self::current_len`] with every volume before `needed` taken as
+    /// there, whatever is at its name: a solid RAR is extracted from its
+    /// front, and once the files in a volume are out nothing needs it.
+    pub(crate) fn current_len_from(&self, needed: usize) -> Result<u64> {
         let mut end = 0;
         for (i, p) in self.parts.iter().enumerate() {
+            if i < needed {
+                end = p.start + p.len;
+                continue;
+            }
             let actual = if let Some(bindings) = self.volume_bindings().filter(|_| i > 0) {
                 // The caller has checked that the committed prefix survives.
                 // A different file at a retired part's name ends this set.
@@ -1385,6 +1412,32 @@ impl Storage {
             }
         }
         Ok(true)
+    }
+
+    /// Volume `v` open for writing, to free space inside it through this one
+    /// handle once the caller has checked which file it is. Never through a
+    /// link.
+    pub(crate) fn volume_for_punching(&self, v: usize) -> Result<File> {
+        self.may_change()?;
+        if v == 0 {
+            // On Windows the locked handle is the only one allowed to write.
+            return Ok(self.first().try_clone()?);
+        }
+        Ok(match self.later_file(v) {
+            Some(file) => file?,
+            None => platform::open_existing_no_follow(&self.parts[v].path)?,
+        })
+    }
+
+    /// Volume `v` open for reading, never through a link.
+    pub(crate) fn volume_for_reading(&self, v: usize) -> io::Result<File> {
+        if v == 0 {
+            return self.first().try_clone();
+        }
+        match self.later_file(v) {
+            Some(file) => file,
+            None => platform::open_read_no_follow(&self.parts[v].path),
+        }
     }
 
     /// Like [`set_len`](Self::set_len), but also cuts volumes that grew past
@@ -1866,6 +1919,21 @@ pub fn first_volume(path: &Path) -> PathBuf {
     }
 }
 
+pub(crate) fn outside_set(path: &Path, parts: &[PathBuf]) -> anyhow::Error {
+    fn name(p: &Path) -> std::borrow::Cow<'_, str> {
+        p.file_name().unwrap_or_default().to_string_lossy()
+    }
+    let mut set = name(&parts[0]).into_owned();
+    if parts.len() > 1 {
+        set.push_str(" through ");
+        set.push_str(&name(parts.last().unwrap()));
+    }
+    anyhow::anyhow!(
+        "{} is not part of {set}. Name the first part to extract that set",
+        name(path)
+    )
+}
+
 /// The path volume `index` of the archive whose first volume is `primary`
 /// has, whether or not it exists. `None` past the only volume of an archive
 /// that is not split.
@@ -1952,8 +2020,18 @@ pub fn names_a_volume(path: &Path) -> bool {
 /// so a set that ends early is found when its headers are read.
 pub fn held_volume_names(picked: &str, names: &[String]) -> Result<Option<Vec<String>>> {
     let has = |n: &Path| names.iter().any(|x| Path::new(x) == n);
-    let named = |p: &Path| p.to_string_lossy().into_owned();
     let picked = Path::new(picked);
+    let resolved = |parts: Vec<PathBuf>| {
+        if !parts.iter().any(|p| p == picked) {
+            return Err(outside_set(picked, &parts));
+        }
+        Ok(Some(
+            parts
+                .into_iter()
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect(),
+        ))
+    };
     if let Some(zip) = zip_naming(picked) {
         let first = zip.segment(0);
         if zip.disk.is_none() && !has(&first) {
@@ -1984,7 +2062,7 @@ pub fn held_volume_names(picked: &str, names: &[String]) -> Result<Option<Vec<St
             );
         }
         parts.push(last);
-        return Ok(Some(parts.iter().map(|p| named(p)).collect()));
+        return resolved(parts);
     }
     if let Some(rar) = rar_spelling(picked) {
         let single = matches!(rar.style, RarStyle::Old)
@@ -2008,7 +2086,7 @@ pub fn held_volume_names(picked: &str, names: &[String]) -> Result<Option<Vec<St
         if beyond && let Some(expected) = rar.volume(parts.len()) {
             return Err(super::MissingVolume::new(expected).into());
         }
-        return Ok(Some(parts.iter().map(|p| named(p)).collect()));
+        return resolved(parts);
     }
     let Some((base, width, _)) = split_suffix(picked) else {
         return Ok(None);
@@ -2029,7 +2107,7 @@ pub fn held_volume_names(picked: &str, names: &[String]) -> Result<Option<Vec<St
         let expected = numbered(&base, width, parts.len() as u64 + 1);
         return Err(super::MissingVolume::new(expected).into());
     }
-    Ok(Some(parts.iter().map(|p| named(p)).collect()))
+    resolved(parts)
 }
 
 /// Whether `primary` is the first segment of a native split ZIP by its name,
@@ -2069,7 +2147,7 @@ fn split_zip_naming(primary: &Path) -> Option<ZipSet> {
 
 /// The volumes of the set `path` starts. `need_last` refuses a split ZIP
 /// without its `.zip`, which holds the index.
-fn volume_set(path: &Path, need_last: bool) -> Result<Vec<PathBuf>> {
+pub(crate) fn volume_set(path: &Path, need_last: bool) -> Result<Vec<PathBuf>> {
     if rar_volume(path).is_none()
         && let Some(zip) = zip_volume(path)
     {
@@ -2314,13 +2392,21 @@ impl Reader {
             read_at(&first, &mut buf[..room], at)?
         } else {
             if self.open.as_ref().is_none_or(|(j, _)| *j != i) {
-                let file = match self.later.get(i - 1) {
-                    Some(held) => held.as_ref().and_then(|f| f.try_clone().ok()),
-                    None => File::open(&part.path).ok(),
+                let file = if let Some(watch) = &self.reads.watch {
+                    let f = match self.later.get(i - 1) {
+                        Some(Some(held)) => held.try_clone()?,
+                        Some(None) => return Err(io::Error::other(DownloadChanged)),
+                        None => platform::open_read_no_follow(&part.path)
+                            .map_err(|_| io::Error::other(DownloadChanged))?,
+                    };
+                    watch.check_file(&part.path, &f)?;
+                    Some(f)
+                } else {
+                    match self.later.get(i - 1) {
+                        Some(held) => held.as_ref().and_then(|f| f.try_clone().ok()),
+                        None => File::open(&part.path).ok(),
+                    }
                 };
-                if let (Some(watch), Some(f)) = (&self.reads.watch, &file) {
-                    watch.check_file(&part.path, f)?;
-                }
                 self.open = file.map(|f| (i, f));
             }
             match &self.open {
@@ -2329,6 +2415,9 @@ impl Reader {
             }
         };
         let n = if n == 0 {
+            if self.reads.watch.is_some() {
+                return Err(io::Error::other(DownloadChanged));
+            }
             self.reads.gaps.fetch_add(1, Ordering::Relaxed);
             buf[..room].fill(0);
             room
@@ -3119,6 +3208,38 @@ mod tests {
             err.downcast_ref::<crate::archive::MissingVolume>()
                 .map(|m| m.expected.as_path()),
             Some(Path::new("game.z02"))
+        );
+    }
+
+    #[test]
+    fn watched_reader_rejects_vanished_later_volume_instead_of_zero_filling() {
+        let dir = tempfile::tempdir().unwrap();
+        let p1 = dir.path().join("set.zip.001");
+        let p2 = dir.path().join("set.zip.002");
+        fs::write(&p1, b"first").unwrap();
+        fs::write(&p2, b"second").unwrap();
+
+        let mut parts = std::collections::BTreeMap::new();
+        parts.insert(p1.clone(), platform::path_identity(&p1).unwrap());
+        parts.insert(p2.clone(), platform::path_identity(&p2).unwrap());
+        let watch = Arc::new(Watch {
+            id: "test".into(),
+            resume: false,
+            parts,
+        });
+
+        let mut storage = Storage::open(&p1, false).unwrap();
+        storage.reads = Arc::new(Reads::watching(watch));
+        storage.check_download().unwrap();
+        fs::remove_file(&p2).unwrap();
+
+        let mut reader = storage.reader(None);
+        reader.seek(SeekFrom::Start(5)).unwrap();
+        let mut buf = [0u8; 6];
+        let err = reader.read(&mut buf).unwrap_err();
+        assert!(
+            err.get_ref().is_some_and(|e| e.is::<DownloadChanged>()),
+            "expected DownloadChanged, got {err:?}"
         );
     }
 }

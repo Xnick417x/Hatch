@@ -43,6 +43,7 @@
         <item quantity="other">%1$d आयटम रिस्टोअर होत आहेत</item>
     </plurals>
     <string name="files_op_recovering">%1$s मधून फाइल्स परत मिळवल्या जात आहेत</string>
+    <string name="files_op_editing">%1$s बदलत आहे</string>
     <string name="files_open_with">यामध्ये उघडा</string>
     <string name="files_xapk_pick_one">इंस्टॉल करण्यासाठी किमान एक APK भाग निवडा.</string>
     <string name="files_xapk_obb_copied">कॉपी केलेल्या गेम डेटा फाइल्स: %1$d.</string>

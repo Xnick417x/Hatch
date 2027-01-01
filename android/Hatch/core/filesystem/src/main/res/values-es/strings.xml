@@ -50,6 +50,7 @@
         <item quantity="other">Restaurando %1$d elementos</item>
     </plurals>
     <string name="files_op_recovering">Recuperando archivos de %1$s</string>
+    <string name="files_op_editing">Modificando %1$s</string>
     <string name="files_open_with">Abrir con</string>
     <string name="files_xapk_pick_one">Selecciona al menos una parte APK para instalar.</string>
     <string name="files_xapk_obb_copied">Archivos de datos del juego copiados: %1$d.</string>

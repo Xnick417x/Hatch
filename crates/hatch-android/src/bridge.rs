@@ -6,10 +6,12 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 
 use anyhow::{Result, anyhow, bail};
+use hatchzip_core::archive::edit;
 use hatchzip_core::archive::names::NameEncoding;
 use hatchzip_core::archive::storage::Reads;
-use hatchzip_core::archive::{Damaged, PasswordNeeded, Unsupported, WrongPassword};
-use hatchzip_core::engine::{Activity, Job};
+use hatchzip_core::archive::{Damaged, Kind, PasswordNeeded, Unsupported, WrongPassword};
+use hatchzip_core::engine::nested::Options;
+use hatchzip_core::engine::{Activity, InPlaceLimit, Job};
 use hatchzip_core::journal::{Journal, Paths};
 use hatchzip_core::replace::Choices;
 use hatchzip_core::session::{self, Output, SpacePlan, State};
@@ -201,6 +203,8 @@ pub struct Opening {
     pub file_count: u64,
     // Such as a solid RAR, which can't go in place.
     pub in_place_refusal: Option<String>,
+    // Names the refusal for the app's own translated text.
+    pub in_place_cause: Option<&'static str>,
     // How names not marked UTF-8 were read, e.g. "cp932"; None when all are.
     pub name_encoding: Option<&'static str>,
 }
@@ -266,6 +270,7 @@ pub fn open_named(
             .map(|j| j.parts.iter().map(|p| text(&p.0)).collect())
             .unwrap_or_default(),
     };
+    let limit = job.as_ref().and_then(Job::in_place_limit);
     let opening = Opening {
         handle: next_id(),
         primary: text(&primary),
@@ -297,7 +302,8 @@ pub fn open_named(
         remaining_size: job.as_ref().map_or(0, Job::remaining_size),
         item_count: job.as_ref().map_or(0, |j| j.item_count() as u64),
         file_count: tree.files(),
-        in_place_refusal: job.as_ref().and_then(Job::in_place_refusal),
+        in_place_refusal: limit.as_ref().map(|(_, why)| why.clone()),
+        in_place_cause: limit.as_ref().and_then(|(cause, _)| cause_name(cause)),
         name_encoding: job.as_ref().and_then(Job::name_encoding).map(|e| e.name()),
     };
     lock(&ARCHIVES).insert(
@@ -311,6 +317,22 @@ pub fn open_named(
         }),
     );
     Ok(opening)
+}
+
+// None where the app has no text of its own and shows the English one.
+fn cause_name(cause: &InPlaceLimit) -> Option<&'static str> {
+    Some(match cause {
+        InPlaceLimit::Volumes => "parts",
+        InPlaceLimit::HardLink => "hardLink",
+        InPlaceLimit::AmbiguousZipIndex => "zipIndex",
+        InPlaceLimit::Format("rar") => "rar",
+        InPlaceLimit::Format("tar") => "tar",
+        InPlaceLimit::Format("rpm") => "rpm",
+        InPlaceLimit::Format("iso" | "dmg") => "disk",
+        InPlaceLimit::Format("zip") => "zip",
+        InPlaceLimit::Format("tar.xz" | "xz" | "tar.zst" | "zst") => "stream",
+        InPlaceLimit::Format(_) | InPlaceLimit::Held => return None,
+    })
 }
 
 // A RAR archive opened with openrar: browsed and extracted with the archive kept.
@@ -351,6 +373,7 @@ fn open_rar(path: &str, password: Option<String>) -> Result<Opening> {
         item_count: entries.len() as u64,
         file_count: tree.files(),
         in_place_refusal: Some(foss_rar::KEEP_ONLY.to_string()),
+        in_place_cause: None,
         name_encoding: None,
     };
     lock(&ARCHIVES).insert(
@@ -381,6 +404,51 @@ pub fn list(handle: i64, dir: &str) -> Result<Vec<Entry>> {
 
 pub fn search(handle: i64, query: &str, limit: usize) -> Result<Vec<Entry>> {
     Ok(opened(handle)?.tree.search(query, limit))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Inside {
+    pub items: Vec<InsideItem>,
+    // Why it was not read, in English.
+    pub skipped: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct InsideItem {
+    // Archives further in are joined with "!/".
+    pub path: String,
+    pub dir: bool,
+    pub size: u64,
+}
+
+// Archives inside archives are read this deep.
+const INSIDE_DEPTH: u8 = 4;
+
+// What an archive inside this one holds; nothing is written. At most 30 seconds.
+pub fn look_inside(handle: i64, entry_path: &str) -> Result<Inside> {
+    let opened = opened(handle)?;
+    let guard = lock(&opened.job);
+    let job = guard
+        .as_ref()
+        .ok_or_else(|| anyhow!("this archive can't be searched for archives inside it"))?;
+    let rows = job.list_nested(Path::new(""), Options { depth: INSIDE_DEPTH, all: false })?;
+    let own = format!("!/{entry_path}");
+    let below = format!("{own}!/");
+    let mut inside = Inside { items: Vec::new(), skipped: None };
+    for row in rows {
+        let path = text(&row.item.path);
+        if path == own {
+            inside.skipped = row.skipped;
+        } else if let Some(rest) = path.strip_prefix(&below) {
+            inside.items.push(InsideItem {
+                path: rest.to_string(),
+                dir: row.item.kind == Kind::Dir,
+                size: row.item.size,
+            });
+        }
+    }
+    Ok(inside)
 }
 
 // Extracts one file without changing the archive.
@@ -543,6 +611,9 @@ pub enum TaskRequest {
         // Number names that differ only in case instead of refusing them.
         #[serde(default)]
         keep_case_twins: bool,
+        // One of several archives going into the same folder.
+        #[serde(default)]
+        merge: bool,
     },
     Test {
         archive: String,
@@ -573,6 +644,7 @@ impl From<TaskRequest> for Request {
                 here,
                 wait_for_space,
                 name_encoding,
+                merge,
                 ..
             } => Request::Extract {
                 archive: archive.into(),
@@ -585,6 +657,7 @@ impl From<TaskRequest> for Request {
                 wait_for_space,
                 names: name_encoding.and_then(|n| n.parse().ok()),
                 held: None,
+                merge,
             },
             TaskRequest::Test { archive, password } => Request::Test {
                 archive: archive.into(),
@@ -1178,9 +1251,10 @@ pub struct Recovered {
 }
 
 // The complete entries of a cut-off or damaged ZIP; the archive is only read.
-pub fn salvage_zip(archive: &str, output: &str) -> Result<Recovered> {
+pub fn salvage_zip(archive: &str, output: &str, op_id: i64) -> Result<Recovered> {
+    let state = crate::compress::state_for(op_id);
     let out = (!output.is_empty()).then(|| Path::new(output));
-    let done = hatchzip_core::salvage::salvage_zip(Path::new(archive), out, 0)?;
+    let done = hatchzip_core::salvage::salvage_zip_until(Path::new(archive), out, 0, &|| state.stop.load(std::sync::atomic::Ordering::Relaxed))?;
     Ok(Recovered {
         output: text(&done.output),
         files: done.files,
@@ -1190,6 +1264,80 @@ pub fn salvage_zip(archive: &str, output: &str) -> Result<Recovered> {
         lost: done.lost.iter().map(|l| l.line()).collect(),
         index_reached: done.index_reached,
     })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct ZipChanges {
+    pub remove: Vec<String>,
+    // The path now and the path wanted; a folder takes what it holds along.
+    pub rename: Option<(String, String)>,
+    // Files and folders on the phone, put into the folder `into`.
+    pub add: Vec<String>,
+    pub into: String,
+}
+
+// Rewrites a ZIP beside itself, checks the copy and then replaces the original.
+pub fn edit_zip(archive: &str, password: Option<&str>, changes: &str, op_id: i64) -> Result<bool> {
+    let path = Path::new(archive);
+    let changes: ZipChanges = serde_json::from_str(changes)?;
+    let mut add = Vec::new();
+    for source in &changes.add {
+        files_to_add(Path::new(source), &changes.into, &mut add)?;
+    }
+    // Clears only what an interrupted edit of this ZIP left behind.
+    let _ = edit::cleanup(path);
+    let state = crate::compress::state_for(op_id);
+    edit::edit(
+        path,
+        password,
+        0,
+        &state.stop,
+        |entries| {
+            let mut names: Vec<_> = entries.iter().map(|n| Some(n.to_string())).collect();
+            for item in &changes.remove {
+                let mut found = false;
+                for (name, entry) in names.iter_mut().zip(entries) {
+                    if below(entry, item).is_some() {
+                        *name = None;
+                        found = true;
+                    }
+                }
+                anyhow::ensure!(found, "'{item}' is not in this archive");
+            }
+            if let Some((from, to)) = &changes.rename {
+                let mut found = false;
+                for (name, entry) in names.iter_mut().zip(entries) {
+                    if let Some(rest) = below(entry, from) {
+                        *name = Some(format!("{to}{rest}"));
+                        found = true;
+                    }
+                }
+                anyhow::ensure!(found, "'{from}' is not in this archive");
+            }
+            Ok(edit::Changes { names, add })
+        },
+        || Ok(true),
+    )?;
+    Ok(true)
+}
+
+// What follows `item` in `entry` when it is that item or lies in it.
+fn below<'a>(entry: &'a str, item: &str) -> Option<&'a str> {
+    entry.strip_prefix(item).filter(|rest| rest.is_empty() || rest.starts_with('/'))
+}
+
+fn files_to_add(source: &Path, into: &str, add: &mut Vec<(PathBuf, String)>) -> Result<()> {
+    let name = source.file_name().and_then(|n| n.to_str()).ok_or_else(|| anyhow!("{} has no usable name", source.display()))?;
+    let name = if into.is_empty() { name.to_string() } else { format!("{into}/{name}") };
+    if source.symlink_metadata()?.is_dir() {
+        for entry in std::fs::read_dir(source)? {
+            files_to_add(&entry?.path(), &name, add)?;
+        }
+    } else {
+        add.push((source.to_path_buf(), name));
+    }
+    Ok(())
 }
 
 fn encoding(name: &str) -> Result<NameEncoding> {

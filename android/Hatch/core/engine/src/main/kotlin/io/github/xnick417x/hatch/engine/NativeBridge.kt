@@ -30,7 +30,9 @@ internal object NativeBridge {
     @JvmStatic external fun extractExtra(archive: String, outputDir: String, opId: Long, layer: Boolean): String
     @JvmStatic external fun sniffLayer(path: String): String
     @JvmStatic external fun holdsArchive(path: String): String
-    @JvmStatic external fun salvageZip(archive: String, outputDir: String): String
+    @JvmStatic external fun salvageZip(archive: String, outputDir: String, opId: Long): String
+    @JvmStatic external fun editZip(archive: String, password: String?, changes: String, opId: Long): String
+    @JvmStatic external fun lookInside(handle: Long, entryPath: String): String
     @JvmStatic external fun extractEntry(handle: Long, entryPath: String, destPath: String): String
     @JvmStatic external fun extractSelected(handle: Long, picks: String, opId: Long): String
 }

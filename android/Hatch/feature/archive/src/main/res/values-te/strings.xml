@@ -68,6 +68,15 @@
     <string name="archive_keep_on">ఆర్కైవ్ ఉన్నట్లే ఉంటుంది, కాబట్టి సాధారణ ఎక్స్‌ట్రాక్టర్‌లో లాగే దానిలోని ప్రతిదానికీ స్థలం ఉండాలి.</string>
     <string name="archive_keep_off">ఫైళ్లు బయటికి వస్తున్న కొద్దీ ఆర్కైవ్ చిన్నదవుతుంది. పూర్తయ్యాక ఎక్స్‌ట్రాక్ట్ చేసిన ఫైళ్లు మాత్రమే మిగులుతాయి. మీరు ఎప్పుడైనా పాజ్ చేసి కొనసాగించవచ్చు.</string>
     <string name="archive_keep_forced">ఈ ఆర్కైవ్‌ను అక్కడికక్కడే ఎక్స్‌ట్రాక్ట్ చేయలేము, కాబట్టి దీన్ని ఉంచుతున్నాం: %1$s</string>
+    <string name="archive_limit_parts">భాగాలను నమ్మకంగా వేరుగా గుర్తించలేము.</string>
+    <string name="archive_limit_hard_link">స్థలాన్ని ఖాళీ చేస్తే దీనికి లింక్ అయిన మరో ఫైల్ కూడా ఖాళీ అవుతుంది.</string>
+    <string name="archive_limit_rar">ఈ సాలిడ్ RARను ఒకేసారి పూర్తిగా డీకోడ్ చేయాలి.</string>
+    <string name="archive_limit_tar">ఈ tar స్థలాన్ని ఖాళీ చేస్తే దాని వెనుక ఉన్న మరో ఆర్కైవ్ తొలగిపోతుంది.</string>
+    <string name="archive_limit_rpm">ఈ RPM తన ఫైళ్లన్నింటినీ ఒకే కంప్రెస్డ్ స్ట్రీమ్‌లో ఉంచుతుంది.</string>
+    <string name="archive_limit_disk">చివరి ఫైల్ బయటకు వచ్చే వరకు డిస్క్ ఇమేజ్ అవసరం.</string>
+    <string name="archive_limit_zip_index">ఈ ZIPలో చదవగలిగే సూచికలు ఒకటి కంటే ఎక్కువ ఉన్నాయి, ఏది సరైనదో స్పష్టంగా లేదు.</string>
+    <string name="archive_limit_zip">ఈ ZIP స్థలాన్ని ఖాళీ చేస్తే సూచికలో లేని అంశాలు పోతాయి.</string>
+    <string name="archive_limit_stream">ఈ కంప్రెస్డ్ స్ట్రీమ్‌ను భాగాలుగా తనిఖీ చేసి ఖాళీ చేయలేము.</string>
     <string name="archive_verify">ముందు ప్రతి ఫైల్‌ను తనిఖీ చేయండి</string>
     <string name="archive_verify_body">నెమ్మది: ఏదైనా తొలగించే ముందు ప్రతి ఫైల్‌ను తనిఖీ చేస్తుంది.</string>
     <string name="archive_plan_fits">తగినంత స్థలం ఉంది</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">సగం ఎక్స్‌ట్రాక్ట్ అయింది, %1$s మిగిలింది</string>
     <string name="archive_summary_orphan">శుభ్రపరచడం మాత్రమే మిగిలింది</string>
     <string name="archive_entry_view_text">టెక్స్ట్‌గా చూడండి</string>
+    <string name="archive_entry_look_inside">లోపల చూడండి</string>
+    <string name="archive_inside_empty">ఈ ఆర్కైవ్ లోపల ఏమీ కనబడలేదు.</string>
+    <string name="archive_inside_failed">Hatch ఈ ఆర్కైవ్ లోపల చూడలేకపోతోంది.</string>
     <string name="archive_entry_open_with">దీనితో తెరవండి…</string>
     <string name="archive_entry_install">ఇన్‌స్టాల్ చేయండి / దీనితో తెరవండి…</string>
     <string name="archive_entry_extract_to">ఫైల్‌ను ఇక్కడికి ఎక్స్‌ట్రాక్ట్ చేయండి…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">కాపీ చేయండి</string>
     <string name="archive_cut">కట్ చేయండి</string>
     <string name="archive_delete">తొలగించండి</string>
+    <string name="archive_delete_title">ఈ ఆర్కైవ్ నుండి తొలగించాలా?</string>
+    <string name="archive_delete_body">ఎంచుకున్న అంశాలు %1$s నుండి తీసివేయబడతాయి. దీన్ని రద్దు చేయలేరు.</string>
+    <string name="archive_add_copied">కాపీ చేసిన అంశాలను ఇక్కడ జోడించండి</string>
+    <string name="archive_rename">పేరు మార్చండి</string>
     <string name="archive_share">షేర్ చేయండి</string>
     <string name="archive_invert_selection">ఎంపికను తిప్పండి</string>
     <plurals name="archive_msg_copied">

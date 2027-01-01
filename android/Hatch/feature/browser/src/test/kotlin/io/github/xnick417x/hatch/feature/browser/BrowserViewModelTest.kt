@@ -384,6 +384,15 @@ class BrowserViewModelTest {
     }
 
     @Test
+    fun onlySeveralArchivesForOneFolderMerge() = runTest(dispatcher) {
+        files.put(file("$ROOT/takeout-1.zip", kind = FileKind.ARCHIVE), file("$ROOT/takeout-2.zip", kind = FileKind.ARCHIVE))
+        val vm = vm()
+        vm.extractTo(listOf("$ROOT/takeout-1.zip"), "$ROOT/out")
+        vm.extractTo(listOf("$ROOT/takeout-1.zip", "$ROOT/takeout-2.zip"), "$ROOT/out")
+        assertEquals(listOf(false, true, true), tasks.submitted.map { (it.first as TaskRequest.Extract).merge })
+    }
+
+    @Test
     fun trashedItemsCanBeUndone() = runTest(dispatcher) {
         val vm = vm()
         val effects = effectsOf(vm)

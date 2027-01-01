@@ -36,6 +36,7 @@
         <item quantity="other">กำลังกู้คืน %1$d รายการ</item>
     </plurals>
     <string name="files_op_recovering">กำลังกู้ไฟล์จาก %1$s</string>
+    <string name="files_op_editing">กำลังแก้ไข %1$s</string>
     <string name="files_open_with">เปิดด้วย</string>
     <string name="files_xapk_pick_one">เลือกส่วน APK อย่างน้อยหนึ่งส่วนเพื่อติดตั้ง</string>
     <string name="files_xapk_obb_copied">คัดลอกไฟล์ข้อมูลเกมแล้ว: %1$d</string>

@@ -345,6 +345,26 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun archivesMergedIntoTheirOwnFolderTakeTurns() = runBlocking<Unit> {
+        val backend = FakeBackend()
+        val end = CountDownLatch(1)
+        backend.scripts["/dir/a.zip"] = Script { l, _, _ ->
+            end.await(10, TimeUnit.SECONDS)
+            l.onUpdate("""{"type":"extracted","output":"/dir","keep":false}""")
+        }
+        val repo = EngineTaskRepository(backend, stateFile = null)
+        val a = repo.submit(extract("/dir/a.zip", output = "/dir").copy(merge = true), "a.zip")
+        val b = repo.submit(extract("/dir/b.zip", output = "/dir").copy(merge = true), "b.zip")
+        // Something else is not held up, and by then b.zip had its chance to start.
+        repo.awaitDone(repo.submit(extract("/other/c.zip", output = "/other"), "c.zip"))
+        assertEquals(listOf("/dir/a.zip", "/other/c.zip"), backend.started.map { it.archive })
+        end.countDown()
+        assertEquals(TaskPhase.EXTRACTED, repo.awaitDone(a).phase)
+        assertEquals(TaskPhase.EXTRACTED, repo.awaitDone(b).phase)
+        assertEquals("/dir/b.zip", backend.started.last().archive)
+    }
+
+    @Test
     fun concurrentPasswordPromptsSerializeCleanly() = runBlocking<Unit> {
         val backend = FakeBackend()
         backend.scripts["/a.zip"] = Script { l, _, _ ->

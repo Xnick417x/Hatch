@@ -43,6 +43,7 @@
         <item quantity="other">Nire-restore ang %1$d item</item>
     </plurals>
     <string name="files_op_recovering">Binabawi ang mga file mula sa %1$s</string>
+    <string name="files_op_editing">Binabago ang %1$s</string>
     <string name="files_open_with">Buksan gamit ang</string>
     <string name="files_xapk_pick_one">Pumili ng kahit isang bahagi ng APK na ii-install.</string>
     <string name="files_xapk_obb_copied">Mga file ng game data na nakopya: %1$d.</string>

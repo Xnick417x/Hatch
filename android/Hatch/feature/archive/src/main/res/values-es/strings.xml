@@ -72,6 +72,15 @@
     <string name="archive_keep_on">El archivo comprimido se queda tal cual, así que debe haber espacio para todo su contenido, como en un extractor normal.</string>
     <string name="archive_keep_off">El archivo comprimido se va reduciendo a medida que salen los archivos. Al terminar, solo quedan los archivos extraídos. Puedes pausar y continuar en cualquier momento.</string>
     <string name="archive_keep_forced">Este archivo comprimido no se puede extraer en su sitio, así que se conserva: %1$s</string>
+    <string name="archive_limit_parts">las partes no se pueden distinguir de forma fiable.</string>
+    <string name="archive_limit_hard_link">al liberarlo también se vaciaría otro archivo vinculado a él.</string>
+    <string name="archive_limit_rar">este RAR sólido se tiene que descomprimir de una sola vez.</string>
+    <string name="archive_limit_tar">al liberar este tar se borraría otro archivo comprimido que hay detrás.</string>
+    <string name="archive_limit_rpm">este RPM guarda todos sus archivos en un solo flujo comprimido.</string>
+    <string name="archive_limit_disk">la imagen de disco hace falta hasta que salga el último archivo.</string>
+    <string name="archive_limit_zip_index">este ZIP tiene más de un índice legible y no está claro cuál es el correcto.</string>
+    <string name="archive_limit_zip">al liberar este ZIP se perderían elementos que no están en su índice.</string>
+    <string name="archive_limit_stream">este flujo comprimido no se puede comprobar ni liberar por secciones.</string>
     <string name="archive_verify">Comprobar antes todos los archivos</string>
     <string name="archive_verify_body">Más lento: comprueba todos los archivos antes de eliminar nada.</string>
     <string name="archive_plan_fits">Hay espacio suficiente</string>
@@ -141,6 +150,9 @@
     <string name="archive_summary_resume">Extraído a medias; faltan %1$s</string>
     <string name="archive_summary_orphan">Solo falta la limpieza</string>
     <string name="archive_entry_view_text">Ver como texto</string>
+    <string name="archive_entry_look_inside">Ver contenido</string>
+    <string name="archive_inside_empty">No se encontró nada dentro de este archivo comprimido.</string>
+    <string name="archive_inside_failed">Hatch no puede ver el contenido de este archivo comprimido.</string>
     <string name="archive_entry_open_with">Abrir con…</string>
     <string name="archive_entry_install">Instalar / Abrir con…</string>
     <string name="archive_entry_extract_to">Extraer archivo en…</string>
@@ -196,6 +208,10 @@
     <string name="archive_copy">Copiar</string>
     <string name="archive_cut">Cortar</string>
     <string name="archive_delete">Eliminar</string>
+    <string name="archive_delete_title">¿Eliminar de este archivo comprimido?</string>
+    <string name="archive_delete_body">Los elementos seleccionados se quitarán de %1$s. Esto no se puede deshacer.</string>
+    <string name="archive_add_copied">Añadir aquí los elementos copiados</string>
+    <string name="archive_rename">Cambiar nombre</string>
     <string name="archive_share">Compartir</string>
     <string name="archive_invert_selection">Invertir selección</string>
     <plurals name="archive_msg_copied">

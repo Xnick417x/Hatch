@@ -57,6 +57,7 @@
         <item quantity="other">Восстанавливается %1$d объектов</item>
     </plurals>
     <string name="files_op_recovering">Восстановление файлов из %1$s</string>
+    <string name="files_op_editing">Изменение %1$s</string>
     <string name="files_open_with">Открыть с помощью</string>
     <string name="files_xapk_pick_one">Выберите хотя бы одну часть APK для установки.</string>
     <string name="files_xapk_obb_copied">Скопировано файлов данных игры: %1$d.</string>

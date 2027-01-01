@@ -69,7 +69,10 @@ import io.github.xnick417x.hatch.data.DataGraph
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveState
 import io.github.xnick417x.hatch.engine.EngineGraph
+import io.github.xnick417x.hatch.engine.ZipChanges
 import io.github.xnick417x.hatch.files.ArchivePicks
+import io.github.xnick417x.hatch.files.ClipMode
+import io.github.xnick417x.hatch.files.ClipSource
 import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.FileOperationService
 import io.github.xnick417x.hatch.files.FilesGraph
@@ -80,6 +83,7 @@ import io.github.xnick417x.hatch.ui.components.ConfirmDialog
 import io.github.xnick417x.hatch.ui.components.EditorSource
 import io.github.xnick417x.hatch.ui.components.FileEditorDialog
 import io.github.xnick417x.hatch.ui.components.FolderPickerDialog
+import io.github.xnick417x.hatch.ui.components.NameDialog
 import io.github.xnick417x.hatch.ui.components.StorageDestination
 import io.github.xnick417x.hatch.ui.components.WindowLayout
 import io.github.xnick417x.hatch.ui.components.isEditableTextFile
@@ -136,6 +140,8 @@ fun ArchiveScreen(
     val resources = LocalContext.current.resources
     val filesGraph = remember(app) { FilesGraph.get(app) }
     var entriesToExtract by remember { mutableStateOf<List<ArchiveEntry>>(emptyList()) }
+    var entriesToDelete by remember { mutableStateOf<List<ArchiveEntry>>(emptyList()) }
+    var entryToRename by remember { mutableStateOf<ArchiveEntry?>(null) }
     var editorTarget by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
 
     // Extractions started here, to say how they ended while this screen is open.
@@ -152,6 +158,15 @@ fun ArchiveScreen(
             }
         }
     }
+
+    LaunchedEffect(vm) {
+        filesGraph.operations.operations.collect { list ->
+            val id = vm.editing ?: return@collect
+            if (list.none { it.id == id && it.isActive }) vm.onEditFinished()
+        }
+    }
+
+    fun edit(changes: ZipChanges) = vm.edit(changes) { op -> filesGraph.operations.enqueue(op).also { started += it } }
 
     // Runs as a task, so leaving the archive doesn't stop it.
     fun extract(entries: List<ArchiveEntry>, task: (ArchivePicks) -> FileOperation) {
@@ -209,6 +224,13 @@ fun ArchiveScreen(
             openResult = vm::openResult,
             openEntry = { entry -> vm.openEntry(entry, app.cacheDir) },
             openEntryAsText = { entry -> vm.openEntry(entry, app.cacheDir, openAsText = true) },
+            lookInside = vm::lookInside,
+            closeInside = vm::closeInside,
+            delete = { entries -> entriesToDelete = entries },
+            rename = { entry -> entryToRename = entry },
+            addCopied = {
+                (filesGraph.clipboard.content.value?.source as? ClipSource.Local)?.let { edit(ZipChanges(add = it.paths, into = vm.state.value.contents.dir)) }
+            },
             extractEntries = { entries -> entriesToExtract = entries },
             extractHere = { entries -> homeOf(vm.state.value.info?.primary ?: path).parent?.let { extractTo(entries, it) } },
             toggleSelected = vm::toggleSelected,
@@ -254,8 +276,10 @@ fun ArchiveScreen(
             },
         )
     }
+    val clip by filesGraph.clipboard.content.collectAsStateWithLifecycle()
+    val hasCopied = clip?.let { it.mode == ClipMode.COPY && it.source is ClipSource.Local } == true
     ArchiveContent(
-        state = state,
+        state = state.copy(hasCopied = hasCopied),
         actions = actions,
         onClose = onClose,
         onOpenFolder = onOpenFolder,
@@ -263,6 +287,35 @@ fun ArchiveScreen(
         modifier = modifier,
         snackbar = snackbar,
     )
+    if (entriesToDelete.isNotEmpty()) {
+        ConfirmDialog(
+            title = stringResource(R.string.archive_delete_title),
+            text = stringResource(R.string.archive_delete_body, state.info?.shownName ?: state.title),
+            confirm = stringResource(R.string.archive_delete),
+            onConfirm = {
+                edit(ZipChanges(remove = entriesToDelete.map { it.path }))
+                entriesToDelete = emptyList()
+            },
+            onDismiss = { entriesToDelete = emptyList() },
+            destructive = true,
+        )
+    }
+    entryToRename?.let { entry ->
+        val slash = stringResource(FilesR.string.files_name_slash)
+        NameDialog(
+            title = stringResource(R.string.archive_rename),
+            initial = entry.name,
+            confirm = stringResource(R.string.archive_rename),
+            onConfirm = { name ->
+                entryToRename = null
+                val parent = entry.path.substringBeforeLast('/', "")
+                if (name != entry.name) edit(ZipChanges(rename = listOf(entry.path, if (parent.isEmpty()) name else "$parent/$name")))
+            },
+            onDismiss = { entryToRename = null },
+            validate = { name -> slash.takeIf { '/' in name } },
+            selectExtension = entry.dir,
+        )
+    }
     val pending = entriesToExtract
     if (pending.isNotEmpty()) {
         val startDir = state.info?.primary?.let { File(it).parent } ?: StorageAccess.internalRoot
@@ -328,6 +381,13 @@ class ArchiveActions(
     val openResult: (io.github.xnick417x.hatch.engine.ArchiveEntry) -> Unit = {},
     val openEntry: (ArchiveEntry) -> Unit = {},
     val openEntryAsText: (ArchiveEntry) -> Unit = {},
+    // Lists an archive inside this one without extracting it.
+    val lookInside: (ArchiveEntry) -> Unit = {},
+    val closeInside: () -> Unit = {},
+    // Both ask first; only offered when the archive can be changed.
+    val delete: (List<ArchiveEntry>) -> Unit = {},
+    val rename: (ArchiveEntry) -> Unit = {},
+    val addCopied: () -> Unit = {},
     // Asks for a folder, then extracts the items into it.
     val extractEntries: (List<ArchiveEntry>) -> Unit = {},
     val extractHere: (List<ArchiveEntry>) -> Unit = {},

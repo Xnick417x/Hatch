@@ -68,6 +68,15 @@
     <string name="archive_keep_on">আর্কাইভ যেমন আছে তেমনই থাকে, তাই সাধারণ এক্সট্র্যাক্টরের মতো এর ভিতরের সবকিছুর জন্য জায়গা থাকতে হবে।</string>
     <string name="archive_keep_off">ফাইল বের হওয়ার সাথে সাথে আর্কাইভ ছোট হতে থাকে। শেষ হলে শুধু এক্সট্র্যাক্ট করা ফাইলগুলি থাকে। আপনি যেকোনো সময় বিরতি দিয়ে আবার চালিয়ে যেতে পারেন।</string>
     <string name="archive_keep_forced">এই আর্কাইভ একই জায়গায় এক্সট্র্যাক্ট করা যায় না, তাই এটি রাখা হচ্ছে: %1$s</string>
+    <string name="archive_limit_parts">অংশগুলো নির্ভরযোগ্যভাবে আলাদা করা যায় না।</string>
+    <string name="archive_limit_hard_link">জায়গা খালি করলে এর সঙ্গে লিঙ্ক করা আরেকটি ফাইলও খালি হয়ে যাবে।</string>
+    <string name="archive_limit_rar">এই সলিড RAR একবারেই পুরোটা ডিকোড করতে হয়।</string>
+    <string name="archive_limit_tar">এই tar-এর জায়গা খালি করলে এর পেছনে থাকা আরেকটি আর্কাইভ মুছে যাবে।</string>
+    <string name="archive_limit_rpm">এই RPM সব ফাইল একটি সংকুচিত স্ট্রিমে রাখে।</string>
+    <string name="archive_limit_disk">শেষ ফাইলটি বের না হওয়া পর্যন্ত ডিস্ক ইমেজটি দরকার।</string>
+    <string name="archive_limit_zip_index">এই ZIP-এ একাধিক পাঠযোগ্য সূচি আছে, কোনটি সঠিক তা স্পষ্ট নয়।</string>
+    <string name="archive_limit_zip">এই ZIP-এর জায়গা খালি করলে সূচিতে নেই এমন আইটেম হারিয়ে যাবে।</string>
+    <string name="archive_limit_stream">এই সংকুচিত স্ট্রিম ভাগে ভাগে যাচাই ও খালি করা যায় না।</string>
     <string name="archive_verify">আগে প্রতিটি ফাইল পরীক্ষা করুন</string>
     <string name="archive_verify_body">ধীর: কিছু সরানোর আগে প্রতিটি ফাইল পরীক্ষা করে।</string>
     <string name="archive_plan_fits">যথেষ্ট জায়গা আছে</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">অর্ধেক এক্সট্র্যাক্ট হয়েছে, %1$s বাকি</string>
     <string name="archive_summary_orphan">শুধু পরিষ্কার করা বাকি</string>
     <string name="archive_entry_view_text">টেক্সট হিসেবে দেখুন</string>
+    <string name="archive_entry_look_inside">ভিতরে দেখুন</string>
+    <string name="archive_inside_empty">এই আর্কাইভের ভিতরে কিছু পাওয়া যায়নি।</string>
+    <string name="archive_inside_failed">Hatch এই আর্কাইভের ভিতরে দেখতে পারছে না।</string>
     <string name="archive_entry_open_with">এটি দিয়ে খুলুন…</string>
     <string name="archive_entry_install">ইনস্টল করুন / এটি দিয়ে খুলুন…</string>
     <string name="archive_entry_extract_to">ফাইল এখানে এক্সট্র্যাক্ট করুন…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">কপি করুন</string>
     <string name="archive_cut">কাট করুন</string>
     <string name="archive_delete">মুছুন</string>
+    <string name="archive_delete_title">এই আর্কাইভ থেকে মুছবেন?</string>
+    <string name="archive_delete_body">নির্বাচিত আইটেমগুলি %1$s থেকে সরানো হবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="archive_add_copied">কপি করা আইটেম এখানে যোগ করুন</string>
+    <string name="archive_rename">নাম পরিবর্তন করুন</string>
     <string name="archive_share">শেয়ার করুন</string>
     <string name="archive_invert_selection">বাছাই উল্টে দিন</string>
     <plurals name="archive_msg_copied">

@@ -68,6 +68,15 @@
     <string name="archive_keep_on">Nananatiling buo ang archive, kaya dapat may espasyo para sa lahat ng nasa loob nito, gaya ng karaniwang extractor.</string>
     <string name="archive_keep_off">Lumiliit ang archive habang lumalabas ang mga file. Pagkatapos, ang mga na-extract na file na lang ang matitira. Maaari kang mag-pause at magpatuloy anumang oras.</string>
     <string name="archive_keep_forced">Hindi ma-extract nang in place ang archive na ito, kaya pinananatili ito: %1$s</string>
+    <string name="archive_limit_parts">hindi matukoy nang tiyak ang bawat bahagi.</string>
+    <string name="archive_limit_hard_link">kapag binawasan ito, mababakante rin ang isa pang file na naka-link dito.</string>
+    <string name="archive_limit_rar">kailangang i-decode nang isang buong pasada ang solid na RAR na ito.</string>
+    <string name="archive_limit_tar">kapag binawasan ang tar na ito, mabubura ang isa pang archive na kasunod nito.</string>
+    <string name="archive_limit_rpm">nasa iisang naka-compress na stream ang lahat ng file ng RPM na ito.</string>
+    <string name="archive_limit_disk">kailangan ang disk image hanggang mailabas ang huling file.</string>
+    <string name="archive_limit_zip_index">may higit sa isang nababasang index ang ZIP na ito at hindi malinaw kung alin ang tama.</string>
+    <string name="archive_limit_zip">kapag binawasan ang ZIP na ito, mawawala ang mga item na wala sa index nito.</string>
+    <string name="archive_limit_stream">hindi masusuri at mababawasan nang paunti-unti ang naka-compress na stream na ito.</string>
     <string name="archive_verify">Suriin muna ang bawat file</string>
     <string name="archive_verify_body">Mas mabagal: sinusuri ang bawat file bago may alisin.</string>
     <string name="archive_plan_fits">May sapat na espasyo</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">Kalahating na-extract, %1$s na lang</string>
     <string name="archive_summary_orphan">Paglilinis na lang ang natitira</string>
     <string name="archive_entry_view_text">Tingnan bilang text</string>
+    <string name="archive_entry_look_inside">Tingnan ang loob</string>
+    <string name="archive_inside_empty">Walang nakita sa loob ng archive na ito.</string>
+    <string name="archive_inside_failed">Hindi matingnan ng Hatch ang loob ng archive na ito.</string>
     <string name="archive_entry_open_with">Buksan gamit ang…</string>
     <string name="archive_entry_install">I-install / Buksan gamit ang…</string>
     <string name="archive_entry_extract_to">I-extract ang file sa…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">Kopyahin</string>
     <string name="archive_cut">I-cut</string>
     <string name="archive_delete">I-delete</string>
+    <string name="archive_delete_title">I-delete mula sa archive na ito?</string>
+    <string name="archive_delete_body">Aalisin sa %1$s ang mga napiling item. Hindi na ito mababawi.</string>
+    <string name="archive_add_copied">Idagdag dito ang mga kinopyang item</string>
+    <string name="archive_rename">Palitan ang pangalan</string>
     <string name="archive_share">I-share</string>
     <string name="archive_invert_selection">Baligtarin ang pagpili</string>
     <plurals name="archive_msg_copied">

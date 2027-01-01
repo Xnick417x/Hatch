@@ -76,6 +76,7 @@ private val archiveFolderSuffixes = listOf(
     ".ar",
     ".deb",
     ".iso",
+    ".dmg",
     ".rpm",
     ".exe",
 )

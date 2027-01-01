@@ -84,6 +84,15 @@
     <string name="archive_keep_on">يبقى الأرشيف كما هو، لذا يجب أن تتوفر مساحة لكل ما فيه، كما هو الحال مع أي أداة استخراج عادية.</string>
     <string name="archive_keep_off">يتقلّص الأرشيف كلما خرجت الملفات منه. وعند الانتهاء لا تبقى سوى الملفات المستخرجة. يمكنك الإيقاف المؤقت والمتابعة في أي وقت.</string>
     <string name="archive_keep_forced">يتعذّر استخراج هذا الأرشيف في مكانه، لذا يتم الاحتفاظ به: %1$s</string>
+    <string name="archive_limit_parts">لا يمكن تمييز الأجزاء بشكل موثوق.</string>
+    <string name="archive_limit_hard_link">تحرير مساحته سيُفرغ أيضًا ملفًا آخر مرتبطًا به.</string>
+    <string name="archive_limit_rar">يجب فك ضغط ملف RAR المتصل هذا دفعة واحدة.</string>
+    <string name="archive_limit_tar">تحرير مساحة ملف tar هذا سيحذف أرشيفًا آخر يليه.</string>
+    <string name="archive_limit_rpm">يحفظ ملف RPM هذا كل ملفاته في دفق مضغوط واحد.</string>
+    <string name="archive_limit_disk">صورة القرص مطلوبة حتى استخراج آخر ملف.</string>
+    <string name="archive_limit_zip_index">يحتوي ملف ZIP هذا على أكثر من فهرس قابل للقراءة، وليس واضحًا أيها الصحيح.</string>
+    <string name="archive_limit_zip">تحرير مساحة ملف ZIP هذا سيُفقد عناصر غير مدرجة في فهرسه.</string>
+    <string name="archive_limit_stream">لا يمكن فحص هذا الدفق المضغوط وتحريره على أقسام.</string>
     <string name="archive_verify">فحص كل ملف أولاً</string>
     <string name="archive_verify_body">أبطأ: يفحص كل ملف قبل إزالة أي شيء.</string>
     <string name="archive_plan_fits">المساحة كافية</string>
@@ -156,6 +165,9 @@
     <string name="archive_summary_resume">تم استخراج نصفه، وتبقّى %1$s</string>
     <string name="archive_summary_orphan">لم يتبقَّ سوى التنظيف</string>
     <string name="archive_entry_view_text">عرض كنص</string>
+    <string name="archive_entry_look_inside">إلقاء نظرة على المحتوى</string>
+    <string name="archive_inside_empty">لم يُعثر على شيء داخل هذا الأرشيف.</string>
+    <string name="archive_inside_failed">يتعذّر على Hatch عرض ما بداخل هذا الأرشيف.</string>
     <string name="archive_entry_open_with">فتح باستخدام…</string>
     <string name="archive_entry_install">تثبيت / فتح باستخدام…</string>
     <string name="archive_entry_extract_to">استخراج الملف إلى…</string>
@@ -220,6 +232,10 @@
     <string name="archive_copy">نسخ</string>
     <string name="archive_cut">قص</string>
     <string name="archive_delete">حذف</string>
+    <string name="archive_delete_title">هل تريد الحذف من هذا الأرشيف؟</string>
+    <string name="archive_delete_body">ستُزال العناصر المحددة من %1$s. لا يمكن التراجع عن ذلك.</string>
+    <string name="archive_add_copied">إضافة العناصر المنسوخة هنا</string>
+    <string name="archive_rename">إعادة تسمية</string>
     <string name="archive_share">مشاركة</string>
     <string name="archive_invert_selection">عكس التحديد</string>
     <plurals name="archive_msg_copied">

@@ -43,6 +43,7 @@
         <item quantity="other">%1$d öğe geri yükleniyor</item>
     </plurals>
     <string name="files_op_recovering">%1$s içinden dosyalar kurtarılıyor</string>
+    <string name="files_op_editing">%1$s değiştiriliyor</string>
     <string name="files_open_with">Birlikte aç</string>
     <string name="files_xapk_pick_one">Yüklemek için en az bir APK parçası seçin.</string>
     <string name="files_xapk_obb_copied">Kopyalanan oyun verisi dosyaları: %1$d.</string>

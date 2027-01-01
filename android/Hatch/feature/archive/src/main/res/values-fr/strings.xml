@@ -72,6 +72,15 @@
     <string name="archive_keep_on">L\'archive reste telle quelle ; il faut donc de la place pour tout son contenu, comme avec un extracteur classique.</string>
     <string name="archive_keep_off">L\'archive diminue à mesure que les fichiers en sortent. Une fois terminé, il ne reste que les fichiers extraits. Vous pouvez mettre en pause et reprendre à tout moment.</string>
     <string name="archive_keep_forced">Cette archive ne peut pas être extraite sur place ; elle est donc conservée : %1$s</string>
+    <string name="archive_limit_parts">les parties ne peuvent pas être distinguées de façon fiable.</string>
+    <string name="archive_limit_hard_link">la libérer viderait aussi un autre fichier qui lui est lié.</string>
+    <string name="archive_limit_rar">ce RAR solide doit être décompressé en une seule passe.</string>
+    <string name="archive_limit_tar">libérer ce tar supprimerait une autre archive placée derrière.</string>
+    <string name="archive_limit_rpm">ce RPM garde tous ses fichiers dans un seul flux compressé.</string>
+    <string name="archive_limit_disk">l\'image disque est nécessaire jusqu\'à la sortie du dernier fichier.</string>
+    <string name="archive_limit_zip_index">ce ZIP a plusieurs index lisibles et on ne sait pas lequel est le bon.</string>
+    <string name="archive_limit_zip">libérer ce ZIP ferait perdre des éléments absents de son index.</string>
+    <string name="archive_limit_stream">ce flux compressé ne peut pas être vérifié et libéré par sections.</string>
     <string name="archive_verify">Vérifier d\'abord chaque fichier</string>
     <string name="archive_verify_body">Plus lent : vérifie chaque fichier avant de rien supprimer.</string>
     <string name="archive_plan_fits">L\'espace est suffisant</string>
@@ -141,6 +150,9 @@
     <string name="archive_summary_resume">À moitié extrait, %1$s restants</string>
     <string name="archive_summary_orphan">Il ne reste que le nettoyage</string>
     <string name="archive_entry_view_text">Afficher en tant que texte</string>
+    <string name="archive_entry_look_inside">Voir le contenu</string>
+    <string name="archive_inside_empty">Rien n\'a été trouvé dans cette archive.</string>
+    <string name="archive_inside_failed">Hatch ne peut pas voir le contenu de cette archive.</string>
     <string name="archive_entry_open_with">Ouvrir avec…</string>
     <string name="archive_entry_install">Installer / Ouvrir avec…</string>
     <string name="archive_entry_extract_to">Extraire le fichier dans…</string>
@@ -196,6 +208,10 @@
     <string name="archive_copy">Copier</string>
     <string name="archive_cut">Couper</string>
     <string name="archive_delete">Supprimer</string>
+    <string name="archive_delete_title">Supprimer de cette archive ?</string>
+    <string name="archive_delete_body">Les éléments sélectionnés seront retirés de %1$s. Cette action est irréversible.</string>
+    <string name="archive_add_copied">Ajouter ici les éléments copiés</string>
+    <string name="archive_rename">Renommer</string>
     <string name="archive_share">Partager</string>
     <string name="archive_invert_selection">Inverser la sélection</string>
     <plurals name="archive_msg_copied">

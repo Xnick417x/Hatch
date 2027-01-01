@@ -68,6 +68,15 @@
     <string name="archive_keep_on">காப்பகம் அப்படியே இருக்கும், எனவே சாதாரண பிரித்தெடுப்பியைப் போல அதிலுள்ள அனைத்திற்கும் இடம் இருக்க வேண்டும்.</string>
     <string name="archive_keep_off">கோப்புகள் வெளியே வர வர காப்பகம் சுருங்கும். முடிந்ததும் பிரித்தெடுக்கப்பட்ட கோப்புகள் மட்டுமே இருக்கும். எப்போது வேண்டுமானாலும் இடைநிறுத்தித் தொடரலாம்.</string>
     <string name="archive_keep_forced">இந்தக் காப்பகத்தை இடத்திலேயே பிரித்தெடுக்க முடியாது, எனவே அது வைத்திருக்கப்படுகிறது: %1$s</string>
+    <string name="archive_limit_parts">பகுதிகளை நம்பகமாக வேறுபடுத்த முடியவில்லை.</string>
+    <string name="archive_limit_hard_link">இடத்தை விடுவித்தால், இதனுடன் இணைக்கப்பட்ட மற்றொரு கோப்பும் காலியாகும்.</string>
+    <string name="archive_limit_rar">இந்த சாலிட் RAR-ஐ ஒரே முறையில் முழுவதும் டிகோட் செய்ய வேண்டும்.</string>
+    <string name="archive_limit_tar">இந்த tar-இன் இடத்தை விடுவித்தால், அதன் பின்னுள்ள மற்றொரு காப்பகம் நீக்கப்படும்.</string>
+    <string name="archive_limit_rpm">இந்த RPM எல்லா கோப்புகளையும் ஒரே சுருக்கப்பட்ட ஸ்ட்ரீமில் வைத்திருக்கிறது.</string>
+    <string name="archive_limit_disk">கடைசி கோப்பு வெளியே வரும் வரை டிஸ்க் இமேஜ் தேவை.</string>
+    <string name="archive_limit_zip_index">இந்த ZIP-இல் படிக்கக்கூடிய ஒன்றுக்கு மேற்பட்ட அட்டவணைகள் உள்ளன; எது சரி எனத் தெளிவில்லை.</string>
+    <string name="archive_limit_zip">இந்த ZIP-இன் இடத்தை விடுவித்தால், அட்டவணையில் இல்லாத உருப்படிகள் இழக்கப்படும்.</string>
+    <string name="archive_limit_stream">இந்தச் சுருக்கப்பட்ட ஸ்ட்ரீமைப் பகுதிகளாகச் சரிபார்த்து விடுவிக்க முடியாது.</string>
     <string name="archive_verify">முதலில் ஒவ்வொரு கோப்பையும் சரிபார்</string>
     <string name="archive_verify_body">மெதுவானது: எதையும் அகற்றும் முன் ஒவ்வொரு கோப்பையும் சரிபார்க்கும்.</string>
     <string name="archive_plan_fits">போதுமான இடம் உள்ளது</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">பாதி பிரித்தெடுக்கப்பட்டது, %1$s மீதம்</string>
     <string name="archive_summary_orphan">தூய்மைப்படுத்தல் மட்டுமே மீதமுள்ளது</string>
     <string name="archive_entry_view_text">உரையாகப் பார்</string>
+    <string name="archive_entry_look_inside">உள்ளே பார்</string>
+    <string name="archive_inside_empty">இந்தக் காப்பகத்தின் உள்ளே எதுவும் கிடைக்கவில்லை.</string>
+    <string name="archive_inside_failed">Hatch ஆல் இந்தக் காப்பகத்தின் உள்ளே பார்க்க முடியவில்லை.</string>
     <string name="archive_entry_open_with">இதில் திற…</string>
     <string name="archive_entry_install">நிறுவு / இதில் திற…</string>
     <string name="archive_entry_extract_to">கோப்பை இதில் பிரித்தெடு…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">நகலெடு</string>
     <string name="archive_cut">வெட்டு</string>
     <string name="archive_delete">நீக்கு</string>
+    <string name="archive_delete_title">இந்தக் காப்பகத்திலிருந்து நீக்கவா?</string>
+    <string name="archive_delete_body">தேர்ந்தெடுத்தவை %1$s இலிருந்து அகற்றப்படும். இதைச் செயல்தவிர்க்க முடியாது.</string>
+    <string name="archive_add_copied">நகலெடுத்தவற்றை இங்கே சேர்</string>
+    <string name="archive_rename">மறுபெயரிடு</string>
     <string name="archive_share">பகிர்</string>
     <string name="archive_invert_selection">தேர்வைத் தலைகீழாக்கு</string>
     <plurals name="archive_msg_copied">

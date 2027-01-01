@@ -36,6 +36,7 @@
         <item quantity="other">%1$d 件を復元中</item>
     </plurals>
     <string name="files_op_recovering">%1$s からファイルを復元しています</string>
+    <string name="files_op_editing">%1$s を変更中</string>
     <string name="files_open_with">アプリで開く</string>
     <string name="files_xapk_pick_one">インストールする APK 分割ファイルを 1 つ以上選択してください。</string>
     <string name="files_xapk_obb_copied">コピーしたゲームデータ ファイル: %1$d</string>

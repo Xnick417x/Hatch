@@ -64,6 +64,15 @@
     <string name="archive_keep_on">Arsip tetap utuh, jadi harus ada ruang untuk seluruh isinya, seperti pada ekstraktor biasa.</string>
     <string name="archive_keep_off">Arsip mengecil saat file dikeluarkan. Setelah selesai, hanya file hasil ekstraksi yang tersisa. Anda dapat menjeda dan melanjutkan kapan saja.</string>
     <string name="archive_keep_forced">Arsip ini tidak dapat diekstrak langsung, sehingga dipertahankan: %1$s</string>
+    <string name="archive_limit_parts">bagian-bagiannya tidak dapat dibedakan dengan pasti.</string>
+    <string name="archive_limit_hard_link">mengosongkannya juga akan mengosongkan file lain yang tertaut dengannya.</string>
+    <string name="archive_limit_rar">RAR solid ini harus didekode dalam sekali jalan.</string>
+    <string name="archive_limit_tar">mengosongkan tar ini akan menghapus arsip lain di belakangnya.</string>
+    <string name="archive_limit_rpm">RPM ini menyimpan semua filenya dalam satu aliran terkompresi.</string>
+    <string name="archive_limit_disk">image disk diperlukan sampai file terakhir keluar.</string>
+    <string name="archive_limit_zip_index">ZIP ini punya lebih dari satu indeks yang terbaca dan tidak jelas mana yang benar.</string>
+    <string name="archive_limit_zip">mengosongkan ZIP ini akan menghilangkan item yang tidak ada di indeksnya.</string>
+    <string name="archive_limit_stream">aliran terkompresi ini tidak dapat diperiksa dan dikosongkan per bagian.</string>
     <string name="archive_verify">Periksa semua file terlebih dahulu</string>
     <string name="archive_verify_body">Lebih lambat: memeriksa setiap file sebelum apa pun dihapus.</string>
     <string name="archive_plan_fits">Ruang cukup</string>
@@ -131,6 +140,9 @@
     <string name="archive_summary_resume">Setengah diekstrak, sisa %1$s</string>
     <string name="archive_summary_orphan">Tinggal pembersihan</string>
     <string name="archive_entry_view_text">Lihat sebagai teks</string>
+    <string name="archive_entry_look_inside">Lihat isi</string>
+    <string name="archive_inside_empty">Tidak ada yang ditemukan di dalam arsip ini.</string>
+    <string name="archive_inside_failed">Hatch tidak dapat melihat isi arsip ini.</string>
     <string name="archive_entry_open_with">Buka dengan…</string>
     <string name="archive_entry_install">Instal / Buka dengan…</string>
     <string name="archive_entry_extract_to">Ekstrak file ke…</string>
@@ -180,6 +192,10 @@
     <string name="archive_copy">Salin</string>
     <string name="archive_cut">Potong</string>
     <string name="archive_delete">Hapus</string>
+    <string name="archive_delete_title">Hapus dari arsip ini?</string>
+    <string name="archive_delete_body">Item yang dipilih akan dihapus dari %1$s. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="archive_add_copied">Tambahkan item yang disalin di sini</string>
+    <string name="archive_rename">Ganti nama</string>
     <string name="archive_share">Bagikan</string>
     <string name="archive_invert_selection">Balikkan pilihan</string>
     <plurals name="archive_msg_copied">

@@ -8,6 +8,8 @@ import io.github.xnick417x.hatch.engine.EngineInfo
 import io.github.xnick417x.hatch.engine.JournalRecord
 import io.github.xnick417x.hatch.engine.Located
 import io.github.xnick417x.hatch.engine.NativeListener
+import io.github.xnick417x.hatch.engine.Recovered
+import io.github.xnick417x.hatch.engine.ZipChanges
 import io.github.xnick417x.hatch.engine.SpacePlan
 import io.github.xnick417x.hatch.engine.TaskRequest
 import java.io.File
@@ -17,10 +19,12 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -428,6 +432,58 @@ class OperationsTest {
         override fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long): Result<Long> {
             picks.forEach { File(it.dest).writeText(it.path) }
             return Result.success(picks.size.toLong())
+        }
+    }
+
+    // Recovers until it is stopped, as the engine does between two entries.
+    private class FakeSalvageBackend : EngineBackend by FakeCompressBackend(onCompress = { Result.success(true) }) {
+        val started = CountDownLatch(1)
+        val stopped = CountDownLatch(1)
+        override fun compressStop(id: Long) = stopped.countDown()
+        override fun salvageZip(archive: String, outputDir: String, opId: Long): Result<Recovered> {
+            started.countDown()
+            check(stopped.await(8, TimeUnit.SECONDS)) { "never stopped" }
+            return Result.success(Recovered(output = outputDir, files = 1, bytes = 1, folders = 0))
+        }
+    }
+
+    @Test
+    fun aRecoveryCanBeCancelledWhileItRuns() = runBlocking<Unit> {
+        val backend = FakeSalvageBackend()
+        ops = LocalOperationsRepository(trash, freeSpace = { free }, backend = backend)
+        val id = ops.enqueue(FileOperation.ExtractExtra(file("cut.zip").path, dir("out").path, salvage = true))
+        withContext(Dispatchers.IO) { assertTrue(backend.started.await(8, TimeUnit.SECONDS)) }
+        ops.cancel(id)
+        val done = withTimeout(10_000) {
+            ops.operations.first { l -> l.first { it.id == id }.status !in listOf(OperationStatus.QUEUED, OperationStatus.RUNNING) }.first { it.id == id }
+        }
+        assertEquals(OperationStatus.CANCELLED, done.status)
+        assertEquals(0L, backend.stopped.count)
+    }
+
+    // Works until it is stopped, as the engine does while it writes the new ZIP.
+    private class FakeEditBackend(val replaced: Boolean) : EngineBackend by FakeCompressBackend(onCompress = { Result.success(true) }) {
+        val started = CountDownLatch(1)
+        val stopped = CountDownLatch(1)
+        override fun compressStop(id: Long) = stopped.countDown()
+        override fun editZip(archive: String, password: String?, changes: ZipChanges, opId: Long): Result<Boolean> {
+            started.countDown()
+            check(stopped.await(8, TimeUnit.SECONDS)) { "never stopped" }
+            return if (replaced) Result.success(true) else Result.failure(IllegalStateException("stopped"))
+        }
+    }
+
+    @Test
+    fun aZipEditCanBeCancelledUntilTheZipIsReplaced() = runBlocking<Unit> {
+        for ((replaced, status) in listOf(false to OperationStatus.CANCELLED, true to OperationStatus.DONE)) {
+            val backend = FakeEditBackend(replaced)
+            ops = LocalOperationsRepository(trash, freeSpace = { free }, backend = backend)
+            val id = ops.enqueue(FileOperation.EditZip(file("edit$replaced.zip").path, null, ZipChanges(remove = listOf("a"))))
+            withContext(Dispatchers.IO) { assertTrue(backend.started.await(8, TimeUnit.SECONDS)) }
+            ops.cancel(id)
+            withTimeout(10_000) { ops.operations.first { l -> l.first { it.id == id }.finishedAt != null } }
+            withContext(Dispatchers.IO) { Thread.sleep(200) }
+            assertEquals(status, ops.operations.value.first { it.id == id }.status)
         }
     }
 

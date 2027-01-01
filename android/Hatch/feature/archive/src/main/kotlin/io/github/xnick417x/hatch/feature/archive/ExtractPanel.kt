@@ -1,5 +1,6 @@
 package io.github.xnick417x.hatch.feature.archive
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -114,7 +115,7 @@ private fun ColumnScope.FreshPanel(state: ArchiveUiState, info: ArchiveInfo, act
         SwitchRow(
             title = stringResource(R.string.archive_keep),
             detail = when {
-                info.inPlaceRefusal != null -> stringResource(R.string.archive_keep_forced, info.inPlaceRefusal.orEmpty())
+                info.inPlaceRefusal != null -> stringResource(R.string.archive_keep_forced, inPlaceLimit(info.inPlaceCause)?.let { stringResource(it) } ?: info.inPlaceRefusal.orEmpty())
                 opts.keepArchive -> stringResource(R.string.archive_keep_on)
                 else -> stringResource(R.string.archive_keep_off)
             },
@@ -296,6 +297,21 @@ private fun SpaceBarEmpty() {
         trackColor = LocalContentColor.current.copy(alpha = 0.2f),
         drawStopIndicator = {},
     )
+}
+
+// The reason in the user's language; null shows the engine's English one.
+@StringRes
+internal fun inPlaceLimit(cause: String?): Int? = when (cause) {
+    "parts" -> R.string.archive_limit_parts
+    "hardLink" -> R.string.archive_limit_hard_link
+    "rar" -> R.string.archive_limit_rar
+    "tar" -> R.string.archive_limit_tar
+    "rpm" -> R.string.archive_limit_rpm
+    "disk" -> R.string.archive_limit_disk
+    "zipIndex" -> R.string.archive_limit_zip_index
+    "zip" -> R.string.archive_limit_zip
+    "stream" -> R.string.archive_limit_stream
+    else -> null
 }
 
 @Composable

@@ -19,6 +19,7 @@ import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskRepository
 import io.github.xnick417x.hatch.engine.TaskRequest
 import io.github.xnick417x.hatch.engine.TaskState
+import io.github.xnick417x.hatch.engine.ZipChanges
 import io.github.xnick417x.hatch.files.ArchivePicks
 import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.NaturalOrder
@@ -99,6 +100,7 @@ class ArchiveViewModel(
     private var listJob: Job? = null
     private var searchJob: Job? = null
     private var planJob: Job? = null
+    private var insideJob: Job? = null
     private var plannedFor: PlanInput? = null
 
     // This screen's own file previews, removed when it closes.
@@ -130,7 +132,7 @@ class ArchiveViewModel(
     // Opening
 
     private fun open() {
-        if (engineUnavailable) return
+        if (engineUnavailable || editing != null) return
         if (openJob?.isActive == true) {
             reopenAfter = true
             return
@@ -408,6 +410,41 @@ class ArchiveViewModel(
                 onFailure = { _effects.send(it.message?.let(ArchiveEffect::Message) ?: ArchiveEffect.MessageId(R.string.archive_open_entry_failed, entry.name)) },
             )
         }
+    }
+
+    fun lookInside(entry: ArchiveEntry) {
+        val s = session ?: return
+        insideJob?.cancel()
+        _state.update { it.copy(inside = InsideState(entry.name)) }
+        insideJob = viewModelScope.launch {
+            val result = s.lookInside(entry.path)
+            _state.update {
+                it.copy(inside = InsideState(entry.name, result.getOrNull(), result.exceptionOrNull()?.let { e -> e.message.orEmpty() }))
+            }
+        }
+    }
+
+    fun closeInside() {
+        insideJob?.cancel()
+        _state.update { it.copy(inside = null) }
+    }
+
+    // Changing a ZIP
+
+    // The edit running, during which the archive stays closed.
+    var editing: Long? = null
+        private set
+
+    fun edit(changes: ZipChanges, enqueue: (FileOperation) -> Long) {
+        val info = _state.value.info?.takeIf { _state.value.canEdit } ?: return
+        closeSession()
+        _state.update { it.copy(status = ArchiveStatus.Opening(), selection = emptyList()) }
+        editing = enqueue(FileOperation.EditZip(info.primary, info.password ?: password, changes))
+    }
+
+    fun onEditFinished() {
+        editing = null
+        if (visible) open() else reopenWhenShown = true
     }
 
     // Selecting
@@ -814,6 +851,7 @@ class ArchiveViewModel(
         listJob?.cancel()
         searchJob?.cancel()
         planJob?.cancel()
+        closeInside()
         plannedFor = null
         session?.close()
         session = null

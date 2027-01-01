@@ -77,6 +77,15 @@
     <string name="archive_keep_on">The archive stays as it is, so there must be room for everything in it, as with a normal extractor.</string>
     <string name="archive_keep_off">The archive shrinks as files come out. When it finishes, only the extracted files are left. You can pause and continue at any time.</string>
     <string name="archive_keep_forced">This archive can\'t be extracted in place, so it is kept: %1$s</string>
+    <string name="archive_limit_parts">the parts can\'t be told apart reliably.</string>
+    <string name="archive_limit_hard_link">freeing it would also empty another file linked to it.</string>
+    <string name="archive_limit_rar">this solid RAR has to be decoded in one pass.</string>
+    <string name="archive_limit_tar">freeing this tar would delete another archive behind it.</string>
+    <string name="archive_limit_rpm">this RPM keeps all its files in one compressed stream.</string>
+    <string name="archive_limit_disk">the disk image is needed until the last file is out.</string>
+    <string name="archive_limit_zip_index">this ZIP has more than one readable index, and it is unclear which is right.</string>
+    <string name="archive_limit_zip">freeing this ZIP would lose entries missing from its index.</string>
+    <string name="archive_limit_stream">this compressed stream can\'t be checked and freed in sections.</string>
     <string name="archive_verify">Check every file first</string>
     <string name="archive_verify_body">Slower: checks every file before anything is removed.</string>
 
@@ -157,6 +166,9 @@
 
     <!-- Single-entry actions -->
     <string name="archive_entry_view_text">View as text</string>
+    <string name="archive_entry_look_inside">Look inside</string>
+    <string name="archive_inside_empty">Nothing was found inside this archive.</string>
+    <string name="archive_inside_failed">Hatch can\'t look inside this archive.</string>
     <string name="archive_entry_open_with">Open with…</string>
     <string name="archive_entry_install">Install / Open with…</string>
     <string name="archive_entry_extract_to">Extract file to…</string>
@@ -209,6 +221,10 @@
     <string name="archive_copy">Copy</string>
     <string name="archive_cut">Cut</string>
     <string name="archive_delete">Delete</string>
+    <string name="archive_delete_title">Delete from this archive?</string>
+    <string name="archive_delete_body">The selected items will be removed from %1$s. This can\'t be undone.</string>
+    <string name="archive_add_copied">Add copied items here</string>
+    <string name="archive_rename">Rename</string>
     <string name="archive_share">Share</string>
     <string name="archive_invert_selection">Invert selection</string>
     <plurals name="archive_msg_copied">

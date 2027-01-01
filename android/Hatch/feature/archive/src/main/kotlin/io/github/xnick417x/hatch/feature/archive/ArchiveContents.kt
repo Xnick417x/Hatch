@@ -23,7 +23,9 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -46,6 +48,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.xnick417x.hatch.engine.ArchiveEntry
 import io.github.xnick417x.hatch.engine.ArchiveInfo
+import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.engine.ArchiveState
 import io.github.xnick417x.hatch.engine.NAME_ENCODINGS
 import io.github.xnick417x.hatch.files.FileKind
@@ -80,6 +84,7 @@ fun ContentsPane(
 ) {
     val search = state.search
     val searching = search.active && search.query.isNotBlank()
+    state.inside?.let { InsideDialog(it, onDismiss = actions.closeInside) }
     Column(modifier) {
         if (!searching) {
             Breadcrumbs(
@@ -123,6 +128,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.folderItems(state: Ar
     val contents = state.contents
     val selected = state.selection.mapTo(HashSet()) { it.path }
     val entries = contents.entries
+    if (state.canEdit && state.hasCopied && entries != null && !state.selecting) {
+        item(key = "add") {
+            TextButton(onClick = actions.addCopied, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.archive_add_copied)) }
+        }
+    }
     when {
         contents.error != null -> item(key = "error") {
             InlineMessage(
@@ -169,10 +179,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.folderItems(state: Ar
                     },
                     onViewAsText = if (!entry.dir && !entry.link) ({ actions.openEntryAsText(entry) }) else null,
                     onOpenEntry = if (!entry.dir && !entry.link) ({ actions.openEntry(entry) }) else null,
+                    onLookInside = if (!entry.dir && !entry.link && Archives.isArchive(entry.name)) ({ actions.lookInside(entry) }) else null,
                     onExtractEntry = if (!entry.link) ({ actions.extractEntries(listOf(entry)) }) else null,
                     onExtractHere = if (!entry.link) ({ actions.extractHere(listOf(entry)) }) else null,
                     onCopy = if (!entry.link) ({ actions.copy(listOf(entry)) }) else null,
                     onShare = if (!entry.link && !entry.dir) ({ actions.share(listOf(entry)) }) else null,
+                    onRename = if (state.canEdit) ({ actions.rename(entry) }) else null,
+                    onDelete = if (state.canEdit) ({ actions.delete(listOf(entry)) }) else null,
                     selecting = state.selecting,
                     selected = entry.path in selected,
                     onSelect = if (!entry.link) ({ actions.toggleSelected(entry) }) else null,
@@ -220,10 +233,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchItems(state: Ar
                     onClick = { actions.openResult(entry) },
                     onViewAsText = if (!entry.dir && !entry.link) ({ actions.openEntryAsText(entry) }) else null,
                     onOpenEntry = if (!entry.dir && !entry.link) ({ actions.openEntry(entry) }) else null,
+                    onLookInside = if (!entry.dir && !entry.link && Archives.isArchive(entry.name)) ({ actions.lookInside(entry) }) else null,
                     onExtractEntry = if (!entry.link) ({ actions.extractEntries(listOf(entry)) }) else null,
                     onExtractHere = if (!entry.link) ({ actions.extractHere(listOf(entry)) }) else null,
                     onCopy = if (!entry.link) ({ actions.copy(listOf(entry)) }) else null,
                     onShare = if (!entry.link && !entry.dir) ({ actions.share(listOf(entry)) }) else null,
+                    onRename = if (state.canEdit) ({ actions.rename(entry) }) else null,
+                    onDelete = if (state.canEdit) ({ actions.delete(listOf(entry)) }) else null,
                     selecting = state.selecting,
                     selected = entry.path in selected,
                     onSelect = if (!entry.link) ({ actions.toggleSelected(entry) }) else null,
@@ -242,11 +258,15 @@ private fun EntryRow(
     onClick: (() -> Unit)?,
     onViewAsText: (() -> Unit)? = null,
     onOpenEntry: (() -> Unit)? = null,
+    onLookInside: (() -> Unit)? = null,
     onExtractEntry: (() -> Unit)? = null,
     // Extract straight into the folder that holds the archive.
     onExtractHere: (() -> Unit)? = null,
     onCopy: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    // Null where the archive can't be changed.
+    onRename: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
     selecting: Boolean = false,
     selected: Boolean = false,
     // Picks or unpicks the item; null for what can't be extracted.
@@ -306,6 +326,16 @@ private fun EntryRow(
                                     },
                                 )
                             }
+                            if (onLookInside != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.archive_entry_look_inside)) },
+                                    leadingIcon = { Icon(Icons.Outlined.FolderOpen, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        onLookInside()
+                                    },
+                                )
+                            }
                             if (onOpenEntry != null) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(if (isApk) R.string.archive_entry_install else R.string.archive_entry_open_with)) },
@@ -353,6 +383,26 @@ private fun EntryRow(
                                     onClick = {
                                         menu = false
                                         onShare()
+                                    },
+                                )
+                            }
+                            if (onRename != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.archive_rename)) },
+                                    leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        onRename()
+                                    },
+                                )
+                            }
+                            if (onDelete != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.archive_delete)) },
+                                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                                    onClick = {
+                                        menu = false
+                                        onDelete()
                                     },
                                 )
                             }

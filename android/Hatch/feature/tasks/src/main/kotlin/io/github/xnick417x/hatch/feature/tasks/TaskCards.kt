@@ -373,6 +373,7 @@ private fun operationIcon(op: FileOperation): ImageVector = when (op) {
     is FileOperation.Restore -> Icons.Outlined.RestoreFromTrash
     is FileOperation.EmptyTrash -> Icons.Outlined.DeleteForever
     is FileOperation.Compress -> Icons.Outlined.Archive
+    is FileOperation.EditZip -> Icons.Outlined.Archive
     is FileOperation.ExtractExtra -> Icons.Outlined.Unarchive
 }
 

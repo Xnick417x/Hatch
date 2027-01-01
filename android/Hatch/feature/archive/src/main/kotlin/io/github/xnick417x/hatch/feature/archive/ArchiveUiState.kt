@@ -7,6 +7,7 @@ import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ArchiveState
 import io.github.xnick417x.hatch.engine.ErrorDetail
 import io.github.xnick417x.hatch.engine.ErrorKind
+import io.github.xnick417x.hatch.engine.Inside
 import io.github.xnick417x.hatch.engine.SpacePlan
 import io.github.xnick417x.hatch.engine.TaskState
 
@@ -116,6 +117,9 @@ enum class StartBlock {
     REFUSED,
 }
 
+// Both results are null while it is being read.
+data class InsideState(val name: String, val found: Inside? = null, val error: String? = null)
+
 data class ArchiveUiState(
     val path: String,
     val title: String,
@@ -130,6 +134,10 @@ data class ArchiveUiState(
     val hasAccess: Boolean = true,
     val starting: Boolean = false,
     val extractingEntry: String? = null,
+    // Files copied in the file manager, ready to go into this archive.
+    val hasCopied: Boolean = false,
+    // An archive inside this one being looked into.
+    val inside: InsideState? = null,
     // Items picked in the list, to extract only those.
     val selection: List<ArchiveEntry> = emptyList(),
     // Inside a compressed file's tar: Back at its top returns to the layer.
@@ -138,6 +146,11 @@ data class ArchiveUiState(
     val testResult: TestResult? = null,
 ) {
     val archiveState: ArchiveState? get() = info?.state
+
+    // Whole ZIPs on the phone's own storage, with names read as they are.
+    val canEdit: Boolean
+        get() = status == ArchiveStatus.Ready && info != null && info.state == ArchiveState.FRESH && info.parts.size == 1 &&
+            info.nameEncoding == null && info.primary.startsWith("/storage/") && info.primary.endsWith(".zip", ignoreCase = true)
 
     val selecting: Boolean get() = status == ArchiveStatus.Ready && selection.isNotEmpty()
 

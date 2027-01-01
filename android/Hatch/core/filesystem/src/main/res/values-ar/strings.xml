@@ -71,6 +71,7 @@
         <item quantity="other">جارٍ استعادة %1$d عنصر</item>
     </plurals>
     <string name="files_op_recovering">جارٍ استرداد الملفات من %1$s</string>
+    <string name="files_op_editing">جارٍ تعديل %1$s</string>
     <string name="files_open_with">فتح باستخدام</string>
     <string name="files_xapk_pick_one">اختر جزء APK واحدًا على الأقل لتثبيته.</string>
     <string name="files_xapk_obb_copied">ملفات بيانات اللعبة المنسوخة: %1$d.</string>

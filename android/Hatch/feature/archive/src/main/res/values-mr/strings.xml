@@ -68,6 +68,15 @@
     <string name="archive_keep_on">आर्काइव्ह जसा आहे तसाच राहतो, त्यामुळे सामान्य एक्स्ट्रॅक्टरप्रमाणे त्यातील सर्व गोष्टींसाठी जागा हवी.</string>
     <string name="archive_keep_off">फाइल्स बाहेर येताना आर्काइव्ह लहान होत जातो. पूर्ण झाल्यावर फक्त एक्स्ट्रॅक्ट केलेल्या फाइल्स उरतात. तुम्ही कधीही थांबवून पुन्हा सुरू करू शकता.</string>
     <string name="archive_keep_forced">हा आर्काइव्ह जागेवरच एक्स्ट्रॅक्ट करता येत नाही, म्हणून तो ठेवला जातो: %1$s</string>
+    <string name="archive_limit_parts">भाग खात्रीने वेगळे ओळखता येत नाहीत.</string>
+    <string name="archive_limit_hard_link">जागा मोकळी केल्यास याला जोडलेली दुसरी फाइलही रिकामी होईल.</string>
+    <string name="archive_limit_rar">हा सॉलिड RAR एकाच वेळी पूर्ण डीकोड करावा लागतो.</string>
+    <string name="archive_limit_tar">या tar ची जागा मोकळी केल्यास त्यामागचा दुसरा आर्काइव्ह हटेल.</string>
+    <string name="archive_limit_rpm">हा RPM त्याच्या सर्व फाइल एकाच कॉम्प्रेस्ड स्ट्रीममध्ये ठेवतो.</string>
+    <string name="archive_limit_disk">शेवटची फाइल बाहेर येईपर्यंत डिस्क इमेज लागते.</string>
+    <string name="archive_limit_zip_index">या ZIP मध्ये वाचता येणाऱ्या एकापेक्षा जास्त सूची आहेत आणि बरोबर कोणती ते स्पष्ट नाही.</string>
+    <string name="archive_limit_zip">या ZIP ची जागा मोकळी केल्यास सूचीत नसलेले आयटम गमावले जातील.</string>
+    <string name="archive_limit_stream">ही कॉम्प्रेस्ड स्ट्रीम भागांमध्ये तपासून मोकळी करता येत नाही.</string>
     <string name="archive_verify">आधी प्रत्येक फाइल तपासा</string>
     <string name="archive_verify_body">हळू: काहीही काढण्यापूर्वी प्रत्येक फाइल तपासते.</string>
     <string name="archive_plan_fits">पुरेशी जागा आहे</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">अर्धे एक्स्ट्रॅक्ट झाले, %1$s बाकी</string>
     <string name="archive_summary_orphan">फक्त साफसफाई बाकी</string>
     <string name="archive_entry_view_text">टेक्स्ट म्हणून पहा</string>
+    <string name="archive_entry_look_inside">आत पहा</string>
+    <string name="archive_inside_empty">या आर्काइव्हमध्ये काहीही सापडले नाही.</string>
+    <string name="archive_inside_failed">Hatch या आर्काइव्हच्या आत पाहू शकत नाही.</string>
     <string name="archive_entry_open_with">यामध्ये उघडा…</string>
     <string name="archive_entry_install">इन्स्टॉल करा / यामध्ये उघडा…</string>
     <string name="archive_entry_extract_to">फाइल येथे एक्स्ट्रॅक्ट करा…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">कॉपी करा</string>
     <string name="archive_cut">कट करा</string>
     <string name="archive_delete">हटवा</string>
+    <string name="archive_delete_title">या आर्काइव्हमधून हटवायचे?</string>
+    <string name="archive_delete_body">निवडलेले आयटम %1$s मधून काढले जातील. हे पूर्ववत करता येणार नाही.</string>
+    <string name="archive_add_copied">कॉपी केलेले आयटम येथे जोडा</string>
+    <string name="archive_rename">नाव बदला</string>
     <string name="archive_share">शेअर करा</string>
     <string name="archive_invert_selection">निवड उलट करा</string>
     <plurals name="archive_msg_copied">

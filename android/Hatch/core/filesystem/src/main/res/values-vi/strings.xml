@@ -36,6 +36,7 @@
         <item quantity="other">Đang khôi phục %1$d mục</item>
     </plurals>
     <string name="files_op_recovering">Đang khôi phục tệp từ %1$s</string>
+    <string name="files_op_editing">Đang thay đổi %1$s</string>
     <string name="files_open_with">Mở bằng</string>
     <string name="files_xapk_pick_one">Chọn ít nhất một phần APK để cài đặt.</string>
     <string name="files_xapk_obb_copied">Đã sao chép tệp dữ liệu trò chơi: %1$d.</string>

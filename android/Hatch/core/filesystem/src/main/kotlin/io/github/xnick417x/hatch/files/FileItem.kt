@@ -84,6 +84,7 @@ fun mimeTypeOf(name: String): String {
         "ar" -> "application/x-archive"
         "deb" -> "application/vnd.debian.binary-package"
         "iso" -> "application/x-iso9660-image"
+        "dmg" -> "application/x-apple-diskimage"
         "rpm" -> "application/x-rpm"
         "md" -> "text/markdown"
         "txt", "kt", "kts", "rs", "go", "toml", "yaml", "yml", "log", "ini", "cfg", "conf" -> "text/plain"

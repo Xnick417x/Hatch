@@ -43,6 +43,7 @@
         <item quantity="other">%1$d అంశాలను రీస్టోర్ చేస్తోంది</item>
     </plurals>
     <string name="files_op_recovering">%1$s నుండి ఫైల్‌లను తిరిగి పొందుతోంది</string>
+    <string name="files_op_editing">%1$s మారుస్తోంది</string>
     <string name="files_open_with">దీనితో తెరవండి</string>
     <string name="files_xapk_pick_one">ఇన్‌స్టాల్ చేయడానికి కనీసం ఒక APK భాగాన్ని ఎంచుకోండి.</string>
     <string name="files_xapk_obb_copied">కాపీ చేసిన గేమ్ డేటా ఫైల్‌లు: %1$d.</string>

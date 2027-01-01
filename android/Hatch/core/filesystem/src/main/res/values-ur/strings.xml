@@ -43,6 +43,7 @@
         <item quantity="other">%1$d آئٹمز بحال ہو رہے ہیں</item>
     </plurals>
     <string name="files_op_recovering">%1$s سے فائلیں بحال کی جا رہی ہیں</string>
+    <string name="files_op_editing">%1$s میں تبدیلی کی جا رہی ہے</string>
     <string name="files_open_with">اس کے ساتھ کھولیں</string>
     <string name="files_xapk_pick_one">انسٹال کرنے کے لیے کم از کم ایک APK حصہ منتخب کریں۔</string>
     <string name="files_xapk_obb_copied">کاپی کی گئی گیم ڈیٹا فائلیں: %1$d۔</string>

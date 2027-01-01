@@ -238,6 +238,7 @@ class FileOperationService : Service() {
                 is FileOperation.Restore -> r.getQuantityString(R.plurals.files_op_restoring, o.items.size, o.items.size)
                 is FileOperation.EmptyTrash -> r.getString(R.string.files_op_emptying)
                 is FileOperation.Compress -> r.getString(if (o.resume == PackResume.RESTORE) R.string.files_op_extracting else R.string.files_op_compressing, java.io.File(o.zipPath).name)
+                is FileOperation.EditZip -> r.getString(R.string.files_op_editing, java.io.File(o.archivePath).name)
                 is FileOperation.ExtractExtra -> r.getString(if (o.salvage) R.string.files_op_recovering else R.string.files_op_extracting, java.io.File(o.archivePath).name)
             }
         }

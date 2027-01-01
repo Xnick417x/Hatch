@@ -142,6 +142,7 @@ internal val FileOperation.kind: OperationKind
         is FileOperation.Restore -> OperationKind.RESTORE
         is FileOperation.EmptyTrash -> OperationKind.EMPTY_TRASH
         is FileOperation.Compress -> if (resume == PackResume.RESTORE) OperationKind.EXTRACT else OperationKind.COMPRESS
+        is FileOperation.EditZip -> OperationKind.COMPRESS
         is FileOperation.ExtractExtra -> if (picks != null) OperationKind.COPY else OperationKind.EXTRACT
     }
 
@@ -154,6 +155,7 @@ internal val FileOperation.itemCount: Int
         is FileOperation.Restore -> items.size
         is FileOperation.EmptyTrash -> items.size
         is FileOperation.Compress -> sources.size
+        is FileOperation.EditZip -> 1
         is FileOperation.ExtractExtra -> picks?.items?.size ?: 1
     }
 
@@ -166,6 +168,7 @@ internal fun touches(op: FileOperation, folder: String): Boolean = when (op) {
     is FileOperation.Restore -> op.items.any { parentOf(it.originalPath) == folder }
     is FileOperation.EmptyTrash -> false
     is FileOperation.Compress -> parentOf(op.zipPath) == folder || op.sources.any { parentOf(it) == folder }
+    is FileOperation.EditZip -> parentOf(op.archivePath) == folder
     is FileOperation.ExtractExtra -> op.outputDir == folder || parentOf(op.archivePath) == folder
 }
 

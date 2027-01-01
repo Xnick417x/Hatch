@@ -36,6 +36,7 @@
         <item quantity="other">항목 %1$d개 복원 중</item>
     </plurals>
     <string name="files_op_recovering">%1$s에서 파일을 복구하는 중</string>
+    <string name="files_op_editing">%1$s 변경 중</string>
     <string name="files_open_with">연결 앱</string>
     <string name="files_xapk_pick_one">설치할 APK 분할 파일을 하나 이상 선택하세요.</string>
     <string name="files_xapk_obb_copied">복사한 게임 데이터 파일: %1$d개</string>

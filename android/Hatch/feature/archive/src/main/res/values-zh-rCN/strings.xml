@@ -64,6 +64,15 @@
     <string name="archive_keep_on">压缩包保持原样，因此必须有足够空间容纳其中的全部内容，与普通解压工具相同。</string>
     <string name="archive_keep_off">压缩包会随文件解出而缩小。完成后，只剩下解压出的文件。你可以随时暂停和继续。</string>
     <string name="archive_keep_forced">此压缩包无法原地解压，因此将保留：%1$s</string>
+    <string name="archive_limit_parts">无法可靠地区分各个分卷。</string>
+    <string name="archive_limit_hard_link">释放空间会同时清空与它链接的另一个文件。</string>
+    <string name="archive_limit_rar">此固实 RAR 必须一次性解码完。</string>
+    <string name="archive_limit_tar">释放此 tar 会删除它后面的另一个压缩包。</string>
+    <string name="archive_limit_rpm">此 RPM 将所有文件存放在同一个压缩流中。</string>
+    <string name="archive_limit_disk">在取出最后一个文件之前都需要该磁盘映像。</string>
+    <string name="archive_limit_zip_index">此 ZIP 有多个可读取的索引，无法确定哪个正确。</string>
+    <string name="archive_limit_zip">释放此 ZIP 会丢失未列入索引的项目。</string>
+    <string name="archive_limit_stream">此压缩流无法分段校验和释放。</string>
     <string name="archive_verify">先检查每个文件</string>
     <string name="archive_verify_body">较慢：在移除任何内容之前先检查每个文件。</string>
     <string name="archive_plan_fits">空间充足</string>
@@ -131,6 +140,9 @@
     <string name="archive_summary_resume">解压了一半，剩余 %1$s</string>
     <string name="archive_summary_orphan">只剩清理工作</string>
     <string name="archive_entry_view_text">以文本查看</string>
+    <string name="archive_entry_look_inside">查看内部</string>
+    <string name="archive_inside_empty">此压缩包内没有找到任何内容。</string>
+    <string name="archive_inside_failed">Hatch 无法查看此压缩包的内部。</string>
     <string name="archive_entry_open_with">打开方式…</string>
     <string name="archive_entry_install">安装 / 打开方式…</string>
     <string name="archive_entry_extract_to">将文件解压到…</string>
@@ -180,6 +192,10 @@
     <string name="archive_copy">复制</string>
     <string name="archive_cut">剪切</string>
     <string name="archive_delete">删除</string>
+    <string name="archive_delete_title">要从此压缩包中删除吗？</string>
+    <string name="archive_delete_body">所选项目将从 %1$s 中移除，且无法撤消。</string>
+    <string name="archive_add_copied">将复制的项目添加到此处</string>
+    <string name="archive_rename">重命名</string>
     <string name="archive_share">分享</string>
     <string name="archive_invert_selection">反选</string>
     <plurals name="archive_msg_copied">

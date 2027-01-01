@@ -103,6 +103,7 @@ private fun OperationState.toWork(): WorkItem.Operation {
         is FileOperation.Restore -> OperationType.RESTORE to o.items.size
         is FileOperation.EmptyTrash -> OperationType.EMPTY_TRASH to o.items.size
         is FileOperation.Compress -> (if (o.resume == PackResume.RESTORE) OperationType.EXTRACT else OperationType.COMPRESS) to o.sources.size
+        is FileOperation.EditZip -> OperationType.COMPRESS to 1
         is FileOperation.ExtractExtra -> OperationType.EXTRACT to 1
     }
     return WorkItem.Operation(type = type, count = count, status = status, currentName = currentName, fraction = fraction)

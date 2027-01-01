@@ -425,12 +425,20 @@ class EngineTaskRepository(
 
     private fun conflictsWith(candidate: TaskState, active: TaskState): Boolean {
         if (samePath(candidate.request.archive, active.request.archive)) return true
+        if (mergesWith(candidate.request, active.request)) return true
         val outA = dedicatedOutput(candidate)
         val outB = dedicatedOutput(active)
         if (outA != null && outB != null && (withinPath(outA, outB) || withinPath(outB, outA))) return true
         if (outA != null && withinPath(active.request.archive, outA)) return true
         if (outB != null && withinPath(candidate.request.archive, outB)) return true
         return false
+    }
+
+    // Archives merged into one folder take turns, even in the folder they are in.
+    private fun mergesWith(a: TaskRequest, b: TaskRequest): Boolean {
+        if (a !is TaskRequest.Extract || b !is TaskRequest.Extract || !a.merge || !b.merge) return false
+        val (outA, outB) = (a.output ?: return false) to (b.output ?: return false)
+        return samePath(outA, outB)
     }
 
     private fun dedicatedOutput(task: TaskState): String? = when (val req = task.request) {

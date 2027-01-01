@@ -43,6 +43,7 @@
         <item quantity="other">Inarejesha vipengee %1$d</item>
     </plurals>
     <string name="files_op_recovering">Inarejesha faili kutoka %1$s</string>
+    <string name="files_op_editing">Inabadilisha %1$s</string>
     <string name="files_open_with">Fungua kwa</string>
     <string name="files_xapk_pick_one">Chagua angalau sehemu moja ya APK ya kusakinisha.</string>
     <string name="files_xapk_obb_copied">Faili za data ya mchezo zilizonakiliwa: %1$d.</string>

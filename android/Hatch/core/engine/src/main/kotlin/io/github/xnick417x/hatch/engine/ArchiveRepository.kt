@@ -64,6 +64,10 @@ interface ArchiveSession : AutoCloseable {
     // How much space extracting into [output] needs.
     suspend fun plan(output: String, keepArchive: Boolean, keepFree: Long): Result<SpacePlan>
 
+    // Lists an archive inside this one without writing anything.
+    suspend fun lookInside(entryPath: String): Result<Inside> =
+        Result.failure(UnsupportedOperationException("nested listing unavailable"))
+
     // Extracts one file to destPath without changing the archive.
     suspend fun extractEntry(entryPath: String, destPath: String): Result<String> =
         Result.failure(UnsupportedOperationException("single-entry extraction unavailable"))
@@ -156,6 +160,9 @@ private class EngineArchiveSession(
     override suspend fun plan(output: String, keepArchive: Boolean, keepFree: Long) =
         withContext(io) { backend.plan(info.handle, output, keepArchive, keepFree) }
 
+    override suspend fun lookInside(entryPath: String) =
+        withContext(io) { backend.lookInside(info.handle, entryPath) }
+
     override suspend fun extractEntry(entryPath: String, destPath: String) =
         withContext(io) { backend.extractEntry(info.handle, entryPath, destPath) }
 
@@ -180,7 +187,7 @@ object Archives {
         ".tar.zst", ".tzst",
         ".tar.lz4", ".tlz4",
         ".gz", ".bz2", ".xz", ".zst", ".lz4",
-        ".ar", ".deb", ".iso", ".rpm",
+        ".ar", ".deb", ".iso", ".dmg", ".rpm",
     )
 
     // LZ4, which hatchzip-core doesn't read, goes through the streaming helper.
@@ -240,6 +247,7 @@ object Archives {
             lower.endsWith(".ar") -> "AR"
             lower.endsWith(".deb") -> "DEB"
             lower.endsWith(".iso") -> "ISO"
+            lower.endsWith(".dmg") -> "DMG"
             lower.endsWith(".rpm") -> "RPM"
             lower.endsWith(".gz") -> "GZ"
             lower.endsWith(".bz2") -> "BZ2"

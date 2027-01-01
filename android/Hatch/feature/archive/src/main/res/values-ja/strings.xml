@@ -64,6 +64,15 @@
     <string name="archive_keep_on">アーカイブはそのまま残るため、通常の展開ツールと同様に、中身すべてを収める空き容量が必要です。</string>
     <string name="archive_keep_off">ファイルを取り出すにつれてアーカイブが縮小します。完了すると展開したファイルだけが残ります。いつでも一時停止して続行できます。</string>
     <string name="archive_keep_forced">このアーカイブはその場で展開できないため、残されます: %1$s</string>
+    <string name="archive_limit_parts">各パートを確実に見分けられません。</string>
+    <string name="archive_limit_hard_link">空きを作ると、リンクされた別のファイルも空になります。</string>
+    <string name="archive_limit_rar">このソリッド RAR は一度に最後まで展開する必要があります。</string>
+    <string name="archive_limit_tar">この tar を削っていくと、後ろにある別のアーカイブが消えます。</string>
+    <string name="archive_limit_rpm">この RPM はすべてのファイルを 1 つの圧縮ストリームに収めています。</string>
+    <string name="archive_limit_disk">最後のファイルを取り出すまでディスクイメージが必要です。</string>
+    <string name="archive_limit_zip_index">この ZIP には読み取れる索引が複数あり、どれが正しいか判断できません。</string>
+    <string name="archive_limit_zip">この ZIP を削っていくと、索引にない項目が失われます。</string>
+    <string name="archive_limit_stream">この圧縮ストリームは区切って確認・解放できません。</string>
     <string name="archive_verify">先にすべてのファイルを確認</string>
     <string name="archive_verify_body">時間はかかりますが、何かを削除する前にすべてのファイルを確認します。</string>
     <string name="archive_plan_fits">空き容量は十分です</string>
@@ -131,6 +140,9 @@
     <string name="archive_summary_resume">展開が途中（残り %1$s）</string>
     <string name="archive_summary_orphan">後片付けだけが残っています</string>
     <string name="archive_entry_view_text">テキストとして表示</string>
+    <string name="archive_entry_look_inside">中身を見る</string>
+    <string name="archive_inside_empty">このアーカイブの中には何も見つかりませんでした。</string>
+    <string name="archive_inside_failed">Hatch はこのアーカイブの中身を表示できません。</string>
     <string name="archive_entry_open_with">アプリで開く…</string>
     <string name="archive_entry_install">インストール / アプリで開く…</string>
     <string name="archive_entry_extract_to">ファイルの展開先…</string>
@@ -180,6 +192,10 @@
     <string name="archive_copy">コピー</string>
     <string name="archive_cut">切り取り</string>
     <string name="archive_delete">削除</string>
+    <string name="archive_delete_title">このアーカイブから削除しますか？</string>
+    <string name="archive_delete_body">選択した項目を %1$s から削除します。元に戻すことはできません。</string>
+    <string name="archive_add_copied">コピーした項目をここに追加</string>
+    <string name="archive_rename">名前を変更</string>
     <string name="archive_share">共有</string>
     <string name="archive_invert_selection">選択を反転</string>
     <plurals name="archive_msg_copied">

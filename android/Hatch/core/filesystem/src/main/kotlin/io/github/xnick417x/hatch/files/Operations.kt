@@ -2,6 +2,7 @@ package io.github.xnick417x.hatch.files
 
 import io.github.xnick417x.hatch.engine.Archives
 import io.github.xnick417x.hatch.engine.EngineBackend
+import io.github.xnick417x.hatch.engine.ZipChanges
 import io.github.xnick417x.hatch.engine.EngineException
 import io.github.xnick417x.hatch.engine.TaskRequest
 import io.github.xnick417x.hatch.engine.extractWhole
@@ -171,6 +172,9 @@ sealed interface FileOperation {
         val password: String? = null,
         val names: String? = null,
     ) : FileOperation
+
+    // Entries of a ZIP removed, renamed or added; a checked copy replaces it.
+    data class EditZip(val archivePath: String, val password: String?, val changes: ZipChanges) : FileOperation
 }
 
 enum class ConflictChoice { REPLACE, SKIP, KEEP_BOTH }
@@ -396,6 +400,7 @@ class LocalOperationsRepository(
         is FileOperation.Restore -> op.items.map { it.originalPath }
         is FileOperation.EmptyTrash -> emptyList()
         is FileOperation.Compress -> op.sources + op.zipPath
+        is FileOperation.EditZip -> op.changes.add + op.archivePath
         is FileOperation.ExtractExtra -> {
             val parent = File(op.archivePath).parent
             val picks = op.picks
@@ -453,6 +458,7 @@ class LocalOperationsRepository(
                 is FileOperation.Restore -> restoreFromTrash(ctx, op.items)
                 is FileOperation.EmptyTrash -> emptyTrash(ctx, op.items)
                 is FileOperation.Compress -> if (RootAccess.neededToCompress(op.sources, op.zipPath)) shizukuCompress(ctx, op) else compress(ctx, op)
+                is FileOperation.EditZip -> editZip(ctx, op)
                 is FileOperation.ExtractExtra -> if (op.whole || op.sendTo == null && RootAccess.neededToExtract(op.archivePath, op.outputDir)) {
                     shizukuExtract(ctx, op)
                 } else {
@@ -1272,11 +1278,7 @@ class LocalOperationsRepository(
     private suspend fun extractExtra(ctx: RunContext, op: FileOperation.ExtractExtra) = coroutineScope {
         val native = backend ?: throw IOException(Words.get(R.string.files_err_no_engine))
         if (op.salvage) {
-            update(ctx.id) { it.copy(currentName = File(op.archivePath).name) }
-            // It reads the archive once and can't be stopped halfway, so it runs to its end.
-            val got = withContext(NonCancellable) { native.salvageZip(op.archivePath, op.outputDir) }.getOrThrow()
-            val lost = got.lost + if (got.indexReached) emptyList() else listOf(Words.get(R.string.files_err_salvage_cut))
-            update(ctx.id) { it.copy(itemsDone = (got.files + got.already).toInt(), itemsTotal = (got.files + got.already).toInt(), errors = lost.take(MAX_ERRORS)) }
+            salvage(ctx, op, native)
             return@coroutineScope
         }
         val picks = op.picks
@@ -1310,6 +1312,48 @@ class LocalOperationsRepository(
         } finally {
             activeNativeOps.remove(ctx.id)
             poller.cancel()
+            native.compressFree(opId)
+        }
+    }
+
+    // The ZIP stays as it was unless everything succeeds.
+    private suspend fun editZip(ctx: RunContext, op: FileOperation.EditZip) {
+        val native = backend ?: throw IOException(Words.get(R.string.files_err_no_engine))
+        update(ctx.id) { it.copy(currentName = File(op.archivePath).name) }
+        val opId = native.compressNew()
+        activeNativeOps[ctx.id] = opId
+        try {
+            currentCoroutineContext().ensureActive()
+            if (synchronized(schedulerLock) { ctx.id in cancelledIds }) throw CancellationException()
+            val result = native.editZip(op.archivePath, op.password, op.changes, opId)
+            // Once replaced it is done, even if Cancel came in the last moment.
+            if (result.isFailure) {
+                currentCoroutineContext().ensureActive()
+                if (synchronized(schedulerLock) { ctx.id in cancelledIds }) throw CancellationException()
+            }
+            result.getOrThrow()
+        } finally {
+            activeNativeOps.remove(ctx.id)
+            native.compressFree(opId)
+        }
+    }
+
+    // What can be read of a damaged ZIP; Cancel stops it between two entries.
+    private suspend fun salvage(ctx: RunContext, op: FileOperation.ExtractExtra, native: EngineBackend) {
+        update(ctx.id) { it.copy(currentName = File(op.archivePath).name) }
+        val opId = native.compressNew()
+        activeNativeOps[ctx.id] = opId
+        try {
+            currentCoroutineContext().ensureActive()
+            if (synchronized(schedulerLock) { ctx.id in cancelledIds }) throw CancellationException()
+            val result = native.salvageZip(op.archivePath, op.outputDir, opId)
+            currentCoroutineContext().ensureActive()
+            if (synchronized(schedulerLock) { ctx.id in cancelledIds }) throw CancellationException()
+            val got = result.getOrThrow()
+            val lost = got.lost + if (got.indexReached) emptyList() else listOf(Words.get(R.string.files_err_salvage_cut))
+            update(ctx.id) { it.copy(itemsDone = (got.files + got.already).toInt(), itemsTotal = (got.files + got.already).toInt(), errors = lost.take(MAX_ERRORS)) }
+        } finally {
+            activeNativeOps.remove(ctx.id)
             native.compressFree(opId)
         }
     }

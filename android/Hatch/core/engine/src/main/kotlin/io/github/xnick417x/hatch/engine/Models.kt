@@ -54,6 +54,29 @@ data class StreamLayer(
     val opensHere: Boolean get() = innerIsTar && format != "LZ4"
 }
 
+// Changes to a ZIP's entries; see `bridge::ZipChanges`.
+@Serializable
+data class ZipChanges(
+    val remove: List<String> = emptyList(),
+    // The path now and the path wanted.
+    val rename: List<String>? = null,
+    // Files and folders on the phone, put into the folder [into].
+    val add: List<String> = emptyList(),
+    val into: String = "",
+)
+
+// What an archive inside an archive holds; see `bridge::Inside`.
+@Serializable
+data class Inside(
+    val items: List<InsideItem> = emptyList(),
+    // Why it was not read, in English.
+    val skipped: String? = null,
+)
+
+// Paths inside archives further in are joined with "!/".
+@Serializable
+data class InsideItem(val path: String, val dir: Boolean, val size: Long)
+
 // What a recovery from a damaged ZIP got back; see `bridge::Recovered`.
 @Serializable
 data class Recovered(
@@ -119,6 +142,8 @@ data class ArchiveInfo(
     val itemCount: Long,
     val fileCount: Long,
     val inPlaceRefusal: String? = null,
+    // Which refusal it is, for a translated text; null when there is none.
+    val inPlaceCause: String? = null,
     // How names not marked UTF-8 were read, e.g. "cp932"; null when all are.
     val nameEncoding: String? = null,
 ) {
@@ -209,6 +234,8 @@ sealed interface TaskRequest {
         val heldFd: Int? = null,
         // Names that differ only in case come out numbered instead of refused.
         val keepCaseTwins: Boolean = false,
+        // One of several archives for the same folder: equal files are kept once.
+        val merge: Boolean = false,
     ) : TaskRequest
 
     @Serializable

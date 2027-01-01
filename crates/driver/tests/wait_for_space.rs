@@ -31,6 +31,7 @@ fn request(archive: &Path, out: &Path, wait: bool) -> Request {
         wait_for_space: wait,
         names: None,
         held: None,
+        merge: false,
     }
 }
 

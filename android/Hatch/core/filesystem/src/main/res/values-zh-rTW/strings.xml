@@ -36,6 +36,7 @@
         <item quantity="other">正在還原 %1$d 個項目</item>
     </plurals>
     <string name="files_op_recovering">正在從 %1$s 復原檔案</string>
+    <string name="files_op_editing">正在變更 %1$s</string>
     <string name="files_open_with">開啟方式</string>
     <string name="files_xapk_pick_one">請至少選擇一個要安裝的 APK 分割檔。</string>
     <string name="files_xapk_obb_copied">已複製的遊戲資料檔案：%1$d 個。</string>

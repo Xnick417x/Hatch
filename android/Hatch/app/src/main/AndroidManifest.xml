@@ -232,6 +232,7 @@
                 <data android:mimeType="application/x-archive" />
                 <data android:mimeType="application/x-iso9660-image" />
                 <data android:mimeType="application/x-rpm" />
+                <data android:mimeType="application/x-apple-diskimage" />
                 <data android:mimeType="application/x-redhat-package-manager" />
             </intent-filter>
             <intent-filter>
@@ -364,6 +365,7 @@
                 <data android:mimeType="application/x-archive" />
                 <data android:mimeType="application/x-iso9660-image" />
                 <data android:mimeType="application/x-rpm" />
+                <data android:mimeType="application/x-apple-diskimage" />
                 <data android:mimeType="application/x-redhat-package-manager" />
             </intent-filter>
 

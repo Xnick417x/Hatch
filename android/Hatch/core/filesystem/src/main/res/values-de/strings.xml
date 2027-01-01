@@ -43,6 +43,7 @@
         <item quantity="other">%1$d Elemente werden wiederhergestellt</item>
     </plurals>
     <string name="files_op_recovering">Dateien aus %1$s werden wiederhergestellt</string>
+    <string name="files_op_editing">%1$s wird geändert</string>
     <string name="files_open_with">Öffnen mit</string>
     <string name="files_xapk_pick_one">Wähle mindestens einen APK-Teil zum Installieren aus.</string>
     <string name="files_xapk_obb_copied">Kopierte Spieldaten-Dateien: %1$d.</string>

@@ -64,6 +64,15 @@
     <string name="archive_keep_on">Tập tin lưu trữ được giữ nguyên, nên phải có đủ chỗ cho mọi thứ bên trong, như với trình giải nén thông thường.</string>
     <string name="archive_keep_off">Tập tin lưu trữ nhỏ dần khi các tệp được lấy ra. Khi hoàn tất, chỉ còn lại các tệp đã giải nén. Bạn có thể tạm dừng và tiếp tục bất cứ lúc nào.</string>
     <string name="archive_keep_forced">Không thể giải nén tại chỗ tập tin lưu trữ này nên nó được giữ lại: %1$s</string>
+    <string name="archive_limit_parts">không thể phân biệt chắc chắn các phần.</string>
+    <string name="archive_limit_hard_link">giải phóng nó cũng sẽ làm trống một tệp khác được liên kết với nó.</string>
+    <string name="archive_limit_rar">RAR liền khối này phải được giải mã trong một lượt.</string>
+    <string name="archive_limit_tar">giải phóng tar này sẽ xóa một tập tin lưu trữ khác nằm phía sau.</string>
+    <string name="archive_limit_rpm">RPM này giữ mọi tệp trong một luồng nén duy nhất.</string>
+    <string name="archive_limit_disk">cần có ảnh đĩa cho đến khi lấy ra tệp cuối cùng.</string>
+    <string name="archive_limit_zip_index">ZIP này có nhiều chỉ mục đọc được và không rõ cái nào đúng.</string>
+    <string name="archive_limit_zip">giải phóng ZIP này sẽ làm mất các mục không có trong chỉ mục.</string>
+    <string name="archive_limit_stream">không thể kiểm tra và giải phóng luồng nén này theo từng đoạn.</string>
     <string name="archive_verify">Kiểm tra từng tệp trước</string>
     <string name="archive_verify_body">Chậm hơn: kiểm tra từng tệp trước khi xóa bất cứ thứ gì.</string>
     <string name="archive_plan_fits">Đủ dung lượng</string>
@@ -131,6 +140,9 @@
     <string name="archive_summary_resume">Giải nén dở dang, còn %1$s</string>
     <string name="archive_summary_orphan">Chỉ còn dọn dẹp</string>
     <string name="archive_entry_view_text">Xem dưới dạng văn bản</string>
+    <string name="archive_entry_look_inside">Xem bên trong</string>
+    <string name="archive_inside_empty">Không tìm thấy gì bên trong tệp nén này.</string>
+    <string name="archive_inside_failed">Hatch không thể xem bên trong tệp nén này.</string>
     <string name="archive_entry_open_with">Mở bằng…</string>
     <string name="archive_entry_install">Cài đặt / Mở bằng…</string>
     <string name="archive_entry_extract_to">Giải nén tệp vào…</string>
@@ -180,6 +192,10 @@
     <string name="archive_copy">Sao chép</string>
     <string name="archive_cut">Cắt</string>
     <string name="archive_delete">Xóa</string>
+    <string name="archive_delete_title">Xóa khỏi tệp nén này?</string>
+    <string name="archive_delete_body">Các mục đã chọn sẽ bị xóa khỏi %1$s. Không thể hoàn tác thao tác này.</string>
+    <string name="archive_add_copied">Thêm các mục đã sao chép vào đây</string>
+    <string name="archive_rename">Đổi tên</string>
     <string name="archive_share">Chia sẻ</string>
     <string name="archive_invert_selection">Đảo ngược lựa chọn</string>
     <plurals name="archive_msg_copied">

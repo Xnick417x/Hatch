@@ -15,7 +15,7 @@ name = "hatch_android"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-hatchzip-core.workspace = true
+hatchzip-core = { workspace = true, features = ["dmg"] }
 hatchzip-driver = { path = "../driver" }
 anyhow.workspace = true
 bzip2 = "0.6.1"

@@ -64,6 +64,15 @@
     <string name="archive_keep_on">ไฟล์บีบอัดจะคงเดิม จึงต้องมีพื้นที่พอสำหรับทุกอย่างในไฟล์ เหมือนโปรแกรมแตกไฟล์ทั่วไป</string>
     <string name="archive_keep_off">ไฟล์บีบอัดจะเล็กลงเมื่อไฟล์ถูกแตกออกมา เมื่อเสร็จแล้วจะเหลือเฉพาะไฟล์ที่แตกออกมา คุณหยุดชั่วคราวและทำต่อได้ทุกเมื่อ</string>
     <string name="archive_keep_forced">ไม่สามารถแตกไฟล์บีบอัดนี้ในที่เดิมได้ จึงเก็บไว้: %1$s</string>
+    <string name="archive_limit_parts">แยกแยะแต่ละส่วนได้ไม่แน่นอน</string>
+    <string name="archive_limit_hard_link">การคืนพื้นที่จะทำให้ไฟล์อื่นที่ลิงก์กันว่างเปล่าไปด้วย</string>
+    <string name="archive_limit_rar">RAR แบบ solid นี้ต้องถอดรหัสให้จบในรอบเดียว</string>
+    <string name="archive_limit_tar">การคืนพื้นที่ของ tar นี้จะลบไฟล์บีบอัดอื่นที่อยู่ต่อท้าย</string>
+    <string name="archive_limit_rpm">RPM นี้เก็บไฟล์ทั้งหมดไว้ในสตรีมบีบอัดเดียว</string>
+    <string name="archive_limit_disk">ต้องใช้อิมเมจดิสก์จนกว่าไฟล์สุดท้ายจะออกมา</string>
+    <string name="archive_limit_zip_index">ZIP นี้มีดัชนีที่อ่านได้มากกว่าหนึ่งชุด และไม่ชัดเจนว่าชุดใดถูกต้อง</string>
+    <string name="archive_limit_zip">การคืนพื้นที่ของ ZIP นี้จะทำให้รายการที่ไม่อยู่ในดัชนีหายไป</string>
+    <string name="archive_limit_stream">ตรวจสอบและคืนพื้นที่ของสตรีมบีบอัดนี้ทีละส่วนไม่ได้</string>
     <string name="archive_verify">ตรวจสอบทุกไฟล์ก่อน</string>
     <string name="archive_verify_body">ช้ากว่า: ตรวจสอบทุกไฟล์ก่อนที่จะลบอะไรออก</string>
     <string name="archive_plan_fits">มีพื้นที่เพียงพอ</string>
@@ -131,6 +140,9 @@
     <string name="archive_summary_resume">แตกไฟล์ไปครึ่งหนึ่ง เหลือ %1$s</string>
     <string name="archive_summary_orphan">เหลือแค่การล้างข้อมูล</string>
     <string name="archive_entry_view_text">ดูเป็นข้อความ</string>
+    <string name="archive_entry_look_inside">ดูข้างใน</string>
+    <string name="archive_inside_empty">ไม่พบอะไรในไฟล์เก็บถาวรนี้</string>
+    <string name="archive_inside_failed">Hatch ดูข้างในไฟล์เก็บถาวรนี้ไม่ได้</string>
     <string name="archive_entry_open_with">เปิดด้วย…</string>
     <string name="archive_entry_install">ติดตั้ง / เปิดด้วย…</string>
     <string name="archive_entry_extract_to">แตกไฟล์ไปที่…</string>
@@ -180,6 +192,10 @@
     <string name="archive_copy">คัดลอก</string>
     <string name="archive_cut">ตัด</string>
     <string name="archive_delete">ลบ</string>
+    <string name="archive_delete_title">ลบออกจากไฟล์เก็บถาวรนี้ไหม</string>
+    <string name="archive_delete_body">รายการที่เลือกจะถูกนำออกจาก %1$s และเลิกทำไม่ได้</string>
+    <string name="archive_add_copied">เพิ่มรายการที่คัดลอกไว้ที่นี่</string>
+    <string name="archive_rename">เปลี่ยนชื่อ</string>
     <string name="archive_share">แชร์</string>
     <string name="archive_invert_selection">กลับการเลือก</string>
     <plurals name="archive_msg_copied">

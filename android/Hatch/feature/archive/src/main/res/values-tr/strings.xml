@@ -68,6 +68,15 @@
     <string name="archive_keep_on">Arşiv olduğu gibi kalır; bu yüzden normal bir çıkarıcıda olduğu gibi içindeki her şey için yer olmalıdır.</string>
     <string name="archive_keep_off">Dosyalar çıktıkça arşiv küçülür. Bittiğinde yalnızca çıkarılan dosyalar kalır. İstediğiniz zaman duraklatıp devam edebilirsiniz.</string>
     <string name="archive_keep_forced">Bu arşiv yerinde çıkarılamaz, bu yüzden korunuyor: %1$s</string>
+    <string name="archive_limit_parts">parçalar güvenilir şekilde ayırt edilemiyor.</string>
+    <string name="archive_limit_hard_link">yer açmak, ona bağlı başka bir dosyayı da boşaltır.</string>
+    <string name="archive_limit_rar">bu solid RAR tek seferde çözülmek zorunda.</string>
+    <string name="archive_limit_tar">bu tar dosyasında yer açmak, arkasındaki başka bir arşivi siler.</string>
+    <string name="archive_limit_rpm">bu RPM tüm dosyalarını tek bir sıkıştırılmış akışta tutuyor.</string>
+    <string name="archive_limit_disk">son dosya çıkana kadar disk görüntüsü gerekli.</string>
+    <string name="archive_limit_zip_index">bu ZIP\'te birden fazla okunabilir dizin var ve hangisinin doğru olduğu belli değil.</string>
+    <string name="archive_limit_zip">bu ZIP\'te yer açmak, dizininde olmayan öğeleri kaybettirir.</string>
+    <string name="archive_limit_stream">bu sıkıştırılmış akış bölüm bölüm denetlenip boşaltılamaz.</string>
     <string name="archive_verify">Önce her dosyayı denetle</string>
     <string name="archive_verify_body">Daha yavaş: hiçbir şey kaldırılmadan önce her dosyayı denetler.</string>
     <string name="archive_plan_fits">Yeterli alan var</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">Yarıda çıkarıldı, %1$s kaldı</string>
     <string name="archive_summary_orphan">Yalnızca temizlik kaldı</string>
     <string name="archive_entry_view_text">Metin olarak görüntüle</string>
+    <string name="archive_entry_look_inside">İçine bak</string>
+    <string name="archive_inside_empty">Bu arşivin içinde bir şey bulunamadı.</string>
+    <string name="archive_inside_failed">Hatch bu arşivin içine bakamıyor.</string>
     <string name="archive_entry_open_with">Birlikte aç…</string>
     <string name="archive_entry_install">Yükle / birlikte aç…</string>
     <string name="archive_entry_extract_to">Dosyayı şuraya çıkar…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">Kopyala</string>
     <string name="archive_cut">Kes</string>
     <string name="archive_delete">Sil</string>
+    <string name="archive_delete_title">Bu arşivden silinsin mi?</string>
+    <string name="archive_delete_body">Seçilen öğeler %1$s içinden kaldırılacak. Bu geri alınamaz.</string>
+    <string name="archive_add_copied">Kopyalanan öğeleri buraya ekle</string>
+    <string name="archive_rename">Yeniden adlandır</string>
     <string name="archive_share">Paylaş</string>
     <string name="archive_invert_selection">Seçimi tersine çevir</string>
     <plurals name="archive_msg_copied">

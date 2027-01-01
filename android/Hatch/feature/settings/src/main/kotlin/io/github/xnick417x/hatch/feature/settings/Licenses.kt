@@ -54,6 +54,19 @@ object Licenses {
         crate("lz4_flex", R.string.settings_lib_lz4, "https://github.com/PSeitz/lz4_flex"),
         crate("zstd", R.string.settings_lib_zstd, "https://github.com/gyscos/zstd-rs"),
         crate("lzma-rust2", R.string.settings_lib_lzma, "https://github.com/hasenbanck/lzma-rust2"),
+        crate("lzfse_rust", R.string.settings_lib_lzfse, "https://github.com/shampoofactory/lzfse_rust"),
+        LicenseEntry(
+            "hfsplus", R.string.settings_lib_hfsplus, R.string.settings_spdx_mit,
+            "https://github.com/Dil4rd/dpp", listOf(LicenseText.MIT), holder = "hfsplus",
+        ),
+        LicenseEntry(
+            "apfs", R.string.settings_lib_apfs, R.string.settings_spdx_mit,
+            "https://github.com/Dil4rd/dpp", listOf(LicenseText.MIT), holder = "apfs",
+        ),
+        LicenseEntry(
+            "cmpfs", R.string.settings_lib_cmpfs, R.string.settings_spdx_mit,
+            "https://github.com/Dil4rd/dpp", listOf(LicenseText.MIT), holder = "cmpfs",
+        ),
         crate("unicode-normalization", R.string.settings_lib_unicode_norm, "https://github.com/unicode-rs/unicode-normalization"),
         LicenseEntry(
             "libz-rs-sys", R.string.settings_lib_libz, R.string.settings_spdx_zlib,

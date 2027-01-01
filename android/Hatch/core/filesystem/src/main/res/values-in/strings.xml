@@ -36,6 +36,7 @@
         <item quantity="other">Memulihkan %1$d item</item>
     </plurals>
     <string name="files_op_recovering">Memulihkan file dari %1$s</string>
+    <string name="files_op_editing">Mengubah %1$s</string>
     <string name="files_open_with">Buka dengan</string>
     <string name="files_xapk_pick_one">Pilih setidaknya satu bagian APK untuk dipasang.</string>
     <string name="files_xapk_obb_copied">File data game yang disalin: %1$d.</string>

@@ -68,6 +68,15 @@
     <string name="archive_keep_on">Das Archiv bleibt unverändert, daher muss Platz für alles darin sein, wie bei einem normalen Entpacker.</string>
     <string name="archive_keep_off">Das Archiv wird kleiner, sobald Dateien entpackt sind. Am Ende bleiben nur die entpackten Dateien übrig. Du kannst jederzeit pausieren und fortsetzen.</string>
     <string name="archive_keep_forced">Dieses Archiv kann nicht an Ort und Stelle entpackt werden und wird daher behalten: %1$s</string>
+    <string name="archive_limit_parts">Die Teile lassen sich nicht zuverlässig unterscheiden.</string>
+    <string name="archive_limit_hard_link">Beim Freigeben würde auch eine andere, damit verknüpfte Datei geleert.</string>
+    <string name="archive_limit_rar">Dieses solide RAR muss in einem Durchgang entpackt werden.</string>
+    <string name="archive_limit_tar">Beim Freigeben dieses Tar-Archivs würde ein weiteres Archiv dahinter gelöscht.</string>
+    <string name="archive_limit_rpm">Dieses RPM speichert alle Dateien in einem einzigen komprimierten Datenstrom.</string>
+    <string name="archive_limit_disk">Das Disk-Image wird gebraucht, bis die letzte Datei entpackt ist.</string>
+    <string name="archive_limit_zip_index">Dieses ZIP hat mehrere lesbare Verzeichnisse, und es ist unklar, welches stimmt.</string>
+    <string name="archive_limit_zip">Beim Freigeben dieses ZIPs gingen Einträge verloren, die nicht in seinem Verzeichnis stehen.</string>
+    <string name="archive_limit_stream">Dieser komprimierte Datenstrom kann nicht abschnittsweise geprüft und freigegeben werden.</string>
     <string name="archive_verify">Zuerst jede Datei prüfen</string>
     <string name="archive_verify_body">Langsamer: Prüft jede Datei, bevor etwas entfernt wird.</string>
     <string name="archive_plan_fits">Es ist genug Platz vorhanden</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">Halb entpackt, noch %1$s</string>
     <string name="archive_summary_orphan">Nur das Aufräumen steht noch aus</string>
     <string name="archive_entry_view_text">Als Text anzeigen</string>
+    <string name="archive_entry_look_inside">Hineinsehen</string>
+    <string name="archive_inside_empty">In diesem Archiv wurde nichts gefunden.</string>
+    <string name="archive_inside_failed">Hatch kann nicht in dieses Archiv hineinsehen.</string>
     <string name="archive_entry_open_with">Öffnen mit…</string>
     <string name="archive_entry_install">Installieren / Öffnen mit…</string>
     <string name="archive_entry_extract_to">Datei entpacken nach…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">Kopieren</string>
     <string name="archive_cut">Ausschneiden</string>
     <string name="archive_delete">Löschen</string>
+    <string name="archive_delete_title">Aus diesem Archiv löschen?</string>
+    <string name="archive_delete_body">Die ausgewählten Elemente werden aus %1$s entfernt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="archive_add_copied">Kopierte Elemente hier hinzufügen</string>
+    <string name="archive_rename">Umbenennen</string>
     <string name="archive_share">Teilen</string>
     <string name="archive_invert_selection">Auswahl umkehren</string>
     <plurals name="archive_msg_copied">

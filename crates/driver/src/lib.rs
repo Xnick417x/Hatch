@@ -113,6 +113,8 @@ pub enum Request {
         names: Option<NameEncoding>,
         // Read from this open file instead of the path; the archive is kept.
         held: Option<Held>,
+        // One of several archives for the same folder: equal files are kept once.
+        merge: bool,
     },
     Test {
         archive: PathBuf,
@@ -382,6 +384,7 @@ fn once(
             here,
             names,
             held,
+            merge,
             ..
         } => extract(
             archive,
@@ -393,6 +396,7 @@ fn once(
                 here: *here,
                 names: *names,
                 held: held.clone(),
+                merge: *merge,
             },
             Secret {
                 password: password.clone(),
@@ -547,6 +551,7 @@ struct Choices {
     here: bool,
     names: Option<NameEncoding>,
     held: Option<Held>,
+    merge: bool,
 }
 
 fn extract(
@@ -565,6 +570,7 @@ fn extract(
         here,
         names,
         held,
+        merge,
     } = choices;
     send(Update::Checking);
     let (primary, paths) = match &held {
@@ -615,7 +621,7 @@ fn extract(
             cleared?;
             (job, journal, room)
         }
-        State::Fresh(job, out) => {
+        State::Fresh(mut job, out) => {
             let out = match out.parent() {
                 Some(next_to) if here && session::single_root(&job) => {
                     session::retarget(&job, next_to)?
@@ -624,14 +630,24 @@ fn extract(
             };
             let keep_archive = keep_archive || job.in_place_refusal().is_some();
             let found = session::existing(&job, &out)?;
+            let merge = merge && held.is_none() && !here && !found.is_empty();
+            let same = merge && session::differing(&job, &out, &found)?.is_empty();
             let choices = if found.is_empty() {
                 None
+            } else if same {
+                Some(hatchzip_core::replace::Choices { keep: Vec::new(), both: found.clone() })
             } else {
                 let Some(c) = replace(&found, &out, !keep_archive) else {
                     bail!("extraction cancelled. The archive was not modified");
                 };
                 Some(c)
             };
+            // Keeping every copy merges; replacing or skipping runs as before.
+            let merge = merge
+                && choices.as_ref().is_some_and(|c| c.keep.is_empty() && found.iter().all(|f| c.both.contains(f)));
+            if merge {
+                job.plan_merge();
+            }
             let plan = session::plan(&job, &out, false, keep_free, keep_archive)?;
             if !plan.fits {
                 send(Update::NoSpace(plan));
@@ -656,6 +672,8 @@ fn extract(
             // In place, a held file is emptied and the app deletes it.
             let journal = if held.is_some() && !keep_archive {
                 session::begin_leaving_archive(&job, &paths, out, choices.as_ref())?
+            } else if let (true, Some(c)) = (merge, &choices) {
+                session::begin_merge(&job, &paths, out, keep_archive, c.both.clone())?
             } else {
                 session::begin(&job, &paths, out, keep_archive, choices.as_ref())?
             };
@@ -1150,6 +1168,7 @@ mod tests {
             wait_for_space: false,
             names: None,
             held: None,
+            merge: false,
         }
     }
 
@@ -1165,7 +1184,34 @@ mod tests {
             wait_for_space: false,
             names: None,
             held: None,
+            merge: false,
         }
+    }
+
+    // Two parts of an export: a file both hold is kept once, without asking.
+    #[test]
+    fn archives_for_one_folder_merge_equal_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("out");
+        for (name, other) in [("one.zip", "a.txt"), ("two.zip", "b.txt")] {
+            let path = dir.path().join(name);
+            let mut w = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+            for file in ["Takeout/index.html", &format!("Takeout/{other}")] {
+                w.start_file(file, zip::write::SimpleFileOptions::default()).unwrap();
+                w.write_all(file.as_bytes()).unwrap();
+            }
+            w.finish().unwrap();
+            let mut request = extract(&path, Some(out.clone()), false);
+            if let Request::Extract { merge, .. } = &mut request {
+                *merge = true;
+            }
+            let updates = collect(&request, &Arc::new(Counters::default()));
+            assert_eq!(updates.last().map(String::as_str), Some("extracted"), "{name}: {updates:?}");
+            assert!(!path.exists());
+        }
+        let mut names: Vec<_> = std::fs::read_dir(out.join("Takeout")).unwrap().map(|e| e.unwrap().file_name()).collect();
+        names.sort();
+        assert_eq!(names, ["a.txt", "b.txt", "index.html"]);
     }
 
     // Keeping the archive pauses and resumes the same way.
@@ -1398,6 +1444,7 @@ mod tests {
             wait_for_space: false,
             names: None,
             held: None,
+            merge: false,
         };
         assert_eq!(collect(&request, &counters), ["checking", "no space"]);
         assert!(!session::locate(&archive).unwrap().1.exists());

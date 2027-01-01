@@ -1342,6 +1342,8 @@ internal class BrowserViewModel(
         if (archives.isEmpty()) return
         val s = _state.value.settings
         var coreCount = 0
+        // Parts of one export hold the same files; those are kept once.
+        val merge = archives.size > 1
         archives.forEach { a ->
             if (Archives.isExtraArchive(a.name)) {
                 enqueue(FileOperation.ExtractExtra(a.path, destination))
@@ -1358,6 +1360,7 @@ internal class BrowserViewModel(
                         keepArchive = s.keepArchive,
                         password = null,
                         here = false,
+                        merge = merge,
                     ),
                     a.name,
                 )

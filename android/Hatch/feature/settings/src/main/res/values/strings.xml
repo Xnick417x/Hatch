@@ -137,6 +137,10 @@
     <string name="settings_lib_lz4" translatable="false">lz4_flex</string>
     <string name="settings_lib_zstd" translatable="false">zstd</string>
     <string name="settings_lib_lzma" translatable="false">lzma-rust2</string>
+    <string name="settings_lib_lzfse" translatable="false">lzfse_rust</string>
+    <string name="settings_lib_hfsplus" translatable="false">hfsplus</string>
+    <string name="settings_lib_apfs" translatable="false">apfs</string>
+    <string name="settings_lib_cmpfs" translatable="false">cmpfs</string>
     <string name="settings_lib_unicode_norm" translatable="false">unicode-normalization</string>
     <string name="settings_lib_libz" translatable="false">libz-rs-sys</string>
     <string name="settings_lib_crc32fast" translatable="false">crc32fast</string>

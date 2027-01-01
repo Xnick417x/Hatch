@@ -4,7 +4,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use hatch_android::bridge::{self, Listener};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 fn make_zip(dir: &Path, name: &str, password: Option<&str>) -> (PathBuf, Vec<(String, Vec<u8>)>) {
     let path = dir.join(name);
@@ -483,10 +483,21 @@ fn a_cut_off_zip_gives_back_its_complete_files() {
             .unwrap();
     assert_eq!(failed["error"]["detail"]["code"], "cutShort", "{failed}");
     let out = dir.path().join("rescued");
-    let got = ok(bridge::reply(bridge::salvage_zip(
-        archive.to_str().unwrap(),
-        out.to_str().unwrap(),
-    )));
+    let salvage = |id| {
+        ok(bridge::reply(bridge::salvage_zip(
+            archive.to_str().unwrap(),
+            out.to_str().unwrap(),
+            id,
+        )))
+    };
+    // Stopped before the start: nothing comes out.
+    let id = hatch_android::compress::op_new();
+    hatch_android::compress::op_stop(id);
+    assert_eq!(salvage(id)["files"], 0);
+    hatch_android::compress::op_free(id);
+    let id = hatch_android::compress::op_new();
+    let got = salvage(id);
+    hatch_android::compress::op_free(id);
     assert_eq!(got["indexReached"], false);
     let n = got["files"].as_u64().unwrap() as usize;
     assert!(n > 0 && n < files.len(), "{got}");
@@ -498,6 +509,101 @@ fn a_cut_off_zip_gives_back_its_complete_files() {
         }
     }
     assert_eq!(std::fs::read(&archive).unwrap(), before);
+}
+
+#[test]
+fn a_tar_before_another_archive_names_why_it_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut made = Vec::new();
+    for name in ["a.txt", "b.txt"] {
+        let mut header = tar::Header::new_ustar();
+        header.set_size(5);
+        header.set_mode(0o644);
+        let mut one = tar::Builder::new(Vec::new());
+        one.append_data(&mut header, name, &b"hello"[..]).unwrap();
+        made.extend(one.into_inner().unwrap());
+    }
+    let archive = dir.path().join("two.tar");
+    std::fs::write(&archive, made).unwrap();
+    let info = ok(bridge::reply(bridge::open(archive.to_str().unwrap(), None, 0)));
+    assert!(info["inPlaceRefusal"].is_string(), "{info}");
+    assert_eq!(info["inPlaceCause"], "tar", "{info}");
+}
+
+#[test]
+fn a_disk_image_lists_and_is_always_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let image = dir.path().join("multi.dmg");
+    let made = concat!(env!("CARGO_MANIFEST_DIR"), "/../cli/tests/fixtures/dmg/multi.dmg");
+    std::fs::copy(made, &image).unwrap();
+    let info = ok(bridge::reply(bridge::open(image.to_str().unwrap(), None, 0)));
+    assert_eq!(info["format"], "dmg", "{info}");
+    assert_eq!(info["inPlaceCause"], "disk", "{info}");
+    assert!(info["fileCount"].as_u64().unwrap() > 0, "{info}");
+}
+
+#[test]
+fn an_archive_inside_an_archive_is_listed_without_extracting() {
+    let dir = tempfile::tempdir().unwrap();
+    let (inner, files) = make_zip(dir.path(), "inner.zip", None);
+    let outer = dir.path().join("outer.zip");
+    let mut w = zip::ZipWriter::new(std::fs::File::create(&outer).unwrap());
+    let plain = zip::write::SimpleFileOptions::default();
+    for (name, data) in [("mods/inner.zip", std::fs::read(&inner).unwrap()), ("readme.txt", b"hello".to_vec())] {
+        w.start_file(name, plain).unwrap();
+        std::io::Write::write_all(&mut w, &data).unwrap();
+    }
+    w.finish().unwrap();
+    let info = ok(bridge::reply(bridge::open(outer.to_str().unwrap(), None, 0)));
+    let handle = info["handle"].as_i64().unwrap();
+    let inside = ok(bridge::reply(bridge::look_inside(handle, "mods/inner.zip")));
+    let found: Vec<_> = inside["items"].as_array().unwrap().iter().filter(|i| i["dir"] == false).collect();
+    assert_eq!(found.len(), files.len(), "{inside}");
+    assert!(inside["skipped"].is_null(), "{inside}");
+    bridge::close(handle);
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
+}
+
+#[test]
+fn a_zip_loses_gains_and_renames_entries_and_a_refusal_changes_nothing() {
+    use std::io::{Read, Write};
+    let dir = tempfile::tempdir().unwrap();
+    let zip = dir.path().join("a.zip");
+    let mut w = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
+    for name in ["d/a.txt", "d/b.txt", "d2/c.txt", "old.txt"] {
+        w.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        w.write_all(name.as_bytes()).unwrap();
+    }
+    w.finish().unwrap();
+    let new = dir.path().join("new");
+    std::fs::create_dir_all(new.join("sub")).unwrap();
+    std::fs::write(new.join("sub/x.txt"), b"added").unwrap();
+    let edit = |json: serde_json::Value| bridge::reply(bridge::edit_zip(zip.to_str().unwrap(), None, &json.to_string(), 0));
+    let names = || {
+        let mut z = zip::ZipArchive::new(std::fs::File::open(&zip).unwrap()).unwrap();
+        let mut found: Vec<_> = (0..z.len())
+            .map(|i| {
+                let mut f = z.by_index(i).unwrap();
+                let mut text = String::new();
+                f.read_to_string(&mut text).unwrap();
+                (f.name().unwrap().to_string(), text)
+            })
+            .collect();
+        found.sort();
+        found
+    };
+    let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
+    ok(edit(json!({"remove": ["d/a.txt", "old.txt"], "add": [new.to_str().unwrap()], "into": "d2"})));
+    assert_eq!(names(), [pair("d/b.txt", "d/b.txt"), pair("d2/c.txt", "d2/c.txt"), pair("d2/new/sub/x.txt", "added")]);
+    ok(edit(json!({"rename": ["d2", "moved"]})));
+    assert_eq!(names(), [pair("d/b.txt", "d/b.txt"), pair("moved/c.txt", "d2/c.txt"), pair("moved/new/sub/x.txt", "added")]);
+    let before = std::fs::read(&zip).unwrap();
+    for bad in [json!({"remove": ["nope"]}), json!({"rename": ["d/b.txt", "moved/c.txt"]})] {
+        let reply: serde_json::Value = serde_json::from_str(&edit(bad)).unwrap();
+        assert!(reply.get("error").is_some(), "{reply}");
+        assert_eq!(std::fs::read(&zip).unwrap(), before);
+    }
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 2);
 }
 
 fn crc32(data: &[u8]) -> u32 {

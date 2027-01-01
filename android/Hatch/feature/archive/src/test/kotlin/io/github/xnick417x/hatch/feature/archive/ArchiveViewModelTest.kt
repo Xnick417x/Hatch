@@ -10,10 +10,14 @@ import io.github.xnick417x.hatch.data.Settings
 import io.github.xnick417x.hatch.engine.ArchiveState
 import io.github.xnick417x.hatch.engine.EngineInfo
 import io.github.xnick417x.hatch.engine.ErrorKind
+import io.github.xnick417x.hatch.engine.Inside
+import io.github.xnick417x.hatch.engine.InsideItem
 import io.github.xnick417x.hatch.engine.OpenResult
 import io.github.xnick417x.hatch.engine.StreamLayer
 import io.github.xnick417x.hatch.engine.TaskPhase
 import io.github.xnick417x.hatch.engine.TaskRequest
+import io.github.xnick417x.hatch.engine.ZipChanges
+import io.github.xnick417x.hatch.files.FileOperation
 import io.github.xnick417x.hatch.files.freeTargets
 import io.github.xnick417x.hatch.files.outermost
 import kotlinx.coroutines.Dispatchers
@@ -105,6 +109,53 @@ class ArchiveViewModelTest {
         vm.backToLayer()
         assertEquals(ArchiveStatus.Layer(archives.layer!!), vm.state.value.status)
         assertFalse(vm.state.value.layerBack)
+    }
+
+    @Test
+    fun `an archive inside is looked into, and closing it clears the result`() = runVm {
+        val session = opened(FakeSession(info()))
+        session.inside = Result.success(Inside(listOf(InsideItem("a.txt", dir = false, size = 3))))
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.lookInside(entry("mods.zip"))
+        assertEquals(InsideState("mods.zip"), vm.state.value.inside)
+        advanceUntilIdle()
+        assertEquals("a.txt", vm.state.value.inside?.found?.items?.single()?.path)
+        vm.closeInside()
+        assertNull(vm.state.value.inside)
+
+        session.inside = Result.failure(IllegalStateException("broken"))
+        vm.lookInside(entry("mods.zip"))
+        advanceUntilIdle()
+        assertEquals("broken", vm.state.value.inside?.error)
+        vm.onHidden()
+        assertNull(vm.state.value.inside)
+    }
+
+    @Test
+    fun `a ZIP is closed while it is changed and read again after`() = runVm {
+        val session = opened(FakeSession(info(primary = "/storage/emulated/0/a.zip")))
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.canEdit)
+        val asked = mutableListOf<FileOperation>()
+        vm.edit(ZipChanges(remove = listOf("photos"))) { asked += it; assertTrue(session.closed); 7L }
+        assertEquals(listOf<FileOperation>(FileOperation.EditZip("/storage/emulated/0/a.zip", null, ZipChanges(remove = listOf("photos")))), asked)
+        advanceUntilIdle()
+        assertTrue("stays closed meanwhile", vm.state.value.status is ArchiveStatus.Opening)
+        opened(FakeSession(info(primary = "/storage/emulated/0/a.zip")))
+        vm.onEditFinished()
+        advanceUntilIdle()
+        assertEquals(ArchiveStatus.Ready, vm.state.value.status)
+    }
+
+    @Test
+    fun `only a whole fresh ZIP can be changed`() = runVm {
+        val good = ArchiveUiState("p", "t", ArchiveStatus.Ready, info = info(primary = "/storage/emulated/0/a.zip"))
+        assertTrue(good.canEdit)
+        for (bad in listOf("/storage/emulated/0/a.7z", "/data/user/0/app/cache/a.zip")) assertFalse(good.copy(info = info(primary = bad)).canEdit)
+        assertFalse(good.copy(info = good.info!!.copy(parts = listOf("a.z01", "a.zip"))).canEdit)
+        assertFalse(good.copy(info = good.info.copy(nameEncoding = "cp932")).canEdit)
     }
 
     @Test

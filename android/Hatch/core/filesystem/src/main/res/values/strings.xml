@@ -43,6 +43,7 @@
         <item quantity="other">Restoring %1$d items</item>
     </plurals>
     <string name="files_op_recovering">Recovering files from %1$s</string>
+    <string name="files_op_editing">Changing %1$s</string>
     <string name="files_open_with">Open with</string>
     <string name="files_xapk_pick_one">Select at least one APK split to install.</string>
     <string name="files_xapk_obb_copied">Game data files copied: %1$d.</string>

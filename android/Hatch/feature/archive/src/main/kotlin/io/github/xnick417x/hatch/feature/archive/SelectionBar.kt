@@ -94,11 +94,11 @@ private fun SelectionActions(state: ArchiveUiState, actions: ArchiveActions) {
     IconButton(onClick = { actions.copy(picked) }) {
         Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.archive_copy))
     }
-    // Shown disabled, as in a read-only folder: an archive's contents can't be changed.
+    // Nothing can be moved out of an archive, and only a ZIP's contents can be changed.
     IconButton(onClick = {}, enabled = false) {
         Icon(Icons.Outlined.ContentCut, contentDescription = stringResource(R.string.archive_cut))
     }
-    IconButton(onClick = {}, enabled = false) {
+    IconButton(onClick = { actions.delete(picked) }, enabled = state.canEdit && idle) {
         Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.archive_delete))
     }
     IconButton(onClick = { actions.share(picked) }, enabled = idle && picked.any { !it.dir }) {

@@ -68,6 +68,15 @@
     <string name="archive_keep_on">آرکائیو جوں کا توں رہتا ہے، اس لیے عام ایکسٹریکٹر کی طرح اس میں موجود ہر چیز کے لیے جگہ ہونی چاہیے۔</string>
     <string name="archive_keep_off">فائلیں نکلنے کے ساتھ آرکائیو چھوٹا ہوتا جاتا ہے۔ مکمل ہونے پر صرف ایکسٹریکٹ کی گئی فائلیں رہ جاتی ہیں۔ آپ کسی بھی وقت روک کر جاری رکھ سکتے ہیں۔</string>
     <string name="archive_keep_forced">یہ آرکائیو اسی جگہ ایکسٹریکٹ نہیں ہو سکتا، اس لیے اسے برقرار رکھا گیا ہے: %1$s</string>
+    <string name="archive_limit_parts">حصوں میں یقینی طور پر فرق نہیں کیا جا سکتا۔</string>
+    <string name="archive_limit_hard_link">جگہ خالی کرنے سے اس سے منسلک دوسری فائل بھی خالی ہو جائے گی۔</string>
+    <string name="archive_limit_rar">اس سالڈ RAR کو ایک ہی بار میں پورا ڈی کوڈ کرنا پڑتا ہے۔</string>
+    <string name="archive_limit_tar">اس tar کی جگہ خالی کرنے سے اس کے پیچھے موجود دوسرا آرکائیو حذف ہو جائے گا۔</string>
+    <string name="archive_limit_rpm">یہ RPM اپنی تمام فائلیں ایک ہی کمپریسڈ اسٹریم میں رکھتا ہے۔</string>
+    <string name="archive_limit_disk">آخری فائل نکلنے تک ڈسک امیج درکار ہے۔</string>
+    <string name="archive_limit_zip_index">اس ZIP میں ایک سے زیادہ پڑھنے کے قابل فہرستیں ہیں اور واضح نہیں کہ کون سی درست ہے۔</string>
+    <string name="archive_limit_zip">اس ZIP کی جگہ خالی کرنے سے وہ آئٹمز ضائع ہو جائیں گے جو اس کی فہرست میں نہیں۔</string>
+    <string name="archive_limit_stream">اس کمپریسڈ اسٹریم کو حصوں میں جانچ کر خالی نہیں کیا جا سکتا۔</string>
     <string name="archive_verify">پہلے ہر فائل چیک کریں</string>
     <string name="archive_verify_body">سست: کچھ ہٹانے سے پہلے ہر فائل چیک کرتا ہے۔</string>
     <string name="archive_plan_fits">کافی جگہ ہے</string>
@@ -136,6 +145,9 @@
     <string name="archive_summary_resume">آدھا ایکسٹریکٹ ہوا، %1$s باقی</string>
     <string name="archive_summary_orphan">صرف صفائی باقی ہے</string>
     <string name="archive_entry_view_text">ٹیکسٹ کے طور پر دیکھیں</string>
+    <string name="archive_entry_look_inside">اندر دیکھیں</string>
+    <string name="archive_inside_empty">اس آرکائیو کے اندر کچھ نہیں ملا۔</string>
+    <string name="archive_inside_failed">Hatch اس آرکائیو کے اندر نہیں دیکھ سکتا۔</string>
     <string name="archive_entry_open_with">اس کے ساتھ کھولیں…</string>
     <string name="archive_entry_install">انسٹال کریں / اس کے ساتھ کھولیں…</string>
     <string name="archive_entry_extract_to">فائل یہاں ایکسٹریکٹ کریں…</string>
@@ -188,6 +200,10 @@
     <string name="archive_copy">کاپی کریں</string>
     <string name="archive_cut">کٹ کریں</string>
     <string name="archive_delete">حذف کریں</string>
+    <string name="archive_delete_title">اس آرکائیو سے حذف کریں؟</string>
+    <string name="archive_delete_body">منتخب آئٹمز %1$s سے ہٹا دیے جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="archive_add_copied">کاپی کیے گئے آئٹمز یہاں شامل کریں</string>
+    <string name="archive_rename">نام تبدیل کریں</string>
     <string name="archive_share">شیئر کریں</string>
     <string name="archive_invert_selection">انتخاب الٹ دیں</string>
     <plurals name="archive_msg_copied">

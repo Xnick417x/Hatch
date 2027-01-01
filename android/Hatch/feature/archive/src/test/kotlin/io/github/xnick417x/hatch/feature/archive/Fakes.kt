@@ -10,6 +10,7 @@ import io.github.xnick417x.hatch.engine.ArchiveInfo
 import io.github.xnick417x.hatch.engine.ArchiveRepository
 import io.github.xnick417x.hatch.engine.ArchiveSession
 import io.github.xnick417x.hatch.engine.EngineInfo
+import io.github.xnick417x.hatch.engine.Inside
 import io.github.xnick417x.hatch.engine.JournalRecord
 import io.github.xnick417x.hatch.engine.Located
 import io.github.xnick417x.hatch.engine.OpenResult
@@ -125,6 +126,10 @@ class FakeSession(
         planCalls += call
         return planResult(call)
     }
+
+    var inside: Result<Inside> = Result.success(Inside())
+
+    override suspend fun lookInside(entryPath: String) = inside
 
     override fun close() {
         closed = true

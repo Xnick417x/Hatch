@@ -43,6 +43,7 @@
         <item quantity="other">در حال بازیابی %1$d مورد</item>
     </plurals>
     <string name="files_op_recovering">در حال بازیابی فایل‌ها از %1$s</string>
+    <string name="files_op_editing">در حال تغییر %1$s</string>
     <string name="files_open_with">باز کردن با</string>
     <string name="files_xapk_pick_one">دست‌کم یک بخش APK را برای نصب انتخاب کنید.</string>
     <string name="files_xapk_obb_copied">فایل‌های داده بازی کپی‌شده: %1$d.</string>

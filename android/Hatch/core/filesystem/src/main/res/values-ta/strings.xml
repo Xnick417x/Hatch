@@ -43,6 +43,7 @@
         <item quantity="other">%1$d உருப்படிகளை மீட்டெடுக்கிறது</item>
     </plurals>
     <string name="files_op_recovering">%1$s இலிருந்து கோப்புகள் மீட்கப்படுகின்றன</string>
+    <string name="files_op_editing">%1$s மாற்றப்படுகிறது</string>
     <string name="files_open_with">இதில் திற</string>
     <string name="files_xapk_pick_one">நிறுவ குறைந்தது ஒரு APK பகுதியைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="files_xapk_obb_copied">நகலெடுக்கப்பட்ட கேம் தரவுக் கோப்புகள்: %1$d.</string>

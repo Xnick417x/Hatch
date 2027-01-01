@@ -72,6 +72,15 @@
     <string name="archive_keep_on">O arquivo compactado permanece como está, então é preciso haver espaço para tudo que há nele, como em um extrator comum.</string>
     <string name="archive_keep_off">O arquivo compactado diminui conforme os arquivos saem. Ao terminar, só restam os arquivos extraídos. Você pode pausar e continuar a qualquer momento.</string>
     <string name="archive_keep_forced">Este arquivo compactado não pode ser extraído no local, então ele é mantido: %1$s</string>
+    <string name="archive_limit_parts">não dá para distinguir as partes com segurança.</string>
+    <string name="archive_limit_hard_link">liberá-lo também esvaziaria outro arquivo vinculado a ele.</string>
+    <string name="archive_limit_rar">este RAR sólido precisa ser descompactado de uma só vez.</string>
+    <string name="archive_limit_tar">liberar este tar apagaria outro arquivo compactado que vem depois dele.</string>
+    <string name="archive_limit_rpm">este RPM guarda todos os arquivos em um único fluxo compactado.</string>
+    <string name="archive_limit_disk">a imagem de disco é necessária até o último arquivo sair.</string>
+    <string name="archive_limit_zip_index">este ZIP tem mais de um índice legível e não está claro qual é o certo.</string>
+    <string name="archive_limit_zip">liberar este ZIP faria perder itens que não estão no índice.</string>
+    <string name="archive_limit_stream">este fluxo compactado não pode ser verificado e liberado por seções.</string>
     <string name="archive_verify">Verificar todos os arquivos antes</string>
     <string name="archive_verify_body">Mais lento: verifica todos os arquivos antes de remover qualquer coisa.</string>
     <string name="archive_plan_fits">Há espaço suficiente</string>
@@ -141,6 +150,9 @@
     <string name="archive_summary_resume">Extraído pela metade; faltam %1$s</string>
     <string name="archive_summary_orphan">Só falta a limpeza</string>
     <string name="archive_entry_view_text">Ver como texto</string>
+    <string name="archive_entry_look_inside">Ver conteúdo</string>
+    <string name="archive_inside_empty">Nada foi encontrado dentro deste arquivo compactado.</string>
+    <string name="archive_inside_failed">O Hatch não consegue ver o conteúdo deste arquivo compactado.</string>
     <string name="archive_entry_open_with">Abrir com…</string>
     <string name="archive_entry_install">Instalar / Abrir com…</string>
     <string name="archive_entry_extract_to">Extrair arquivo para…</string>
@@ -196,6 +208,10 @@
     <string name="archive_copy">Copiar</string>
     <string name="archive_cut">Recortar</string>
     <string name="archive_delete">Excluir</string>
+    <string name="archive_delete_title">Excluir deste arquivo compactado?</string>
+    <string name="archive_delete_body">Os itens selecionados serão removidos de %1$s. Isso não pode ser desfeito.</string>
+    <string name="archive_add_copied">Adicionar itens copiados aqui</string>
+    <string name="archive_rename">Renomear</string>
     <string name="archive_share">Compartilhar</string>
     <string name="archive_invert_selection">Inverter seleção</string>
     <plurals name="archive_msg_copied">

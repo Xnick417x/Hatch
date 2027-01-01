@@ -102,11 +102,14 @@ interface EngineBackend {
     fun compressRun(requestJson: String, opId: Long): Result<List<String>> = Result.failure(UnsupportedOperationException("native compressor unavailable"))
     fun extractExtra(archive: String, outputDir: String, opId: Long, layer: Boolean = false): Result<String> = Result.failure(UnsupportedOperationException("native extractor unavailable"))
     // The complete files of a cut-off or damaged ZIP; the archive is only read.
-    fun salvageZip(archive: String, outputDir: String): Result<Recovered> = Result.failure(UnsupportedOperationException("recovery unavailable"))
+    fun salvageZip(archive: String, outputDir: String, opId: Long): Result<Recovered> = Result.failure(UnsupportedOperationException("recovery unavailable"))
     // The compressed layer a file holds, by its contents; null when none.
     fun sniffLayer(path: String): Result<StreamLayer?> = Result.success(null)
     // Whether a file opens as an archive, by its contents.
     fun holdsArchive(path: String): Result<Boolean> = Result.success(false)
+    // Only when it succeeds is the ZIP replaced; [opId] from compressNew() can stop it.
+    fun editZip(archive: String, password: String?, changes: ZipChanges, opId: Long): Result<Boolean> = Result.failure(UnsupportedOperationException("editing unavailable"))
+    fun lookInside(handle: Long, entryPath: String): Result<Inside> = Result.failure(UnsupportedOperationException("nested listing unavailable"))
     fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> = Result.failure(UnsupportedOperationException("single-entry extraction unavailable"))
     // [opId] from compressNew() counts the bytes written and can stop it.
     fun extractSelected(handle: Long, picks: List<ArchivePick>, opId: Long = 0L): Result<Long> = Result.failure(UnsupportedOperationException("extraction unavailable"))
@@ -203,8 +206,8 @@ class NativeEngineBackend : EngineBackend {
             it.jsonPrimitive.content
         }
 
-    override fun salvageZip(archive: String, outputDir: String): Result<Recovered> =
-        decodeReply(NativeBridge.salvageZip(archive, outputDir)) { EngineJson.decodeFromJsonElement(Recovered.serializer(), it) }
+    override fun salvageZip(archive: String, outputDir: String, opId: Long): Result<Recovered> =
+        decodeReply(NativeBridge.salvageZip(archive, outputDir, opId)) { EngineJson.decodeFromJsonElement(Recovered.serializer(), it) }
 
     override fun sniffLayer(path: String): Result<StreamLayer?> =
         decodeReply(NativeBridge.sniffLayer(path)) {
@@ -213,6 +216,12 @@ class NativeEngineBackend : EngineBackend {
 
     override fun holdsArchive(path: String): Result<Boolean> =
         decodeReply(NativeBridge.holdsArchive(path)) { it.jsonPrimitive.content == "true" }
+
+    override fun editZip(archive: String, password: String?, changes: ZipChanges, opId: Long): Result<Boolean> =
+        decodeReply(NativeBridge.editZip(archive, password, EngineJson.encodeToString(ZipChanges.serializer(), changes), opId)) { true }
+
+    override fun lookInside(handle: Long, entryPath: String): Result<Inside> =
+        decodeReply(NativeBridge.lookInside(handle, entryPath), Inside.serializer())
 
     override fun extractEntry(handle: Long, entryPath: String, destPath: String): Result<String> =
         decodeReply(NativeBridge.extractEntry(handle, entryPath, destPath)) {

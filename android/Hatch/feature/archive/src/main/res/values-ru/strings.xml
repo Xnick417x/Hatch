@@ -76,6 +76,15 @@
     <string name="archive_keep_on">Архив остаётся нетронутым, поэтому места должно хватать на всё его содержимое, как при обычной распаковке.</string>
     <string name="archive_keep_off">Архив уменьшается по мере извлечения файлов. После завершения останутся только распакованные файлы. Распаковку можно приостанавливать и продолжать в любое время.</string>
     <string name="archive_keep_forced">Этот архив нельзя распаковать на месте, поэтому он сохраняется: %1$s</string>
+    <string name="archive_limit_parts">части нельзя надёжно отличить друг от друга.</string>
+    <string name="archive_limit_hard_link">при освобождении места опустеет и другой связанный с ним файл.</string>
+    <string name="archive_limit_rar">этот непрерывный RAR нужно распаковать за один проход.</string>
+    <string name="archive_limit_tar">при освобождении места в этом tar удалится другой архив, идущий за ним.</string>
+    <string name="archive_limit_rpm">этот RPM хранит все файлы в одном сжатом потоке.</string>
+    <string name="archive_limit_disk">образ диска нужен, пока не извлечён последний файл.</string>
+    <string name="archive_limit_zip_index">в этом ZIP несколько читаемых оглавлений, и неясно, какое верное.</string>
+    <string name="archive_limit_zip">при освобождении места в этом ZIP пропадут элементы, которых нет в оглавлении.</string>
+    <string name="archive_limit_stream">этот сжатый поток нельзя проверять и освобождать по частям.</string>
     <string name="archive_verify">Сначала проверить все файлы</string>
     <string name="archive_verify_body">Медленнее: все файлы проверяются, прежде чем что-либо будет удалено.</string>
     <string name="archive_plan_fits">Места достаточно</string>
@@ -146,6 +155,9 @@
     <string name="archive_summary_resume">Распаковано частично, осталось %1$s</string>
     <string name="archive_summary_orphan">Осталась только очистка</string>
     <string name="archive_entry_view_text">Просмотреть как текст</string>
+    <string name="archive_entry_look_inside">Посмотреть содержимое</string>
+    <string name="archive_inside_empty">В этом архиве ничего не найдено.</string>
+    <string name="archive_inside_failed">Hatch не может показать содержимое этого архива.</string>
     <string name="archive_entry_open_with">Открыть с помощью…</string>
     <string name="archive_entry_install">Установить / открыть с помощью…</string>
     <string name="archive_entry_extract_to">Распаковать файл в…</string>
@@ -204,6 +216,10 @@
     <string name="archive_copy">Копировать</string>
     <string name="archive_cut">Вырезать</string>
     <string name="archive_delete">Удалить</string>
+    <string name="archive_delete_title">Удалить из этого архива?</string>
+    <string name="archive_delete_body">Выбранные элементы будут удалены из %1$s. Это действие нельзя отменить.</string>
+    <string name="archive_add_copied">Добавить сюда скопированное</string>
+    <string name="archive_rename">Переименовать</string>
     <string name="archive_share">Поделиться</string>
     <string name="archive_invert_selection">Инвертировать выбор</string>
     <plurals name="archive_msg_copied">

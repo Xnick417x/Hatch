@@ -221,6 +221,29 @@ class NetworkStorageTest {
     }
 
     @Test
+    fun `the server starts again on its port right after Stop`() {
+        val root = temp.newFolder("ftp_again")
+        val port = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
+        val config = LocalFtpConfig(port = port, anonymous = true, rootPath = root.path)
+        // A busy machine, where the waiting thread is slow to let go.
+        val busy = java.util.concurrent.atomic.AtomicBoolean(true)
+        repeat(Runtime.getRuntime().availableProcessors() * 2) { kotlin.concurrent.thread(isDaemon = true) { while (busy.get()) Unit } }
+        val failed = try {
+            (1..200).count {
+                val server = LocalFtpServer(config, lanAddresses = { listOf("127.0.0.1") }) {}
+                val started = server.start()
+                // Long enough for it to wait for a client.
+                Thread.sleep(3)
+                server.stop()
+                started.isFailure
+            }
+        } finally {
+            busy.set(false)
+        }
+        assertEquals(0, failed)
+    }
+
+    @Test
     fun `a scanned QR link opens the server without saving it`() = runBlocking {
         val root = temp.newFolder("ftp_link")
         java.io.File(root, "hello.txt").writeText("hi")

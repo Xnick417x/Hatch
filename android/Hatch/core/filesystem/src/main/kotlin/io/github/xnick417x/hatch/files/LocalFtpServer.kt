@@ -21,6 +21,8 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.serialization.Serializable
 
@@ -78,6 +80,7 @@ class LocalFtpServer(
     @Volatile private var idleSince = System.currentTimeMillis()
     private val executor = Executors.newCachedThreadPool()
     @Volatile private var serverSocket: ServerSocket? = null
+    private var accepting: Future<*>? = null
     @Volatile private var running = false
     @Volatile private var boundIp: String? = null
     // Stop and rebind take turns, so no socket opens after Stop.
@@ -116,8 +119,7 @@ class LocalFtpServer(
     fun stop(reason: String? = null) {
         synchronized(socketLock) {
             running = false
-            runCatching { serverSocket?.close() }
-            serverSocket = null
+            closeSocket()
         }
         clients.forEach { runCatching { it.close() } }
         clients.clear()
@@ -136,6 +138,14 @@ class LocalFtpServer(
         )
     }
 
+    // The port is free only once the thread waiting on it has let go.
+    private fun closeSocket() {
+        runCatching { serverSocket?.close() }
+        runCatching { accepting?.get(1, TimeUnit.SECONDS) }
+        serverSocket = null
+        accepting = null
+    }
+
     // Listens on Wi-Fi or hotspot only, never on mobile data.
     private fun bindTo(ip: String) {
         val socket = ServerSocket().apply {
@@ -146,7 +156,7 @@ class LocalFtpServer(
         boundPort = socket.localPort
         boundIp = ip
         try {
-            executor.execute { acceptLoop(socket) }
+            accepting = executor.submit { acceptLoop(socket) }
         } catch (e: Exception) {
             runCatching { socket.close() }
             serverSocket = null
@@ -175,8 +185,7 @@ class LocalFtpServer(
             if (next == current) continue
             synchronized(socketLock) {
                 if (!running) return
-                runCatching { serverSocket?.close() }
-                serverSocket = null
+                closeSocket()
                 boundIp = null
                 if (next != null) runCatching { bindTo(next) }
             }

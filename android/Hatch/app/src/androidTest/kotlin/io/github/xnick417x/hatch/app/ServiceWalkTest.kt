@@ -58,7 +58,7 @@ class ServiceWalkTest : WalkBase() {
             // Android ends the foreground service; the stopped service record may linger a while.
             val stopped = waitFor(60_000) { !serviceInForeground() }
             assertTrue("Still in the foreground after the timeout: ${services()}", stopped)
-            val size = archive.length()
+            val size = settledLength()
             Thread.sleep(5_000)
             assertTrue("The archive is gone: the run finished before the timeout", archive.exists())
             assertEquals("The run went on after the timeout", size, archive.length())
@@ -83,6 +83,22 @@ class ServiceWalkTest : WalkBase() {
         val out = File(dir, "service")
         val ok = waitFor(60_000) { out.walkTopDown().any { it.isFile && it.length() > 0 } }
         if (!ok) fail("Nothing was extracted. On screen: ${screenTexts()}")
+    }
+
+    // The pause still saves the finished files, which cuts the archive once.
+    private fun settledLength(): Long {
+        var size = archive.length()
+        var since = System.currentTimeMillis()
+        val settled = waitFor(60_000) {
+            val now = archive.length()
+            if (now != size) {
+                size = now
+                since = System.currentTimeMillis()
+            }
+            System.currentTimeMillis() - since >= 5_000
+        }
+        assertTrue("The archive kept shrinking after the timeout", settled)
+        return size
     }
 
     private fun services() = shell("dumpsys activity services $pkg/io.github.xnick417x.hatch.engine.ExtractionService")

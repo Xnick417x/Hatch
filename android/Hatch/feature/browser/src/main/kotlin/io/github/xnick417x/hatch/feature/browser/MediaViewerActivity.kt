@@ -11,11 +11,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,10 +69,15 @@ class MediaViewerActivity : ComponentActivity() {
     private var savedToken: String? = null
 
     // Android's own delete prompt for a media library item.
-    private var systemDeletePending by mutableStateOf(false)
-    private val systemDelete = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()) {
-        systemDeletePending = false
+    private var systemDeleting: String? = null
+    private val systemDelete = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode == RESULT_OK) systemDeleting?.let(::removeDeleted)
+        systemDeleting = null
     }
+
+    // What the viewer swipes through, without the ones deleted here.
+    private var items by mutableStateOf<List<MediaEntry>>(emptyList())
+    private var pager: PagerState? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,6 +90,8 @@ class MediaViewerActivity : ComponentActivity() {
             return
         }
         if (req.items.size == 1 && openSvgInstead(req.items[0])) return
+        items = req.items
+        systemDeleting = savedInstanceState?.getString(STATE_DELETING)
         val settings = DataGraph.get(this).settings.settings
         setContent {
             val s by settings.collectAsState(initial = null)
@@ -110,40 +118,32 @@ class MediaViewerActivity : ComponentActivity() {
                     )
                     onDispose {}
                 }
-                var closing by remember { mutableStateOf(false) }
+                val pagerState = rememberPagerState(req.index) { items.size }
+                pager = pagerState
                 var deleteTarget by remember { mutableStateOf<String?>(null) }
-                // A cancelled delete keeps the viewer open, even for the last photo.
-                fun cancelDelete() {
-                    deleteTarget = null
-                    closing = false
-                }
-                // Close and delete arrive together; wait for the delete.
-                LaunchedEffect(closing, deleteTarget, systemDeletePending) {
-                    if (closing && deleteTarget == null && !systemDeletePending) finish()
-                }
                 MediaViewer(
-                    items = req.items,
-                    initialIndex = req.index,
+                    items = items,
+                    pagerState = pagerState,
                     canDelete = req.canDelete,
                     onOpenWith = ::openWith,
                     onShare = ::share,
                     onDelete = { deleteTarget = it },
-                    onDismiss = { closing = true },
+                    onDismiss = ::finish,
                 )
                 deleteTarget?.let { path ->
                     // Another app's file can't be trashed, so always ask.
                     if (isContentSource(path)) {
                         AlertDialog(
-                            onDismissRequest = { cancelDelete() },
+                            onDismissRequest = { deleteTarget = null },
                             title = { Text(stringResource(R.string.media_delete_permanent_title)) },
-                            text = { Text(stringResource(R.string.media_delete_permanent_body, req.items.firstOrNull { it.path == path }?.name ?: "")) },
+                            text = { Text(stringResource(R.string.media_delete_permanent_body, items.firstOrNull { it.path == path }?.name ?: "")) },
                             confirmButton = {
                                 TextButton(onClick = {
                                     deleteTarget = null
                                     askSystemToDelete(Uri.parse(path))
                                 }) { Text(stringResource(R.string.browser_delete_confirm)) }
                             },
-                            dismissButton = { TextButton(onClick = { cancelDelete() }) { Text(stringResource(R.string.browser_cancel)) } },
+                            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.browser_cancel)) } },
                         )
                         return@let
                     }
@@ -151,20 +151,34 @@ class MediaViewerActivity : ComponentActivity() {
                     // Where there's no trash, it says delete, since that's what happens.
                     val trashable = s?.useTrash != false && files.trash.supports(path)
                     AlertDialog(
-                        onDismissRequest = { cancelDelete() },
+                        onDismissRequest = { deleteTarget = null },
                         title = { Text(stringResource(if (trashable) R.string.browser_trash_confirm else R.string.browser_delete_confirm)) },
                         text = { Text(path.substringAfterLast('/')) },
                         confirmButton = {
                             TextButton(onClick = {
                                 files.operations.enqueue(if (trashable) FileOperation.Trash(listOf(path)) else FileOperation.Delete(listOf(path)))
                                 deleteTarget = null
+                                removeDeleted(path)
                             }) { Text(stringResource(if (trashable) R.string.browser_trash_confirm else R.string.browser_delete_confirm)) }
                         },
-                        dismissButton = { TextButton(onClick = { cancelDelete() }) { Text(stringResource(R.string.browser_cancel)) } },
+                        dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text(stringResource(R.string.browser_cancel)) } },
                     )
                 }
             }
         }
+    }
+
+    // The newer photo takes the deleted one's place; the last one closes the viewer.
+    private fun removeDeleted(path: String) {
+        val left = items.filterNot { it.path == path }
+        if (left.isEmpty()) {
+            finish()
+            return
+        }
+        val page = pageAfterDelete(items, items.indexOfFirst { it.path == path }.coerceAtLeast(0))
+        request = request?.copy(items = left, index = page)
+        items = left
+        pager?.requestScrollToPage(page)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -173,6 +187,7 @@ class MediaViewerActivity : ComponentActivity() {
         MediaViewerLauncher.take(savedToken)
         savedToken = request?.let { MediaViewerLauncher.keep(it) }
         savedToken?.let { outState.putString(STATE_TOKEN, it) }
+        outState.putString(STATE_DELETING, systemDeleting)
     }
 
     // Closed for good: no recreated screen will read the kept list back.
@@ -183,6 +198,7 @@ class MediaViewerActivity : ComponentActivity() {
 
     private companion object {
         const val STATE_TOKEN = "media_viewer_token"
+        const val STATE_DELETING = "media_viewer_deleting"
     }
 
     // The photo viewer can't draw SVG; Hatch's HTML viewer can, so it goes there.
@@ -237,9 +253,9 @@ class MediaViewerActivity : ComponentActivity() {
     private fun askSystemToDelete(uri: Uri) {
         runCatching {
             val sender = android.provider.MediaStore.createDeleteRequest(contentResolver, listOf(uri)).intentSender
-            systemDeletePending = true
+            systemDeleting = uri.toString()
             systemDelete.launch(androidx.activity.result.IntentSenderRequest.Builder(sender).build())
-        }.onFailure { systemDeletePending = false }
+        }.onFailure { systemDeleting = null }
     }
 
     private fun linkFor(path: String): Uri? =

@@ -650,6 +650,11 @@ internal class BrowserViewModel(
         if (_state.value.selecting) toggle(p) else _state.update { it.copy(selection = setOf(p)) }
     }
 
+    // Sliding on after a long press: everything up to the finger.
+    fun select(paths: Set<String>) {
+        _state.update { it.copy(selection = paths) }
+    }
+
     fun selectAll() {
         _state.update { s -> s.copy(selection = s.items.mapTo(HashSet(s.items.size)) { it.path }) }
     }

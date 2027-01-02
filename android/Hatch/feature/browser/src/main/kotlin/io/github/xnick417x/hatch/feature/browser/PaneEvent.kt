@@ -11,6 +11,7 @@ import io.github.xnick417x.hatch.files.SortOrder
 internal sealed interface PaneEvent {
     data class Open(val item: FileItem) : PaneEvent
     data class LongPress(val path: String) : PaneEvent
+    data class Select(val paths: Set<String>) : PaneEvent
     data class Navigate(val path: String) : PaneEvent
     data object GoUp : PaneEvent
     data object GoHome : PaneEvent

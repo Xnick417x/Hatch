@@ -36,7 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -252,11 +252,18 @@ private fun loadMediaDetails(context: android.content.Context, entry: MediaEntry
     }
 }.getOrDefault(MediaDetails())
 
+// The page to show once [index] is deleted: the newer one, or the other at the end.
+internal fun pageAfterDelete(items: List<MediaEntry>, index: Int): Int {
+    val newestFirst = items.first().lastModified > items.last().lastModified &&
+        items.zipWithNext().all { (a, b) -> a.lastModified >= b.lastModified }
+    return (if (newestFirst) index - 1 else index).coerceIn(0, maxOf(items.size - 2, 0))
+}
+
 // Full-screen image, video and audio viewer with swiping.
 @Composable
 internal fun MediaViewer(
     items: List<MediaEntry>,
-    initialIndex: Int,
+    pagerState: PagerState,
     canDelete: Boolean,
     onOpenWith: (String) -> Unit,
     onShare: (String) -> Unit,
@@ -267,18 +274,16 @@ internal fun MediaViewer(
         onDismiss()
         return
     }
-    val safeStart = initialIndex.coerceIn(0, items.lastIndex)
-    val pagerState = rememberPagerState(initialPage = safeStart, pageCount = { items.size })
     val current = items[pagerState.currentPage.coerceIn(0, items.lastIndex)]
     val formats = rememberFormats()
 
     var chromeVisible by remember { mutableStateOf(true) }
     var imageZoomed by remember { mutableStateOf(false) }
-    var imageRotation by remember(pagerState.currentPage) { mutableFloatStateOf(0f) }
+    var imageRotation by remember(current.path) { mutableFloatStateOf(0f) }
     val rotationScope = androidx.compose.runtime.rememberCoroutineScope()
     var savingRotation by remember { mutableStateOf(false) }
-    var fillScreen by remember(pagerState.currentPage) { mutableStateOf(false) }
-    var resetSignal by remember(pagerState.currentPage) { mutableIntStateOf(0) }
+    var fillScreen by remember(current.path) { mutableStateOf(false) }
+    var resetSignal by remember(current.path) { mutableIntStateOf(0) }
     var menuOpen by remember { mutableStateOf(false) }
     var showDetails by remember { mutableStateOf(false) }
     var details by remember(current.path) { mutableStateOf<MediaDetails?>(null) }
@@ -326,6 +331,7 @@ internal fun MediaViewer(
         ) {
             HorizontalPager(
                 state = pagerState,
+                key = { items[it].path },
                 userScrollEnabled = !imageZoomed,
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
@@ -391,10 +397,7 @@ internal fun MediaViewer(
                         fillScreen = false
                         resetSignal++
                     },
-                    onDelete = {
-                        onDismiss()
-                        onDelete(current.path)
-                    },
+                    onDelete = { onDelete(current.path) },
                     onSlideshow = if (current.kind == FileKind.IMAGE && items.count { it.kind == FileKind.IMAGE } > 1) {
                         { slideshow = true }
                     } else {
@@ -453,10 +456,7 @@ internal fun MediaViewer(
                             resetSignal++
                         },
                         onShare = { onShare(current.path) },
-                        onDelete = {
-                            onDismiss()
-                            onDelete(current.path)
-                        },
+                        onDelete = { onDelete(current.path) },
                     )
                 }
             }

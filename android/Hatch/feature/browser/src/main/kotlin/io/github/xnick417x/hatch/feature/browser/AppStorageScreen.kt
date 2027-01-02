@@ -1254,6 +1254,7 @@ internal fun AppStoragePane(
                                 BookmarkReturn.arm()
                                 if (hit != null) openItem(hit) else BookmarkReturn.disarm()
                             }
+                            val ids = remember(folder.items) { folder.items.map { it.documentId } }
                             when (effectiveViewMode) {
                                 ViewMode.GRID -> {
                                     val cell = gridCellSize(effectiveGridSize, embeddedDualPane)
@@ -1261,7 +1262,7 @@ internal fun AppStoragePane(
                                     LazyVerticalGrid(
                                         columns = GridCells.Adaptive(cell),
                                         state = gridState,
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier = Modifier.fillMaxSize().dragSelect(gridState, 8.dp, ids, selection) { selection = it },
                                         contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 88.dp),
                                         horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
                                         verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
@@ -1295,7 +1296,7 @@ internal fun AppStoragePane(
                                     LazyVerticalGrid(
                                         columns = GridCells.Fixed(2),
                                         state = gridState,
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier = Modifier.fillMaxSize().dragSelect(gridState, 4.dp, ids, selection) { selection = it },
                                         contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 88.dp),
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1360,7 +1361,7 @@ internal fun AppStoragePane(
                                 ViewMode.LIST -> {
                                     LazyColumn(
                                         state = listState,
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier = Modifier.fillMaxSize().dragSelect(listState, ids, selection) { selection = it },
                                         contentPadding = PaddingValues(top = 4.dp, bottom = 88.dp),
                                     ) {
                                         if (showParentRow) {

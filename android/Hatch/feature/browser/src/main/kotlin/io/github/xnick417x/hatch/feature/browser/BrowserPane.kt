@@ -175,6 +175,7 @@ internal fun BrowserPane(
             when (event) {
                 is PaneEvent.Open -> vm.open(event.item)
                 is PaneEvent.LongPress -> vm.longPress(event.path)
+                is PaneEvent.Select -> vm.select(event.paths)
                 is PaneEvent.Navigate -> vm.navigate(event.path)
                 PaneEvent.GoUp -> vm.goUp()
                 PaneEvent.GoHome -> goHome()

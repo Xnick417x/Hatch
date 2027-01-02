@@ -199,6 +199,7 @@ internal fun FolderListing(
 ) {
     val formats = rememberFormats()
     val notes = infoNotes(state)
+    val paths = remember(state.items) { state.items.map { it.path } }
     val showThumbnails = state.settings.showThumbnails
     val metrics = listRowMetrics(state.settings.listSize)
     val titleStyle = when {
@@ -218,7 +219,7 @@ internal fun FolderListing(
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(cell),
                     state = gridState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().dragSelect(gridState, 8.dp, paths, state.selection) { onEvent(PaneEvent.Select(it)) },
                     contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = FabClearance),
                     horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
                     verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
@@ -272,7 +273,7 @@ internal fun FolderListing(
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     state = gridState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().dragSelect(gridState, 4.dp, paths, state.selection) { onEvent(PaneEvent.Select(it)) },
                     contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = FabClearance),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -328,7 +329,7 @@ internal fun FolderListing(
             io.github.xnick417x.hatch.data.ViewMode.LIST -> {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().dragSelect(listState, paths, state.selection) { onEvent(PaneEvent.Select(it)) },
                     contentPadding = PaddingValues(top = 4.dp, bottom = FabClearance),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

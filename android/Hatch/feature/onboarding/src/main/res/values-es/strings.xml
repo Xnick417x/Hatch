@@ -6,7 +6,7 @@
     <string name="onboarding_start">Empezar</string>
     <string name="onboarding_page_position">Página %1$d de %2$d</string>
     <string name="onboarding_welcome_title">Te damos la bienvenida a Hatch</string>
-    <string name="onboarding_welcome_body">Hatch es un administrador de archivos para Android basado en el motor HatchZip. Los archivos comprimidos se reducen en su sitio a medida que tus archivos salen, así que solo necesitas espacio para el resultado.</string>
+    <string name="onboarding_welcome_body">Hatch es un administrador de archivos para Android basado en el motor HatchZip. Libera el espacio del archivo comprimido mientras lo extrae, así que los más grandes pueden caber aunque no haya sitio para el comprimido y sus archivos a la vez.</string>
     <string name="onboarding_welcome_formats">Compatible con</string>
     <string name="onboarding_format_split">Archivos divididos</string>
     <string name="onboarding_engine_missing_title">La extracción no está disponible</string>

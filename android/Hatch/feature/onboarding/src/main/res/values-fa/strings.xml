@@ -6,7 +6,7 @@
     <string name="onboarding_start">شروع</string>
     <string name="onboarding_page_position">صفحهٔ %1$d از %2$d</string>
     <string name="onboarding_welcome_title">به Hatch خوش آمدید</string>
-    <string name="onboarding_welcome_body">Hatch یک مدیر فایل Android است که بر پایهٔ موتور HatchZip ساخته شده است. با بیرون آمدن فایل‌ها، بایگانی‌ها در همان‌جا کوچک می‌شوند، پس فقط برای خروجی به فضا نیاز دارید.</string>
+    <string name="onboarding_welcome_body">Hatch یک مدیر فایل Android است که بر پایهٔ موتور HatchZip ساخته شده است. هنگام استخراج، فضای بایگانی را آزاد می‌کند، پس بایگانی‌های بزرگ حتی وقتی برای بایگانی و فایل‌هایش با هم جا نیست هم می‌توانند جا شوند.</string>
     <string name="onboarding_welcome_formats">سازگار با</string>
     <string name="onboarding_format_split">بایگانی‌های چندبخشی</string>
     <string name="onboarding_engine_missing_title">استخراج در دسترس نیست</string>

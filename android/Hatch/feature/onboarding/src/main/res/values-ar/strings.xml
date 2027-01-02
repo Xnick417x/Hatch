@@ -6,7 +6,7 @@
     <string name="onboarding_start">ابدأ</string>
     <string name="onboarding_page_position">الصفحة %1$d من %2$d</string>
     <string name="onboarding_welcome_title">مرحبًا بك في Hatch</string>
-    <string name="onboarding_welcome_body">Hatch مدير ملفات لنظام Android مبني على محرك HatchZip. تتقلّص الأرشيفات في مكانها كلما خرجت ملفاتك، لذا تحتاج فقط إلى مساحة للناتج.</string>
+    <string name="onboarding_welcome_body">Hatch مدير ملفات لنظام Android مبني على محرك HatchZip. يحرّر مساحة الأرشيف أثناء استخراجه، لذا يمكن استخراج الأرشيفات الكبيرة حتى عندما لا تتسع المساحة للأرشيف وملفاته معًا.</string>
     <string name="onboarding_welcome_formats">يعمل مع</string>
     <string name="onboarding_format_split">الأرشيفات المقسّمة</string>
     <string name="onboarding_engine_missing_title">الاستخراج غير متوفر</string>

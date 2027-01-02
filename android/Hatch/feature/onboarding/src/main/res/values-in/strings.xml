@@ -6,7 +6,7 @@
     <string name="onboarding_start">Mulai</string>
     <string name="onboarding_page_position">Halaman %1$d dari %2$d</string>
     <string name="onboarding_welcome_title">Selamat datang di Hatch</string>
-    <string name="onboarding_welcome_body">Hatch adalah pengelola file Android yang dibangun di atas mesin HatchZip. Arsip mengecil di tempat saat file Anda keluar, jadi Anda hanya perlu ruang untuk hasilnya.</string>
+    <string name="onboarding_welcome_body">Hatch adalah pengelola file Android yang dibangun di atas mesin HatchZip. Ruang arsip dikosongkan selama ekstraksi, jadi arsip besar bisa muat meskipun tidak ada ruang untuk arsip dan isinya sekaligus.</string>
     <string name="onboarding_welcome_formats">Mendukung</string>
     <string name="onboarding_format_split">Arsip terpisah</string>
     <string name="onboarding_engine_missing_title">Ekstraksi tidak tersedia</string>

@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">解壓縮</string>
     <string name="tasks_section_operations">檔案操作</string>
     <string name="tasks_empty_title">沒有執行中的工作</string>
-    <string name="tasks_empty_body">解壓縮、測試和檔案操作在執行期間及完成後會顯示在這裡。</string>
+    <string name="tasks_empty_body">解壓縮、測試和檔案操作在執行期間會顯示在這裡。已完成的會保留到 Hatch 關閉為止。</string>
     <string name="tasks_none_extractions">目前沒有解壓縮工作。</string>
     <string name="tasks_none_operations">目前沒有檔案操作。</string>
     <string name="tasks_loading">正在載入工作</string>

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,6 +47,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -406,7 +408,14 @@ private fun SingleColumn(
     scrollModifier: Modifier,
 ) {
     val itemModifier = Modifier.widthIn(max = READING_WIDTH).fillMaxWidth()
+    val list = rememberLazyListState()
+    // At its top the list stays there, so a card added above is seen.
+    DisposableEffect(sections) {
+        if (list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0) list.requestScrollToItem(0)
+        onDispose {}
+    }
     LazyColumn(
+        state = list,
         modifier = Modifier.fillMaxSize().then(scrollModifier),
         contentPadding = PaddingValues(start = gutter, end = gutter, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(gap),

@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">解压</string>
     <string name="tasks_section_operations">文件操作</string>
     <string name="tasks_empty_title">没有正在运行的任务</string>
-    <string name="tasks_empty_body">解压、测试和文件操作在运行期间及完成后会显示在这里。</string>
+    <string name="tasks_empty_body">解压、测试和文件操作在运行期间会显示在这里。已完成的会保留到 Hatch 关闭为止。</string>
     <string name="tasks_none_extractions">目前没有解压任务。</string>
     <string name="tasks_none_operations">目前没有文件操作。</string>
     <string name="tasks_loading">正在加载任务</string>

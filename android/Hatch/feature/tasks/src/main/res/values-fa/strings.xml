@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">استخراج‌ها</string>
     <string name="tasks_section_operations">عملیات فایل</string>
     <string name="tasks_empty_title">چیزی در حال اجرا نیست</string>
-    <string name="tasks_empty_body">استخراج‌ها، آزمایش‌ها و عملیات فایل هنگام اجرا و پس از پایان اینجا نمایش داده می‌شوند.</string>
+    <string name="tasks_empty_body">استخراج‌ها، آزمایش‌ها و عملیات فایل هنگام اجرا اینجا نمایش داده می‌شوند. موارد پایان‌یافته تا بسته شدن Hatch می‌مانند.</string>
     <string name="tasks_none_extractions">اکنون استخراجی نیست.</string>
     <string name="tasks_none_operations">اکنون عملیات فایلی نیست.</string>
     <string name="tasks_loading">در حال بارگیری کارها</string>

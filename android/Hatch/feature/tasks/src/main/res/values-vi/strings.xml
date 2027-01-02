@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Giải nén</string>
     <string name="tasks_section_operations">Thao tác tệp</string>
     <string name="tasks_empty_title">Không có gì đang chạy</string>
-    <string name="tasks_empty_body">Các tác vụ giải nén, kiểm tra và thao tác tệp hiện ở đây khi đang chạy và sau khi xong.</string>
+    <string name="tasks_empty_body">Các tác vụ giải nén, kiểm tra và thao tác tệp hiện ở đây khi đang chạy. Tác vụ đã xong được giữ lại cho đến khi đóng Hatch.</string>
     <string name="tasks_none_extractions">Hiện không có tác vụ giải nén.</string>
     <string name="tasks_none_operations">Hiện không có thao tác tệp.</string>
     <string name="tasks_loading">Đang tải tác vụ</string>

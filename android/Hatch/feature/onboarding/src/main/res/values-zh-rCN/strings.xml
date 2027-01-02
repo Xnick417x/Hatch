@@ -6,7 +6,7 @@
     <string name="onboarding_start">开始</string>
     <string name="onboarding_page_position">第 %1$d 页，共 %2$d 页</string>
     <string name="onboarding_welcome_title">欢迎使用 Hatch</string>
-    <string name="onboarding_welcome_body">Hatch 是基于 HatchZip 引擎构建的 Android 文件管理器。压缩包会随着文件“孵化”而原地缩小，所以你只需为输出文件预留空间。</string>
+    <string name="onboarding_welcome_body">Hatch 是基于 HatchZip 引擎构建的 Android 文件管理器。它会在解压的同时释放压缩包占用的空间，因此即使空间不足以同时容纳压缩包和其中的文件，也能解压大型压缩包。</string>
     <string name="onboarding_welcome_formats">支持格式</string>
     <string name="onboarding_format_split">分卷压缩包</string>
     <string name="onboarding_engine_missing_title">无法解压</string>

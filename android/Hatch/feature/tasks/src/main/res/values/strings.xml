@@ -6,7 +6,7 @@
     <string name="tasks_section_extractions">Extractions</string>
     <string name="tasks_section_operations">File operations</string>
     <string name="tasks_empty_title">Nothing running</string>
-    <string name="tasks_empty_body">Extractions, tests and file operations show up here while they run and after they finish.</string>
+    <string name="tasks_empty_body">Extractions, tests and file operations show up here while they run. Finished ones stay until Hatch is closed.</string>
     <string name="tasks_none_extractions">No extractions right now.</string>
     <string name="tasks_none_operations">No file operations right now.</string>
     <string name="tasks_loading">Loading tasks</string>

@@ -48,6 +48,11 @@ impl FileWalk {
         }
     }
 
+    // Counts from the start again, for a `done` that went down.
+    fn recount(&mut self) {
+        (self.next, self.bytes, self.passed) = (0, 0, 0);
+    }
+
     // Files left when the run began, and how many of them are out.
     pub fn count(&mut self, done: u64) -> (u64, u64) {
         let mut at = self.start.saturating_add(self.bytes);
@@ -710,6 +715,8 @@ fn extract(
         block,
     });
 
+    let stream = job.is_stream();
+    let units: Vec<(u64, u64)> = job.units.iter().map(|u| (u.start, u.size())).collect();
     // The journal's progress: a pause shows only this.
     let saved = Arc::new(AtomicU64::new(counters.done.load(Ordering::Relaxed)));
     job.monitor(counters.activity.get_or_init(Default::default).clone());
@@ -741,9 +748,20 @@ fn extract(
             send(Update::Extracted { output, keep });
         }
         Outcome::Paused => {
-            if !keep {
+            let paths = match &held {
+                Some(h) => h.paths(),
+                None => session::locate(archive)?.1,
+            };
+            let journal = Journal::load(&paths).ok().map(|(journal, _)| journal);
+            // Part of a batch may be saved, with files past it already counted.
+            if let Some(j) = journal.filter(|j| !stream && j.resume.is_none()) {
+                let left = units.iter().filter(|(start, _)| *start < j.committed_len);
+                let left: u64 = left.map(|(_, size)| size).sum();
+                counters.done.store(j.total_size.saturating_sub(left), Ordering::Relaxed);
+            } else if !keep {
                 counters.done.store(saved.load(Ordering::Relaxed), Ordering::Relaxed);
             }
+            counters.files.lock().unwrap_or_else(|e| e.into_inner()).recount();
             send(Update::Paused);
         }
     }
@@ -1048,6 +1066,48 @@ mod tests {
         collect(&extract(&archive, Some(dir.path().join("out")), false), &counters);
         let done = counters.done.load(Ordering::Relaxed);
         assert_eq!(counters.files.lock().unwrap().count(done), (20, 20));
+    }
+
+    // A pause inside a batch counts only what its journal kept.
+    #[test]
+    fn a_pause_inside_a_batch_counts_only_what_is_saved() {
+        const FILES: u64 = 120;
+        const SIZE: u64 = 500_000;
+        for kept in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let archive = dir.path().join("game.zip");
+            let mut w = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
+            let opts = zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored);
+            for i in 0..FILES {
+                w.start_file(format!("{i}.bin"), opts).unwrap();
+                w.write_all(&vec![i as u8; SIZE as usize]).unwrap();
+            }
+            w.finish().unwrap();
+            let counters = Arc::new(Counters::default());
+            let out = Some(dir.path().join("out"));
+            let request = if kept { keep(&archive, out) } else { extract(&archive, out, false) };
+            let c = counters.clone();
+            let stopper = std::thread::spawn(move || {
+                while c.done.load(Ordering::Relaxed) < FILES * SIZE / 3 {
+                    std::hint::spin_loop();
+                }
+                c.stop.store(true, Ordering::Relaxed);
+            });
+            let updates = collect(&request, &counters);
+            stopper.join().unwrap();
+            assert_eq!(updates.last().unwrap(), "paused", "kept {kept}");
+
+            let paths = session::locate(&archive).unwrap().1;
+            let journal = Journal::load(&paths).unwrap().0;
+            // Entries of one size: as many are left as fit before the saved length.
+            let left = journal.committed_len / SIZE;
+            let done = counters.done.load(Ordering::Relaxed);
+            assert!(done > 0 && left > 0, "kept {kept}: {done} out, {left} files left");
+            assert_eq!(done, (FILES - left) * SIZE, "kept {kept}");
+            let files = counters.files.lock().unwrap().count(done);
+            assert_eq!(files, (FILES, FILES - left), "kept {kept}");
+        }
     }
 
     // A file put where an entry not yet out goes is left, and named.

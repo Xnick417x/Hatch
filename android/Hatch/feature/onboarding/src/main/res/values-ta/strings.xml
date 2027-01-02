@@ -6,7 +6,7 @@
     <string name="onboarding_start">தொடங்கு</string>
     <string name="onboarding_page_position">பக்கம் %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Hatch க்கு வரவேற்கிறோம்</string>
-    <string name="onboarding_welcome_body">Hatch என்பது HatchZip இயந்திரத்தை அடிப்படையாகக் கொண்ட Android கோப்பு மேலாளர். உங்கள் கோப்புகள் வெளிவரும்போதே காப்பகங்கள் இடத்திலேயே சுருங்குகின்றன, எனவே வெளியீட்டிற்கான இடம் மட்டும் போதும்.</string>
+    <string name="onboarding_welcome_body">Hatch என்பது HatchZip இயந்திரத்தை அடிப்படையாகக் கொண்ட Android கோப்பு மேலாளர். பிரித்தெடுக்கும்போதே காப்பகத்தின் இடத்தை இது விடுவிக்கிறது, எனவே காப்பகத்திற்கும் அதன் கோப்புகளுக்கும் சேர்த்து இடம் இல்லாவிட்டாலும் பெரிய காப்பகங்களைப் பிரித்தெடுக்க முடியும்.</string>
     <string name="onboarding_welcome_formats">ஆதரிக்கும் வடிவங்கள்</string>
     <string name="onboarding_format_split">பிரிக்கப்பட்ட காப்பகங்கள்</string>
     <string name="onboarding_engine_missing_title">பிரித்தெடுத்தல் கிடைக்கவில்லை</string>

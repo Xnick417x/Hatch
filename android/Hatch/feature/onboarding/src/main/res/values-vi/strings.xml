@@ -6,7 +6,7 @@
     <string name="onboarding_start">Bắt đầu</string>
     <string name="onboarding_page_position">Trang %1$d/%2$d</string>
     <string name="onboarding_welcome_title">Chào mừng đến với Hatch</string>
-    <string name="onboarding_welcome_body">Hatch là trình quản lý tệp Android xây dựng trên công cụ HatchZip. Tập tin lưu trữ nhỏ dần tại chỗ khi các tệp của bạn được giải nén, nên bạn chỉ cần chỗ cho kết quả.</string>
+    <string name="onboarding_welcome_body">Hatch là trình quản lý tệp Android xây dựng trên công cụ HatchZip. Ứng dụng giải phóng dung lượng của tập tin lưu trữ ngay khi giải nén, nên tập tin lớn vẫn có thể vừa dù không đủ chỗ cho cả tập tin lưu trữ lẫn các tệp bên trong.</string>
     <string name="onboarding_welcome_formats">Hỗ trợ</string>
     <string name="onboarding_format_split">Tập tin lưu trữ nhiều phần</string>
     <string name="onboarding_engine_missing_title">Giải nén không khả dụng</string>

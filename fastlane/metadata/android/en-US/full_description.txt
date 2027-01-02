@@ -1,11 +1,15 @@
-Hatch for Android is an unofficial, free and open-source Material 3 file manager built on the HatchZip engine (https://github.com/xevrion/hatchzip). Archives shrink in place as your files are unpacked, so you only need free space for the extracted files instead of double the space.
+Extract huge archives on a phone that is nearly full. Hatch frees the archive's space while it extracts, so a big archive can fit even when there is no room for both the archive and its files.
+
+A 30 GB archive that unpacks to 35 GB needs 35 GB free in other unzip apps. Hatch can do it with about 7 GB, 2 GB of it kept free for safety, depending on how the archive was packed.
+
+Hatch is a free, open-source file manager built on the HatchZip engine (https://github.com/xevrion/hatchzip).
 
 Extracting (FOSS build):
 - ZIP, 7z, TAR, .tar.gz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4, double-compressed streams, and split archives (.001, .z01)
 - RAR 5 archives and split sets (.part1.rar), with the archive kept; older RAR 4 archives are not supported in this build
 - Extract here, Extract to folder, or Extract to… any destination
 - Verifies available space before starting and keeps a safety margin throughout
-- Pause and resume cleanly, or restore a half-extracted archive back into a standard archive
+- Pause at any time, then continue where it stopped, even after a restart, or restore a half-extracted archive back into a standard archive
 - Extract individual files or folders directly from inside an archive
 - Password-protected ZIP and 7z archives
 - Optional "Keep archives" mode for standard extraction and archive integrity testing
@@ -31,6 +35,5 @@ Managing files & network transfers:
 Private & free software:
 Zero ads, zero analytics, zero telemetry, and zero non-free UnRAR code. Network permissions are used strictly for user-configured FTP/SFTP servers and the optional local Wi-Fi FTP server.
 
-Unofficial community Android app — built on HatchZip (https://github.com/xevrion/hatchzip).
 Source code & releases: https://github.com/Xnick417x/Hatch/releases
 The Full build, which also opens RAR 4, is on Google Play: https://play.google.com/store/apps/details?id=io.github.xnick417x.hatch

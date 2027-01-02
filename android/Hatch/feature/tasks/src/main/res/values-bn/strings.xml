@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">এক্সট্র্যাকশন</string>
     <string name="tasks_section_operations">ফাইল অপারেশন</string>
     <string name="tasks_empty_title">কিছু চলছে না</string>
-    <string name="tasks_empty_body">এক্সট্র্যাকশন, পরীক্ষা ও ফাইল অপারেশন চলার সময় এবং শেষ হওয়ার পরে এখানে দেখা যায়।</string>
+    <string name="tasks_empty_body">এক্সট্র্যাকশন, পরীক্ষা ও ফাইল অপারেশন চলার সময় এখানে দেখা যায়। শেষ হওয়াগুলো Hatch বন্ধ না হওয়া পর্যন্ত থাকে।</string>
     <string name="tasks_none_extractions">এখন কোনো এক্সট্র্যাকশন নেই।</string>
     <string name="tasks_none_operations">এখন কোনো ফাইল অপারেশন নেই।</string>
     <string name="tasks_loading">টাস্ক লোড হচ্ছে</string>

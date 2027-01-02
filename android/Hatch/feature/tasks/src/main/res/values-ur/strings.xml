@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">ایکسٹریکشنز</string>
     <string name="tasks_section_operations">فائل آپریشنز</string>
     <string name="tasks_empty_title">کچھ نہیں چل رہا</string>
-    <string name="tasks_empty_body">ایکسٹریکشنز، ٹیسٹ اور فائل آپریشنز چلنے کے دوران اور مکمل ہونے کے بعد یہاں نظر آتے ہیں۔</string>
+    <string name="tasks_empty_body">ایکسٹریکشنز، ٹیسٹ اور فائل آپریشنز چلنے کے دوران یہاں نظر آتے ہیں۔ مکمل ہونے والے Hatch بند ہونے تک رہتے ہیں۔</string>
     <string name="tasks_none_extractions">ابھی کوئی ایکسٹریکشن نہیں۔</string>
     <string name="tasks_none_operations">ابھی کوئی فائل آپریشن نہیں۔</string>
     <string name="tasks_loading">ٹاسکس لوڈ ہو رہے ہیں</string>

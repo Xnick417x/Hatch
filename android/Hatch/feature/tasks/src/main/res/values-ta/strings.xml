@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">பிரித்தெடுத்தல்கள்</string>
     <string name="tasks_section_operations">கோப்புச் செயல்பாடுகள்</string>
     <string name="tasks_empty_title">எதுவும் இயங்கவில்லை</string>
-    <string name="tasks_empty_body">பிரித்தெடுத்தல்கள், சோதனைகள், கோப்புச் செயல்பாடுகள் இயங்கும்போதும் முடிந்த பிறகும் இங்கே தோன்றும்.</string>
+    <string name="tasks_empty_body">பிரித்தெடுத்தல்கள், சோதனைகள், கோப்புச் செயல்பாடுகள் இயங்கும்போது இங்கே தோன்றும். முடிந்தவை Hatch மூடப்படும் வரை இருக்கும்.</string>
     <string name="tasks_none_extractions">இப்போது பிரித்தெடுத்தல்கள் இல்லை.</string>
     <string name="tasks_none_operations">இப்போது கோப்புச் செயல்பாடுகள் இல்லை.</string>
     <string name="tasks_loading">பணிகளை ஏற்றுகிறது</string>

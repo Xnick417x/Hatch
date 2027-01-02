@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Распаковки</string>
     <string name="tasks_section_operations">Операции с файлами</string>
     <string name="tasks_empty_title">Ничего не выполняется</string>
-    <string name="tasks_empty_body">Распаковки, проверки и операции с файлами отображаются здесь во время выполнения и после завершения.</string>
+    <string name="tasks_empty_body">Распаковки, проверки и операции с файлами отображаются здесь во время выполнения. Завершённые остаются, пока Hatch не закрыт.</string>
     <string name="tasks_none_extractions">Сейчас нет распаковок.</string>
     <string name="tasks_none_operations">Сейчас нет операций с файлами.</string>
     <string name="tasks_loading">Загрузка задач</string>

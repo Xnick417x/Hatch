@@ -6,7 +6,7 @@
     <string name="onboarding_start">開始</string>
     <string name="onboarding_page_position">%2$d ページ中 %1$d ページ</string>
     <string name="onboarding_welcome_title">Hatch へようこそ</string>
-    <string name="onboarding_welcome_body">Hatch は HatchZip エンジンをベースにした Android 用ファイル マネージャーです。ファイルが「孵化」するにつれてアーカイブがその場で縮小するため、出力分の空き容量だけで済みます。</string>
+    <string name="onboarding_welcome_body">Hatch は HatchZip エンジンをベースにした Android 用ファイル マネージャーです。展開しながらアーカイブの容量を解放するため、アーカイブと中身の両方を置く空きがなくても、大きなアーカイブを展開できます。</string>
     <string name="onboarding_welcome_formats">対応形式</string>
     <string name="onboarding_format_split">分割アーカイブ</string>
     <string name="onboarding_engine_missing_title">展開は利用できません</string>

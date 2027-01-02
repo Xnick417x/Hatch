@@ -6,7 +6,7 @@
     <string name="onboarding_start">ప్రారంభించండి</string>
     <string name="onboarding_page_position">పేజీ %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Hatchకు స్వాగతం</string>
-    <string name="onboarding_welcome_body">Hatch అనేది HatchZip ఇంజిన్‌పై రూపొందించిన Android ఫైల్ మేనేజర్. ఫైళ్లు బయటికి వస్తున్న కొద్దీ ఆర్కైవ్‌లు అక్కడికక్కడే చిన్నవవుతాయి, కాబట్టి మీకు అవుట్‌పుట్‌కు మాత్రమే స్థలం కావాలి.</string>
+    <string name="onboarding_welcome_body">Hatch అనేది HatchZip ఇంజిన్‌పై రూపొందించిన Android ఫైల్ మేనేజర్. సంగ్రహిస్తున్నప్పుడే ఇది ఆర్కైవ్ స్థలాన్ని ఖాళీ చేస్తుంది, కాబట్టి ఆర్కైవ్‌కు, దాని ఫైళ్లకు కలిపి స్థలం లేకపోయినా పెద్ద ఆర్కైవ్‌లను సంగ్రహించవచ్చు.</string>
     <string name="onboarding_welcome_formats">వీటితో పనిచేస్తుంది</string>
     <string name="onboarding_format_split">స్ప్లిట్ ఆర్కైవ్‌లు</string>
     <string name="onboarding_engine_missing_title">ఎక్స్‌ట్రాక్షన్ అందుబాటులో లేదు</string>

@@ -6,7 +6,7 @@
     <string name="onboarding_start">시작</string>
     <string name="onboarding_page_position">%1$d/%2$d페이지</string>
     <string name="onboarding_welcome_title">Hatch에 오신 것을 환영합니다</string>
-    <string name="onboarding_welcome_body">Hatch는 HatchZip 엔진 기반의 Android 파일 관리자입니다. 파일이 부화하듯 풀릴 때마다 압축 파일이 제자리에서 줄어들어 결과물을 담을 공간만 있으면 됩니다.</string>
+    <string name="onboarding_welcome_body">Hatch는 HatchZip 엔진 기반의 Android 파일 관리자입니다. 압축을 풀면서 압축 파일이 차지하던 공간을 비우므로, 압축 파일과 그 안의 파일을 함께 둘 공간이 없어도 큰 압축 파일을 풀 수 있습니다.</string>
     <string name="onboarding_welcome_formats">지원 형식</string>
     <string name="onboarding_format_split">분할 압축 파일</string>
     <string name="onboarding_engine_missing_title">압축 해제를 사용할 수 없습니다</string>

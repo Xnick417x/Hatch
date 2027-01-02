@@ -6,7 +6,7 @@
     <string name="onboarding_start">Başla</string>
     <string name="onboarding_page_position">Sayfa %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Hatch\'e hoş geldiniz</string>
-    <string name="onboarding_welcome_body">Hatch, HatchZip motoru üzerine kurulu bir Android dosya yöneticisidir. Dosyalarınız çıktıkça arşivler yerinde küçülür, bu yüzden yalnızca çıktı için yer gerekir.</string>
+    <string name="onboarding_welcome_body">Hatch, HatchZip motoru üzerine kurulu bir Android dosya yöneticisidir. Arşivin kapladığı yeri çıkarma sırasında boşaltır; böylece arşive ve dosyalarına aynı anda yer olmasa bile büyük arşivler sığabilir.</string>
     <string name="onboarding_welcome_formats">Desteklenenler</string>
     <string name="onboarding_format_split">Bölünmüş arşivler</string>
     <string name="onboarding_engine_missing_title">Çıkarma kullanılamıyor</string>

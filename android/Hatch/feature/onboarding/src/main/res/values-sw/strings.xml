@@ -6,7 +6,7 @@
     <string name="onboarding_start">Anza</string>
     <string name="onboarding_page_position">Ukurasa %1$d kati ya %2$d</string>
     <string name="onboarding_welcome_title">Karibu kwenye Hatch</string>
-    <string name="onboarding_welcome_body">Hatch ni kidhibiti cha faili cha Android kilichojengwa juu ya injini ya HatchZip. Kumbukumbu hupungua ukubwa faili zako zinapotoka, kwa hivyo unahitaji nafasi ya matokeo pekee.</string>
+    <string name="onboarding_welcome_body">Hatch ni kidhibiti cha faili cha Android kilichojengwa juu ya injini ya HatchZip. Huachilia nafasi ya kumbukumbu wakati wa kuitoa, kwa hivyo kumbukumbu kubwa zinaweza kutosha hata kama hakuna nafasi ya kumbukumbu na faili zake kwa pamoja.</string>
     <string name="onboarding_welcome_formats">Inafanya kazi na</string>
     <string name="onboarding_format_split">Kumbukumbu zilizogawanywa</string>
     <string name="onboarding_engine_missing_title">Kutoa faili hakupatikani</string>

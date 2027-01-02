@@ -6,7 +6,7 @@
     <string name="onboarding_start">Los geht\'s</string>
     <string name="onboarding_page_position">Seite %1$d von %2$d</string>
     <string name="onboarding_welcome_title">Willkommen bei Hatch</string>
-    <string name="onboarding_welcome_body">Hatch ist ein Android-Dateimanager auf Basis der HatchZip-Engine. Archive werden an Ort und Stelle kleiner, während deine Dateien entpackt werden, sodass du nur Platz für das Ergebnis brauchst.</string>
+    <string name="onboarding_welcome_body">Hatch ist ein Android-Dateimanager auf Basis der HatchZip-Engine. Hatch gibt den Platz eines Archivs schon beim Entpacken frei. So passen auch große Archive, wenn für Archiv und Dateien zusammen kein Platz ist.</string>
     <string name="onboarding_welcome_formats">Funktioniert mit</string>
     <string name="onboarding_format_split">Geteilte Archive</string>
     <string name="onboarding_engine_missing_title">Entpacken ist nicht verfügbar</string>

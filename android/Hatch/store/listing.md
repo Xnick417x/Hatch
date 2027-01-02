@@ -8,19 +8,21 @@ Hatch: Files & Unzip
 
 ## Short description
 
-Unofficial Android file manager built on HatchZip — unzip without double space.
+Extract huge archives on a nearly full phone. Pause any time, then continue.
 
 ## Full description
 
-Hatch for Android is an unofficial, free and open-source Material 3 file manager built on the HatchZip engine (https://github.com/xevrion/hatchzip). Archives shrink in place as your files come out, so you only need free space for the extracted files — not for both the archive and the files at the same time.
+Extract huge archives on a phone that is nearly full. Hatch frees the archive's space while it extracts, so a big archive can fit even when there is no room for both the archive and its files.
 
-A 30 GB download that unpacks to 35 GB needs 65 GB free with other unzip apps. Hatch needs a little over 35 GB.
+A 30 GB archive that unpacks to 35 GB needs 35 GB free in other unzip apps. Hatch can do it with about 7 GB, 2 GB of it kept free for safety, depending on how the archive was packed.
+
+Hatch is a free, open-source file manager built on the HatchZip engine (https://github.com/xevrion/hatchzip).
 
 Extracting
 - ZIP, 7z, RAR, TAR, .tar.gz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4, double-compressed streams, and split archives (.001, .part1.rar, .r00, .z01)
 - Extract here, Extract to folder, or Extract to… any destination
 - Checks that everything fits before changing anything and keeps a safety margin of free space throughout
-- Pause at any time or resume automatically if Android stops the task — even after a restart
+- Pause at any time, then continue where it stopped, even if Android closes Hatch or the phone restarts
 - Restore a paused in-place extraction back into a normal archive that any app can open
 - Extract single files or folders directly from inside an archive, or install an APK inside an archive
 - Password-protected ZIP, 7z, and RAR archives
@@ -61,7 +63,6 @@ Made for every screen
 Private by design
 Hatch contains no ads, analytics, or telemetry. It collects nothing and shares nothing. All Files Access is required for core file management and to shrink archive files in place during extraction. Network permissions are used strictly when you connect to your own FTP/FTPS/SFTP servers or start the optional local Wi-Fi FTP server.
 
-Unofficial community Android app — built on HatchZip: https://github.com/xevrion/hatchzip
 Source code & releases (with SHA-256 checksums): https://github.com/Xnick417x/Hatch/releases
 
 ## Category and tags

@@ -9,7 +9,7 @@
 
     <!-- Welcome -->
     <string name="onboarding_welcome_title">Welcome to Hatch</string>
-    <string name="onboarding_welcome_body">Hatch is an Android file manager built on the HatchZip engine. Archives shrink in place as your files hatch, so you only need room for the output.</string>
+    <string name="onboarding_welcome_body">Hatch is an Android file manager built on the HatchZip engine. It frees an archive\'s space while extracting it, so big archives can fit even when there is no room for both the archive and its files.</string>
     <string name="onboarding_welcome_formats">Works with</string>
     <string name="onboarding_format_zip" translatable="false">ZIP</string>
     <string name="onboarding_format_7z" translatable="false">7z</string>

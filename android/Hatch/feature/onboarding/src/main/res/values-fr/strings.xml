@@ -6,7 +6,7 @@
     <string name="onboarding_start">Commencer</string>
     <string name="onboarding_page_position">Page %1$d sur %2$d</string>
     <string name="onboarding_welcome_title">Bienvenue dans Hatch</string>
-    <string name="onboarding_welcome_body">Hatch est un gestionnaire de fichiers Android reposant sur le moteur HatchZip. Les archives rétrécissent sur place à mesure que vos fichiers en sortent ; il ne vous faut donc de la place que pour le résultat.</string>
+    <string name="onboarding_welcome_body">Hatch est un gestionnaire de fichiers Android reposant sur le moteur HatchZip. Il libère l\'espace de l\'archive pendant l\'extraction : les grosses archives peuvent donc tenir même s\'il n\'y a pas assez de place pour l\'archive et ses fichiers à la fois.</string>
     <string name="onboarding_welcome_formats">Compatible avec</string>
     <string name="onboarding_format_split">Archives fractionnées</string>
     <string name="onboarding_engine_missing_title">L\'extraction n\'est pas disponible</string>

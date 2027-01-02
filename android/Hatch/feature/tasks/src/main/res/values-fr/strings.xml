@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Extractions</string>
     <string name="tasks_section_operations">Opérations sur les fichiers</string>
     <string name="tasks_empty_title">Rien en cours</string>
-    <string name="tasks_empty_body">Les extractions, tests et opérations sur les fichiers s\'affichent ici pendant leur exécution et après leur fin.</string>
+    <string name="tasks_empty_body">Les extractions, tests et opérations sur les fichiers s\'affichent ici pendant leur exécution. Ceux qui sont terminés restent jusqu\'à la fermeture de Hatch.</string>
     <string name="tasks_none_extractions">Aucune extraction pour le moment.</string>
     <string name="tasks_none_operations">Aucune opération sur les fichiers pour le moment.</string>
     <string name="tasks_loading">Chargement des tâches</string>

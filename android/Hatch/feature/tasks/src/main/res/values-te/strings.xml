@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">ఎక్స్‌ట్రాక్షన్‌లు</string>
     <string name="tasks_section_operations">ఫైల్ ఆపరేషన్‌లు</string>
     <string name="tasks_empty_title">ఏదీ నడవడం లేదు</string>
-    <string name="tasks_empty_body">ఎక్స్‌ట్రాక్షన్‌లు, పరీక్షలు మరియు ఫైల్ ఆపరేషన్‌లు నడుస్తున్నప్పుడు మరియు పూర్తయిన తర్వాత ఇక్కడ కనిపిస్తాయి.</string>
+    <string name="tasks_empty_body">ఎక్స్‌ట్రాక్షన్‌లు, పరీక్షలు మరియు ఫైల్ ఆపరేషన్‌లు నడుస్తున్నప్పుడు ఇక్కడ కనిపిస్తాయి. పూర్తయినవి Hatch మూసే వరకు ఉంటాయి.</string>
     <string name="tasks_none_extractions">ప్రస్తుతం ఎక్స్‌ట్రాక్షన్‌లు లేవు.</string>
     <string name="tasks_none_operations">ప్రస్తుతం ఫైల్ ఆపరేషన్‌లు లేవు.</string>
     <string name="tasks_loading">టాస్క్‌లను లోడ్ చేస్తోంది</string>

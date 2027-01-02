@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Entpackvorgänge</string>
     <string name="tasks_section_operations">Dateivorgänge</string>
     <string name="tasks_empty_title">Nichts in Arbeit</string>
-    <string name="tasks_empty_body">Entpackvorgänge, Prüfungen und Dateivorgänge erscheinen hier, solange sie laufen und nachdem sie abgeschlossen sind.</string>
+    <string name="tasks_empty_body">Entpackvorgänge, Prüfungen und Dateivorgänge erscheinen hier, solange sie laufen. Abgeschlossene bleiben, bis Hatch geschlossen wird.</string>
     <string name="tasks_none_extractions">Derzeit keine Entpackvorgänge.</string>
     <string name="tasks_none_operations">Derzeit keine Dateivorgänge.</string>
     <string name="tasks_loading">Aufgaben werden geladen</string>

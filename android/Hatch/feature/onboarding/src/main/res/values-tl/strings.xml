@@ -6,7 +6,7 @@
     <string name="onboarding_start">Simulan</string>
     <string name="onboarding_page_position">Pahina %1$d sa %2$d</string>
     <string name="onboarding_welcome_title">Maligayang pagdating sa Hatch</string>
-    <string name="onboarding_welcome_body">Ang Hatch ay file manager para sa Android na binuo sa HatchZip engine. Lumiliit ang mga archive habang napipisa ang iyong mga file, kaya espasyo lang para sa output ang kailangan mo.</string>
+    <string name="onboarding_welcome_body">Ang Hatch ay file manager para sa Android na binuo sa HatchZip engine. Pinapalaya nito ang espasyo ng archive habang nag-e-extract, kaya puwedeng magkasya ang malalaking archive kahit walang espasyo para sa archive at mga file nito nang sabay.</string>
     <string name="onboarding_welcome_formats">Gumagana sa</string>
     <string name="onboarding_format_split">Mga hinating archive</string>
     <string name="onboarding_engine_missing_title">Hindi available ang extraction</string>

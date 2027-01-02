@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">การแตกไฟล์</string>
     <string name="tasks_section_operations">การทำงานกับไฟล์</string>
     <string name="tasks_empty_title">ไม่มีงานที่กำลังทำ</string>
-    <string name="tasks_empty_body">การแตกไฟล์ การทดสอบ และการทำงานกับไฟล์จะแสดงที่นี่ขณะทำงานและหลังจากเสร็จแล้ว</string>
+    <string name="tasks_empty_body">การแตกไฟล์ การทดสอบ และการทำงานกับไฟล์จะแสดงที่นี่ขณะทำงาน รายการที่เสร็จแล้วจะอยู่จนกว่าจะปิด Hatch</string>
     <string name="tasks_none_extractions">ขณะนี้ไม่มีการแตกไฟล์</string>
     <string name="tasks_none_operations">ขณะนี้ไม่มีการทำงานกับไฟล์</string>
     <string name="tasks_loading">กำลังโหลดงาน</string>

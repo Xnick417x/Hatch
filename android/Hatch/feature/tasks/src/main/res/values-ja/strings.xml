@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">展開</string>
     <string name="tasks_section_operations">ファイル操作</string>
     <string name="tasks_empty_title">実行中のものはありません</string>
-    <string name="tasks_empty_body">展開、テスト、ファイル操作は、実行中と完了後にここに表示されます。</string>
+    <string name="tasks_empty_body">展開、テスト、ファイル操作は、実行中にここに表示されます。完了したものは Hatch を閉じるまで残ります。</string>
     <string name="tasks_none_extractions">現在、展開はありません。</string>
     <string name="tasks_none_operations">現在、ファイル操作はありません。</string>
     <string name="tasks_loading">タスクを読み込み中</string>

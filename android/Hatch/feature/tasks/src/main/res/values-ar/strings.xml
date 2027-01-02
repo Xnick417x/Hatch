@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">عمليات الاستخراج</string>
     <string name="tasks_section_operations">عمليات الملفات</string>
     <string name="tasks_empty_title">لا شيء قيد التشغيل</string>
-    <string name="tasks_empty_body">تظهر هنا عمليات الاستخراج والاختبار وعمليات الملفات أثناء تشغيلها وبعد انتهائها.</string>
+    <string name="tasks_empty_body">تظهر هنا عمليات الاستخراج والاختبار وعمليات الملفات أثناء تشغيلها. وتبقى العمليات المنتهية حتى إغلاق Hatch.</string>
     <string name="tasks_none_extractions">لا توجد عمليات استخراج الآن.</string>
     <string name="tasks_none_operations">لا توجد عمليات ملفات الآن.</string>
     <string name="tasks_loading">جارٍ تحميل المهام</string>

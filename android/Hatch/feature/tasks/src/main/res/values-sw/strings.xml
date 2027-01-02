@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Utoaji</string>
     <string name="tasks_section_operations">Shughuli za faili</string>
     <string name="tasks_empty_title">Hakuna kinachoendelea</string>
-    <string name="tasks_empty_body">Utoaji, majaribio na shughuli za faili huonekana hapa zinapoendelea na baada ya kukamilika.</string>
+    <string name="tasks_empty_body">Utoaji, majaribio na shughuli za faili huonekana hapa zinapoendelea. Zilizokamilika hubaki hadi Hatch ifungwe.</string>
     <string name="tasks_none_extractions">Hakuna utoaji kwa sasa.</string>
     <string name="tasks_none_operations">Hakuna shughuli za faili kwa sasa.</string>
     <string name="tasks_loading">Inapakia kazi</string>

@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Ekstraksi</string>
     <string name="tasks_section_operations">Operasi file</string>
     <string name="tasks_empty_title">Tidak ada yang berjalan</string>
-    <string name="tasks_empty_body">Ekstraksi, pengujian, dan operasi file muncul di sini saat berjalan dan setelah selesai.</string>
+    <string name="tasks_empty_body">Ekstraksi, pengujian, dan operasi file muncul di sini saat berjalan. Yang sudah selesai tetap ada sampai Hatch ditutup.</string>
     <string name="tasks_none_extractions">Tidak ada ekstraksi saat ini.</string>
     <string name="tasks_none_operations">Tidak ada operasi file saat ini.</string>
     <string name="tasks_loading">Memuat tugas</string>

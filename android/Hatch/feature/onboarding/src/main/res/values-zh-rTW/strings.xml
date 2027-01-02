@@ -6,7 +6,7 @@
     <string name="onboarding_start">開始</string>
     <string name="onboarding_page_position">第 %1$d 頁，共 %2$d 頁</string>
     <string name="onboarding_welcome_title">歡迎使用 Hatch</string>
-    <string name="onboarding_welcome_body">Hatch 是以 HatchZip 引擎為基礎打造的 Android 檔案管理器。壓縮檔會隨著檔案「孵化」而就地縮小，因此你只需要為輸出內容預留空間。</string>
+    <string name="onboarding_welcome_body">Hatch 是以 HatchZip 引擎為基礎打造的 Android 檔案管理器。它會在解壓縮的同時釋出壓縮檔佔用的空間，因此即使空間不足以同時容納壓縮檔和其中的檔案，也能解開大型壓縮檔。</string>
     <string name="onboarding_welcome_formats">支援格式</string>
     <string name="onboarding_format_split">分割壓縮檔</string>
     <string name="onboarding_engine_missing_title">無法解壓縮</string>

@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">압축 해제</string>
     <string name="tasks_section_operations">파일 작업</string>
     <string name="tasks_empty_title">실행 중인 작업이 없습니다</string>
-    <string name="tasks_empty_body">압축 해제, 테스트, 파일 작업이 실행되는 동안과 끝난 후에 여기에 표시됩니다.</string>
+    <string name="tasks_empty_body">압축 해제, 테스트, 파일 작업이 실행되는 동안 여기에 표시됩니다. 끝난 작업은 Hatch를 닫을 때까지 남아 있습니다.</string>
     <string name="tasks_none_extractions">현재 압축 해제 작업이 없습니다.</string>
     <string name="tasks_none_operations">현재 파일 작업이 없습니다.</string>
     <string name="tasks_loading">작업 로드 중</string>

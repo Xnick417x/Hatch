@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Mga extraction</string>
     <string name="tasks_section_operations">Mga operasyon sa file</string>
     <string name="tasks_empty_title">Walang tumatakbo</string>
-    <string name="tasks_empty_body">Lumalabas dito ang mga extraction, test at operasyon sa file habang tumatakbo at pagkatapos matapos.</string>
+    <string name="tasks_empty_body">Lumalabas dito ang mga extraction, test at operasyon sa file habang tumatakbo. Nananatili ang mga natapos hanggang isara ang Hatch.</string>
     <string name="tasks_none_extractions">Walang extraction sa ngayon.</string>
     <string name="tasks_none_operations">Walang operasyon sa file sa ngayon.</string>
     <string name="tasks_loading">Naglo-load ng mga gawain</string>

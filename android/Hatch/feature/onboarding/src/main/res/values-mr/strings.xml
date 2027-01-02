@@ -6,7 +6,7 @@
     <string name="onboarding_start">सुरू करा</string>
     <string name="onboarding_page_position">पृष्ठ %1$d / %2$d</string>
     <string name="onboarding_welcome_title">Hatch मध्ये स्वागत आहे</string>
-    <string name="onboarding_welcome_body">Hatch हा HatchZip इंजिनवर बनलेला Android फाइल मॅनेजर आहे. फाइल्स बाहेर येताना आर्काइव्ह जागेवरच लहान होत जातो, त्यामुळे तुम्हाला फक्त आउटपुटसाठी जागा हवी.</string>
+    <string name="onboarding_welcome_body">Hatch हा HatchZip इंजिनवर बनलेला Android फाइल मॅनेजर आहे. काढत असतानाच तो आर्काइव्हची जागा मोकळी करतो, त्यामुळे आर्काइव्ह आणि त्यातील फाइल्स या दोन्हींसाठी एकत्र जागा नसली तरी मोठे आर्काइव्ह काढता येतात.</string>
     <string name="onboarding_welcome_formats">यांच्यासह काम करते</string>
     <string name="onboarding_format_split">स्प्लिट आर्काइव्ह</string>
     <string name="onboarding_engine_missing_title">एक्स्ट्रॅक्शन उपलब्ध नाही</string>

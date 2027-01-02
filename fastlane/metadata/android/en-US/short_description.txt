@@ -1,1 +1,1 @@
-Unofficial Android file manager built on HatchZip — unzip without double space.
+Extract huge archives on a nearly full phone. Pause any time, then continue.

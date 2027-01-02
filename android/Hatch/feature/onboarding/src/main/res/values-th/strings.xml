@@ -6,7 +6,7 @@
     <string name="onboarding_start">เริ่ม</string>
     <string name="onboarding_page_position">หน้า %1$d จาก %2$d</string>
     <string name="onboarding_welcome_title">ยินดีต้อนรับสู่ Hatch</string>
-    <string name="onboarding_welcome_body">Hatch เป็นตัวจัดการไฟล์สำหรับ Android ที่สร้างบนเอนจิน HatchZip ไฟล์บีบอัดจะเล็กลงในที่เดิมเมื่อไฟล์ของคุณถูกแตกออกมา คุณจึงต้องมีพื้นที่เฉพาะสำหรับผลลัพธ์เท่านั้น</string>
+    <string name="onboarding_welcome_body">Hatch เป็นตัวจัดการไฟล์สำหรับ Android ที่สร้างบนเอนจิน HatchZip โดยจะคืนพื้นที่ของไฟล์บีบอัดระหว่างแตกไฟล์ ไฟล์บีบอัดขนาดใหญ่จึงแตกได้แม้ไม่มีที่พอสำหรับทั้งไฟล์บีบอัดและไฟล์ข้างในพร้อมกัน</string>
     <string name="onboarding_welcome_formats">รองรับ</string>
     <string name="onboarding_format_split">ไฟล์บีบอัดแบบแบ่งส่วน</string>
     <string name="onboarding_engine_missing_title">ไม่สามารถแตกไฟล์ได้</string>

@@ -5,7 +5,7 @@
     <string name="tasks_section_extractions">Çıkarmalar</string>
     <string name="tasks_section_operations">Dosya işlemleri</string>
     <string name="tasks_empty_title">Çalışan bir şey yok</string>
-    <string name="tasks_empty_body">Çıkarmalar, testler ve dosya işlemleri çalışırken ve bittikten sonra burada görünür.</string>
+    <string name="tasks_empty_body">Çıkarmalar, testler ve dosya işlemleri çalışırken burada görünür. Bitenler Hatch kapatılana kadar kalır.</string>
     <string name="tasks_none_extractions">Şu an çıkarma yok.</string>
     <string name="tasks_none_operations">Şu an dosya işlemi yok.</string>
     <string name="tasks_loading">Görevler yükleniyor</string>
